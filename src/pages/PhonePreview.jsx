@@ -74,22 +74,32 @@ function SnackPhone({ code }) {
 function DartPadFrame({ code }) {
   const frameRef = useRef(null);
   const codeRef = useRef(code);
+  const readyRef = useRef(false);
   const [round, setRound] = useState(0);
 
+  function send() {
+    const w = frameRef.current && frameRef.current.contentWindow;
+    if (!w) return;
+    w.postMessage({ type: "sourceCode", sourceCode: codeRef.current }, "*");
+  }
+
+  // Every time the learner edits the code, push it into the frame.
   useEffect(() => {
     codeRef.current = code;
+    if (!readyRef.current) return undefined;
+    const t = setTimeout(send, 400);
+    return () => clearTimeout(t);
   }, [code]);
 
   useEffect(() => {
-    function send() {
-      const w = frameRef.current && frameRef.current.contentWindow;
-      if (!w) return;
-      w.postMessage({ type: "sourceCode", sourceCode: codeRef.current }, "*");
-    }
+    readyRef.current = false;
     function onMessage(event) {
       const w = frameRef.current && frameRef.current.contentWindow;
       if (!w || event.source !== w) return;
-      if (event.data && event.data.type === "ready") send();
+      if (event.data && event.data.type === "ready") {
+        readyRef.current = true;
+        send();
+      }
     }
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -100,7 +110,7 @@ function DartPadFrame({ code }) {
       <div className="pv-dart-bar">
         <span>Flutter preview</span>
         <button type="button" onClick={() => setRound((n) => n + 1)}>
-          Load my code
+          Reload preview
         </button>
       </div>
       <iframe
@@ -111,9 +121,8 @@ function DartPadFrame({ code }) {
         src="https://dartpad.dev/?embed=true&theme=light"
       />
       <p className="pv-note">
-        Finish the TODO steps in the editor first. Then press Load my code, and
-        press Run inside the frame. If you change your code later, press Load
-        my code again.
+        Your code is sent to the preview automatically when you type. Finish
+        the TODO steps, then press Run inside the frame.
       </p>
     </div>
   );
