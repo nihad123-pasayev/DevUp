@@ -108,11 +108,12 @@ function DartPadFrame({ code }) {
         ref={frameRef}
         className="pv-dart"
         title="Flutter preview"
-        src="https://dartpad.dev/?embed=true&run=true&theme=light"
+        src="https://dartpad.dev/?embed=true&theme=light"
       />
       <p className="pv-note">
-        The first start takes a few seconds. If the app does not appear, press
-        Run inside the frame.
+        Finish the TODO steps in the editor first. Then press Load my code, and
+        press Run inside the frame. If you change your code later, press Load
+        my code again.
       </p>
     </div>
   );
