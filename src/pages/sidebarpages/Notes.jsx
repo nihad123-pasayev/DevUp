@@ -22,6 +22,7 @@ const NOTE_FIELDS = FIELDS.slice(1);
 const NOTE_COLUMNS =
   "id, title, content, field, pinned, lesson_id, updated_at, lesson:lessons(id, title)";
 const DRAFT_KEY = "devup-note-draft";
+const VIEW_KEY = "devup-notes-view";
 
 const FIELD_COLORS = {
   Web: "#0b72f5",
@@ -154,6 +155,56 @@ const MD_COMPONENTS = { pre: CodeBlock };
 const REMARK_PLUGINS = [remarkGfm, remarkBreaks];
 const REHYPE_PLUGINS = [[rehypeHighlight, { ignoreMissing: true }]];
 
+function NoteMarkdown({ text }) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={REMARK_PLUGINS}
+      rehypePlugins={REHYPE_PLUGINS}
+      components={MD_COMPONENTS}
+    >
+      {text}
+    </ReactMarkdown>
+  );
+}
+
+const ICON_PATHS = {
+  pin: ["M12 17v5", "M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6Z"],
+  download: ["M12 4v11", "m7 11 5 5 5-5", "M5 20h14"],
+  edit: ["M4 20h4L19 9l-4-4L4 16v4Z", "m13.5 6.5 4 4"],
+  trash: ["M4 7h16", "M9 7V4h6v3", "M6 7l1 13h10l1-13"],
+  x: ["M6 6l12 12", "M18 6 6 18"],
+  grid: ["M4 4h6.5v6.5H4z", "M13.5 4H20v6.5h-6.5z", "M4 13.5h6.5V20H4z", "M13.5 13.5H20V20h-6.5z"],
+  list: ["M4 7h16", "M4 12h16", "M4 17h16"],
+};
+
+function Icon({ name }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {ICON_PATHS[name].map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}
+
+function readView() {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid";
+  } catch {
+    return "grid";
+  }
+}
+
 export default function Notes() {
   const [user, setUser] = useState(null);
   const [notes, setNotes] = useState([]);
@@ -162,6 +213,7 @@ export default function Notes() {
   const [query, setQuery] = useState("");
   const [field, setField] = useState("All fields");
   const [sort, setSort] = useState("new");
+  const [view, setView] = useState(readView);
   // ?lesson=<id> shows only the notes taken in that lesson
   const [params, setParams] = useSearchParams();
   const lessonFilter = params.get("lesson");
@@ -174,6 +226,7 @@ export default function Notes() {
     content: "",
   });
   const [draftRestored, setDraftRestored] = useState(false);
+  const [editorTab, setEditorTab] = useState("write");
   const [formError, setFormError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -242,6 +295,7 @@ export default function Notes() {
           },
     );
     setDraftRestored(Boolean(draft));
+    setEditorTab("write");
     setFormError("");
     setConfirmDelete(false);
     setModal({ mode: "new", note: null });
@@ -255,8 +309,18 @@ export default function Notes() {
       content: note.content,
     });
     setDraftRestored(false);
+    setEditorTab("write");
     setFormError("");
     setModal({ mode: "edit", note });
+  }
+
+  function changeView(next) {
+    setView(next);
+    try {
+      localStorage.setItem(VIEW_KEY, next);
+    } catch {
+      // storage unavailable: the choice just won't be remembered
+    }
   }
 
   function updateForm(patch) {
@@ -435,6 +499,26 @@ export default function Notes() {
               </option>
             ))}
           </select>
+          <div className="notes-view" role="group" aria-label="View">
+            <button
+              type="button"
+              aria-label="Grid view"
+              aria-pressed={view === "grid"}
+              className={view === "grid" ? "is-active" : ""}
+              onClick={() => changeView("grid")}
+            >
+              <Icon name="grid" />
+            </button>
+            <button
+              type="button"
+              aria-label="List view"
+              aria-pressed={view === "list"}
+              className={view === "list" ? "is-active" : ""}
+              onClick={() => changeView("list")}
+            >
+              <Icon name="list" />
+            </button>
+          </div>
         </div>
 
         {lessonFilter && (
@@ -496,7 +580,7 @@ export default function Notes() {
             </button>
           </div>
         ) : (
-          <div className="notes-grid">
+          <div className={"notes-grid" + (view === "list" ? " is-list" : "")}>
             {visible.map((n) => (
               <article
                 className="notes-card"
@@ -530,12 +614,12 @@ export default function Notes() {
                 </div>
                 <h3>{n.title}</h3>
                 <p className="notes-preview">{previewText(n.content)}</p>
-                {n.lesson && (
-                  <span className="notes-lesson">Lesson: {n.lesson.title}</span>
-                )}
-                <span className="notes-date">
-                  Edited {formatDate(n.updated_at)}
-                </span>
+                <div className="notes-card-foot">
+                  <span className="notes-lesson">
+                    {n.lesson ? `Lesson: ${n.lesson.title}` : ""}
+                  </span>
+                  <span className="notes-date">{formatDate(n.updated_at)}</span>
+                </div>
               </article>
             ))}
           </div>
@@ -543,13 +627,13 @@ export default function Notes() {
 
         {modal && (
           <div
-            className="notes-overlay"
+            className={"notes-overlay" + (isForm ? "" : " is-drawer")}
             onMouseDown={() => {
               if (modal.mode === "view") closeModal();
             }}
           >
             <div
-              className="notes-modal"
+              className={"notes-modal" + (isForm ? "" : " is-drawer")}
               role="dialog"
               aria-modal="true"
               aria-labelledby="notes-modal-title"
@@ -610,14 +694,45 @@ export default function Notes() {
                       placeholder="Functions and scope"
                     />
 
-                    <label htmlFor="note-content">Note</label>
-                    <textarea
-                      id="note-content"
-                      rows={10}
-                      value={form.content}
-                      onChange={(e) => updateForm({ content: e.target.value })}
-                      placeholder="Write in your own words. Markdown works: # heading, **bold**, - list. Wrap code in three backticks (```js) to format it."
-                    />
+                    <div className="notes-etabs" role="tablist" aria-label="Note editor">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={editorTab === "write"}
+                        className={editorTab === "write" ? "is-active" : ""}
+                        onClick={() => setEditorTab("write")}
+                      >
+                        Write
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={editorTab === "preview"}
+                        className={editorTab === "preview" ? "is-active" : ""}
+                        onClick={() => setEditorTab("preview")}
+                      >
+                        Preview
+                      </button>
+                    </div>
+                    {editorTab === "write" ? (
+                      <textarea
+                        id="note-content"
+                        aria-label="Note"
+                        rows={10}
+                        value={form.content}
+                        onChange={(e) => updateForm({ content: e.target.value })}
+                        placeholder="Write in your own words. Wrap code in three backticks (```js) to format it."
+                      />
+                    ) : (
+                      <div className="notes-preview-box notes-body">
+                        {form.content.trim() ? (
+                          <NoteMarkdown text={form.content} />
+                        ) : (
+                          <p className="notes-muted">Nothing to preview yet.</p>
+                        )}
+                      </div>
+                    )}
+                    <p className="notes-tip">Markdown works. Ctrl+Enter saves.</p>
                   </div>
 
                   {formError && <p className="notes-error">{formError}</p>}
@@ -644,44 +759,78 @@ export default function Notes() {
                 </form>
               ) : (
                 <>
-                  <div className="notes-modal-head">
-                    <div>
-                      <span className="notes-field">{modal.note.field}</span>
-                      <h2 id="notes-modal-title">{modal.note.title}</h2>
-                      <span className="notes-date">
-                        Edited {formatDate(modal.note.updated_at)}
-                      </span>
-                      {modal.note.lesson && (
-                        <Link
-                          className="notes-lesson-link"
-                          to={`/lessons/lesson/${modal.note.lesson.id}`}
-                        >
-                          Go to lesson: {modal.note.lesson.title}
-                        </Link>
-                      )}
+                  <div className="notes-drawer-top">
+                    <span className="notes-field">{modal.note.field}</span>
+                    <div className="notes-icons">
+                      <button
+                        type="button"
+                        className={
+                          "notes-icon-btn" + (modal.note.pinned ? " is-on" : "")
+                        }
+                        aria-label={modal.note.pinned ? "Unpin" : "Pin"}
+                        title={modal.note.pinned ? "Unpin" : "Pin"}
+                        onClick={() => togglePin(modal.note)}
+                        disabled={busy}
+                      >
+                        <Icon name="pin" />
+                      </button>
+                      <button
+                        type="button"
+                        className="notes-icon-btn"
+                        aria-label="Download"
+                        title="Download as .md"
+                        onClick={() => downloadNote(modal.note)}
+                      >
+                        <Icon name="download" />
+                      </button>
+                      <button
+                        type="button"
+                        className="notes-icon-btn"
+                        aria-label="Edit"
+                        title="Edit"
+                        onClick={() => openEdit(modal.note)}
+                      >
+                        <Icon name="edit" />
+                      </button>
+                      <button
+                        type="button"
+                        className="notes-icon-btn is-danger"
+                        aria-label="Delete"
+                        title="Delete"
+                        onClick={() => setConfirmDelete(true)}
+                      >
+                        <Icon name="trash" />
+                      </button>
+                      <button
+                        type="button"
+                        className="notes-icon-btn is-plain"
+                        aria-label="Close"
+                        title="Close"
+                        onClick={closeModal}
+                      >
+                        <Icon name="x" />
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      className="notes-close"
-                      aria-label="Close"
-                      onClick={closeModal}
-                    >
-                      ×
-                    </button>
                   </div>
 
-                  <div className="notes-body">
-                    <ReactMarkdown
-                      remarkPlugins={REMARK_PLUGINS}
-                      rehypePlugins={REHYPE_PLUGINS}
-                      components={MD_COMPONENTS}
-                    >
-                      {modal.note.content}
-                    </ReactMarkdown>
+                  <h2 id="notes-modal-title" className="notes-drawer-title">
+                    {modal.note.title}
+                  </h2>
+                  <div className="notes-meta">
+                    <span className="notes-date">
+                      Edited {formatDate(modal.note.updated_at)}
+                    </span>
+                    {modal.note.lesson && (
+                      <Link
+                        className="notes-lesson-link"
+                        to={`/lessons/lesson/${modal.note.lesson.id}`}
+                      >
+                        Go to lesson: {modal.note.lesson.title}
+                      </Link>
+                    )}
                   </div>
 
-                  {formError && <p className="notes-error">{formError}</p>}
-                  {confirmDelete ? (
+                  {confirmDelete && (
                     <div className="notes-confirm">
                       <p>Delete this note? This can't be undone.</p>
                       <div className="notes-modal-actions">
@@ -702,39 +851,12 @@ export default function Notes() {
                         </button>
                       </div>
                     </div>
-                  ) : (
-                    <div className="notes-modal-actions">
-                      <button
-                        type="button"
-                        className="notes-primary"
-                        onClick={() => openEdit(modal.note)}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="notes-secondary"
-                        onClick={() => togglePin(modal.note)}
-                        disabled={busy}
-                      >
-                        {modal.note.pinned ? "Unpin" : "Pin"}
-                      </button>
-                      <button
-                        type="button"
-                        className="notes-secondary"
-                        onClick={() => downloadNote(modal.note)}
-                      >
-                        Download .md
-                      </button>
-                      <button
-                        type="button"
-                        className="notes-secondary notes-delete"
-                        onClick={() => setConfirmDelete(true)}
-                      >
-                        Delete
-                      </button>
-                    </div>
                   )}
+                  {formError && <p className="notes-error">{formError}</p>}
+
+                  <div className="notes-body">
+                    <NoteMarkdown text={modal.note.content} />
+                  </div>
                 </>
               )}
             </div>
