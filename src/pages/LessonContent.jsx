@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import EditorImport from "react-simple-code-editor";
 import Prism from "prismjs";
 import LessonAIChat from "./LessonAIChat";
+import LessonNotes from "./LessonNotes";
 
 // Bu paket köhnə (CommonJS) formatdadır; bəzi Vite versiyalarında komponent .default içində gəlir
 const Editor = EditorImport.default ?? EditorImport;
@@ -62,7 +63,10 @@ document.addEventListener("click", function (e) {
 const LANG_LABEL = { javascript: "JavaScript", html: "HTML" };
 
 function escapeHtml(text) {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function highlight(code, lang) {
@@ -105,7 +109,6 @@ function Playground({ lang, initial }) {
     }
   }
 
-  
   useEffect(() => () => stop(), []);
 
   function addLine(line) {
@@ -118,11 +121,16 @@ function Playground({ lang, initial }) {
 
     let worker;
     try {
-      const blob = new Blob([WORKER_BOOT + "\n" + code], { type: "text/javascript" });
+      const blob = new Blob([WORKER_BOOT + "\n" + code], {
+        type: "text/javascript",
+      });
       urlRef.current = URL.createObjectURL(blob);
       worker = new Worker(urlRef.current);
     } catch {
-      addLine({ kind: "error", text: "This browser cannot run the code here." });
+      addLine({
+        kind: "error",
+        text: "This browser cannot run the code here.",
+      });
       return;
     }
     workerRef.current = worker;
@@ -200,7 +208,8 @@ function Playground({ lang, initial }) {
           tabSize={2}
           textareaClassName="lc-textarea"
           style={{
-            fontFamily: '"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace',
+            fontFamily:
+              '"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace',
             fontSize: 14,
             lineHeight: 1.7,
           }}
@@ -244,7 +253,9 @@ const components = {
 
     const lang = match ? match[1] : "text";
     const code = text.replace(/\n$/, "");
-    const playable = node?.data?.meta === "playground" && (lang === "javascript" || lang === "html");
+    const playable =
+      node?.data?.meta === "playground" &&
+      (lang === "javascript" || lang === "html");
 
     if (playable) return <Playground lang={lang} initial={code} />;
     return <StaticCode lang={lang} code={code} />;
@@ -261,9 +272,13 @@ function prepare(text) {
   return text.replace(/\[CODE_PLAYGROUND\]\s*\n```(\w+)/g, "```$1 playground");
 }
 
-
 // lessonId verilsə (yalnız theory hissəsində), sağda AI chat paneli göstərilir
-export default function LessonContent({ text, content, lessonId, lessonTitle }) {
+export default function LessonContent({
+  text,
+  content,
+  lessonId,
+  lessonTitle,
+}) {
   const raw = text ?? content ?? "";
 
   const body = (
@@ -278,8 +293,19 @@ export default function LessonContent({ text, content, lessonId, lessonTitle }) 
 
   return (
     <div className="theory-with-ai">
-      <div className="theory-main">{body}</div>
-      <LessonAIChat key={lessonId} lessonId={lessonId} lessonTitle={lessonTitle} />
+      <div className="theory-main">
+        <LessonNotes
+          key={lessonId}
+          lessonId={lessonId}
+          lessonTitle={lessonTitle}
+        />
+        {body}
+      </div>
+      <LessonAIChat
+        key={lessonId}
+        lessonId={lessonId}
+        lessonTitle={lessonTitle}
+      />
     </div>
   );
 }
