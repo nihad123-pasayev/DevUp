@@ -80,14 +80,20 @@ function DartPadFrame({ code }) {
     codeRef.current = code;
   }, [code]);
 
-  function send() {
-    const w = frameRef.current && frameRef.current.contentWindow;
-    if (!w) return;
-    w.postMessage(
-      { type: "sourceCode", sourceCode: { "main.dart": codeRef.current } },
-      "*"
-    );
-  }
+  useEffect(() => {
+    function send() {
+      const w = frameRef.current && frameRef.current.contentWindow;
+      if (!w) return;
+      w.postMessage({ type: "sourceCode", sourceCode: codeRef.current }, "*");
+    }
+    function onMessage(event) {
+      const w = frameRef.current && frameRef.current.contentWindow;
+      if (!w || event.source !== w) return;
+      if (event.data && event.data.type === "ready") send();
+    }
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [round]);
 
   return (
     <div className="pv-wrap">
@@ -102,13 +108,12 @@ function DartPadFrame({ code }) {
         ref={frameRef}
         className="pv-dart"
         title="Flutter preview"
-        src="https://dartpad.dev/embed-flutter.html"
-        onLoad={() => {
-          send();
-          setTimeout(send, 800);
-        }}
+        src="https://dartpad.dev/?embed=true&run=true&theme=light"
       />
-      <p className="pv-note">Press Run inside the frame to see your app.</p>
+      <p className="pv-note">
+        The first start takes a few seconds. If the app does not appear, press
+        Run inside the frame.
+      </p>
     </div>
   );
 }
