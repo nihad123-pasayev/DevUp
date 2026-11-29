@@ -3,9 +3,9 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
 import rehypeHighlight from "rehype-highlight";
+import { Link, useSearchParams } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
-import { Link, useSearchParams } from "react-router-dom";
 import "./Notes.css";
 
 const FIELDS = [
@@ -111,8 +111,7 @@ function downloadNote(note) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download =
-    (note.title.replace(/[\\/:*?"<>|]+/g, "").trim() || "note") + ".md";
+  link.download = (note.title.replace(/[\\/:*?"<>|]+/g, "").trim() || "note") + ".md";
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -131,9 +130,7 @@ function CodeBlock({ children }) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(
-        nodeText(children).replace(/\n$/, ""),
-      );
+      await navigator.clipboard.writeText(nodeText(children).replace(/\n$/, ""));
       setCopied(true);
     } catch {
       // clipboard blocked: nothing to do
@@ -234,9 +231,7 @@ export default function Notes() {
     setForm(
       draft
         ? {
-            field: NOTE_FIELDS.includes(draft.field)
-              ? draft.field
-              : NOTE_FIELDS[0],
+            field: NOTE_FIELDS.includes(draft.field) ? draft.field : NOTE_FIELDS[0],
             title: draft.title ?? "",
             content: draft.content ?? "",
           }
@@ -441,6 +436,7 @@ export default function Notes() {
             ))}
           </select>
         </div>
+
         {lessonFilter && (
           <div className="notes-chip-row">
             <span className="notes-chip">
@@ -455,6 +451,7 @@ export default function Notes() {
             </span>
           </div>
         )}
+
         <div className="notes-tabs" role="tablist">
           {FIELDS.map((f) => (
             <button
@@ -465,19 +462,13 @@ export default function Notes() {
               onClick={() => setField(f)}
             >
               {f}
-              {counts[f] > 0 && (
-                <span className="notes-count">{counts[f]}</span>
-              )}
+              {counts[f] > 0 && <span className="notes-count">{counts[f]}</span>}
             </button>
           ))}
         </div>
 
         {loading ? (
-          <div
-            className="notes-grid"
-            aria-busy="true"
-            aria-label="Loading notes"
-          >
+          <div className="notes-grid" aria-busy="true" aria-label="Loading notes">
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <div className="notes-card notes-skel" key={i}>
                 <span className="notes-skel-line is-short" />
@@ -500,10 +491,7 @@ export default function Notes() {
           <div className="notes-empty">
             <h2>No notes here</h2>
             <p className="notes-empty-text">Try a different search or field.</p>
-            <button
-              className="notes-secondary notes-empty-btn"
-              onClick={clearFilters}
-            >
+            <button className="notes-secondary notes-empty-btn" onClick={clearFilters}>
               Clear filters
             </button>
           </div>
@@ -548,14 +536,6 @@ export default function Notes() {
                 <span className="notes-date">
                   Edited {formatDate(n.updated_at)}
                 </span>
-                {modal.note.lesson && (
-                  <Link
-                    className="notes-lesson-link"
-                    to={`/lessons/lesson/${modal.note.lesson.id}`}
-                  >
-                    Go to lesson: {modal.note.lesson.title}
-                  </Link>
-                )}
               </article>
             ))}
           </div>
@@ -671,6 +651,14 @@ export default function Notes() {
                       <span className="notes-date">
                         Edited {formatDate(modal.note.updated_at)}
                       </span>
+                      {modal.note.lesson && (
+                        <Link
+                          className="notes-lesson-link"
+                          to={`/lessons/lesson/${modal.note.lesson.id}`}
+                        >
+                          Go to lesson: {modal.note.lesson.title}
+                        </Link>
+                      )}
                     </div>
                     <button
                       type="button"
