@@ -732,7 +732,25 @@ export default function Notes() {
                         )}
                       </div>
                     )}
-                    <p className="notes-tip">Markdown works. Ctrl+Enter saves.</p>
+                    <details className="notes-help">
+  <summary>How to format</summary>
+  <ul>
+    <li>
+      Code block: put <code>```js</code> on its own line, your
+      code below it, then <code>```</code> on a new line.
+    </li>
+    <li>
+      Inline code: wrap in single backticks, like{" "}
+      <code>`const x`</code>.
+    </li>
+    <li>
+      <code>## Heading</code>, <code>**bold**</code>,{" "}
+      <code>- list item</code>, <code>&gt; quote</code>.
+    </li>
+    <li>Use the Preview tab to check how it looks.</li>
+  </ul>
+</details>
+<p className="notes-tip">Markdown works. Ctrl+Enter saves.</p>
                   </div>
 
                   {formError && <p className="notes-error">{formError}</p>}
