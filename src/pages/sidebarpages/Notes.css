@@ -745,6 +745,9 @@
   border: 1px solid #dbe3f0;
   border-radius: 12px;
   background: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
 .lnotes-label {
   font-size: 14px;
