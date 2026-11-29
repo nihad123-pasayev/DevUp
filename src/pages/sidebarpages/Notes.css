@@ -746,7 +746,7 @@
   border-radius: 12px;
   background: #fff;
   position: sticky;
-  top: 0;
+  top: 76px;
   z-index: 20;
 }
 .lnotes-label {
