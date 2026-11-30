@@ -1,22 +1,18 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
 import "./Saved.css";
 
-const TABS = [
-  { id: "all", label: "All" },
-  { id: "resource", label: "Resources" },
-  { id: "question", label: "Questions" },
-  { id: "idea", label: "Project ideas" },
-  { id: "lesson", label: "Lessons" },
+const TYPES = [
+  { id: "resource", label: "Resource" },
+  { id: "lesson", label: "Lesson" },
+  { id: "idea", label: "Project idea" },
+  { id: "question", label: "Question" },
+  { id: "link", label: "Link" },
+  { id: "mistake", label: "Mistake" },
 ];
-
-const TYPE_LABELS = {
-  resource: "Resource",
-  question: "Question",
-  idea: "Project idea",
-  lesson: "Lesson",
-};
+const TYPE_LABELS = Object.fromEntries(TYPES.map((t) => [t.id, t.label]));
 
 const FIELDS = [
   "All fields",
@@ -28,160 +24,946 @@ const FIELDS = [
   "Artificial Intelligence",
   "DevOps & Cloud",
 ];
+const NOTE_FIELDS = FIELDS.slice(1);
+
+const FIELD_COLORS = {
+  Web: "#0b72f5",
+  Backend: "#4f5bd5",
+  Mobile: "#0f8b8d",
+  Cybersecurity: "#c2410c",
+  Data: "#15803d",
+  "Artificial Intelligence": "#7c3aed",
+  "DevOps & Cloud": "#475569",
+};
+
+const SORTS = [
+  { value: "new", label: "Recently saved" },
+  { value: "old", label: "Oldest first" },
+  { value: "az", label: "A to Z" },
+];
+
+const ITEM_COLUMNS =
+  "id, item_type, item_id, title, description, field, link, status, collection_id, payload, created_at";
+
+const ICON_PATHS = {
+  resource: ["M7 3h8l4 4v14H7z", "M15 3v4h4"],
+  lesson: [
+    "M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z",
+    "M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z",
+  ],
+  idea: [
+    "M9 18h6",
+    "M10 21h4",
+    "M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z",
+  ],
+  question: ["M4 5h16v11H9l-5 4V5Z"],
+  link: [
+    "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1",
+    "M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  ],
+  mistake: ["M12 4 3 20h18L12 4Z", "M12 10v4", "M12 17.5v.5"],
+  plus: ["M12 5v14", "M5 12h14"],
+  check: ["m5 12 5 5 9-10"],
+  x: ["M6 6l12 12", "M18 6 6 18"],
+  folder: ["M3 6h6l2 2h10v11H3V6Z"],
+  search: ["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z", "m20 20-3.5-3.5"],
+};
+
+function Icon({ name, size = 16 }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {ICON_PATHS[name].map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}
+
+function fieldStyle(name) {
+  return { "--field": FIELD_COLORS[name] ?? "#475569" };
+}
+
+function formatDate(date) {
+  return new Date(date).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+// "react.dev/learn" -> https://react.dev/learn ; returns null when it isn't a web link
+function normalizeUrl(raw) {
+  const text = raw.trim();
+  if (!text) return null;
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(text) ? text : "https://" + text;
+  try {
+    const url = new URL(withScheme);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    if (!url.hostname.includes(".")) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+function hostOf(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
 
 export default function Saved() {
   const [items, setItems] = useState([]);
+  const [collections, setCollections] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState("all");
+
+  const [collection, setCollection] = useState("all");
+  const [type, setType] = useState("all");
   const [field, setField] = useState("All fields");
+  const [status, setStatus] = useState("all");
+  const [sort, setSort] = useState("new");
   const [query, setQuery] = useState("");
+
+  const [actionError, setActionError] = useState("");
+
+  // collections rail
+  const [newOpen, setNewOpen] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [renaming, setRenaming] = useState(false);
+  const [renameValue, setRenameValue] = useState("");
+  const [confirmDeleteCol, setConfirmDeleteCol] = useState(false);
+  const [colError, setColError] = useState("");
+
+  // add link modal
+  const [addOpen, setAddOpen] = useState(false);
+  const [linkForm, setLinkForm] = useState({ url: "", title: "", field: "", note: "" });
+  const [linkError, setLinkError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  // review mistakes: null | { queue, index, picked, correct }
+  const [review, setReview] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
     supabase
       .from("saved_items")
-      .select("id, item_type, title, description, field, link, created_at")
+      .select(ITEM_COLUMNS)
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
         if (cancelled) return;
         setItems(!error && data ? data : []);
         setLoading(false);
       });
+    supabase
+      .from("collections")
+      .select("id, name, created_at")
+      .order("created_at", { ascending: true })
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        setCollections(!error && data ? data : []);
+      });
     return () => {
       cancelled = true;
     };
   }, []);
 
+  const modalOpen = addOpen || review !== null;
+  useEffect(() => {
+    if (!modalOpen) return;
+    function onKey(e) {
+      if (e.key === "Escape") {
+        setAddOpen(false);
+        setReview(null);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [modalOpen]);
+
+  const activeCollection = collections.find((c) => c.id === collection) ?? null;
+
+  // ---------- item actions ----------
+
   async function removeItem(id) {
-    const { error } = await supabase.from("saved_items").delete().eq("id", id);
-    if (!error) setItems((prev) => prev.filter((i) => i.id !== id));
+    setActionError("");
+    const { data, error } = await supabase
+      .from("saved_items")
+      .delete()
+      .eq("id", id)
+      .select("id");
+    if (error || !data?.length) {
+      setActionError("Couldn't remove the item. Try again.");
+      return;
+    }
+    setItems((prev) => prev.filter((i) => i.id !== id));
   }
 
-  const visible = items.filter((i) => {
-    const okTab = tab === "all" || i.item_type === tab;
-    const okField = field === "All fields" || i.field === field;
-    const okQuery = i.title.toLowerCase().includes(query.trim().toLowerCase());
-    return okTab && okField && okQuery;
-  });
+  async function patchItem(id, patch, message) {
+    setActionError("");
+    const { data, error } = await supabase
+      .from("saved_items")
+      .update(patch)
+      .eq("id", id)
+      .select("id");
+    if (error || !data?.length) {
+      setActionError(message);
+      return false;
+    }
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));
+    return true;
+  }
 
-    return (
+  function toggleStatus(item) {
+    return patchItem(
+      item.id,
+      { status: item.status === "done" ? "todo" : "done" },
+      "Couldn't update the status. Try again.",
+    );
+  }
+
+  function moveItem(item, value) {
+    return patchItem(
+      item.id,
+      { collection_id: value || null },
+      "Couldn't move the item. Try again.",
+    );
+  }
+
+  // ---------- collections ----------
+
+  async function createCollection(e) {
+    e.preventDefault();
+    const name = newName.trim();
+    if (!name) return;
+    if (collections.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+      setColError("You already have a collection with this name.");
+      return;
+    }
+    const { data, error } = await supabase
+      .from("collections")
+      .insert({ name })
+      .select("id, name, created_at");
+    if (error || !data?.length) {
+      setColError("Couldn't create the collection. Try again.");
+      return;
+    }
+    setCollections((prev) => [...prev, data[0]]);
+    setCollection(data[0].id);
+    setNewName("");
+    setNewOpen(false);
+    setColError("");
+  }
+
+  async function renameCollection(e) {
+    e.preventDefault();
+    const name = renameValue.trim();
+    if (!name || !activeCollection) return;
+    if (
+      collections.some(
+        (c) => c.id !== activeCollection.id && c.name.toLowerCase() === name.toLowerCase(),
+      )
+    ) {
+      setColError("You already have a collection with this name.");
+      return;
+    }
+    const { data, error } = await supabase
+      .from("collections")
+      .update({ name })
+      .eq("id", activeCollection.id)
+      .select("id");
+    if (error || !data?.length) {
+      setColError("Couldn't rename the collection. Try again.");
+      return;
+    }
+    setCollections((prev) =>
+      prev.map((c) => (c.id === activeCollection.id ? { ...c, name } : c)),
+    );
+    setRenaming(false);
+    setColError("");
+  }
+
+  async function deleteCollection() {
+    if (!activeCollection) return;
+    const id = activeCollection.id;
+    const { data, error } = await supabase
+      .from("collections")
+      .delete()
+      .eq("id", id)
+      .select("id");
+    if (error || !data?.length) {
+      setColError("Couldn't delete the collection. Try again.");
+      return;
+    }
+    setCollections((prev) => prev.filter((c) => c.id !== id));
+    setItems((prev) =>
+      prev.map((i) => (i.collection_id === id ? { ...i, collection_id: null } : i)),
+    );
+    setCollection("all");
+    setConfirmDeleteCol(false);
+    setColError("");
+  }
+
+  function pickCollection(id) {
+    setCollection(id);
+    setRenaming(false);
+    setConfirmDeleteCol(false);
+    setColError("");
+  }
+
+  // ---------- add link ----------
+
+  function openAdd() {
+    setLinkForm({ url: "", title: "", field: "", note: "" });
+    setLinkError("");
+    setAddOpen(true);
+  }
+
+  async function submitLink(e) {
+    e.preventDefault();
+    const url = normalizeUrl(linkForm.url);
+    if (!url) {
+      setLinkError("Enter a valid web link, like https://react.dev.");
+      return;
+    }
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth?.user) {
+      setLinkError("Log in to save links.");
+      return;
+    }
+    setBusy(true);
+    const { data, error } = await supabase
+      .from("saved_items")
+      .insert({
+        user_id: auth.user.id,
+        item_type: "link",
+        item_id: url,
+        title: linkForm.title.trim() || hostOf(url),
+        description: linkForm.note.trim() || null,
+        field: linkForm.field || null,
+        link: url,
+        collection_id: collection !== "all" ? collection : null,
+      })
+      .select(ITEM_COLUMNS);
+    setBusy(false);
+    if (error?.code === "23505") {
+      setLinkError("This link is already saved.");
+      return;
+    }
+    if (error || !data?.length) {
+      setLinkError("Couldn't save the link. Try again.");
+      return;
+    }
+    setItems((prev) => [data[0], ...prev]);
+    setAddOpen(false);
+  }
+
+  // ---------- review mistakes ----------
+
+  const mistakesTodo = items.filter(
+    (i) => i.item_type === "mistake" && i.status === "todo" && i.payload?.options,
+  );
+
+  function startReview() {
+    setReview({ queue: mistakesTodo, index: 0, picked: null, correct: 0 });
+  }
+
+  function pickAnswer(i) {
+    if (!review || review.picked !== null) return;
+    const current = review.queue[review.index];
+    const right = i === current.payload.answer;
+    if (right) patchItem(current.id, { status: "done" }, "Couldn't update the status.");
+    setReview({ ...review, picked: i, correct: review.correct + (right ? 1 : 0) });
+  }
+
+  function nextQuestion() {
+    setReview({ ...review, index: review.index + 1, picked: null });
+  }
+
+  // ---------- derived ----------
+
+  const counts = { all: items.length };
+  for (const i of items) {
+    if (i.collection_id) counts[i.collection_id] = (counts[i.collection_id] ?? 0) + 1;
+  }
+
+  const q = query.trim().toLowerCase();
+  const visible = items
+    .filter((i) => {
+      const okCol = collection === "all" || i.collection_id === collection;
+      const okType = type === "all" || i.item_type === type;
+      const okField = field === "All fields" || i.field === field;
+      const okStatus = status === "all" || i.status === status;
+      const okQuery =
+        !q ||
+        i.title.toLowerCase().includes(q) ||
+        (i.description ?? "").toLowerCase().includes(q);
+      return okCol && okType && okField && okStatus && okQuery;
+    })
+    .sort((a, b) => {
+      if (sort === "az") return a.title.localeCompare(b.title);
+      const diff = a.created_at.localeCompare(b.created_at);
+      return sort === "old" ? diff : -diff;
+    });
+
+  const filtersActive = Boolean(q) || type !== "all" || field !== "All fields" || status !== "all";
+
+  function clearFilters() {
+    setQuery("");
+    setType("all");
+    setField("All fields");
+    setStatus("all");
+  }
+
+  const current = review && review.index < review.queue.length ? review.queue[review.index] : null;
+
+  return (
     <Sidebar>
       <div className="saved-page">
         <header className="saved-header">
-          <h1>Saved</h1>
-          <p>Everything you bookmarked, in one place.</p>
+          <div>
+            <h1>Saved</h1>
+            <p>Everything you bookmarked, in one place.</p>
+          </div>
+          <div className="saved-header-actions">
+            {mistakesTodo.length > 0 && (
+              <button type="button" className="saved-secondary" onClick={startReview}>
+                Review mistakes ({mistakesTodo.length})
+              </button>
+            )}
+            <button type="button" className="saved-primary" onClick={openAdd}>
+              + Add link
+            </button>
+          </div>
         </header>
 
-        <div className="saved-tabs" role="tablist">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              role="tab"
-              aria-selected={tab === t.id}
-              className={"saved-tab" + (tab === t.id ? " is-active" : "")}
-              onClick={() => setTab(t.id)}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <div className="saved-layout">
+          <aside className="saved-rail" aria-label="Collections">
+            <p className="saved-rail-title">Collections</p>
+            <ul className="saved-rail-list">
+              <li>
+                <button
+                  type="button"
+                  className={"saved-rail-item" + (collection === "all" ? " is-active" : "")}
+                  aria-current={collection === "all" ? "true" : undefined}
+                  onClick={() => pickCollection("all")}
+                >
+                  <span>All saved</span>
+                  <span className="saved-rail-count">{counts.all}</span>
+                </button>
+              </li>
+              {collections.map((c) => (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    className={"saved-rail-item" + (collection === c.id ? " is-active" : "")}
+                    aria-current={collection === c.id ? "true" : undefined}
+                    onClick={() => pickCollection(c.id)}
+                  >
+                    <span className="saved-rail-name">{c.name}</span>
+                    <span className="saved-rail-count">{counts[c.id] ?? 0}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
 
-        <div className="saved-toolbar">
-          <div className="saved-search">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              type="search"
-              aria-label="Search saved items"
-              placeholder="Search saved items"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-          <div className="saved-fields">
-            {FIELDS.map((f) => (
+            {newOpen ? (
+              <form className="saved-new" onSubmit={createCollection}>
+                <input
+                  type="text"
+                  aria-label="Collection name"
+                  placeholder="Collection name"
+                  maxLength={40}
+                  autoFocus
+                  value={newName}
+                  onChange={(e) => {
+                    setNewName(e.target.value);
+                    setColError("");
+                  }}
+                />
+                <div className="saved-new-actions">
+                  <button type="submit" className="saved-small-primary">
+                    Create
+                  </button>
+                  <button
+                    type="button"
+                    className="saved-small"
+                    onClick={() => {
+                      setNewOpen(false);
+                      setNewName("");
+                      setColError("");
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
               <button
-                key={f}
-                className={"saved-field" + (field === f ? " is-active" : "")}
-                onClick={() => setField(f)}
+                type="button"
+                className="saved-rail-add"
+                onClick={() => {
+                  setNewOpen(true);
+                  setColError("");
+                }}
               >
-                {f}
+                <Icon name="plus" /> New collection
               </button>
-            ))}
-          </div>
+            )}
+            {colError && (
+              <p className="saved-error" role="alert">
+                {colError}
+              </p>
+            )}
+          </aside>
+
+          <section className="saved-main">
+            {activeCollection && (
+              <div className="saved-col-head">
+                {renaming ? (
+                  <form className="saved-rename" onSubmit={renameCollection}>
+                    <input
+                      type="text"
+                      aria-label="Rename collection"
+                      maxLength={40}
+                      autoFocus
+                      value={renameValue}
+                      onChange={(e) => {
+                        setRenameValue(e.target.value);
+                        setColError("");
+                      }}
+                    />
+                    <button type="submit" className="saved-small-primary">
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      className="saved-small"
+                      onClick={() => setRenaming(false)}
+                    >
+                      Cancel
+                    </button>
+                  </form>
+                ) : (
+                  <>
+                    <h2>{activeCollection.name}</h2>
+                    <div className="saved-col-actions">
+                      <button
+                        type="button"
+                        className="saved-small"
+                        onClick={() => {
+                          setRenameValue(activeCollection.name);
+                          setRenaming(true);
+                          setConfirmDeleteCol(false);
+                        }}
+                      >
+                        Rename
+                      </button>
+                      <button
+                        type="button"
+                        className="saved-small is-danger"
+                        onClick={() => setConfirmDeleteCol(true)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+            {activeCollection && confirmDeleteCol && (
+              <div className="saved-confirm">
+                <p>
+                  Delete this collection? The items stay in All saved.
+                </p>
+                <div className="saved-confirm-actions">
+                  <button type="button" className="saved-danger" onClick={deleteCollection}>
+                    Yes, delete
+                  </button>
+                  <button
+                    type="button"
+                    className="saved-small"
+                    onClick={() => setConfirmDeleteCol(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="saved-toolbar">
+              <div className="saved-search">
+                <Icon name="search" size={20} />
+                <input
+                  type="search"
+                  aria-label="Search saved items"
+                  placeholder="Search saved items"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
+              <select
+                className="saved-select"
+                aria-label="Type"
+                value={type}
+                onChange={(e) => setType(e.target.value)}
+              >
+                <option value="all">All types</option>
+                {TYPES.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                className="saved-select"
+                aria-label="Field"
+                value={field}
+                onChange={(e) => setField(e.target.value)}
+              >
+                {FIELDS.map((f) => (
+                  <option key={f}>{f}</option>
+                ))}
+              </select>
+              <select
+                className="saved-select"
+                aria-label="Status"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+              >
+                <option value="all">Any status</option>
+                <option value="todo">To do</option>
+                <option value="done">Done</option>
+              </select>
+              <select
+                className="saved-select"
+                aria-label="Sort"
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+              >
+                {SORTS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {actionError && (
+              <p className="saved-error" role="alert">
+                {actionError}
+              </p>
+            )}
+
+            {loading ? (
+              <div className="saved-grid" aria-busy="true" aria-label="Loading saved items">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <div className="saved-card saved-skel" key={i}>
+                    <span className="saved-skel-line is-short" />
+                    <span className="saved-skel-line is-title" />
+                    <span className="saved-skel-line" />
+                    <span className="saved-skel-line is-short" />
+                  </div>
+                ))}
+              </div>
+            ) : items.length === 0 ? (
+              <div className="saved-empty">
+                <h2>Nothing saved yet</h2>
+                <p className="saved-empty-text">
+                  Tap the bookmark icon on a lesson, resource or project to keep it here.
+                </p>
+                <button type="button" className="saved-primary" onClick={openAdd}>
+                  + Add link
+                </button>
+              </div>
+            ) : visible.length === 0 ? (
+              <div className="saved-empty">
+                <h2>{filtersActive ? "No results" : "This collection is empty"}</h2>
+                <p className="saved-empty-text">
+                  {filtersActive
+                    ? "Try a different search or filter."
+                    : "Use the Collection menu on a saved item to move it here."}
+                </p>
+                {filtersActive && (
+                  <button type="button" className="saved-secondary" onClick={clearFilters}>
+                    Clear filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="saved-grid">
+                {visible.map((i) => {
+                  const external = i.link && /^https?:/i.test(i.link);
+                  const openLabel = i.item_type === "mistake" ? "Go to lesson" : "Open";
+                  return (
+                    <article
+                      className={"saved-card" + (i.status === "done" ? " is-done" : "")}
+                      key={i.id}
+                      style={fieldStyle(i.field)}
+                    >
+                      <div className="saved-card-top">
+                        <span className="saved-type">
+                          <Icon name={i.item_type} />
+                          {TYPE_LABELS[i.item_type] ?? i.item_type}
+                        </span>
+                        {i.field && <span className="saved-field">{i.field}</span>}
+                      </div>
+                                            <h3>
+                        {i.link ? (
+                          external ? (
+                            <a
+                              className="saved-title-link"
+                              href={i.link}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {i.title}
+                            </a>
+                          ) : (
+                            <Link className="saved-title-link" to={i.link}>
+                              {i.title}
+                            </Link>
+                          )
+                        ) : (
+                          i.title
+                        )}
+                      </h3>
+                      {i.description && <p className="saved-desc">{i.description}</p>}
+                      <div className="saved-card-meta">
+                        <span>{formatDate(i.created_at)}</span>
+                        {external && <span>{hostOf(i.link)}</span>}
+                      </div>
+                      <div className="saved-actions">
+                        {i.link &&
+                          (external ? (
+                            <a
+                              className="saved-open"
+                              href={i.link}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {openLabel}
+                            </a>
+                          ) : (
+                            <Link className="saved-open" to={i.link}>
+                              {openLabel}
+                            </Link>
+                          ))}
+                        <button
+                          type="button"
+                          className={"saved-status" + (i.status === "done" ? " is-on" : "")}
+                          aria-pressed={i.status === "done"}
+                          onClick={() => toggleStatus(i)}
+                        >
+                          <Icon name="check" />
+                          {i.status === "done" ? "Done" : "Mark done"}
+                        </button>
+                        <select
+                          className="saved-move"
+                          aria-label="Collection"
+                          value={i.collection_id ?? ""}
+                          onChange={(e) => moveItem(i, e.target.value)}
+                        >
+                          <option value="">No collection</option>
+                          {collections.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          className="saved-remove"
+                          onClick={() => removeItem(i.id)}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
         </div>
 
-        {loading ? (
-          <div className="saved-empty">
-            <p className="saved-empty-text">Loading...</p>
+        {addOpen && (
+          <div className="saved-overlay" onMouseDown={() => setAddOpen(false)}>
+            <form
+              className="saved-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="saved-modal-title"
+              onMouseDown={(e) => e.stopPropagation()}
+              onSubmit={submitLink}
+            >
+              <div className="saved-modal-head">
+                <h2 id="saved-modal-title">Add link</h2>
+                <button
+                  type="button"
+                  className="saved-close"
+                  aria-label="Close"
+                  onClick={() => setAddOpen(false)}
+                >
+                  <Icon name="x" size={18} />
+                </button>
+              </div>
+              <div className="saved-fields">
+                <label htmlFor="saved-url">Link</label>
+                <input
+                  id="saved-url"
+                  type="text"
+                  inputMode="url"
+                  autoFocus
+                  placeholder="https://react.dev/learn"
+                  value={linkForm.url}
+                  onChange={(e) => {
+                    setLinkForm({ ...linkForm, url: e.target.value });
+                    setLinkError("");
+                  }}
+                />
+                <label htmlFor="saved-title">Title (optional)</label>
+                <input
+                  id="saved-title"
+                  type="text"
+                  placeholder="Shown on the card. Defaults to the site name."
+                  value={linkForm.title}
+                  onChange={(e) => setLinkForm({ ...linkForm, title: e.target.value })}
+                />
+                <label htmlFor="saved-link-field">Field (optional)</label>
+                <select
+                  id="saved-link-field"
+                  value={linkForm.field}
+                  onChange={(e) => setLinkForm({ ...linkForm, field: e.target.value })}
+                >
+                  <option value="">No field</option>
+                  {NOTE_FIELDS.map((f) => (
+                    <option key={f}>{f}</option>
+                  ))}
+                </select>
+                <label htmlFor="saved-note">Note (optional)</label>
+                <input
+                  id="saved-note"
+                  type="text"
+                  placeholder="Why it is useful"
+                  value={linkForm.note}
+                  onChange={(e) => setLinkForm({ ...linkForm, note: e.target.value })}
+                />
+              </div>
+              {linkError && (
+                <p className="saved-error" role="alert">
+                  {linkError}
+                </p>
+              )}
+              <div className="saved-modal-actions">
+                <button type="submit" className="saved-primary" disabled={busy}>
+                  {busy ? "Saving..." : "Save link"}
+                </button>
+                <button type="button" className="saved-secondary" onClick={() => setAddOpen(false)}>
+                  Cancel
+                </button>
+              </div>
+            </form>
           </div>
-        ) : items.length === 0 ? (
-          <div className="saved-empty">
-            <h2>Nothing saved yet</h2>
-            <p className="saved-empty-text">
-              Tap the bookmark icon on anything you want to keep.
-            </p>
-          </div>
-        ) : visible.length === 0 ? (
-          <div className="saved-empty">
-            <h2>No results</h2>
-            <p className="saved-empty-text">
-              Try a different search or filter.
-            </p>
-          </div>
-        ) : (
-          <div className="saved-grid">
-            {visible.map((i) => {
-              const external = i.link && i.link.startsWith("http");
-              return (
-                <article className="saved-card" key={i.id}>
-                  <div className="saved-card-top">
-                    <span className="saved-badge">
-                      {TYPE_LABELS[i.item_type]}
-                    </span>
-                    {i.field && (
-                      <span className="saved-card-field">{i.field}</span>
+        )}
+
+        {review && (
+          <div className="saved-overlay" onMouseDown={() => setReview(null)}>
+            <div
+              className="saved-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="saved-modal-title"
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              <div className="saved-modal-head">
+                <h2 id="saved-modal-title">Review mistakes</h2>
+                <button
+                  type="button"
+                  className="saved-close"
+                  aria-label="Close"
+                  onClick={() => setReview(null)}
+                >
+                  <Icon name="x" size={18} />
+                </button>
+              </div>
+
+              {current ? (
+                <>
+                  <p className="saved-review-count">
+                    Question {review.index + 1} of {review.queue.length}
+                  </p>
+                  <p className="saved-review-q">{current.payload.q}</p>
+                  <div className="saved-options">
+                    {current.payload.options.map((o, i) => {
+                      let cls = "saved-option";
+                      if (review.picked !== null) {
+                        if (i === current.payload.answer) cls += " is-correct";
+                        else if (i === review.picked) cls += " is-wrong";
+                      }
+                      return (
+                        <button
+                          key={i}
+                          type="button"
+                          className={cls}
+                          disabled={review.picked !== null}
+                          onClick={() => pickAnswer(i)}
+                        >
+                          {o}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {review.picked !== null && (
+                    <div className="saved-why">
+                      <strong>
+                        {review.picked === current.payload.answer ? "Correct." : "Not quite."}
+                      </strong>{" "}
+                      {current.payload.why}
+                    </div>
+                  )}
+                  <div className="saved-modal-actions">
+                    {review.picked !== null ? (
+                      <button type="button" className="saved-primary" onClick={nextQuestion}>
+                        {review.index + 1 < review.queue.length ? "Next question" : "Finish"}
+                      </button>
+                    ) : (
+                      <button type="button" className="saved-secondary" onClick={nextQuestion}>
+                        Skip
+                      </button>
                     )}
                   </div>
-                  <h3>{i.title}</h3>
-                  {i.description && <p>{i.description}</p>}
-                  <div className="saved-actions">
-                    {i.link && (
-                      <a
-                        className="saved-open"
-                        href={i.link}
-                        target={external ? "_blank" : undefined}
-                        rel={external ? "noreferrer" : undefined}
-                      >
-                        Open
-                      </a>
-                    )}
-                    <button
-                      className="saved-remove"
-                      onClick={() => removeItem(i.id)}
-                    >
-                      Remove
+                </>
+              ) : (
+                <>
+                  <p className="saved-review-q">
+                    {review.correct} of {review.queue.length} correct.
+                  </p>
+                  <p className="saved-empty-text">
+                    Questions you got right are marked Done. The rest stay in your list.
+                  </p>
+                  <div className="saved-modal-actions">
+                    <button type="button" className="saved-primary" onClick={() => setReview(null)}>
+                      Close
                     </button>
                   </div>
-                </article>
-              );
-            })}
+                </>
+              )}
+            </div>
           </div>
         )}
       </div>
     </Sidebar>
   );
-
 }

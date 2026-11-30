@@ -15,6 +15,7 @@ import LessonLab from "./LessonLab.jsx";
 import UnitQuiz from "./UnitQuiz.jsx";
 import ResourceLesson from "./ResourceLesson.jsx"; // YENİ
 import { playCelebration } from "./UnitCelebration.js";
+import SaveButton from "./SaveButton.jsx";
 
 const PARTS = [
   { id: "theory", label: "Theory" },
@@ -185,6 +186,8 @@ export default function LessonPage() {
   const [celebrate, setCelebrate] = useState("");
   const [unitDone, setUnitDone] = useState(false);
 
+  // Saved lessons: one query for the whole list (null = still loading)
+  const [savedIds, setSavedIds] = useState(null);
   // İstifadəçinin adı (quiz suallarında {name} yerinə yazılır)
   useEffect(() => {
     let off = false;
@@ -236,6 +239,30 @@ export default function LessonPage() {
       off = true;
     };
   }, []);
+  useEffect(() => {
+    let off = false;
+    supabase
+      .from("saved_items")
+      .select("item_id")
+      .eq("item_type", "lesson")
+      .then(({ data, error }) => {
+        if (!off)
+          setSavedIds(
+            new Set(!error && data ? data.map((r) => r.item_id) : []),
+          );
+      });
+    return () => {
+      off = true;
+    };
+  }, []);
+  function onSavedChange(lessonId, isSaved) {
+    setSavedIds((prev) => {
+      const next = new Set(prev);
+      if (isSaved) next.add(String(lessonId));
+      else next.delete(String(lessonId));
+      return next;
+    });
+  }
   // "Mövzu bitdi" pəncərəsi 5 saniyəyə bağlanır
   useEffect(() => {
     if (!celebrate) return undefined;
@@ -514,24 +541,42 @@ export default function LessonPage() {
                 // Cari mövzunun quiz-i keçilməyibsə, sonrakı mövzular kilidlidir
                 return (
                   <li key={item.id}>
-                    <Link
-                      to={lessonPath(item)}
-                      onClick={closeOnMobile}
-                      className={"lpc-item" + (isCurrent ? " is-current" : "")}
-                      aria-current={isCurrent ? "page" : undefined}
-                    >
-                      <span className={"lpc-mark" + (isDone ? " is-done" : "")}>
-                        {isDone && <Check />}
-                      </span>
-                      <span className="lpc-name">
-                        {i + 1}. {nameOf(item)}
-                      </span>
-                      {itemKind !== "lesson" && !itemRes && (
-                        <span className="lpc-tag">
-                          {KIND_INFO[itemKind]?.label || itemKind}
+                    <div className="lpc-row">
+                      <Link
+                        to={lessonPath(item)}
+                        onClick={closeOnMobile}
+                        className={
+                          "lpc-item" + (isCurrent ? " is-current" : "")
+                        }
+                        aria-current={isCurrent ? "page" : undefined}
+                      >
+                        <span
+                          className={"lpc-mark" + (isDone ? " is-done" : "")}
+                        >
+                          {isDone && <Check />}
                         </span>
+                        <span className="lpc-name">
+                          {i + 1}. {nameOf(item)}
+                        </span>
+                        {itemKind !== "lesson" && !itemRes && (
+                          <span className="lpc-tag">
+                            {KIND_INFO[itemKind]?.label || itemKind}
+                          </span>
+                        )}
+                      </Link>
+                      {savedIds && (
+                        <SaveButton
+                          itemType="lesson"
+                          itemId={item.id}
+                          title={nameOf(item)}
+                          description={stageName}
+                          field={roadmap?.field ?? null}
+                          link={lessonPath(item)}
+                          initialSaved={savedIds.has(String(item.id))}
+                          onChange={(on) => onSavedChange(item.id, on)}
+                        />
                       )}
-                    </Link>
+                    </div>
 
                     {/* Theory / Quiz / Lab alt siyahısı resurs dərsində çıxmır */}
                     {isCurrent && itemKind === "lesson" && !itemRes && (
