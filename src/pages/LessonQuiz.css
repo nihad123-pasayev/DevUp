@@ -353,3 +353,28 @@
   text-align: left;
   font-weight: 400;
 }
+.lq-missed-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.lq-saveall {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lq-saveall-msg {
+  font-size: 13px;
+  color: #64748b;
+}
+.lq-q-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.lq-q-row .lq-missed-q {
+  flex: 1;
+  min-width: 0;
+}
