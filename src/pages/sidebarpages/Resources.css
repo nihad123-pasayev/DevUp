@@ -191,7 +191,16 @@
   background: #f3f6fc;
   color: #0b5fd0;
 }
-
+.resources-save-slot {
+  margin-left: auto;
+}
+.resources-card .save-btn {
+  border-color: transparent;
+  background: transparent;
+}
+.resources-card .save-btn.is-saved {
+  background: transparent;
+}
 .resources-card h3 {
   margin: 0;
   font-size: 20px;

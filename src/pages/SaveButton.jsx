@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { supabase } from "/src/supabaseclient.js";
 import "./sidebarpages/Saved.css";
 
@@ -14,9 +15,12 @@ import "./sidebarpages/Saved.css";
     link={`/lessons/lesson/${lesson.id}`}   // where "Open" goes on the Saved page
     payload={null}               // optional json (used by mistakes)
     label                        // optional: show the text next to the icon
-    initialSaved={true|false}    // optional: skip the lookup when the parent already knows
+    saved={true|false}           // optional: parent owns the state (use with onChange)
+    initialSaved={true|false}    // optional: only the starting value, skips the lookup
     onChange={(isSaved) => ...}  // optional: called after save / unsave
   />
+
+  After a new save, if the user has collections, a small menu asks which one to put it in.
 */
 export default function SaveButton({
   itemType,
@@ -27,17 +31,29 @@ export default function SaveButton({
   link = null,
   payload = null,
   label = false,
+  saved: savedProp,
   initialSaved,
   onChange,
 }) {
   const id = String(itemId);
-  // initialSaved: pass true/false when the parent already knows (saves one query per button)
-  const [saved, setSaved] = useState(initialSaved ?? null); // null = still checking
+  // saved (controlled): the parent owns the state and updates it in onChange
+  // initialSaved: the parent only gives the starting value
+  const controlled = savedProp !== undefined;
+  const [innerSaved, setInnerSaved] = useState(initialSaved ?? null); // null = still checking
+  const saved = controlled ? savedProp : innerSaved;
+  function setSaved(next) {
+    setInnerSaved(next);
+    onChange?.(next);
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // collection picker shown right after saving: null | { top, left, list, current }
+  const [pick, setPick] = useState(null);
+  const btnRef = useRef(null);
+  const popRef = useRef(null);
 
   useEffect(() => {
-    if (initialSaved !== undefined) return undefined;
+    if (controlled || initialSaved !== undefined) return undefined;
     let cancelled = false;
     supabase
       .from("saved_items")
@@ -45,12 +61,69 @@ export default function SaveButton({
       .eq("item_type", itemType)
       .eq("item_id", id)
       .then(({ data, error: err }) => {
-        if (!cancelled) setSaved(!err && Boolean(data?.length));
+        if (!cancelled) setInnerSaved(!err && Boolean(data?.length));
       });
     return () => {
       cancelled = true;
     };
-  }, [itemType, id, initialSaved]);
+  }, [itemType, id, controlled, initialSaved]);
+
+  useEffect(() => {
+    if (!pick) return undefined;
+    const close = () => setPick(null);
+    function onKey(e) {
+      if (e.key === "Escape") close();
+    }
+    function onDown(e) {
+      if (
+        popRef.current?.contains(e.target) ||
+        btnRef.current?.contains(e.target)
+      )
+        return;
+      close();
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [pick]);
+
+  async function openPicker() {
+    const { data } = await supabase
+      .from("collections")
+      .select("id, name")
+      .order("created_at", { ascending: true });
+    if (!data?.length) return;
+    const rect = btnRef.current?.getBoundingClientRect();
+    const width = 260;
+    const left = rect
+      ? Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))
+      : 8;
+    const top = rect ? rect.bottom + 6 : 8;
+    setPick({ top, left, list: data, current: null });
+  }
+
+  async function chooseCollection(collectionId) {
+    const next = pick.current === collectionId ? null : collectionId;
+    const { data, error: err } = await supabase
+      .from("saved_items")
+      .update({ collection_id: next })
+      .eq("item_type", itemType)
+      .eq("item_id", id)
+      .select("id");
+    if (err || !data?.length) {
+      setError("Couldn't move it.");
+      return;
+    }
+    setError("");
+    setPick((p) => (p ? { ...p, current: next } : p));
+  }
 
   async function toggle(e) {
     // the button often sits inside a clickable card or link
@@ -73,7 +146,6 @@ export default function SaveButton({
         return;
       }
       setSaved(false);
-      onChange?.(false);
       return;
     }
 
@@ -103,18 +175,21 @@ export default function SaveButton({
       return;
     }
     setSaved(true);
-    onChange?.(true);
+    openPicker();
   }
 
   return (
     <span className="save-wrap">
       <button
         type="button"
-        className={"save-btn" + (saved ? " is-saved" : "") + (label ? " has-label" : "")}
+        className={
+          "save-btn" + (saved ? " is-saved" : "") + (label ? " has-label" : "")
+        }
         aria-pressed={Boolean(saved)}
         aria-label={saved ? "Remove from saved" : "Save"}
         title={saved ? "Remove from saved" : "Save"}
         disabled={busy || saved === null}
+        ref={btnRef}
         onClick={toggle}
       >
         <svg
@@ -137,6 +212,57 @@ export default function SaveButton({
           {error}
         </span>
       )}
+      {pick &&
+        createPortal(
+          <div
+            className="save-pop"
+            ref={popRef}
+            role="dialog"
+            aria-label="Add to collection"
+            style={{ top: pick.top, left: pick.left }}
+          >
+            <p className="save-pop-title">Saved. Add to a collection?</p>
+            <ul className="save-pop-list">
+              {pick.list.map((c) => (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    className={
+                      "save-pop-item" + (pick.current === c.id ? " is-on" : "")
+                    }
+                    aria-pressed={pick.current === c.id}
+                    onClick={() => chooseCollection(c.id)}
+                  >
+                    <span>{c.name}</span>
+                    {pick.current === c.id && (
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m5 12 5 5 9-10" />
+                      </svg>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="save-pop-done"
+              onClick={() => setPick(null)}
+            >
+              Done
+            </button>
+          </div>,
+          document.body,
+        )}
     </span>
   );
 }

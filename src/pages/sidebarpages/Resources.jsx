@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Sidebar from "../Sidebar";
+import SaveButton from "../SaveButton";
 import { supabase } from "../../supabaseclient";
 import "./Resources.css";
 
@@ -145,24 +146,6 @@ function tiltLeave(e) {
   e.currentTarget.style.setProperty("--ry", "0deg");
 }
 
-function BookmarkIcon({ filled }) {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill={filled ? "currentColor" : "none"}
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 3h12v18l-6-4-6 4z" />
-    </svg>
-  );
-}
-
 function BookCover({ r, large }) {
   const color = COVER_COLORS[r.fields && r.fields[0]] || "#243b55";
   return (
@@ -186,7 +169,7 @@ function BookCover({ r, large }) {
   );
 }
 
-function ResourceCard({ r, isSaved, onSave, onOpen }) {
+function ResourceCard({ r, isSaved, onSaved, onOpen }) {
   const host = hostOf(r.url);
   const meta = describe(r);
   const opensModal = r.type === "book" || r.type === "video";
@@ -200,15 +183,18 @@ function ResourceCard({ r, isSaved, onSave, onOpen }) {
       <div className="resources-card-top">
         <span className="resources-badge">{TYPE_LABELS[r.type]}</span>
         {r.isNew ? <span className="resources-new">New</span> : null}
-        <button
-          type="button"
-          className={"resources-save" + (isSaved ? " is-saved" : "")}
-          aria-label={isSaved ? "Remove from saved" : "Save resource"}
-          aria-pressed={isSaved}
-          onClick={() => onSave(r)}
-        >
-          <BookmarkIcon filled={isSaved} />
-        </button>
+        <span className="resources-save-slot">
+          <SaveButton
+            itemType="resource"
+            itemId={r.id}
+            title={r.title}
+            description={describe(r)}
+            field={(r.fields && r.fields[0]) || null}
+            link={r.url}
+            saved={isSaved}
+            onChange={(on) => onSaved(r, on)}
+          />
+        </span>
       </div>
 
       {r.type === "book" ? (
@@ -310,7 +296,7 @@ function ResourceCard({ r, isSaved, onSave, onOpen }) {
   );
 }
 
-function ResourceModal({ r, isSaved, copied, onSave, onCopy, onClose }) {
+function ResourceModal({ r, isSaved, copied, onSaved, onCopy, onClose }) {
   const closeRef = useRef(null);
 
   useEffect(() => {
@@ -414,14 +400,17 @@ function ResourceModal({ r, isSaved, copied, onSave, onCopy, onClose }) {
             >
               {primary}
             </a>
-            <button
-              type="button"
-              className="resources-secondary"
-              onClick={() => onSave(r)}
-            >
-              <BookmarkIcon filled={isSaved} />
-              {isSaved ? "Saved" : "Save"}
-            </button>
+            <SaveButton
+              label
+              itemType="resource"
+              itemId={r.id}
+              title={r.title}
+              description={describe(r)}
+              field={(r.fields && r.fields[0]) || null}
+              link={r.url}
+              saved={isSaved}
+              onChange={(on) => onSaved(r, on)}
+            />
             <button
               type="button"
               className="resources-secondary"
@@ -708,7 +697,6 @@ export default function Resources() {
   const [saved, setSaved] = useState(() => new Set());
   const [selected, setSelected] = useState(null);
   const [copied, setCopied] = useState(false);
-  const pendingSave = useRef(new Set());
 
   const base = JSON.stringify([type, field, lang, sort, search, reloadKey]);
   const key = base + limit;
@@ -840,43 +828,13 @@ export default function Resources() {
     setLimit(PAGE_SIZE);
   }
 
-  async function toggleSave(r) {
-    if (pendingSave.current.has(r.id)) return;
-    pendingSave.current.add(r.id);
-    const was = saved.has(r.id);
-    const flip = (on) =>
-      setSaved((prev) => {
-        const next = new Set(prev);
-        if (on) next.add(r.id);
-        else next.delete(r.id);
-        return next;
-      });
-    flip(!was);
-
-    const { data } = await supabase.auth.getUser();
-    const user = data && data.user;
-    let failed = !user;
-    if (user) {
-      const res = was
-        ? await supabase
-            .from("saved_items")
-            .delete()
-            .eq("user_id", user.id)
-            .eq("item_type", "resource")
-            .eq("item_id", r.id)
-        : await supabase.from("saved_items").insert({
-            user_id: user.id,
-            item_type: "resource",
-            item_id: r.id,
-            title: r.title,
-            description: describe(r),
-            field: (r.fields && r.fields[0]) || null,
-            link: r.url,
-          });
-      failed = Boolean(res.error);
-    }
-    if (failed) flip(was);
-    pendingSave.current.delete(r.id);
+  function setSavedFlag(res, on) {
+    setSaved((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(res.id);
+      else next.delete(res.id);
+      return next;
+    });
   }
 
   async function copyLink(r) {
@@ -1068,7 +1026,7 @@ export default function Resources() {
                       key={r.id}
                       r={r}
                       isSaved={saved.has(r.id)}
-                      onSave={toggleSave}
+                      onSaved={setSavedFlag}
                       onOpen={setSelected}
                     />
                   ))}
@@ -1109,7 +1067,7 @@ export default function Resources() {
           r={selected}
           isSaved={saved.has(selected.id)}
           copied={copied}
-          onSave={toggleSave}
+          onSaved={setSavedFlag}
           onCopy={copyLink}
           onClose={closeModal}
         />

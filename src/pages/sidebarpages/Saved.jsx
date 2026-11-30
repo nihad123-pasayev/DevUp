@@ -105,7 +105,9 @@ function formatDate(date) {
 function normalizeUrl(raw) {
   const text = raw.trim();
   if (!text) return null;
-  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(text) ? text : "https://" + text;
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(text)
+    ? text
+    : "https://" + text;
   try {
     const url = new URL(withScheme);
     if (url.protocol !== "http:" && url.protocol !== "https:") return null;
@@ -148,7 +150,13 @@ export default function Saved() {
 
   // add link modal
   const [addOpen, setAddOpen] = useState(false);
-  const [linkForm, setLinkForm] = useState({ url: "", title: "", field: "", note: "" });
+  const [linkForm, setLinkForm] = useState({
+    url: "",
+    title: "",
+    field: "",
+    note: "",
+    collection: "",
+  });
   const [linkError, setLinkError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -272,7 +280,9 @@ export default function Saved() {
     if (!name || !activeCollection) return;
     if (
       collections.some(
-        (c) => c.id !== activeCollection.id && c.name.toLowerCase() === name.toLowerCase(),
+        (c) =>
+          c.id !== activeCollection.id &&
+          c.name.toLowerCase() === name.toLowerCase(),
       )
     ) {
       setColError("You already have a collection with this name.");
@@ -308,7 +318,9 @@ export default function Saved() {
     }
     setCollections((prev) => prev.filter((c) => c.id !== id));
     setItems((prev) =>
-      prev.map((i) => (i.collection_id === id ? { ...i, collection_id: null } : i)),
+      prev.map((i) =>
+        i.collection_id === id ? { ...i, collection_id: null } : i,
+      ),
     );
     setCollection("all");
     setConfirmDeleteCol(false);
@@ -325,7 +337,13 @@ export default function Saved() {
   // ---------- add link ----------
 
   function openAdd() {
-    setLinkForm({ url: "", title: "", field: "", note: "" });
+    setLinkForm({
+      url: "",
+      title: "",
+      field: "",
+      note: "",
+      collection: collection !== "all" ? collection : "",
+    });
     setLinkError("");
     setAddOpen(true);
   }
@@ -353,7 +371,7 @@ export default function Saved() {
         description: linkForm.note.trim() || null,
         field: linkForm.field || null,
         link: url,
-        collection_id: collection !== "all" ? collection : null,
+        collection_id: linkForm.collection || null,
       })
       .select(ITEM_COLUMNS);
     setBusy(false);
@@ -372,7 +390,8 @@ export default function Saved() {
   // ---------- review mistakes ----------
 
   const mistakesTodo = items.filter(
-    (i) => i.item_type === "mistake" && i.status === "todo" && i.payload?.options,
+    (i) =>
+      i.item_type === "mistake" && i.status === "todo" && i.payload?.options,
   );
 
   function startReview() {
@@ -383,8 +402,13 @@ export default function Saved() {
     if (!review || review.picked !== null) return;
     const current = review.queue[review.index];
     const right = i === current.payload.answer;
-    if (right) patchItem(current.id, { status: "done" }, "Couldn't update the status.");
-    setReview({ ...review, picked: i, correct: review.correct + (right ? 1 : 0) });
+    if (right)
+      patchItem(current.id, { status: "done" }, "Couldn't update the status.");
+    setReview({
+      ...review,
+      picked: i,
+      correct: review.correct + (right ? 1 : 0),
+    });
   }
 
   function nextQuestion() {
@@ -395,7 +419,8 @@ export default function Saved() {
 
   const counts = { all: items.length };
   for (const i of items) {
-    if (i.collection_id) counts[i.collection_id] = (counts[i.collection_id] ?? 0) + 1;
+    if (i.collection_id)
+      counts[i.collection_id] = (counts[i.collection_id] ?? 0) + 1;
   }
 
   const q = query.trim().toLowerCase();
@@ -417,7 +442,8 @@ export default function Saved() {
       return sort === "old" ? diff : -diff;
     });
 
-  const filtersActive = Boolean(q) || type !== "all" || field !== "All fields" || status !== "all";
+  const filtersActive =
+    Boolean(q) || type !== "all" || field !== "All fields" || status !== "all";
 
   function clearFilters() {
     setQuery("");
@@ -426,7 +452,10 @@ export default function Saved() {
     setStatus("all");
   }
 
-  const current = review && review.index < review.queue.length ? review.queue[review.index] : null;
+  const current =
+    review && review.index < review.queue.length
+      ? review.queue[review.index]
+      : null;
 
   return (
     <Sidebar>
@@ -438,7 +467,11 @@ export default function Saved() {
           </div>
           <div className="saved-header-actions">
             {mistakesTodo.length > 0 && (
-              <button type="button" className="saved-secondary" onClick={startReview}>
+              <button
+                type="button"
+                className="saved-secondary"
+                onClick={startReview}
+              >
                 Review mistakes ({mistakesTodo.length})
               </button>
             )}
@@ -455,7 +488,10 @@ export default function Saved() {
               <li>
                 <button
                   type="button"
-                  className={"saved-rail-item" + (collection === "all" ? " is-active" : "")}
+                  className={
+                    "saved-rail-item" +
+                    (collection === "all" ? " is-active" : "")
+                  }
                   aria-current={collection === "all" ? "true" : undefined}
                   onClick={() => pickCollection("all")}
                 >
@@ -467,12 +503,17 @@ export default function Saved() {
                 <li key={c.id}>
                   <button
                     type="button"
-                    className={"saved-rail-item" + (collection === c.id ? " is-active" : "")}
+                    className={
+                      "saved-rail-item" +
+                      (collection === c.id ? " is-active" : "")
+                    }
                     aria-current={collection === c.id ? "true" : undefined}
                     onClick={() => pickCollection(c.id)}
                   >
                     <span className="saved-rail-name">{c.name}</span>
-                    <span className="saved-rail-count">{counts[c.id] ?? 0}</span>
+                    <span className="saved-rail-count">
+                      {counts[c.id] ?? 0}
+                    </span>
                   </button>
                 </li>
               ))}
@@ -584,11 +625,13 @@ export default function Saved() {
             )}
             {activeCollection && confirmDeleteCol && (
               <div className="saved-confirm">
-                <p>
-                  Delete this collection? The items stay in All saved.
-                </p>
+                <p>Delete this collection? The items stay in All saved.</p>
                 <div className="saved-confirm-actions">
-                  <button type="button" className="saved-danger" onClick={deleteCollection}>
+                  <button
+                    type="button"
+                    className="saved-danger"
+                    onClick={deleteCollection}
+                  >
                     Yes, delete
                   </button>
                   <button
@@ -667,7 +710,11 @@ export default function Saved() {
             )}
 
             {loading ? (
-              <div className="saved-grid" aria-busy="true" aria-label="Loading saved items">
+              <div
+                className="saved-grid"
+                aria-busy="true"
+                aria-label="Loading saved items"
+              >
                 {[0, 1, 2, 3, 4, 5].map((i) => (
                   <div className="saved-card saved-skel" key={i}>
                     <span className="saved-skel-line is-short" />
@@ -681,22 +728,33 @@ export default function Saved() {
               <div className="saved-empty">
                 <h2>Nothing saved yet</h2>
                 <p className="saved-empty-text">
-                  Tap the bookmark icon on a lesson, resource or project to keep it here.
+                  Tap the bookmark icon on a lesson, resource or project to keep
+                  it here.
                 </p>
-                <button type="button" className="saved-primary" onClick={openAdd}>
+                <button
+                  type="button"
+                  className="saved-primary"
+                  onClick={openAdd}
+                >
                   + Add link
                 </button>
               </div>
             ) : visible.length === 0 ? (
               <div className="saved-empty">
-                <h2>{filtersActive ? "No results" : "This collection is empty"}</h2>
+                <h2>
+                  {filtersActive ? "No results" : "This collection is empty"}
+                </h2>
                 <p className="saved-empty-text">
                   {filtersActive
                     ? "Try a different search or filter."
                     : "Use the Collection menu on a saved item to move it here."}
                 </p>
                 {filtersActive && (
-                  <button type="button" className="saved-secondary" onClick={clearFilters}>
+                  <button
+                    type="button"
+                    className="saved-secondary"
+                    onClick={clearFilters}
+                  >
                     Clear filters
                   </button>
                 )}
@@ -705,10 +763,13 @@ export default function Saved() {
               <div className="saved-grid">
                 {visible.map((i) => {
                   const external = i.link && /^https?:/i.test(i.link);
-                  const openLabel = i.item_type === "mistake" ? "Go to lesson" : "Open";
+                  const openLabel =
+                    i.item_type === "mistake" ? "Go to lesson" : "Open";
                   return (
                     <article
-                      className={"saved-card" + (i.status === "done" ? " is-done" : "")}
+                      className={
+                        "saved-card" + (i.status === "done" ? " is-done" : "")
+                      }
                       key={i.id}
                       style={fieldStyle(i.field)}
                     >
@@ -717,9 +778,11 @@ export default function Saved() {
                           <Icon name={i.item_type} />
                           {TYPE_LABELS[i.item_type] ?? i.item_type}
                         </span>
-                        {i.field && <span className="saved-field">{i.field}</span>}
+                        {i.field && (
+                          <span className="saved-field">{i.field}</span>
+                        )}
                       </div>
-                                            <h3>
+                      <h3>
                         {i.link ? (
                           external ? (
                             <a
@@ -739,7 +802,9 @@ export default function Saved() {
                           i.title
                         )}
                       </h3>
-                      {i.description && <p className="saved-desc">{i.description}</p>}
+                      {i.description && (
+                        <p className="saved-desc">{i.description}</p>
+                      )}
                       <div className="saved-card-meta">
                         <span>{formatDate(i.created_at)}</span>
                         {external && <span>{hostOf(i.link)}</span>}
@@ -762,7 +827,10 @@ export default function Saved() {
                           ))}
                         <button
                           type="button"
-                          className={"saved-status" + (i.status === "done" ? " is-on" : "")}
+                          className={
+                            "saved-status" +
+                            (i.status === "done" ? " is-on" : "")
+                          }
                           aria-pressed={i.status === "done"}
                           onClick={() => toggleStatus(i)}
                         >
@@ -839,17 +907,38 @@ export default function Saved() {
                   type="text"
                   placeholder="Shown on the card. Defaults to the site name."
                   value={linkForm.title}
-                  onChange={(e) => setLinkForm({ ...linkForm, title: e.target.value })}
+                  onChange={(e) =>
+                    setLinkForm({ ...linkForm, title: e.target.value })
+                  }
                 />
                 <label htmlFor="saved-link-field">Field (optional)</label>
                 <select
                   id="saved-link-field"
                   value={linkForm.field}
-                  onChange={(e) => setLinkForm({ ...linkForm, field: e.target.value })}
+                  onChange={(e) =>
+                    setLinkForm({ ...linkForm, field: e.target.value })
+                  }
                 >
                   <option value="">No field</option>
                   {NOTE_FIELDS.map((f) => (
                     <option key={f}>{f}</option>
+                  ))}
+                </select>
+                <label htmlFor="saved-link-collection">
+                  Collection (optional)
+                </label>
+                <select
+                  id="saved-link-collection"
+                  value={linkForm.collection}
+                  onChange={(e) =>
+                    setLinkForm({ ...linkForm, collection: e.target.value })
+                  }
+                >
+                  <option value="">No collection</option>
+                  {collections.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
                   ))}
                 </select>
                 <label htmlFor="saved-note">Note (optional)</label>
@@ -858,7 +947,9 @@ export default function Saved() {
                   type="text"
                   placeholder="Why it is useful"
                   value={linkForm.note}
-                  onChange={(e) => setLinkForm({ ...linkForm, note: e.target.value })}
+                  onChange={(e) =>
+                    setLinkForm({ ...linkForm, note: e.target.value })
+                  }
                 />
               </div>
               {linkError && (
@@ -870,7 +961,11 @@ export default function Saved() {
                 <button type="submit" className="saved-primary" disabled={busy}>
                   {busy ? "Saving..." : "Save link"}
                 </button>
-                <button type="button" className="saved-secondary" onClick={() => setAddOpen(false)}>
+                <button
+                  type="button"
+                  className="saved-secondary"
+                  onClick={() => setAddOpen(false)}
+                >
                   Cancel
                 </button>
               </div>
@@ -928,18 +1023,30 @@ export default function Saved() {
                   {review.picked !== null && (
                     <div className="saved-why">
                       <strong>
-                        {review.picked === current.payload.answer ? "Correct." : "Not quite."}
+                        {review.picked === current.payload.answer
+                          ? "Correct."
+                          : "Not quite."}
                       </strong>{" "}
                       {current.payload.why}
                     </div>
                   )}
                   <div className="saved-modal-actions">
                     {review.picked !== null ? (
-                      <button type="button" className="saved-primary" onClick={nextQuestion}>
-                        {review.index + 1 < review.queue.length ? "Next question" : "Finish"}
+                      <button
+                        type="button"
+                        className="saved-primary"
+                        onClick={nextQuestion}
+                      >
+                        {review.index + 1 < review.queue.length
+                          ? "Next question"
+                          : "Finish"}
                       </button>
                     ) : (
-                      <button type="button" className="saved-secondary" onClick={nextQuestion}>
+                      <button
+                        type="button"
+                        className="saved-secondary"
+                        onClick={nextQuestion}
+                      >
                         Skip
                       </button>
                     )}
@@ -951,10 +1058,15 @@ export default function Saved() {
                     {review.correct} of {review.queue.length} correct.
                   </p>
                   <p className="saved-empty-text">
-                    Questions you got right are marked Done. The rest stay in your list.
+                    Questions you got right are marked Done. The rest stay in
+                    your list.
                   </p>
                   <div className="saved-modal-actions">
-                    <button type="button" className="saved-primary" onClick={() => setReview(null)}>
+                    <button
+                      type="button"
+                      className="saved-primary"
+                      onClick={() => setReview(null)}
+                    >
                       Close
                     </button>
                   </div>
