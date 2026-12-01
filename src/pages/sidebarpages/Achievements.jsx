@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import Sidebar from "../Sidebar";
-import supabase from "../supabaseclient.js";
+import supabase from "../../supabaseclient.js";
 import "./Achievements.css";
 
 const FLAME =
