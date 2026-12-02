@@ -494,3 +494,111 @@
     flex-wrap: wrap;
   }
 }
+/* avatar photo */
+.settings-avatar { overflow: hidden; flex-shrink: 0; }
+.settings-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.settings-file { display: none; }
+.settings-btn:disabled,
+.settings-btn-text:disabled,
+.settings-primary:disabled,
+.settings-btn-danger-solid:disabled { opacity: 0.5; cursor: default; }
+
+/* read-only input + hints */
+.settings-field input[readonly] { background: #f3f6fc; color: #5b6678; }
+.settings-field-hint { font-size: 13px; color: #5b6678; }
+
+/* notices */
+.settings-notice {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.settings-notice.is-ok { background: #e8f6ee; color: #17613a; }
+.settings-notice.is-error { background: #fdecea; color: #a52a1f; }
+.settings-footer { align-items: center; gap: 16px; flex-wrap: wrap; }
+.settings-footer .settings-notice { margin-right: auto; }
+.settings-card > .settings-notice { margin: 4px 0 16px; }
+
+/* inline forms (email / password) */
+.settings-inline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 4px 0 20px;
+}
+.settings-inline .settings-field { width: 100%; max-width: 420px; }
+.settings-inline .settings-grid { width: 100%; padding-bottom: 0; }
+
+/* chips */
+.settings-chip {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #e3eeff;
+  color: #0b5fd0;
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+/* skills */
+.settings-skills-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 18px;
+}
+.settings-skills-title { margin: 0; font-size: 17px; font-weight: 800; }
+.settings-skills-count { font-size: 14px; font-weight: 700; color: #5b6678; }
+.settings-skills-text { margin: 4px 0 8px; font-size: 14px; color: #5b6678; }
+.settings-skill-group { padding: 12px 0 8px; border-top: 1px solid #e3e9f3; }
+.settings-skill-group h4 { margin: 0 0 12px; font-size: 14px; font-weight: 800; color: #5b6678; }
+.settings-skill { margin-bottom: 16px; }
+.settings-skill-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.settings-skill-name { font-size: 15px; font-weight: 700; }
+.settings-skill-count { font-size: 13px; font-weight: 700; color: #5b6678; }
+.settings-skill-bar { height: 8px; background: #e6ecf7; border-radius: 99px; overflow: hidden; }
+.settings-skill-fill { height: 100%; background: #0b72f5; border-radius: 99px; }
+
+/* disabled theme options */
+.settings-theme.is-disabled { cursor: default; opacity: 0.6; }
+.settings-theme-soon { font-weight: 600; color: #5b6678; }
+
+/* confirm modal */
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(22, 33, 54, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.settings-modal {
+  width: 100%;
+  max-width: 440px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+}
+.settings-modal h3 { margin: 0; font-size: 20px; font-weight: 800; }
+.settings-modal p { margin: 0; font-size: 15px; line-height: 1.5; color: #3c4a66; }
+.settings-modal-actions { display: flex; justify-content: flex-end; gap: 12px; padding-top: 6px; }
+.settings-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.5; color: #3c4a66; }
+.settings-qr { background: #fff; border: 1px solid #e3e9f3; border-radius: 12px; padding: 8px; }
+.settings-secret { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; color: #3c4a66; }
+.settings-secret code { padding: 6px 10px; border-radius: 8px; background: #f3f6fc; font-size: 14px; font-weight: 700; word-break: break-all; color: #162136; }
+.settings-warn { margin: 0; padding: 10px 14px; border-radius: 10px; background: #fff4e0; color: #7a4b00; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.settings-inline-actions { display: flex; flex-wrap: wrap; gap: 12px; }

@@ -1,0 +1,64 @@
+.mfa-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  background: #f3f6fc;
+  font-family: "Manrope", system-ui, sans-serif;
+  color: #162136;
+}
+.mfa-card {
+  width: 100%;
+  max-width: 400px;
+  background: #fff;
+  border: 1px solid #e3e9f3;
+  border-radius: 20px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+.mfa-card h1 { margin: 0; font-size: 24px; font-weight: 800; }
+.mfa-card p { margin: 0; font-size: 15px; line-height: 1.5; color: #5b6678; }
+.mfa-card label { margin-top: 8px; font-size: 14px; font-weight: 700; color: #2a3650; }
+.mfa-card input {
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid #d5deec;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 22px;
+  letter-spacing: 6px;
+  text-align: center;
+  color: #162136;
+  outline: 0;
+  box-sizing: border-box;
+}
+.mfa-card input:focus { border-color: #0b72f5; }
+.mfa-card input.invalid { border-color: #c0392b; }
+.mfa-card .mfa-error { color: #a52a1f; font-weight: 600; font-size: 14px; }
+.mfa-primary {
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: #0b72f5;
+  color: #fff;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+}
+.mfa-primary:disabled { opacity: 0.6; cursor: default; }
+.mfa-link {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #5b6678;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}

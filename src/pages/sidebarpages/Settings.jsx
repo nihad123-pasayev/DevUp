@@ -1,6 +1,7 @@
+import { useEffect, useRef, useState } from "react";
 import Sidebar from "../Sidebar";
+import { supabase } from "../../supabaseclient";
 import "./Settings.css";
-import { useEffect, useState } from "react";
 
 const NAV = [
   { id: "profile", label: "Profile" },
@@ -12,22 +13,34 @@ const NAV = [
 ];
 
 const LINKS = [
-  { id: "github", label: "GitHub", placeholder: "https://github.com/username" },
   {
-    id: "linkedin",
+    id: "github_url",
+    label: "GitHub",
+    placeholder: "https://github.com/username",
+  },
+  {
+    id: "linkedin_url",
     label: "LinkedIn",
     placeholder: "https://linkedin.com/in/username",
   },
   {
-    id: "portfolio",
+    id: "website_url",
     label: "Portfolio website",
     placeholder: "https://yourname.com",
   },
 ];
 
 const CONNECTED = [
-  { name: "Google", text: "Sign in with your Google account." },
-  { name: "GitHub", text: "Sign in with your GitHub account." },
+  {
+    provider: "google",
+    name: "Google",
+    text: "Sign in with your Google account.",
+  },
+  {
+    provider: "github",
+    name: "GitHub",
+    text: "Sign in with your GitHub account.",
+  },
 ];
 
 const THEMES = [
@@ -41,27 +54,30 @@ const NOTIFICATIONS = [
     id: "reminder",
     title: "Daily learning reminder",
     text: "A reminder to keep your streak going.",
-    on: true,
   },
   {
     id: "replies",
     title: "Replies to your questions",
     text: "When someone answers your question in the community.",
-    on: true,
   },
   {
     id: "lessons",
     title: "New lessons and roadmaps",
     text: "When new learning content is added.",
-    on: true,
   },
   {
     id: "updates",
     title: "Product updates",
     text: "News about new DevUp features.",
-    on: false,
   },
 ];
+
+const DEFAULT_PREFS = {
+  reminder: true,
+  replies: true,
+  lessons: true,
+  updates: false,
+};
 
 // Tarixlər nümunədir, sonra bazadan gələcək
 const DOCS = [
@@ -71,8 +87,124 @@ const DOCS = [
   { name: "Community guidelines", date: "Oct 12, 2026" },
 ];
 
+const PROFILE_COLS =
+  "full_name, username, bio, country, avatar_url, github_url, linkedin_url, website_url, notification_prefs";
+
+const EMPTY_FORM = {
+  full_name: "",
+  username: "",
+  bio: "",
+  country: "",
+  github_url: "",
+  linkedin_url: "",
+  website_url: "",
+};
+
+// "" -> null, missing protocol -> https://, invalid -> false
+function normalizeUrl(value) {
+  const t = value.trim();
+  if (!t) return null;
+  const url = /^https?:\/\//i.test(t) ? t : "https://" + t;
+  try {
+    new URL(url);
+    return url;
+  } catch {
+    return false;
+  }
+}
+
+function Notice({ notice, area }) {
+  if (!notice || notice.area !== area) return null;
+  return (
+    <p className={"settings-notice is-" + notice.type} role="status">
+      {notice.text}
+    </p>
+  );
+}
+
+function ConfirmModal({
+  title,
+  text,
+  confirmLabel,
+  phrase,
+  typed,
+  onType,
+  busy,
+  onConfirm,
+  onCancel,
+}) {
+  const locked = busy || (phrase && typed !== phrase);
+  return (
+    <div className="settings-overlay" onClick={onCancel}>
+      <div
+        className="settings-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-modal-title"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") onCancel();
+        }}
+      >
+        <h3 id="settings-modal-title">{title}</h3>
+        <p>{text}</p>
+        {phrase && (
+          <div className="settings-field">
+            <label htmlFor="confirm-phrase">
+              Type <b>{phrase}</b> to confirm
+            </label>
+            <input
+              id="confirm-phrase"
+              type="text"
+              value={typed}
+              onChange={(e) => onType(e.target.value)}
+              autoComplete="off"
+            />
+          </div>
+        )}
+        <div className="settings-modal-actions">
+          <button
+            type="button"
+            className="settings-btn"
+            onClick={onCancel}
+            autoFocus
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="settings-btn-danger-solid"
+            disabled={locked}
+            onClick={onConfirm}
+          >
+            {busy ? "Please wait..." : confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Settings() {
   const [active, setActive] = useState(NAV[0].id);
+  const [user, setUser] = useState(null);
+  const [loaded, setLoaded] = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [avatar, setAvatar] = useState(null);
+  const [prefs, setPrefs] = useState(DEFAULT_PREFS);
+  const [skills, setSkills] = useState([]);
+  const [notice, setNotice] = useState(null);
+  const [busy, setBusy] = useState("");
+  const [panel, setPanel] = useState(null);
+  const [emailInput, setEmailInput] = useState("");
+  const [pwNew, setPwNew] = useState("");
+  const [pwRepeat, setPwRepeat] = useState("");
+  const [confirm, setConfirm] = useState(null);
+  const [typed, setTyped] = useState("");
+  const fileRef = useRef(null);
+  const [mfaFactor, setMfaFactor] = useState(null);
+  const [mfaSetup, setMfaSetup] = useState(null);
+  const [mfaCode, setMfaCode] = useState("");
 
   useEffect(() => {
     function onScroll() {
@@ -93,74 +225,523 @@ export default function Settings() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadAll() {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return;
+      const [p, s, f] = await Promise.all([
+        supabase.from("profiles").select(PROFILE_COLS).eq("id", auth.user.id).single(),
+        supabase.rpc("get_my_skills"),
+        supabase.auth.mfa.listFactors(),
+      ]);
+      if (cancelled) return;
+      const row = p.data || {};
+      setUser(auth.user);
+      setForm({
+        full_name: row.full_name ?? "",
+        username: row.username ?? "",
+        bio: row.bio ?? "",
+        country: row.country ?? "",
+        github_url: row.github_url ?? "",
+        linkedin_url: row.linkedin_url ?? "",
+        website_url: row.website_url ?? "",
+      });
+      setAvatar(row.avatar_url ?? null);
+      setPrefs({ ...DEFAULT_PREFS, ...(row.notification_prefs || {}) });
+      setSkills(s.data || []);
+      setMfaFactor((f.data && f.data.totp && f.data.totp[0]) || null);
+      setLoaded(true);
+    }
+    loadAll();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  function say(area, type, text) {
+    setNotice({ area, type, text });
+  }
+
+  const setField = (key) => (e) => {
+    const value = e.target.value;
+    setForm((f) => ({ ...f, [key]: value }));
+  };
+
+  /* ---------- Profile ---------- */
+  async function saveProfile(e) {
+    e.preventDefault();
+    if (!user) return;
+    const username = form.username.trim().toLowerCase();
+    if (username && !/^[a-z0-9_]{3,20}$/.test(username)) {
+      say(
+        "profile",
+        "error",
+        "Username must be 3–20 characters: lowercase letters, numbers and underscores.",
+      );
+      return;
+    }
+    const urls = {};
+    for (const l of LINKS) {
+      const v = normalizeUrl(form[l.id]);
+      if (v === false) {
+        say("profile", "error", `The ${l.label} link is not a valid address.`);
+        return;
+      }
+      urls[l.id] = v;
+    }
+    setBusy("profile");
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        full_name: form.full_name.trim() || null,
+        username: username || null,
+        bio: form.bio.trim() || null,
+        country: form.country.trim() || null,
+        ...urls,
+      })
+      .eq("id", user.id);
+    setBusy("");
+    if (error) {
+      say(
+        "profile",
+        "error",
+        error.code === "23505"
+          ? "That username is already taken."
+          : "Could not save. Please check your inputs and try again.",
+      );
+      return;
+    }
+    setForm((f) => ({
+      ...f,
+      username,
+      github_url: urls.github_url ?? "",
+      linkedin_url: urls.linkedin_url ?? "",
+      website_url: urls.website_url ?? "",
+    }));
+    say("profile", "ok", "Profile saved.");
+  }
+
+  async function onAvatarPick(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file || !user) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      say("profile", "error", "Please choose a JPG, PNG or WebP image.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      say("profile", "error", "The image must be smaller than 2 MB.");
+      return;
+    }
+    setBusy("avatar");
+    const path = `${user.id}/avatar`;
+    const up = await supabase.storage
+      .from("avatars")
+      .upload(path, file, { upsert: true, contentType: file.type });
+    if (up.error) {
+      setBusy("");
+      say("profile", "error", "Upload failed. Please try again.");
+      return;
+    }
+    const url =
+      supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl +
+      "?v=" +
+      Date.now();
+    const { error } = await supabase
+      .from("profiles")
+      .update({ avatar_url: url })
+      .eq("id", user.id);
+    setBusy("");
+    if (error) {
+      say("profile", "error", "Could not save the photo. Please try again.");
+      return;
+    }
+    setAvatar(url);
+    say("profile", "ok", "Photo updated.");
+  }
+
+  async function removeAvatar() {
+    if (!user || !avatar) return;
+    setBusy("avatar");
+    await supabase.storage.from("avatars").remove([`${user.id}/avatar`]);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ avatar_url: null })
+      .eq("id", user.id);
+    setBusy("");
+    if (error) {
+      say("profile", "error", "Could not remove the photo. Please try again.");
+      return;
+    }
+    setAvatar(null);
+    say("profile", "ok", "Photo removed.");
+  }
+
+  /* ---------- Account ---------- */
+  function togglePanel(name) {
+    setNotice(null);
+    setPanel((p) => (p === name ? null : name));
+  }
+
+  async function changeEmail(e) {
+    e.preventDefault();
+    const next = emailInput.trim();
+    if (!/^\S+@\S+\.\S+$/.test(next)) {
+      say("email", "error", "Enter a valid email address.");
+      return;
+    }
+    if (user && next.toLowerCase() === (user.email || "").toLowerCase()) {
+      say("email", "error", "That is already your email.");
+      return;
+    }
+    setBusy("email");
+    const { error } = await supabase.auth.updateUser(
+      { email: next },
+      { emailRedirectTo: window.location.href },
+    );
+    setBusy("");
+    if (error) {
+      say("email", "error", error.message);
+      return;
+    }
+    setEmailInput("");
+    say(
+      "email",
+      "ok",
+      "Check your inbox to confirm the new address. Your current email stays active until you do.",
+    );
+  }
+
+  async function changePassword(e) {
+    e.preventDefault();
+    if (pwNew.length < 8) {
+      say("password", "error", "Password must be at least 8 characters.");
+      return;
+    }
+    if (pwNew !== pwRepeat) {
+      say("password", "error", "The two passwords do not match.");
+      return;
+    }
+    setBusy("password");
+    const { error } = await supabase.auth.updateUser({ password: pwNew });
+    setBusy("");
+    if (error) {
+      say("password", "error", error.message);
+      return;
+    }
+    setPwNew("");
+    setPwRepeat("");
+    say("password", "ok", "Password updated.");
+  }
+
+  async function connectProvider(provider) {
+    const { error } = await supabase.auth.linkIdentity({
+      provider,
+      options: { redirectTo: window.location.href },
+    });
+    if (error) say("connected", "error", error.message);
+  }
+
+  async function disconnectProvider(identity) {
+    const { error } = await supabase.auth.unlinkIdentity(identity);
+    if (error) {
+      say("connected", "error", error.message);
+      return;
+    }
+    const { data } = await supabase.auth.getUser();
+    if (data.user) setUser(data.user);
+    say("connected", "ok", "Account disconnected.");
+  }
+    async function startMfa() {
+    setBusy("mfa");
+    setNotice(null);
+    // remove leftovers from an abandoned setup
+    const list = await supabase.auth.mfa.listFactors();
+    const stale = ((list.data && list.data.all) || []).filter(
+      (x) => x.factor_type === "totp" && x.status === "unverified"
+    );
+    for (const x of stale) await supabase.auth.mfa.unenroll({ factorId: x.id });
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "DevUp" });
+    setBusy("");
+    if (error) {
+      say("mfa", "error", error.message);
+      return;
+    }
+    setMfaSetup({ factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
+    setMfaCode("");
+  }
+
+  async function confirmMfa(e) {
+    e.preventDefault();
+    const clean = mfaCode.replace(/\s/g, "");
+    if (!/^\d{6}$/.test(clean)) {
+      say("mfa", "error", "Enter the 6-digit code from your app.");
+      return;
+    }
+    setBusy("mfa");
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: mfaSetup.factorId, code: clean });
+    if (error) {
+      setBusy("");
+      say("mfa", "error", "That code is not correct. Please try again.");
+      return;
+    }
+    const list = await supabase.auth.mfa.listFactors();
+    setBusy("");
+    setMfaFactor((list.data && list.data.totp && list.data.totp[0]) || null);
+    setMfaSetup(null);
+    setMfaCode("");
+    say("mfa", "ok", "Two-factor authentication is on. You will be asked for a code when you sign in.");
+  }
+
+  async function cancelMfa() {
+    if (mfaSetup) await supabase.auth.mfa.unenroll({ factorId: mfaSetup.factorId });
+    setMfaSetup(null);
+    setMfaCode("");
+    setNotice(null);
+  }
+
+  async function disableMfa() {
+    if (!mfaFactor) return;
+    setBusy("mfa");
+    const { error } = await supabase.auth.mfa.unenroll({ factorId: mfaFactor.id });
+    setBusy("");
+    if (error) {
+      say("mfa", "error", error.message);
+      return;
+    }
+    setMfaFactor(null);
+    say("mfa", "ok", "Two-factor authentication is off.");
+  }
+
+  async function copySecret() {
+    try {
+      await navigator.clipboard.writeText(mfaSetup.secret);
+      say("mfa", "ok", "Key copied.");
+    } catch {
+      say("mfa", "error", "Could not copy. Select the key and copy it manually.");
+    }
+  }
+  async function signOutEverywhere() {
+    await supabase.auth.signOut({ scope: "global" });
+    window.location.assign("/");
+  }
+
+  async function exportData() {
+    setBusy("export");
+    const { data, error } = await supabase.rpc("export_my_data");
+    setBusy("");
+    if (error) {
+      say("account", "error", "Could not export your data. Please try again.");
+      return;
+    }
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json",
+    });
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = "devup-data.json";
+    a.click();
+    URL.revokeObjectURL(href);
+    say("account", "ok", "Your data was downloaded.");
+  }
+
+  function closeConfirm() {
+    setConfirm(null);
+    setTyped("");
+  }
+
+  async function runReset() {
+    setBusy("reset");
+    const { error } = await supabase.rpc("reset_my_progress");
+    setBusy("");
+    closeConfirm();
+    if (error) {
+      say("danger", "error", "Could not reset progress. Please try again.");
+      return;
+    }
+    setSkills([]);
+    say(
+      "danger",
+      "ok",
+      "Your lesson progress was cleared. Your certificates are kept.",
+    );
+  }
+
+  async function runDelete() {
+    if (!user) return;
+    setBusy("delete");
+    await supabase.storage.from("avatars").remove([`${user.id}/avatar`]);
+    const { error } = await supabase.rpc("delete_my_account");
+    if (error) {
+      setBusy("");
+      closeConfirm();
+      say("danger", "error", "Could not delete the account. Please try again.");
+      return;
+    }
+    await supabase.auth.signOut();
+    window.location.assign("/");
+  }
+
+  /* ---------- Notifications ---------- */
+  async function togglePref(id) {
+    if (!user) return;
+    const previous = prefs;
+    const next = { ...prefs, [id]: !prefs[id] };
+    setPrefs(next);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ notification_prefs: next })
+      .eq("id", user.id);
+    if (error) {
+      setPrefs(previous);
+      say("notifications", "error", "Could not save. Please try again.");
+    }
+  }
+
+  /* ---------- Derived ---------- */
+  const identities = (user && user.identities) || [];
+  const initial = (form.full_name || (user && user.email) || "?")
+    .trim()
+    .charAt(0)
+    .toUpperCase();
+
+  const skillGroups = [];
+  skills.forEach((s) => {
+    const label = s.track ? `${s.field} · ${s.track}` : s.field;
+    let group = skillGroups.find((g) => g.label === label);
+    if (!group) {
+      group = { label, items: [] };
+      skillGroups.push(group);
+    }
+    group.items.push(s);
+  });
+  const completedSkills = skills.filter((s) => s.done >= s.total).length;
+
   return (
-    
-      <Sidebar >
-      
-        <div className="settings-page">
-          <header className="settings-header">
-            <h1>Settings</h1>
-            <p>Manage your profile, account and preferences.</p>
-          </header>
+    <Sidebar>
+      <div className="settings-page">
+        <header className="settings-header">
+          <h1>Settings</h1>
+          <p>Manage your profile, account and preferences.</p>
+        </header>
 
-          <div className="settings-body">
-            <nav className="settings-nav" aria-label="Settings sections">
-              {NAV.map((n) => (
-                <a
-                  key={n.id}
-                  href={"#" + n.id}
-                  className={
-                    "settings-nav-link" + (active === n.id ? " is-active" : "")
-                  }
-                  aria-current={active === n.id ? "true" : undefined}
-                >
-                  {n.label}
-                </a>
-              ))}
-            </nav>
+        <div className="settings-body">
+          <nav className="settings-nav" aria-label="Settings sections">
+            {NAV.map((n) => (
+              <a
+                key={n.id}
+                href={"#" + n.id}
+                className={
+                  "settings-nav-link" + (active === n.id ? " is-active" : "")
+                }
+                aria-current={active === n.id ? "true" : undefined}
+              >
+                {n.label}
+              </a>
+            ))}
+          </nav>
 
-            <div className="settings-content">
-              <section id="profile" className="settings-section">
-                <h2>Profile</h2>
-                <p className="settings-section-text">
-                  This is how you appear to other learners.
-                </p>
-                <div className="settings-card">
-                  <div className="settings-avatar-row">
-                    <div className="settings-avatar">N</div>
-                    <div className="settings-avatar-actions">
-                      <button type="button" className="settings-btn">
-                        Upload photo
-                      </button>
-                      <button type="button" className="settings-btn-text">
-                        Remove
-                      </button>
-                    </div>
+          <div className="settings-content">
+            {/* ---------------- Profile ---------------- */}
+            <section id="profile" className="settings-section">
+              <h2>Profile</h2>
+              <p className="settings-section-text">
+                This is how you appear to other learners.
+              </p>
+              <div className="settings-card">
+                <div className="settings-avatar-row">
+                  <div className="settings-avatar">
+                    {avatar ? <img src={avatar} alt="Your profile" /> : initial}
                   </div>
+                  <div className="settings-avatar-actions">
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="settings-file"
+                      onChange={onAvatarPick}
+                      aria-label="Upload photo"
+                    />
+                    <button
+                      type="button"
+                      className="settings-btn"
+                      disabled={busy === "avatar"}
+                      onClick={() => fileRef.current && fileRef.current.click()}
+                    >
+                      {busy === "avatar" ? "Uploading..." : "Upload photo"}
+                    </button>
+                    <button
+                      type="button"
+                      className="settings-btn-text"
+                      disabled={!avatar || busy === "avatar"}
+                      onClick={removeAvatar}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
 
+                <form onSubmit={saveProfile}>
                   <div className="settings-grid">
                     <div className="settings-field">
                       <label htmlFor="full-name">Full name</label>
-                      <input id="full-name" type="text" defaultValue="Nihat" />
+                      <input
+                        id="full-name"
+                        type="text"
+                        maxLength={80}
+                        value={form.full_name}
+                        onChange={setField("full_name")}
+                      />
                     </div>
                     <div className="settings-field">
                       <label htmlFor="username">Username</label>
-                      <input id="username" type="text" placeholder="username" />
+                      <input
+                        id="username"
+                        type="text"
+                        maxLength={20}
+                        placeholder="username"
+                        value={form.username}
+                        onChange={setField("username")}
+                      />
                     </div>
                     <div className="settings-field settings-wide">
-                      <label htmlFor="bio">Bio</label>
+                      <label htmlFor="email">Email</label>
+                      <input
+                        id="email"
+                        type="email"
+                        value={(user && user.email) || ""}
+                        readOnly
+                      />
+                      <span className="settings-field-hint">
+                        Only you can see this. To change it, go to Account.
+                      </span>
+                    </div>
+                    <div className="settings-field settings-wide">
+                      <label htmlFor="bio">About me</label>
                       <textarea
                         id="bio"
                         rows={3}
+                        maxLength={300}
                         placeholder="Tell others a little about yourself"
+                        value={form.bio}
+                        onChange={setField("bio")}
                       />
+                      <span className="settings-field-hint">
+                        {form.bio.length} / 300
+                      </span>
                     </div>
                     <div className="settings-field">
                       <label htmlFor="country">Country</label>
                       <input
                         id="country"
                         type="text"
+                        maxLength={60}
                         placeholder="Azerbaijan"
+                        value={form.country}
+                        onChange={setField("country")}
                       />
                     </div>
                   </div>
@@ -172,213 +753,502 @@ export default function Settings() {
                         <label htmlFor={"link-" + l.id}>{l.label}</label>
                         <input
                           id={"link-" + l.id}
-                          type="url"
+                          type="text"
+                          inputMode="url"
                           placeholder={l.placeholder}
+                          value={form[l.id]}
+                          onChange={setField(l.id)}
                         />
                       </div>
                     ))}
                   </div>
 
                   <div className="settings-footer">
-                    <button type="button" className="settings-primary">
-                      Save changes
+                    <Notice notice={notice} area="profile" />
+                    <button
+                      type="submit"
+                      className="settings-primary"
+                      disabled={!loaded || busy === "profile"}
+                    >
+                      {busy === "profile" ? "Saving..." : "Save changes"}
                     </button>
                   </div>
-                </div>
-              </section>
+                </form>
+              </div>
 
-              <section id="account" className="settings-section">
-                <h2>Account</h2>
-                <p className="settings-section-text">
-                  Sign-in details and account security.
+              <div className="settings-card">
+                <div className="settings-skills-head">
+                  <h3 className="settings-skills-title">
+                    Skills &amp; learning
+                  </h3>
+                  <span className="settings-skills-count">
+                    {skills.length === 0
+                      ? "No skills yet"
+                      : `${completedSkills} completed · ${skills.length - completedSkills} in progress`}
+                  </span>
+                </div>
+                <p className="settings-skills-text">
+                  Built automatically from the lessons you finish.
                 </p>
-                <div className="settings-card">
-                  <div className="settings-row">
-                    <div className="settings-row-text">
-                      <h4>Email</h4>
-                      <p>you@example.com</p>
-                    </div>
-                    <button type="button" className="settings-btn">
-                      Change email
-                    </button>
+
+                {skills.length === 0 && (
+                  <p className="settings-hint">
+                    Finish your first lesson and your skills will appear here.
+                  </p>
+                )}
+
+                {skillGroups.map((g) => (
+                  <div className="settings-skill-group" key={g.label}>
+                    <h4>{g.label}</h4>
+                    {g.items.map((s) => {
+                      const pct = Math.round((s.done / s.total) * 100);
+                      const complete = s.done >= s.total;
+                      return (
+                        <div
+                          className="settings-skill"
+                          key={s.field + s.track + s.stage}
+                        >
+                          <div className="settings-skill-top">
+                            <span className="settings-skill-name">
+                              {s.stage}
+                            </span>
+                            {complete ? (
+                              <span className="settings-chip">Completed</span>
+                            ) : (
+                              <span className="settings-skill-count">
+                                {s.done} / {s.total} lessons
+                              </span>
+                            )}
+                          </div>
+                          <div
+                            className="settings-skill-bar"
+                            role="progressbar"
+                            aria-label={s.stage}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={pct}
+                          >
+                            <div
+                              className="settings-skill-fill"
+                              style={{ width: pct + "%" }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                  <div className="settings-row">
-                    <div className="settings-row-text">
-                      <h4>Password</h4>
-                      <p>Choose a strong password you don't use elsewhere.</p>
-                    </div>
-                    <button type="button" className="settings-btn">
-                      Change password
-                    </button>
+                ))}
+              </div>
+            </section>
+
+            {/* ---------------- Account ---------------- */}
+            <section id="account" className="settings-section">
+              <h2>Account</h2>
+              <p className="settings-section-text">
+                Sign-in details and account security.
+              </p>
+              <div className="settings-card">
+                <div className="settings-row">
+                  <div className="settings-row-text">
+                    <h4>Email</h4>
+                    <p>{(user && user.email) || "..."}</p>
                   </div>
-                  {CONNECTED.map((c) => (
+                  <button
+                    type="button"
+                    className="settings-btn"
+                    onClick={() => togglePanel("email")}
+                  >
+                    {panel === "email" ? "Cancel" : "Change email"}
+                  </button>
+                </div>
+                {panel === "email" && (
+                  <form className="settings-inline" onSubmit={changeEmail}>
+                    <div className="settings-field">
+                      <label htmlFor="new-email">New email</label>
+                      <input
+                        id="new-email"
+                        type="email"
+                        value={emailInput}
+                        onChange={(e) => setEmailInput(e.target.value)}
+                        autoComplete="email"
+                      />
+                    </div>
+                    <Notice notice={notice} area="email" />
+                    <button
+                      type="submit"
+                      className="settings-primary"
+                      disabled={busy === "email"}
+                    >
+                      {busy === "email" ? "Sending..." : "Update email"}
+                    </button>
+                  </form>
+                )}
+
+                <div className="settings-row">
+                  <div className="settings-row-text">
+                    <h4>Password</h4>
+                    <p>Choose a strong password you don't use elsewhere.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="settings-btn"
+                    onClick={() => togglePanel("password")}
+                  >
+                    {panel === "password" ? "Cancel" : "Change password"}
+                  </button>
+                </div>
+                {panel === "password" && (
+                  <form className="settings-inline" onSubmit={changePassword}>
+                    <div className="settings-grid settings-grid-tight">
+                      <div className="settings-field">
+                        <label htmlFor="new-password">New password</label>
+                        <input
+                          id="new-password"
+                          type="password"
+                          value={pwNew}
+                          onChange={(e) => setPwNew(e.target.value)}
+                          autoComplete="new-password"
+                        />
+                      </div>
+                      <div className="settings-field">
+                        <label htmlFor="repeat-password">Repeat password</label>
+                        <input
+                          id="repeat-password"
+                          type="password"
+                          value={pwRepeat}
+                          onChange={(e) => setPwRepeat(e.target.value)}
+                          autoComplete="new-password"
+                        />
+                      </div>
+                    </div>
+                    <Notice notice={notice} area="password" />
+                    <button
+                      type="submit"
+                      className="settings-primary"
+                      disabled={busy === "password"}
+                    >
+                      {busy === "password" ? "Saving..." : "Update password"}
+                    </button>
+                  </form>
+                )}
+
+                {CONNECTED.map((c) => {
+                  const identity = identities.find(
+                    (i) => i.provider === c.provider,
+                  );
+                  return (
                     <div className="settings-row" key={c.name}>
                       <div className="settings-row-text">
-                        <h4>{c.name}</h4>
+                        <h4>
+                          {c.name}{" "}
+                          {identity && (
+                            <span className="settings-chip">Connected</span>
+                          )}
+                        </h4>
                         <p>{c.text}</p>
                       </div>
-                      <button type="button" className="settings-btn">
-                        Connect
+                      {identity ? (
+                        <button
+                          type="button"
+                          className="settings-btn"
+                          disabled={identities.length < 2}
+                          title={
+                            identities.length < 2
+                              ? "This is your only sign-in method"
+                              : undefined
+                          }
+                          onClick={() => disconnectProvider(identity)}
+                        >
+                          Disconnect
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="settings-btn"
+                          onClick={() => connectProvider(c.provider)}
+                        >
+                          Connect
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+                <Notice notice={notice} area="connected" />
+
+                                <div className="settings-row">
+                  <div className="settings-row-text">
+                    <h4>
+                      Two-factor authentication {mfaFactor && <span className="settings-chip">On</span>}
+                    </h4>
+                    <p>Ask for a code from an authenticator app every time you sign in.</p>
+                  </div>
+                  {mfaFactor ? (
+                    <button type="button" className="settings-btn" disabled={busy === "mfa"} onClick={disableMfa}>
+                      Turn off
+                    </button>
+                  ) : (
+                    !mfaSetup && (
+                      <button type="button" className="settings-btn" disabled={busy === "mfa"} onClick={startMfa}>
+                        Enable
+                      </button>
+                    )
+                  )}
+                </div>
+                {mfaSetup && (
+                  <form className="settings-inline" onSubmit={confirmMfa}>
+                    <ol className="settings-steps">
+                      <li>Install an authenticator app (Google Authenticator, Microsoft Authenticator or Authy).</li>
+                      <li>Scan this QR code with the app.</li>
+                      <li>Enter the 6-digit code the app shows.</li>
+                    </ol>
+                    <img
+                      className="settings-qr"
+                      src={mfaSetup.qr}
+                      alt="QR code for your authenticator app"
+                      width="180"
+                      height="180"
+                    />
+                    <div className="settings-secret">
+                      <span>Can't scan? Enter this key instead:</span>
+                      <code>{mfaSetup.secret}</code>
+                      <button type="button" className="settings-btn" onClick={copySecret}>
+                        Copy key
                       </button>
                     </div>
-                  ))}
-                  <div className="settings-row">
-                    <div className="settings-row-text">
-                      <h4>Two-factor authentication</h4>
-                      <p>Add a second step when you sign in.</p>
+                    <p className="settings-warn">
+                      Save this key somewhere safe. If you lose your phone and the key, you will not be able to sign in.
+                    </p>
+                    <div className="settings-field">
+                      <label htmlFor="mfa-code">6-digit code</label>
+                      <input
+                        id="mfa-code"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        maxLength={6}
+                        value={mfaCode}
+                        onChange={(e) => setMfaCode(e.target.value)}
+                      />
                     </div>
-                    <button type="button" className="settings-btn">
-                      Enable
-                    </button>
-                  </div>
-                  <div className="settings-row">
-                    <div className="settings-row-text">
-                      <h4>Sign out of all devices</h4>
-                      <p>You'll need to sign in again everywhere.</p>
+                    <div className="settings-inline-actions">
+                      <button type="submit" className="settings-primary" disabled={busy === "mfa"}>
+                        {busy === "mfa" ? "Checking..." : "Turn on"}
+                      </button>
+                      <button type="button" className="settings-btn" onClick={cancelMfa}>
+                        Cancel
+                      </button>
                     </div>
-                    <button type="button" className="settings-btn">
-                      Sign out everywhere
-                    </button>
+                  </form>
+                )}
+                <Notice notice={notice} area="mfa" />
+                <div className="settings-row">
+                  <div className="settings-row-text">
+                    <h4>Sign out of all devices</h4>
+                    <p>You'll need to sign in again everywhere.</p>
                   </div>
-                  <div className="settings-row">
-                    <div className="settings-row-text">
-                      <h4>Export your data</h4>
-                      <p>
-                        Download a copy of your profile, notes and projects.
-                      </p>
-                    </div>
-                    <button type="button" className="settings-btn">
-                      Download data
-                    </button>
-                  </div>
-                </div>
-
-                <div className="settings-card settings-danger">
-                  <h3 className="settings-danger-title">Danger zone</h3>
-                  <div className="settings-row">
-                    <div className="settings-row-text">
-                      <h4>Reset progress</h4>
-                      <p>
-                        Clear all lesson progress and start over. Your account
-                        stays.
-                      </p>
-                    </div>
-                    <button type="button" className="settings-btn-danger">
-                      Reset progress
-                    </button>
-                  </div>
-                  <div className="settings-row">
-                    <div className="settings-row-text">
-                      <h4>Delete account</h4>
-                      <p>Permanently delete your account and all your data.</p>
-                    </div>
-                    <button type="button" className="settings-btn-danger-solid">
-                      Delete account
-                    </button>
-                  </div>
-                </div>
-              </section>
-
-              <section id="language" className="settings-section">
-                <h2>Language</h2>
-                <p className="settings-section-text">
-                  Choose the language DevUp uses.
-                </p>
-                <div className="settings-card">
-                  <div className="settings-field settings-narrow">
-                    <label htmlFor="language-select">Display language</label>
-                    <select id="language-select" defaultValue="en">
-                      <option value="en">English</option>
-                      <option value="az" disabled>
-                        Azərbaycanca (coming soon)
-                      </option>
-                    </select>
-                  </div>
-                  <p className="settings-hint">
-                    More languages are coming soon.
-                  </p>
-                </div>
-              </section>
-
-              <section id="appearance" className="settings-section">
-                <h2>Appearance</h2>
-                <p className="settings-section-text">
-                  Pick how DevUp looks for you.
-                </p>
-                <div className="settings-card">
-                  <div
-                    className="settings-themes"
-                    role="radiogroup"
-                    aria-label="Theme"
+                  <button
+                    type="button"
+                    className="settings-btn"
+                    onClick={signOutEverywhere}
                   >
-                    {THEMES.map((t) => (
-                      <label className="settings-theme" key={t.id}>
-                        <input
-                          type="radio"
-                          name="theme"
-                          value={t.id}
-                          defaultChecked={t.id === "light"}
-                        />
-                        <span className={"settings-theme-preview is-" + t.id}>
-                          <span className="settings-theme-bar" />
-                          <span className="settings-theme-line" />
-                          <span className="settings-theme-line is-short" />
-                        </span>
-                        <span className="settings-theme-name">{t.label}</span>
-                      </label>
-                    ))}
+                    Sign out everywhere
+                  </button>
+                </div>
+                <div className="settings-row">
+                  <div className="settings-row-text">
+                    <h4>Export your data</h4>
+                    <p>Download a copy of your profile, notes and projects.</p>
                   </div>
+                  <button
+                    type="button"
+                    className="settings-btn"
+                    disabled={busy === "export"}
+                    onClick={exportData}
+                  >
+                    {busy === "export" ? "Preparing..." : "Download data"}
+                  </button>
                 </div>
-              </section>
+                <Notice notice={notice} area="account" />
+              </div>
 
-              <section id="notifications" className="settings-section">
-                <h2>Notifications</h2>
-                <p className="settings-section-text">
-                  Choose what we email you about.
-                </p>
-                <div className="settings-card">
-                  {NOTIFICATIONS.map((n) => (
-                    <div className="settings-row" key={n.id}>
-                      <div className="settings-row-text">
-                        <h4>{n.title}</h4>
-                        <p>{n.text}</p>
-                      </div>
-                      <label className="settings-switch">
-                        <input
-                          type="checkbox"
-                          aria-label={n.title}
-                          defaultChecked={n.on}
-                        />
-                        <span className="settings-slider" />
-                      </label>
-                    </div>
+              <div className="settings-card settings-danger">
+                <h3 className="settings-danger-title">Danger zone</h3>
+                <div className="settings-row">
+                  <div className="settings-row-text">
+                    <h4>Reset progress</h4>
+                    <p>
+                      Clear all lesson progress and start over. Your account
+                      stays.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="settings-btn-danger"
+                    onClick={() => setConfirm("reset")}
+                  >
+                    Reset progress
+                  </button>
+                </div>
+                <div className="settings-row">
+                  <div className="settings-row-text">
+                    <h4>Delete account</h4>
+                    <p>Permanently delete your account and all your data.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="settings-btn-danger-solid"
+                    onClick={() => setConfirm("delete")}
+                  >
+                    Delete account
+                  </button>
+                </div>
+                <Notice notice={notice} area="danger" />
+              </div>
+            </section>
+
+            {/* ---------------- Language ---------------- */}
+            <section id="language" className="settings-section">
+              <h2>Language</h2>
+              <p className="settings-section-text">
+                Choose the language DevUp uses.
+              </p>
+              <div className="settings-card">
+                <div className="settings-field settings-narrow">
+                  <label htmlFor="language-select">Display language</label>
+                  <select id="language-select" defaultValue="en">
+                    <option value="en">English</option>
+                    <option value="az" disabled>
+                      Azərbaycanca (coming soon)
+                    </option>
+                  </select>
+                </div>
+                <p className="settings-hint">More languages are coming soon.</p>
+              </div>
+            </section>
+
+            {/* ---------------- Appearance ---------------- */}
+            <section id="appearance" className="settings-section">
+              <h2>Appearance</h2>
+              <p className="settings-section-text">
+                Pick how DevUp looks for you.
+              </p>
+              <div className="settings-card">
+                <div
+                  className="settings-themes"
+                  role="radiogroup"
+                  aria-label="Theme"
+                >
+                  {THEMES.map((t) => (
+                    <label
+                      className={
+                        "settings-theme" +
+                        (t.id !== "light" ? " is-disabled" : "")
+                      }
+                      key={t.id}
+                    >
+                      <input
+                        type="radio"
+                        name="theme"
+                        value={t.id}
+                        defaultChecked={t.id === "light"}
+                        disabled={t.id !== "light"}
+                      />
+                      <span className={"settings-theme-preview is-" + t.id}>
+                        <span className="settings-theme-bar" />
+                        <span className="settings-theme-line" />
+                        <span className="settings-theme-line is-short" />
+                      </span>
+                      <span className="settings-theme-name">
+                        {t.label}
+                        {t.id !== "light" && (
+                          <span className="settings-theme-soon">
+                            {" "}
+                            · Coming soon
+                          </span>
+                        )}
+                      </span>
+                    </label>
                   ))}
                 </div>
-              </section>
+              </div>
+            </section>
 
-              <section id="privacy" className="settings-section">
-                <h2>Privacy</h2>
-                <p className="settings-section-text">
-                  The agreements you accepted when you joined DevUp.
-                </p>
-                <div className="settings-card">
-                  {DOCS.map((d) => (
-                    <div className="settings-row" key={d.name}>
-                      <div className="settings-row-text">
-                        <h4>{d.name}</h4>
-                        <p>Accepted on {d.date}</p>
-                      </div>
-                      <a href="#privacy" className="settings-link">
-                        Read
-                      </a>
+            {/* ---------------- Notifications ---------------- */}
+            <section id="notifications" className="settings-section">
+              <h2>Notifications</h2>
+              <p className="settings-section-text">
+                Choose what we email you about.
+              </p>
+              <div className="settings-card">
+                {NOTIFICATIONS.map((n) => (
+                  <div className="settings-row" key={n.id}>
+                    <div className="settings-row-text">
+                      <h4>{n.title}</h4>
+                      <p>{n.text}</p>
                     </div>
-                  ))}
-                </div>
-              </section>
-            </div>
+                    <label className="settings-switch">
+                      <input
+                        type="checkbox"
+                        aria-label={n.title}
+                        checked={!!prefs[n.id]}
+                        disabled={!loaded}
+                        onChange={() => togglePref(n.id)}
+                      />
+                      <span className="settings-slider" />
+                    </label>
+                  </div>
+                ))}
+                <Notice notice={notice} area="notifications" />
+              </div>
+            </section>
+
+            {/* ---------------- Privacy ---------------- */}
+            <section id="privacy" className="settings-section">
+              <h2>Privacy</h2>
+              <p className="settings-section-text">
+                The agreements you accepted when you joined DevUp.
+              </p>
+              <div className="settings-card">
+                {DOCS.map((d) => (
+                  <div className="settings-row" key={d.name}>
+                    <div className="settings-row-text">
+                      <h4>{d.name}</h4>
+                      <p>Accepted on {d.date}</p>
+                    </div>
+                    <a href="#privacy" className="settings-link">
+                      Read
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </section>
           </div>
         </div>
-      
+      </div>
+
+      {confirm === "reset" && (
+        <ConfirmModal
+          title="Reset your progress?"
+          text="All lesson progress, quiz results and project submissions will be cleared. Your certificates, notes and account stay. This cannot be undone."
+          confirmLabel="Reset progress"
+          busy={busy === "reset"}
+          onConfirm={runReset}
+          onCancel={closeConfirm}
+        />
+      )}
+      {confirm === "delete" && (
+        <ConfirmModal
+          title="Delete your account?"
+          text="Your account and everything you created on DevUp (progress, notes, posts, certificates) will be permanently deleted. This cannot be undone."
+          confirmLabel="Delete account"
+          phrase="DELETE"
+          typed={typed}
+          onType={setTyped}
+          busy={busy === "delete"}
+          onConfirm={runDelete}
+          onCancel={closeConfirm}
+        />
+      )}
     </Sidebar>
   );
 }
