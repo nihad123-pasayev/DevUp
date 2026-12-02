@@ -109,7 +109,8 @@ const esc = (v) =>
 function fmtCell(v) {
   if (v === null || v === undefined || v === "") return "—";
   if (typeof v === "object") return JSON.stringify(v);
-  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v)) return new Date(v).toLocaleString();
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v))
+    return new Date(v).toLocaleString();
   return String(v);
 }
 
@@ -128,12 +129,21 @@ const REPORT_SECTIONS = [
 function buildReport(d) {
   const rows = (arr) => {
     if (!arr || !arr.length) return '<p class="empty">Nothing here yet.</p>';
-    const keys = Object.keys(arr[0]).filter((k) => k !== "id" && !k.endsWith("_id"));
+    const keys = Object.keys(arr[0]).filter(
+      (k) => k !== "id" && !k.endsWith("_id"),
+    );
     return (
       "<table><thead><tr>" +
       keys.map((k) => `<th>${esc(k.replace(/_/g, " "))}</th>`).join("") +
       "</tr></thead><tbody>" +
-      arr.map((r) => "<tr>" + keys.map((k) => `<td>${esc(fmtCell(r[k]))}</td>`).join("") + "</tr>").join("") +
+      arr
+        .map(
+          (r) =>
+            "<tr>" +
+            keys.map((k) => `<td>${esc(fmtCell(r[k]))}</td>`).join("") +
+            "</tr>",
+        )
+        .join("") +
       "</tbody></table>"
     );
   };
@@ -141,12 +151,15 @@ function buildReport(d) {
   const profile = d.profile || {};
   const profileRows = Object.entries(profile)
     .filter(([k, v]) => k !== "id" && v !== null && typeof v !== "object")
-    .map(([k, v]) => `<tr><th>${esc(k.replace(/_/g, " "))}</th><td>${esc(fmtCell(v))}</td></tr>`)
+    .map(
+      ([k, v]) =>
+        `<tr><th>${esc(k.replace(/_/g, " "))}</th><td>${esc(fmtCell(v))}</td></tr>`,
+    )
     .join("");
 
   const sections = REPORT_SECTIONS.map(
     ([key, title]) =>
-      `<h2>${esc(title)} <span>${(d[key] || []).length}</span></h2>${rows(d[key])}`
+      `<h2>${esc(title)} <span>${(d[key] || []).length}</span></h2>${rows(d[key])}`,
   ).join("");
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -299,12 +312,19 @@ export default function Settings() {
   const [mfaSetup, setMfaSetup] = useState(null);
   const [mfaCode, setMfaCode] = useState("");
   const [pwCurrent, setPwCurrent] = useState("");
-    useEffect(() => {
-    const hasError = /error_code/.test(window.location.search + window.location.hash);
+  const [exportState, setExportState] = useState("idle"); // idle | preparing | done | error
+  useEffect(() => {
+    const hasError = /error_code/.test(
+      window.location.search + window.location.hash,
+    );
     if (!hasError) return;
     const el = document.getElementById("account");
     if (el) el.scrollIntoView();
-    window.history.replaceState(window.history.state, "", window.location.pathname);
+    window.history.replaceState(
+      window.history.state,
+      "",
+      window.location.pathname,
+    );
   }, []);
   useEffect(() => {
     function onScroll() {
@@ -322,7 +342,7 @@ export default function Settings() {
       });
       setActive(current);
     }
-    
+
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -681,17 +701,28 @@ export default function Settings() {
   }
 
   async function exportData() {
-    setBusy("export");
-    const { data, error } = await supabase.rpc("export_my_data");
-if (error) { /* mövcud xəta mesajı kodun qalsın */ return; }
+    if (exportState === "preparing") return;
+    setExportState("preparing");
+    try {
+      const { data, error } = await supabase.rpc("export_my_data");
+      if (error) throw error;
 
-const blob = new Blob([buildReport(data)], { type: "text/html" });
-const url = URL.createObjectURL(blob);
-const a = document.createElement("a");
-a.href = url;
-a.download = "my-devup-data.html";
-a.click();
-URL.revokeObjectURL(url);
+      const blob = new Blob([buildReport(data)], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "my-devup-data.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      setExportState("done");
+    } catch (e) {
+      console.error(e);
+      setExportState("error");
+    }
+    setTimeout(() => setExportState("idle"), 4000);
   }
 
   function closeConfirm() {
@@ -1259,12 +1290,18 @@ URL.revokeObjectURL(url);
                     <p>Download a copy of your profile, notes and projects.</p>
                   </div>
                   <button
-                    type="button"
-                    className="settings-btn"
-                    disabled={busy === "export"}
+                    className={
+                      "settings-btn" +
+                      (exportState === "done" ? " is-done" : "") +
+                      (exportState === "error" ? " is-error" : "")
+                    }
                     onClick={exportData}
+                    disabled={exportState === "preparing"}
                   >
-                    {busy === "export" ? "Preparing..." : "Download data"}
+                    {exportState === "preparing" && "Preparing…"}
+                    {exportState === "done" && "✓ Downloaded"}
+                    {exportState === "error" && "Failed, try again"}
+                    {exportState === "idle" && "Download my data"}
                   </button>
                 </div>
                 <Notice notice={notice} area="account" />

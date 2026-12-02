@@ -613,3 +613,9 @@
   text-decoration: none;
 }
 .settings-link-small:hover { text-decoration: underline; }
+.is-done,
+.is-done:hover:not(:disabled) {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+}
