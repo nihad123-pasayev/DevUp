@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import "./LegalModal.css";
 
 export default function LegalModal({ doc, onClose }) {
@@ -10,15 +11,15 @@ export default function LegalModal({ doc, onClose }) {
   });
 
   useEffect(() => {
-  if (closeBtn.current) closeBtn.current.focus({ preventScroll: true });
-  const onKey = (e) => {
-    if (e.key === "Escape") onCloseRef.current();
-  };
-  document.addEventListener("keydown", onKey);
-  return () => document.removeEventListener("keydown", onKey);
-}, []);
+    if (closeBtn.current) closeBtn.current.focus({ preventScroll: true });
+    const onKey = (e) => {
+      if (e.key === "Escape") onCloseRef.current();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
-  return (
+  return createPortal(
     <div className="legal-overlay" onClick={onClose}>
       <div
         className="legal-modal"
@@ -70,6 +71,7 @@ export default function LegalModal({ doc, onClose }) {
           </button>
         </footer>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
