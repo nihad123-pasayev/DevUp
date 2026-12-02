@@ -24,6 +24,53 @@ function compile(code) {
   return e.default || e;
 }
 
+// Several files: resolves "./x" and "../x" imports between the learner's files.
+function compileFiles(files, entry) {
+  const cache = {};
+  const resolve = (from, spec) => {
+    const parts = from.split("/").slice(0, -1);
+    for (const seg of spec.split("/")) {
+      if (seg === ".") continue;
+      if (seg === "..") parts.pop();
+      else parts.push(seg);
+    }
+    return parts.join("/") || "/";
+  };
+  const find = (p) => {
+    for (const ext of ["", ".tsx", ".ts", ".jsx", ".js", "/index.tsx", "/index.ts"]) {
+      if (files[p + ext] !== undefined) return p + ext;
+    }
+    return null;
+  };
+  function load(path) {
+    if (cache[path]) return cache[path].exports;
+    const out = transform(files[path], {
+      transforms: ["typescript", "jsx", "imports"],
+      jsxRuntime: "automatic",
+      production: true,
+    }).code;
+    const mod = { exports: {} };
+    cache[path] = mod;
+    const req = (name) => {
+      if (name === "react") return React;
+      if (name === "react-native") return RNWeb;
+      if (name === "react/jsx-runtime") return JsxRuntime;
+      if (name.startsWith(".")) {
+        const full = find(resolve(path, name));
+        if (!full) throw new Error('Cannot find "' + name + '" imported from ' + path);
+        return load(full);
+      }
+      throw new Error("This preview cannot load the module: " + name);
+    };
+    new Function("require", "module", "exports", out)(req, mod, mod.exports);
+    return mod.exports;
+  }
+  const first = find(entry);
+  if (!first) throw new Error("Missing " + entry);
+  const e = load(first);
+  return e.default || e;
+}
+
 class Boundary extends Component {
   constructor(props) {
     super(props);
@@ -38,20 +85,22 @@ class Boundary extends Component {
   }
 }
 
-function SnackPhone({ code }) {
-  const [shown, setShown] = useState(code);
+function SnackPhone({ code, files }) {
+  const source = files ? JSON.stringify(files) : code;
+  const [shown, setShown] = useState(source);
 
   useEffect(() => {
-    const t = setTimeout(() => setShown(code), 500);
+    const t = setTimeout(() => setShown(source), 500);
     return () => clearTimeout(t);
-  }, [code]);
+  }, [source]);
 
   const result = useMemo(() => {
     try {
-      return { App: compile(shown) };
+      return { App: files ? compileFiles(JSON.parse(shown), "/App.tsx") : compile(shown) };
     } catch (e) {
       return { error: String(e && e.message ? e.message : e) };
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown]);
 
   return (
@@ -128,8 +177,8 @@ function DartPadFrame({ code }) {
   );
 }
 
-export default function PhonePreview({ kind, code }) {
-  if (kind === "snack") return <SnackPhone code={code} />;
+export default function PhonePreview({ kind, code, files }) {
+  if (kind === "snack") return <SnackPhone code={code} files={files} />;
   if (kind === "dartpad") return <DartPadFrame code={code} />;
   return null;
 }
