@@ -205,6 +205,7 @@ export default function Settings() {
   const [mfaFactor, setMfaFactor] = useState(null);
   const [mfaSetup, setMfaSetup] = useState(null);
   const [mfaCode, setMfaCode] = useState("");
+  const [pwCurrent, setPwCurrent] = useState("");
 
   useEffect(() => {
     function onScroll() {
@@ -232,7 +233,11 @@ export default function Settings() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) return;
       const [p, s, f] = await Promise.all([
-        supabase.from("profiles").select(PROFILE_COLS).eq("id", auth.user.id).single(),
+        supabase
+          .from("profiles")
+          .select(PROFILE_COLS)
+          .eq("id", auth.user.id)
+          .single(),
         supabase.rpc("get_my_skills"),
         supabase.auth.mfa.listFactors(),
       ]);
@@ -416,6 +421,10 @@ export default function Settings() {
 
   async function changePassword(e) {
     e.preventDefault();
+    if (!pwCurrent) {
+      say("password", "error", "Enter your current password.");
+      return;
+    }
     if (pwNew.length < 8) {
       say("password", "error", "Password must be at least 8 characters.");
       return;
@@ -424,13 +433,35 @@ export default function Settings() {
       say("password", "error", "The two passwords do not match.");
       return;
     }
+    if (pwNew === pwCurrent) {
+      say(
+        "password",
+        "error",
+        "The new password must be different from the current one.",
+      );
+      return;
+    }
     setBusy("password");
+    const check = await supabase.rpc("verify_my_password", {
+      p_password: pwCurrent,
+    });
+    if (check.error) {
+      setBusy("");
+      say("password", "error", check.error.message);
+      return;
+    }
+    if (!check.data) {
+      setBusy("");
+      say("password", "error", "Your current password is incorrect.");
+      return;
+    }
     const { error } = await supabase.auth.updateUser({ password: pwNew });
     setBusy("");
     if (error) {
       say("password", "error", error.message);
       return;
     }
+    setPwCurrent("");
     setPwNew("");
     setPwRepeat("");
     say("password", "ok", "Password updated.");
@@ -454,22 +485,29 @@ export default function Settings() {
     if (data.user) setUser(data.user);
     say("connected", "ok", "Account disconnected.");
   }
-    async function startMfa() {
+  async function startMfa() {
     setBusy("mfa");
     setNotice(null);
     // remove leftovers from an abandoned setup
     const list = await supabase.auth.mfa.listFactors();
     const stale = ((list.data && list.data.all) || []).filter(
-      (x) => x.factor_type === "totp" && x.status === "unverified"
+      (x) => x.factor_type === "totp" && x.status === "unverified",
     );
     for (const x of stale) await supabase.auth.mfa.unenroll({ factorId: x.id });
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "DevUp" });
+    const { data, error } = await supabase.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: "DevUp",
+    });
     setBusy("");
     if (error) {
       say("mfa", "error", error.message);
       return;
     }
-    setMfaSetup({ factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
+    setMfaSetup({
+      factorId: data.id,
+      qr: data.totp.qr_code,
+      secret: data.totp.secret,
+    });
     setMfaCode("");
   }
 
@@ -481,7 +519,10 @@ export default function Settings() {
       return;
     }
     setBusy("mfa");
-    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: mfaSetup.factorId, code: clean });
+    const { error } = await supabase.auth.mfa.challengeAndVerify({
+      factorId: mfaSetup.factorId,
+      code: clean,
+    });
     if (error) {
       setBusy("");
       say("mfa", "error", "That code is not correct. Please try again.");
@@ -492,11 +533,16 @@ export default function Settings() {
     setMfaFactor((list.data && list.data.totp && list.data.totp[0]) || null);
     setMfaSetup(null);
     setMfaCode("");
-    say("mfa", "ok", "Two-factor authentication is on. You will be asked for a code when you sign in.");
+    say(
+      "mfa",
+      "ok",
+      "Two-factor authentication is on. You will be asked for a code when you sign in.",
+    );
   }
 
   async function cancelMfa() {
-    if (mfaSetup) await supabase.auth.mfa.unenroll({ factorId: mfaSetup.factorId });
+    if (mfaSetup)
+      await supabase.auth.mfa.unenroll({ factorId: mfaSetup.factorId });
     setMfaSetup(null);
     setMfaCode("");
     setNotice(null);
@@ -505,7 +551,9 @@ export default function Settings() {
   async function disableMfa() {
     if (!mfaFactor) return;
     setBusy("mfa");
-    const { error } = await supabase.auth.mfa.unenroll({ factorId: mfaFactor.id });
+    const { error } = await supabase.auth.mfa.unenroll({
+      factorId: mfaFactor.id,
+    });
     setBusy("");
     if (error) {
       say("mfa", "error", error.message);
@@ -520,7 +568,11 @@ export default function Settings() {
       await navigator.clipboard.writeText(mfaSetup.secret);
       say("mfa", "ok", "Key copied.");
     } catch {
-      say("mfa", "error", "Could not copy. Select the key and copy it manually.");
+      say(
+        "mfa",
+        "error",
+        "Could not copy. Select the key and copy it manually.",
+      );
     }
   }
   async function signOutEverywhere() {
@@ -603,6 +655,7 @@ export default function Settings() {
 
   /* ---------- Derived ---------- */
   const identities = (user && user.identities) || [];
+  const hasPassword = identities.some((i) => i.provider === "email");
   const initial = (form.full_name || (user && user.email) || "?")
     .trim()
     .charAt(0)
@@ -897,8 +950,21 @@ export default function Settings() {
                     {panel === "password" ? "Cancel" : "Change password"}
                   </button>
                 </div>
-                {panel === "password" && (
+                {panel === "password" && hasPassword && (
                   <form className="settings-inline" onSubmit={changePassword}>
+                    <div className="settings-field">
+                      <label htmlFor="current-password">Current password</label>
+                      <input
+                        id="current-password"
+                        type="password"
+                        value={pwCurrent}
+                        onChange={(e) => setPwCurrent(e.target.value)}
+                        autoComplete="current-password"
+                      />
+                    </div>
+                    <a className="settings-link-small" href="/forgot-password">
+                      Forgot your current password?
+                    </a>
                     <div className="settings-grid settings-grid-tight">
                       <div className="settings-field">
                         <label htmlFor="new-password">New password</label>
@@ -930,6 +996,15 @@ export default function Settings() {
                       {busy === "password" ? "Saving..." : "Update password"}
                     </button>
                   </form>
+                )}
+                {panel === "password" && !hasPassword && (
+                  <div className="settings-inline">
+                    <p className="settings-hint">
+                      You sign in with Google or GitHub, so this account has no
+                      password yet. To create one, use{" "}
+                      <a href="/forgot-password">Forgot password</a>.
+                    </p>
+                  </div>
                 )}
 
                 {CONNECTED.map((c) => {
@@ -975,20 +1050,34 @@ export default function Settings() {
                 })}
                 <Notice notice={notice} area="connected" />
 
-                                <div className="settings-row">
+                <div className="settings-row">
                   <div className="settings-row-text">
                     <h4>
-                      Two-factor authentication {mfaFactor && <span className="settings-chip">On</span>}
+                      Two-factor authentication{" "}
+                      {mfaFactor && <span className="settings-chip">On</span>}
                     </h4>
-                    <p>Ask for a code from an authenticator app every time you sign in.</p>
+                    <p>
+                      Ask for a code from an authenticator app every time you
+                      sign in.
+                    </p>
                   </div>
                   {mfaFactor ? (
-                    <button type="button" className="settings-btn" disabled={busy === "mfa"} onClick={disableMfa}>
+                    <button
+                      type="button"
+                      className="settings-btn"
+                      disabled={busy === "mfa"}
+                      onClick={disableMfa}
+                    >
                       Turn off
                     </button>
                   ) : (
                     !mfaSetup && (
-                      <button type="button" className="settings-btn" disabled={busy === "mfa"} onClick={startMfa}>
+                      <button
+                        type="button"
+                        className="settings-btn"
+                        disabled={busy === "mfa"}
+                        onClick={startMfa}
+                      >
                         Enable
                       </button>
                     )
@@ -997,7 +1086,10 @@ export default function Settings() {
                 {mfaSetup && (
                   <form className="settings-inline" onSubmit={confirmMfa}>
                     <ol className="settings-steps">
-                      <li>Install an authenticator app (Google Authenticator, Microsoft Authenticator or Authy).</li>
+                      <li>
+                        Install an authenticator app (Google Authenticator,
+                        Microsoft Authenticator or Authy).
+                      </li>
                       <li>Scan this QR code with the app.</li>
                       <li>Enter the 6-digit code the app shows.</li>
                     </ol>
@@ -1011,12 +1103,17 @@ export default function Settings() {
                     <div className="settings-secret">
                       <span>Can't scan? Enter this key instead:</span>
                       <code>{mfaSetup.secret}</code>
-                      <button type="button" className="settings-btn" onClick={copySecret}>
+                      <button
+                        type="button"
+                        className="settings-btn"
+                        onClick={copySecret}
+                      >
                         Copy key
                       </button>
                     </div>
                     <p className="settings-warn">
-                      Save this key somewhere safe. If you lose your phone and the key, you will not be able to sign in.
+                      Save this key somewhere safe. If you lose your phone and
+                      the key, you will not be able to sign in.
                     </p>
                     <div className="settings-field">
                       <label htmlFor="mfa-code">6-digit code</label>
@@ -1031,10 +1128,18 @@ export default function Settings() {
                       />
                     </div>
                     <div className="settings-inline-actions">
-                      <button type="submit" className="settings-primary" disabled={busy === "mfa"}>
+                      <button
+                        type="submit"
+                        className="settings-primary"
+                        disabled={busy === "mfa"}
+                      >
                         {busy === "mfa" ? "Checking..." : "Turn on"}
                       </button>
-                      <button type="button" className="settings-btn" onClick={cancelMfa}>
+                      <button
+                        type="button"
+                        className="settings-btn"
+                        onClick={cancelMfa}
+                      >
                         Cancel
                       </button>
                     </div>

@@ -602,3 +602,14 @@
 .settings-secret code { padding: 6px 10px; border-radius: 8px; background: #f3f6fc; font-size: 14px; font-weight: 700; word-break: break-all; color: #162136; }
 .settings-warn { margin: 0; padding: 10px 14px; border-radius: 10px; background: #fff4e0; color: #7a4b00; font-size: 14px; font-weight: 600; line-height: 1.4; }
 .settings-inline-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.settings-link-small {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0b5fd0;
+  text-decoration: none;
+}
+.settings-link-small:hover { text-decoration: underline; }
