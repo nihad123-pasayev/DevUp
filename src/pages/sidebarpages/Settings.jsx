@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient";
 import "./Settings.css";
+import LegalModal from "../LegalModal";
+import { LEGAL_DOCS } from "../legalDocuments";
 
 const NAV = [
   { id: "profile", label: "Profile" },
@@ -79,13 +81,7 @@ const DEFAULT_PREFS = {
   updates: false,
 };
 
-// Tarixlər nümunədir, sonra bazadan gələcək
-const DOCS = [
-  { name: "Terms of Service", date: "Oct 12, 2026" },
-  { name: "Privacy Policy", date: "Oct 12, 2026" },
-  { name: "Cookie Policy", date: "Oct 12, 2026" },
-  { name: "Community guidelines", date: "Oct 12, 2026" },
-];
+
 
 const PROFILE_COLS =
   "full_name, username, bio, country, avatar_url, github_url, linkedin_url, website_url, notification_prefs";
@@ -312,6 +308,7 @@ export default function Settings() {
   const [mfaSetup, setMfaSetup] = useState(null);
   const [mfaCode, setMfaCode] = useState("");
   const [pwCurrent, setPwCurrent] = useState("");
+  const [legalDoc, setLegalDoc] = useState(null);
   const [exportState, setExportState] = useState("idle"); // idle | preparing | done | error
   useEffect(() => {
     const hasError = /error_code/.test(
@@ -1441,24 +1438,33 @@ export default function Settings() {
 
             {/* ---------------- Privacy ---------------- */}
             <section id="privacy" className="settings-section">
-              <h2>Privacy</h2>
-              <p className="settings-section-text">
-                The agreements you accepted when you joined DevUp.
-              </p>
-              <div className="settings-card">
-                {DOCS.map((d) => (
-                  <div className="settings-row" key={d.name}>
-                    <div className="settings-row-text">
-                      <h4>{d.name}</h4>
-                      <p>Accepted on {d.date}</p>
-                    </div>
-                    <a href="#privacy" className="settings-link">
-                      Read
-                    </a>
-                  </div>
-                ))}
-              </div>
-            </section>
+  <h2>Privacy</h2>
+  <p className="settings-section-text">
+    How DevUp works and how we handle your data.
+  </p>
+  <div className="settings-card">
+    {LEGAL_DOCS.map((d) => (
+      <div className="settings-row" key={d.id}>
+        <div className="settings-row-text">
+          <h4>{d.name}</h4>
+          <p>
+            Version {d.version} · Updated {d.updated}
+          </p>
+        </div>
+        <button
+          type="button"
+          className="settings-link"
+          onClick={() => setLegalDoc(d)}
+        >
+          Read
+        </button>
+      </div>
+    ))}
+    <p className="settings-hint">
+      You can download or delete your data any time in Account.
+    </p>
+  </div>
+</section>
           </div>
         </div>
       </div>
@@ -1486,6 +1492,9 @@ export default function Settings() {
           onCancel={closeConfirm}
         />
       )}
+      {legalDoc && (
+  <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+)}
     </Sidebar>
   );
 }

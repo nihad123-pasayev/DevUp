@@ -809,3 +809,10 @@
     flex-wrap: wrap;
   }
 }
+button.settings-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
