@@ -99,7 +99,79 @@ const EMPTY_FORM = {
   linkedin_url: "",
   website_url: "",
 };
+const esc = (v) =>
+  String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
+function fmtCell(v) {
+  if (v === null || v === undefined || v === "") return "—";
+  if (typeof v === "object") return JSON.stringify(v);
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v)) return new Date(v).toLocaleString();
+  return String(v);
+}
+
+const REPORT_SECTIONS = [
+  ["progress", "Completed lessons"],
+  ["certificates", "Certificates"],
+  ["notes", "Notes"],
+  ["collections", "Collections"],
+  ["saved_items", "Saved items"],
+  ["posts", "Community posts"],
+  ["answers", "Answers"],
+  ["project_submissions", "Project submissions"],
+  ["quiz_attempts", "Quiz attempts"],
+];
+
+function buildReport(d) {
+  const rows = (arr) => {
+    if (!arr || !arr.length) return '<p class="empty">Nothing here yet.</p>';
+    const keys = Object.keys(arr[0]).filter((k) => k !== "id" && !k.endsWith("_id"));
+    return (
+      "<table><thead><tr>" +
+      keys.map((k) => `<th>${esc(k.replace(/_/g, " "))}</th>`).join("") +
+      "</tr></thead><tbody>" +
+      arr.map((r) => "<tr>" + keys.map((k) => `<td>${esc(fmtCell(r[k]))}</td>`).join("") + "</tr>").join("") +
+      "</tbody></table>"
+    );
+  };
+
+  const profile = d.profile || {};
+  const profileRows = Object.entries(profile)
+    .filter(([k, v]) => k !== "id" && v !== null && typeof v !== "object")
+    .map(([k, v]) => `<tr><th>${esc(k.replace(/_/g, " "))}</th><td>${esc(fmtCell(v))}</td></tr>`)
+    .join("");
+
+  const sections = REPORT_SECTIONS.map(
+    ([key, title]) =>
+      `<h2>${esc(title)} <span>${(d[key] || []).length}</span></h2>${rows(d[key])}`
+  ).join("");
+
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>My DevUp data</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#1a1a1a;line-height:1.5}
+  h1{margin-bottom:4px} .sub{color:#666;margin-bottom:24px}
+  h2{margin-top:36px;border-bottom:1px solid #ddd;padding-bottom:6px}
+  h2 span{font-size:13px;font-weight:500;color:#fff;background:#6b7280;border-radius:10px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #eee;vertical-align:top;white-space:pre-wrap;word-break:break-word}
+  thead th{background:#f5f5f5;text-transform:capitalize}
+  .kv th{width:200px;text-transform:capitalize;background:none;color:#555}
+  .empty{color:#888;font-style:italic}
+  button{margin:8px 0 0;padding:8px 14px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;font-size:14px}
+  @media print{button{display:none}}
+</style></head><body>
+<h1>My DevUp data</h1>
+<div class="sub">${esc(d.account?.email)} · exported ${esc(new Date(d.exported_at).toLocaleString())}</div>
+<button onclick="window.print()">Print / Save as PDF</button>
+<h2>Profile</h2>
+<table class="kv"><tbody>${profileRows || '<tr><td class="empty">No profile data.</td></tr>'}</tbody></table>
+${sections}
+</body></html>`;
+}
 // "" -> null, missing protocol -> https://, invalid -> false
 function normalizeUrl(value) {
   const t = value.trim();
@@ -611,21 +683,15 @@ export default function Settings() {
   async function exportData() {
     setBusy("export");
     const { data, error } = await supabase.rpc("export_my_data");
-    setBusy("");
-    if (error) {
-      say("account", "error", "Could not export your data. Please try again.");
-      return;
-    }
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
-      type: "application/json",
-    });
-    const href = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = href;
-    a.download = "devup-data.json";
-    a.click();
-    URL.revokeObjectURL(href);
-    say("account", "ok", "Your data was downloaded.");
+if (error) { /* mövcud xəta mesajı kodun qalsın */ return; }
+
+const blob = new Blob([buildReport(data)], { type: "text/html" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = "my-devup-data.html";
+a.click();
+URL.revokeObjectURL(url);
   }
 
   function closeConfirm() {
