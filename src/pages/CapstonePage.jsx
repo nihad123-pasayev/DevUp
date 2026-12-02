@@ -919,6 +919,52 @@ function CapstoneInner({ id }) {
       off = true;
     };
   }, [id]);
+    const [doneReady, setDoneReady] = useState(false);
+
+  // Tamamlanan hissələri Supabase-dən oxu (baza əsas mənbədir)
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth?.user) {
+        if (!off) setDoneReady(true);
+        return;
+      }
+      const { data } = await supabase
+        .from("capstone_progress")
+        .select("done")
+        .eq("user_id", auth.user.id)
+        .eq("lesson_id", id)
+        .maybeSingle();
+      if (off) return;
+      if (data) {
+        setStore((s) => {
+          const next = { ...s, done: data.done || [] };
+          writeStore(id, next);
+          return next;
+        });
+      }
+      setDoneReady(true);
+    })();
+    return () => {
+      off = true;
+    };
+  }, [id]);
+
+  // Hissə tamamlananda bazaya yaz
+  useEffect(() => {
+    if (!doneReady) return;
+    (async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth?.user) return;
+      await supabase.from("capstone_progress").upsert({
+        user_id: auth.user.id,
+        lesson_id: id,
+        done: store.done,
+        updated_at: new Date().toISOString(),
+      });
+    })();
+  }, [doneReady, store.done, id]);
 
   const parts = state.data?.parts;
   const partIdx = parts ? Math.min(store.part, parts.length - 1) : 0;
