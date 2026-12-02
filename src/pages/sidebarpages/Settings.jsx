@@ -112,7 +112,28 @@ function normalizeUrl(value) {
     return false;
   }
 }
-
+function readUrlError() {
+  const raw =
+    (window.location.hash || "").replace(/^#/, "") +
+    "&" +
+    window.location.search.replace(/^\?/, "");
+  const p = new URLSearchParams(raw);
+  const code = p.get("error_code");
+  if (!code) return null;
+  const messages = {
+    identity_already_exists:
+      "That account is already linked to another DevUp account. Sign in to that account and disconnect it there first.",
+    manual_linking_disabled: "Linking accounts is turned off for this project.",
+  };
+  return {
+    area: "connected",
+    type: "error",
+    text:
+      messages[code] ||
+      p.get("error_description") ||
+      "Something went wrong. Please try again.",
+  };
+}
 function Notice({ notice, area }) {
   if (!notice || notice.area !== area) return null;
   return (
@@ -193,7 +214,7 @@ export default function Settings() {
   const [avatar, setAvatar] = useState(null);
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
   const [skills, setSkills] = useState([]);
-  const [notice, setNotice] = useState(null);
+  const [notice, setNotice] = useState(readUrlError);
   const [busy, setBusy] = useState("");
   const [panel, setPanel] = useState(null);
   const [emailInput, setEmailInput] = useState("");
@@ -206,7 +227,13 @@ export default function Settings() {
   const [mfaSetup, setMfaSetup] = useState(null);
   const [mfaCode, setMfaCode] = useState("");
   const [pwCurrent, setPwCurrent] = useState("");
-
+    useEffect(() => {
+    const hasError = /error_code/.test(window.location.search + window.location.hash);
+    if (!hasError) return;
+    const el = document.getElementById("account");
+    if (el) el.scrollIntoView();
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, []);
   useEffect(() => {
     function onScroll() {
       const atBottom =
@@ -223,6 +250,7 @@ export default function Settings() {
       });
       setActive(current);
     }
+    
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
