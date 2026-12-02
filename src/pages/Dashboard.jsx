@@ -14,7 +14,7 @@ import {
   setMobileTrack,
 } from "../progress.js";
 import MobilePicker from "./MobilePicker";
-
+import NotificationBell from "./NotificationBell";
 const FIELDS = [
   {
     name: "Web",
@@ -428,6 +428,7 @@ export default function DashboardPage() {
     <Sidebar>
       <div className="dpage">
         <h1>Welcome back, {firstName}</h1>
+        <NotificationBell />
         <div className="chips">
           <span className="chip">
             Daily goal: <b>{profile?.daily_time ?? "Not set"}</b>

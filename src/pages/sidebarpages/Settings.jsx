@@ -1290,10 +1290,11 @@ export default function Settings() {
                     <p>Download a copy of your profile, notes and projects.</p>
                   </div>
                   <button
+                    type="button"
                     className={
                       "settings-btn" +
-                      (exportState === "done" ? " is-done" : "") +
-                      (exportState === "error" ? " is-error" : "")
+                      (exportState === "done" ? " settings-btn-done" : "") +
+                      (exportState === "error" ? " settings-btn-fail" : "")
                     }
                     onClick={exportData}
                     disabled={exportState === "preparing"}
