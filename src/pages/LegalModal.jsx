@@ -10,18 +10,13 @@ export default function LegalModal({ doc, onClose }) {
   });
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    if (closeBtn.current) closeBtn.current.focus();
-    const onKey = (e) => {
-      if (e.key === "Escape") onCloseRef.current();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", onKey);
-    };
-  }, []);
+  if (closeBtn.current) closeBtn.current.focus({ preventScroll: true });
+  const onKey = (e) => {
+    if (e.key === "Escape") onCloseRef.current();
+  };
+  document.addEventListener("keydown", onKey);
+  return () => document.removeEventListener("keydown", onKey);
+}, []);
 
   return (
     <div className="legal-overlay" onClick={onClose}>

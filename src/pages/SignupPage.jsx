@@ -6,6 +6,8 @@ import { FiEye, FiEyeOff } from "react-icons/fi";
 import logo from "/photos/logo.png";
 import "./SignupPage.css";
 import { supabase } from "../supabaseclient";
+import LegalModal from "./LegalModal";
+import { LEGAL_DOCS } from "./legalDocuments";
 
 const strengthLabels = ["", "Weak", "Fair", "Good", "Strong"];
 
@@ -57,7 +59,9 @@ export default function Signup() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [legalDoc, setLegalDoc] = useState(null);
   const strength = getStrength(password);
+  const openDoc = (id) => setLegalDoc(LEGAL_DOCS.find((d) => d.id === id));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -242,8 +246,22 @@ export default function Signup() {
                     required
                   />
                   <span>
-                    I agree to the <Link to="/terms">Terms</Link> and{" "}
-                    <Link to="/privacy">Privacy Policy</Link>
+                    I agree to the{" "}
+                    <button
+                      type="button"
+                      className="legal-link"
+                      onClick={() => openDoc("terms")}
+                    >
+                      Terms of Service
+                    </button>{" "}
+                    and{" "}
+                    <button
+                      type="button"
+                      className="legal-link"
+                      onClick={() => openDoc("privacy")}
+                    >
+                      Privacy Policy
+                    </button>
                   </span>
                 </label>
 
@@ -288,6 +306,10 @@ export default function Signup() {
           )}
         </div>
       </main>
+
+      {legalDoc && (
+        <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+      )}
     </div>
   );
 }
