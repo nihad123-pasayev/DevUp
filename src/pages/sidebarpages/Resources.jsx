@@ -4,6 +4,7 @@ import Sidebar from "../Sidebar";
 import SaveButton from "../SaveButton";
 import { supabase } from "../../supabaseclient";
 import "./Resources.css";
+import { useT } from "../../i18n/useT";
 
 const PAGE_SIZE = 24;
 const NEW_DAYS = 14;
@@ -170,6 +171,7 @@ function BookCover({ r, large }) {
 }
 
 function ResourceCard({ r, isSaved, onSaved, onOpen }) {
+  const { t } = useT();
   const host = hostOf(r.url);
   const meta = describe(r);
   const opensModal = r.type === "book" || r.type === "video";
@@ -182,7 +184,7 @@ function ResourceCard({ r, isSaved, onSaved, onOpen }) {
     >
       <div className="resources-card-top">
         <span className="resources-badge">{TYPE_LABELS[r.type]}</span>
-        {r.isNew ? <span className="resources-new">New</span> : null}
+        {r.isNew ? <span className="resources-new">{t("resources.new")}</span> : null}
         <span className="resources-save-slot">
           <SaveButton
             itemType="resource"
@@ -226,7 +228,7 @@ function ResourceCard({ r, isSaved, onSaved, onOpen }) {
                 }}
               />
             ) : (
-              <span className="resources-thumb-fallback">Playlist</span>
+              <span className="resources-thumb-fallback">{t("resources.playlist")}</span>
             )}
             <span className="resources-play" aria-hidden="true">
               <svg
@@ -297,6 +299,7 @@ function ResourceCard({ r, isSaved, onSaved, onOpen }) {
 }
 
 function ResourceModal({ r, isSaved, copied, onSaved, onCopy, onClose }) {
+  const { t } = useT();
   const closeRef = useRef(null);
 
   useEffect(() => {
@@ -340,7 +343,7 @@ function ResourceModal({ r, isSaved, copied, onSaved, onCopy, onClose }) {
           ref={closeRef}
           type="button"
           className="resources-dialog-close"
-          aria-label="Close"
+          aria-label={t("resources.close")}
           onClick={onClose}
         >
           <svg
@@ -421,10 +424,7 @@ function ResourceModal({ r, isSaved, copied, onSaved, onCopy, onClose }) {
           </div>
 
           {isBook ? (
-            <p className="resources-dialog-note">
-              Free book. The link goes to the author&apos;s or publisher&apos;s
-              own page, so you always get the official version.
-            </p>
+            <p className="resources-dialog-note">{t("resources.free_book_the_link_goes")}</p>
           ) : null}
         </div>
       </div>
@@ -470,6 +470,7 @@ async function errorMessage(error) {
 }
 
 function SuggestModal({ initialType, onClose }) {
+  const { t } = useT();
   const linkRef = useRef(null);
   const [kind, setKind] = useState(
     SUGGEST_TYPES.some((t) => t.id === initialType) ? initialType : "book",
@@ -543,7 +544,7 @@ function SuggestModal({ initialType, onClose }) {
         <button
           type="button"
           className="resources-dialog-close"
-          aria-label="Close"
+          aria-label={t("resources.close")}
           onClick={onClose}
         >
           <svg
@@ -565,29 +566,20 @@ function SuggestModal({ initialType, onClose }) {
             <div className="resources-sent-icon" aria-hidden="true">
               ✓
             </div>
-            <h2 id="resources-suggest-title">Thank you!</h2>
-            <p>
-              Your suggestion reached the DevUp team. We will review it soon.
-            </p>
+            <h2 id="resources-suggest-title">{t("resources.thank_you")}</h2>
+            <p>{t("resources.your_suggestion_reached_the_devup")}</p>
             <button
               type="button"
               className="resources-primary"
               onClick={onClose}
-            >
-              Done
-            </button>
+            >{t("resources.done")}</button>
           </div>
         ) : (
           <form className="resources-suggest" onSubmit={submit} noValidate>
-            <h2 id="resources-suggest-title">Suggest a resource</h2>
-            <p className="resources-suggest-sub">
-              Know a book, site or tool that helped you? Tell us and we may add
-              it.
-            </p>
+            <h2 id="resources-suggest-title">{t("resources.suggest_a_resource")}</h2>
+            <p className="resources-suggest-sub">{t("resources.know_a_book_site_or")}</p>
 
-            <span className="resources-form-label" id="resources-kind-label">
-              What is it?
-            </span>
+            <span className="resources-form-label" id="resources-kind-label">{t("resources.what_is_it")}</span>
             <div
               className="resources-types"
               role="radiogroup"
@@ -612,9 +604,7 @@ function SuggestModal({ initialType, onClose }) {
             <label
               className="resources-form-label"
               htmlFor="resources-suggest-link"
-            >
-              Link
-            </label>
+            >{t("resources.link")}</label>
             <input
               id="resources-suggest-link"
               ref={linkRef}
@@ -622,7 +612,7 @@ function SuggestModal({ initialType, onClose }) {
               type="text"
               inputMode="url"
               autoComplete="off"
-              placeholder="https://example.com/page"
+              placeholder={t("resources.https_example_com_page")}
               maxLength={500}
               value={link}
               onChange={(e) => setLink(e.target.value)}
@@ -631,15 +621,13 @@ function SuggestModal({ initialType, onClose }) {
             <label
               className="resources-form-label"
               htmlFor="resources-suggest-desc"
-            >
-              Description
-            </label>
+            >{t("resources.description")}</label>
             <textarea
               id="resources-suggest-desc"
               className="resources-textarea"
               rows={5}
               maxLength={DESC_MAX}
-              placeholder="What is it and why is it useful?"
+              placeholder={t("resources.what_is_it_and_why")}
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
@@ -658,9 +646,7 @@ function SuggestModal({ initialType, onClose }) {
                 type="button"
                 className="resources-secondary"
                 onClick={onClose}
-              >
-                Cancel
-              </button>
+              >{t("resources.cancel")}</button>
               <button
                 type="submit"
                 className="resources-primary"
@@ -677,6 +663,7 @@ function SuggestModal({ initialType, onClose }) {
   );
 }
 export default function Resources() {
+  const { t } = useT();
   const [init] = useState(readParams);
   const [suggesting, setSuggesting] = useState(false);
   const [type, setType] = useState(init.type);
@@ -862,8 +849,8 @@ export default function Resources() {
       <div className="resources-page">
         <header className="resources-header">
           <div>
-            <h1>Resources</h1>
-            <p>Books, sites, videos and tools to learn from.</p>
+            <h1>{t("resources.resources")}</h1>
+            <p>{t("resources.books_sites_videos_and_tools")}</p>
           </div>
           <button
             type="button"
@@ -881,9 +868,7 @@ export default function Resources() {
               aria-hidden="true"
             >
               <path d="M12 5v14M5 12h14" />
-            </svg>
-            Suggest a resource
-          </button>
+            </svg>{t("resources.suggest_a_resource")}</button>
         </header>
 
         <div className="resources-tabs" role="tablist">
@@ -918,8 +903,8 @@ export default function Resources() {
             </svg>
             <input
               type="search"
-              aria-label="Search resources"
-              placeholder="Search by title or author"
+              aria-label={t("resources.search_resources")}
+              placeholder={t("resources.search_by_title_or_author")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -939,7 +924,7 @@ export default function Resources() {
           </div>
           <div className="resources-selects">
             <select
-              aria-label="Language"
+              aria-label={t("resources.language")}
               value={lang}
               onChange={(e) => changeLang(e.target.value)}
             >
@@ -950,7 +935,7 @@ export default function Resources() {
               ))}
             </select>
             <select
-              aria-label="Sort"
+              aria-label={t("resources.sort")}
               value={sort}
               onChange={(e) => changeSort(e.target.value)}
             >
@@ -972,38 +957,30 @@ export default function Resources() {
         <div role="tabpanel">
           {showError ? (
             <div className="resources-empty">
-              <h2>Couldn&apos;t load resources</h2>
-              <p className="resources-empty-text">
-                Check your connection and try again.
-              </p>
+              <h2>{t("resources.couldn_t_load_resources")}</h2>
+              <p className="resources-empty-text">{t("resources.check_your_connection_and_try")}</p>
               <button
                 type="button"
                 className="resources-clear"
                 onClick={() => setReloadKey((k) => k + 1)}
-              >
-                Try again
-              </button>
+              >{t("resources.try_again")}</button>
             </div>
           ) : showEmpty ? (
             <div className="resources-empty">
               {hasFilters ? (
                 <>
-                  <h2>No results</h2>
-                  <p className="resources-empty-text">
-                    Try a different search or filter.
-                  </p>
+                  <h2>{t("resources.no_results")}</h2>
+                  <p className="resources-empty-text">{t("resources.try_a_different_search_or")}</p>
                   <button
                     type="button"
                     className="resources-clear"
                     onClick={clearFilters}
-                  >
-                    Clear filters
-                  </button>
+                  >{t("resources.clear_filters")}</button>
                 </>
               ) : (
                 <>
-                  <h2>Nothing here yet</h2>
-                  <p className="resources-empty-text">Check back soon.</p>
+                  <h2>{t("resources.nothing_here_yet")}</h2>
+                  <p className="resources-empty-text">{t("resources.check_back_soon")}</p>
                 </>
               )}
             </div>

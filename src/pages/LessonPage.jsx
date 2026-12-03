@@ -16,6 +16,7 @@ import UnitQuiz from "./UnitQuiz.jsx";
 import ResourceLesson from "./ResourceLesson.jsx"; // YENİ
 import { playCelebration } from "./UnitCelebration.js";
 import SaveButton from "./SaveButton.jsx";
+import { useT } from "../i18n/useT";
 
 const PARTS = [
   { id: "theory", label: "Theory" },
@@ -161,6 +162,7 @@ function DoneIcon() {
 }
 
 export default function LessonPage() {
+  const { t } = useT();
   const { id, part = "theory" } = useParams();
   const navigate = useNavigate();
 
@@ -516,9 +518,7 @@ export default function LessonPage() {
           <PanelIcon />
         </button>
         <Link className="lp-back" to="/lessons">
-          <Arrow dir="left" />
-          Lessons
-        </Link>
+          <Arrow dir="left" />{t("lesson.lessons")}</Link>
         {stageName && <span className="lp-crumb">{stageName}</span>}
       </header>
 
@@ -526,9 +526,9 @@ export default function LessonPage() {
         {open && <div className="lp-backdrop" onClick={() => setOpen(false)} />}
 
         {open && (
-          <aside className="lpc" aria-label="Course contents">
+          <aside className="lpc" aria-label={t("lesson.course_contents")}>
             <div className="lpc-head">
-              <span className="lpc-eyebrow">Unit</span>
+              <span className="lpc-eyebrow">{t("lesson.unit")}</span>
               <h2 className="lpc-title">{stageName || "Contents"}</h2>
             </div>
 
@@ -605,12 +605,12 @@ export default function LessonPage() {
             {unitComplete ? (
               <div className="lpc-next is-done">
                 <DoneIcon />
-                <span>You completed all lessons in this unit.</span>
+                <span>{t("lesson.you_completed_all_lessons_in")}</span>
               </div>
             ) : (
               <div className="lpc-next">
                 <Lock />
-                <span>Next unit opens after you finish this one.</span>
+                <span>{t("lesson.next_unit_opens_after_you")}</span>
               </div>
             )}
           </aside>
@@ -641,8 +641,8 @@ export default function LessonPage() {
 
             {missing && (
               <article className="lp-card lp-soon">
-                <h2>Lesson not found</h2>
-                <p>This lesson does not exist or is not available.</p>
+                <h2>{t("lesson.lesson_not_found")}</h2>
+                <p>{t("lesson.this_lesson_does_not_exist")}</p>
               </article>
             )}
 
@@ -679,7 +679,7 @@ export default function LessonPage() {
                     ) : (
                       <>
                         <h2>{title}</h2>
-                        <p>Lesson text will be added here.</p>
+                        <p>{t("lesson.lesson_text_will_be_added")}</p>
                       </>
                     )}
                   </article>
@@ -759,14 +759,12 @@ export default function LessonPage() {
                         className="lp-btn"
                         onClick={completeResource}
                         disabled={resDone}
-                      >
-                        Mark as completed
-                      </button>
+                      >{t("lesson.mark_as_completed")}</button>
                       {resDone && (
                         <span
                           className="lp-mark-ok"
                           role="img"
-                          aria-label="Completed"
+                          aria-label={t("lesson.completed")}
                         >
                           <svg
                             width="16"
@@ -791,14 +789,12 @@ export default function LessonPage() {
                         className="lp-btn"
                         onClick={() => markPassed("theory:" + id)}
                         disabled={theoryDone}
-                      >
-                        Mark as completed
-                      </button>
+                      >{t("lesson.mark_as_completed")}</button>
                       {theoryDone && (
                         <span
                           className="lp-mark-ok"
                           role="img"
-                          aria-label="Completed"
+                          aria-label={t("lesson.completed")}
                         >
                           <svg
                             width="16"
@@ -877,7 +873,7 @@ export default function LessonPage() {
                 <path d="M5 12l5 5 9-10" />
               </svg>
             </span>
-            <h2>Success!</h2>
+            <h2>{t("lesson.success")}</h2>
             <p>You finished the lesson “{title}”.</p>
             <Link
               className="lp-btn is-primary"

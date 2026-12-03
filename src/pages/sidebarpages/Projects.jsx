@@ -4,6 +4,7 @@ import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
 import "./Projects.css";
 import SaveButton from "../SaveButton";
+import { useT } from "../../i18n/useT";
 
 const TABS = [
   { id: "mine", label: "My projects" },
@@ -206,6 +207,7 @@ const LEVEL_COLORS = {
 
 // Yan paneldə bir ideyanın tam təsviri
 function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
+  const { t } = useT();
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === "Escape") onClose();
@@ -304,7 +306,7 @@ function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={t("projects.close")}
               style={{
                 border: "1px solid #cbd5e1",
                 background: "#fff",
@@ -315,9 +317,7 @@ function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
                 fontSize: 18,
                 cursor: "pointer",
               }}
-            >
-              ×
-            </button>
+            >{t("projects.text")}</button>
           </div>
         </div>
 
@@ -330,7 +330,7 @@ function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
 
         {idea.features.length > 0 && (
           <>
-            <h3 style={h}>What to build</h3>
+            <h3 style={h}>{t("projects.what_to_build")}</h3>
             <ul style={list}>
               {idea.features.map((f, i) => (
                 <li key={i}>{f}</li>
@@ -341,7 +341,7 @@ function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
 
         {idea.bonus.length > 0 && (
           <>
-            <h3 style={h}>Bonus challenges</h3>
+            <h3 style={h}>{t("projects.bonus_challenges")}</h3>
             <ul style={list}>
               {idea.bonus.map((f, i) => (
                 <li key={i}>{f}</li>
@@ -379,6 +379,7 @@ function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
 }
 
 export default function Projects() {
+  const { t } = useT();
   const [tab, setTab] = useState("mine");
   const [query, setQuery] = useState("");
   const [field, setField] = useState("All fields");
@@ -579,8 +580,8 @@ export default function Projects() {
         `}</style>
         <header className="projects-header">
           <div>
-            <h1>Projects</h1>
-            <p>Build real things, get ideas and find places to practice.</p>
+            <h1>{t("projects.projects")}</h1>
+            <p>{t("projects.build_real_things_get_ideas")}</p>
           </div>
         </header>
 
@@ -616,8 +617,8 @@ export default function Projects() {
             </svg>
             <input
               type="search"
-              aria-label="Search projects"
-              placeholder="Search projects"
+              aria-label={t("projects.search_projects")}
+              placeholder={t("projects.search_projects")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -653,21 +654,17 @@ export default function Projects() {
         {tab === "mine" &&
           (loading ? (
             <div className="projects-empty">
-              <p className="projects-empty-text">Loading...</p>
+              <p className="projects-empty-text">{t("projects.loading")}</p>
             </div>
           ) : myProjects.length === 0 ? (
             <div className="projects-empty">
-              <h2>No projects yet</h2>
-              <p className="projects-empty-text">
-                Finish a project lesson and it will appear here.
-              </p>
+              <h2>{t("projects.no_projects_yet")}</h2>
+              <p className="projects-empty-text">{t("projects.finish_a_project_lesson_and")}</p>
             </div>
           ) : visibleMine.length === 0 ? (
             <div className="projects-empty">
-              <h2>No results</h2>
-              <p className="projects-empty-text">
-                Try a different search or field.
-              </p>
+              <h2>{t("projects.no_results")}</h2>
+              <p className="projects-empty-text">{t("projects.try_a_different_search_or")}</p>
             </div>
           ) : (
             <div className="projects-grid">
@@ -742,9 +739,7 @@ export default function Projects() {
                             fontWeight: 600,
                             textDecoration: "none",
                           }}
-                        >
-                          On GitHub ↗
-                        </a>
+                        >{t("projects.on_github")}</a>
                       )}
                       {p.repo && (
                         <button
@@ -774,14 +769,12 @@ export default function Projects() {
         {tab === "ideas" &&
           (ideasLoading ? (
             <div className="projects-empty">
-              <p className="projects-empty-text">Loading...</p>
+              <p className="projects-empty-text">{t("projects.loading")}</p>
             </div>
           ) : visibleIdeas.length === 0 ? (
             <div className="projects-empty">
-              <h2>No results</h2>
-              <p className="projects-empty-text">
-                Try a different search, field or level.
-              </p>
+              <h2>{t("projects.no_results")}</h2>
+              <p className="projects-empty-text">{t("projects.try_a_different_search_field")}</p>
             </div>
           ) : (
             <div className="projects-grid">
@@ -878,10 +871,8 @@ export default function Projects() {
         {tab === "find" &&
           (visibleSites.length === 0 ? (
             <div className="projects-empty">
-              <h2>No results</h2>
-              <p className="projects-empty-text">
-                Try a different search or field.
-              </p>
+              <h2>{t("projects.no_results")}</h2>
+              <p className="projects-empty-text">{t("projects.try_a_different_search_or")}</p>
             </div>
           ) : (
             <>
@@ -921,13 +912,8 @@ export default function Projects() {
                             color: "#0f172a",
                           }}
                         >
-                          <strong style={{ fontSize: 16 }}>
-                            Start here: your first open source contribution
-                          </strong>
-                          <p style={{ margin: "6px 0 0", lineHeight: 1.5 }}>
-                            New to this? Follow these three steps. You will
-                            learn how developers work together on real projects.
-                          </p>
+                          <strong style={{ fontSize: 16 }}>{t("projects.start_here_your_first_open")}</strong>
+                          <p style={{ margin: "6px 0 0", lineHeight: 1.5 }}>{t("projects.new_to_this_follow_these")}</p>
                           <ol
                             style={{
                               margin: "10px 0 0",
@@ -1000,9 +986,7 @@ export default function Projects() {
                                 <span
                                   className="projects-badge"
                                   style={{ background: color + "1f", color }}
-                                >
-                                  For you
-                                </span>
+                                >{t("projects.for_you")}</span>
                               )}
                             </div>
                             <h3>{x.name}</h3>
@@ -1012,7 +996,7 @@ export default function Projects() {
                                 <span key={t}>{t}</span>
                               ))}
                             </div>
-                            <span className="projects-visit">Visit site</span>
+                            <span className="projects-visit">{t("projects.visit_site")}</span>
                           </a>
                         );
                       })}

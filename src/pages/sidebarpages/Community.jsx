@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
 import "./Community.css";
+import { useT } from "../../i18n/useT";
 
 const TABS = [
   { id: "question", label: "Questions" },
@@ -196,6 +197,7 @@ function pasteImages(e, picker) {
 }
 
 function ImageField({ picker, id }) {
+  const { t } = useT();
   const inputRef = useRef(null);
   return (
     <div className="community-imagefield">
@@ -209,9 +211,7 @@ function ImageField({ picker, id }) {
                 className="community-preview-remove"
                 aria-label={"Remove " + it.name}
                 onClick={() => picker.remove(it.id)}
-              >
-                ×
-              </button>
+              >{t("community.text")}</button>
             </div>
           ))}
         </div>
@@ -222,9 +222,7 @@ function ImageField({ picker, id }) {
           className="community-secondary community-add-image"
           disabled={picker.items.length >= MAX_IMAGES}
           onClick={() => inputRef.current && inputRef.current.click()}
-        >
-          Add image
-        </button>
+        >{t("community.add_image")}</button>
         <span className="community-image-hint">
           PNG, JPG or WebP, up to {MAX_IMAGES} images. You can also paste a screenshot with Ctrl+V.
         </span>
@@ -236,7 +234,7 @@ function ImageField({ picker, id }) {
         accept="image/png,image/jpeg,image/webp"
         multiple
         hidden
-        aria-label="Choose images"
+        aria-label={t("community.choose_images")}
         onChange={(e) => {
           const files = [...e.target.files];
           e.target.value = "";
@@ -272,6 +270,7 @@ function ImageGrid({ paths, onOpen, small }) {
 }
 
 function Lightbox({ images, index, onClose, onIndex }) {
+  const { t } = useT();
   const many = images.length > 1;
   useEffect(() => {
     function onKey(e) {
@@ -284,15 +283,13 @@ function Lightbox({ images, index, onClose, onIndex }) {
   }, [index, images.length, many, onClose, onIndex]);
 
   return (
-    <div className="community-lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" onClick={onClose}>
-      <button type="button" className="community-lightbox-close" aria-label="Close" autoFocus onClick={onClose}>
-        ×
-      </button>
+    <div className="community-lightbox" role="dialog" aria-modal="true" aria-label={t("community.image_viewer")} onClick={onClose}>
+      <button type="button" className="community-lightbox-close" aria-label={t("community.close")} autoFocus onClick={onClose}>{t("community.text")}</button>
       {many && (
         <button
           type="button"
           className="community-lightbox-nav is-prev"
-          aria-label="Previous image"
+          aria-label={t("community.previous_image")}
           onClick={(e) => {
             e.stopPropagation();
             onIndex((index - 1 + images.length) % images.length);
@@ -306,7 +303,7 @@ function Lightbox({ images, index, onClose, onIndex }) {
         <button
           type="button"
           className="community-lightbox-nav is-next"
-          aria-label="Next image"
+          aria-label={t("community.next_image")}
           onClick={(e) => {
             e.stopPropagation();
             onIndex((index + 1) % images.length);
@@ -491,6 +488,7 @@ function PollBox({ post, myVote, onVote, compact }) {
 }
 
 export default function Community() {
+  const { t } = useT();
   const [user, setUser] = useState(null);
   const [tab, setTab] = useState("question");
   const [postType, setPostType] = useState("question");
@@ -1107,22 +1105,20 @@ export default function Community() {
     return (
       <Sidebar>
         <div className="community-page">
-          <button className="community-back" onClick={closePost}>
-            ← Back to community
-          </button>
+          <button className="community-back" onClick={closePost}>{t("community.back_to_community")}</button>
           {notices}
 
           <article className="community-detail">
             <div className="community-card-top">
               <span className="community-field">{selected.field}</span>
-              {selected.kind === "poll" && <span className="community-kind">Poll</span>}
-              {selected.solved && <span className="community-solved">Solved</span>}
+              {selected.kind === "poll" && <span className="community-kind">{t("community.poll")}</span>}
+              {selected.solved && <span className="community-solved">{t("community.solved")}</span>}
             </div>
             {postEditing ? (
               <form className="community-edit" onSubmit={saveEdit}>
                 <input
                   type="text"
-                  aria-label="Edit title"
+                  aria-label={t("community.edit_title")}
                   maxLength={150}
                   value={editing.title}
                   onChange={(e) => {
@@ -1131,7 +1127,7 @@ export default function Community() {
                   }}
                 />
                 <textarea
-                  aria-label="Edit text"
+                  aria-label={t("community.edit_text")}
                   rows={6}
                   value={editing.body}
                   onChange={(e) => {
@@ -1148,9 +1144,7 @@ export default function Community() {
                   <button type="submit" className="community-primary" disabled={saving}>
                     {saving ? "Saving…" : "Save"}
                   </button>
-                  <button type="button" className="community-secondary" onClick={() => setEditing(null)}>
-                    Cancel
-                  </button>
+                  <button type="button" className="community-secondary" onClick={() => setEditing(null)}>{t("community.cancel")}</button>
                 </div>
               </form>
             ) : (
@@ -1191,16 +1185,12 @@ export default function Community() {
           {isOwner && (
             <div className="community-owner-actions">
               {!editing && (
-                <button className="community-link-btn" onClick={() => startEdit("post", selected)}>
-                  Edit post
-                </button>
+                <button className="community-link-btn" onClick={() => startEdit("post", selected)}>{t("community.edit_post")}</button>
               )}
               <button
                 className="community-link-btn is-danger"
                 onClick={() => setDeleteTarget({ type: "post", item: selected })}
-              >
-                Delete post
-              </button>
+              >{t("community.delete_post")}</button>
             </div>
           )}
 
@@ -1221,12 +1211,12 @@ export default function Community() {
                       {a.author_name} · {timeAgo(a.created_at)}
                       {a.edited_at ? " · edited" : ""}
                     </span>
-                    {a.is_accepted && <span className="community-solved">Best answer</span>}
+                    {a.is_accepted && <span className="community-solved">{t("community.best_answer")}</span>}
                   </div>
                   {editing && editing.type === "answer" && editing.id === a.id ? (
                     <form className="community-edit" onSubmit={saveEdit}>
                       <textarea
-                        aria-label="Edit text"
+                        aria-label={t("community.edit_text")}
                         rows={4}
                         autoFocus
                         value={editing.body}
@@ -1244,9 +1234,7 @@ export default function Community() {
                         <button type="submit" className="community-primary" disabled={saving}>
                           {saving ? "Saving…" : "Save"}
                         </button>
-                        <button type="button" className="community-secondary" onClick={() => setEditing(null)}>
-                          Cancel
-                        </button>
+                        <button type="button" className="community-secondary" onClick={() => setEditing(null)}>{t("community.cancel")}</button>
                       </div>
                     </form>
                   ) : (
@@ -1263,22 +1251,16 @@ export default function Community() {
                       onShowLikers={likersFor("answer", a.id)}
                     />
                     {canMark && (
-                      <button className="community-link-btn" onClick={() => markSolved(a)}>
-                        Mark as solved
-                      </button>
+                      <button className="community-link-btn" onClick={() => markSolved(a)}>{t("community.mark_as_solved")}</button>
                     )}
                     {own && !editing && (
-                      <button className="community-link-btn" onClick={() => startEdit("answer", a)}>
-                        Edit
-                      </button>
+                      <button className="community-link-btn" onClick={() => startEdit("answer", a)}>{t("community.edit")}</button>
                     )}
                     {own && (
                       <button
                         className="community-link-btn is-danger"
                         onClick={() => setDeleteTarget({ type: "answer", item: a })}
-                      >
-                        Delete
-                      </button>
+                      >{t("community.delete")}</button>
                     )}
                   </div>
                 </div>
@@ -1308,7 +1290,7 @@ export default function Community() {
                 setAnswerError("");
               }}
               onPaste={(e) => pasteImages(e, answerPicker)}
-              placeholder="Wrap code in three backticks to format it"
+              placeholder={t("community.wrap_code_in_three_backticks")}
             />
             <ImageField picker={answerPicker} id="answer-images" />
             {answerError && <p className="community-error">{answerError}</p>}
@@ -1344,12 +1326,8 @@ export default function Community() {
                     className="community-secondary"
                     autoFocus
                     onClick={() => setDeleteTarget(null)}
-                  >
-                    Cancel
-                  </button>
-                  <button className="community-danger" onClick={confirmDelete}>
-                    Delete
-                  </button>
+                  >{t("community.cancel")}</button>
+                  <button className="community-danger" onClick={confirmDelete}>{t("community.delete")}</button>
                 </div>
               </div>
             </div>
@@ -1361,14 +1339,14 @@ export default function Community() {
               className="community-modal"
               role="dialog"
               aria-modal="true"
-              aria-label="Likes"
+              aria-label={t("community.likes")}
               onClick={(e) => e.stopPropagation()}
             >
-              <h2>Likes</h2>
+              <h2>{t("community.likes")}</h2>
               {likers.loading ? (
-                <p>Loading…</p>
+                <p>{t("community.loading")}</p>
               ) : likers.failed ? (
-                <p>Couldn't load the list.</p>
+                <p>{t("community.couldn_t_load_the_list")}</p>
               ) : (
                 <ul className="community-likers">
                   {likers.names.map((n, i) => (
@@ -1380,9 +1358,7 @@ export default function Community() {
                 </ul>
               )}
               <div className="community-modal-actions">
-                <button className="community-secondary" autoFocus onClick={() => setLikers(null)}>
-                  Close
-                </button>
+                <button className="community-secondary" autoFocus onClick={() => setLikers(null)}>{t("community.close")}</button>
               </div>
             </div>
           </div>
@@ -1402,8 +1378,8 @@ export default function Community() {
       <div className="community-page">
         <header className="community-header">
           <div>
-            <h1>Community</h1>
-            <p>Ask questions, share experiences and help other learners.</p>
+            <h1>{t("community.community")}</h1>
+            <p>{t("community.ask_questions_share_experiences_and")}</p>
           </div>
           <button className="community-primary" onClick={() => (askOpen ? closeForm() : setAskOpen(true))}>
             {ADD_LABELS[tab]}
@@ -1431,7 +1407,7 @@ export default function Community() {
           <form className="community-form" onSubmit={submitPost}>
             {inQuestions && (
               <>
-                <div className="community-types" role="group" aria-label="Post type">
+                <div className="community-types" role="group" aria-label={t("community.post_type")}>
                   {[
                     ["question", "Question"],
                     ["poll", "Poll (multiple choice)"],
@@ -1453,7 +1429,7 @@ export default function Community() {
                 <p className="community-type-hint">{TYPE_HINTS[postType]}</p>
               </>
             )}
-            <label htmlFor="post-field">Field</label>
+            <label htmlFor="post-field">{t("community.field")}</label>
             <select
               id="post-field"
               value={form.field}
@@ -1531,9 +1507,7 @@ export default function Community() {
                               options: form.options.filter((_, idx) => idx !== i),
                             })
                           }
-                        >
-                          ×
-                        </button>
+                        >{t("community.text")}</button>
                       )}
                     </div>
                   ))}
@@ -1543,20 +1517,18 @@ export default function Community() {
                     type="button"
                     className="community-link-btn"
                     onClick={() => setForm({ ...form, options: [...form.options, ""] })}
-                  >
-                    + Add option
-                  </button>
+                  >{t("community.add_option")}</button>
                 )}
               </>
             )}
 
-            <label htmlFor="post-tags">Tags</label>
+            <label htmlFor="post-tags">{t("community.tags")}</label>
             <input
               id="post-tags"
               type="text"
               value={form.tags}
               onChange={(e) => setForm({ ...form, tags: e.target.value })}
-              placeholder="react, css, git (up to 5, separated by commas)"
+              placeholder={t("community.react_css_git_up_to")}
             />
 
             {formError && (
@@ -1568,9 +1540,7 @@ export default function Community() {
               <button type="submit" className="community-primary" disabled={posting}>
                 {posting ? "Posting…" : "Post"}
               </button>
-              <button type="button" className="community-secondary" onClick={closeForm}>
-                Cancel
-              </button>
+              <button type="button" className="community-secondary" onClick={closeForm}>{t("community.cancel")}</button>
             </div>
           </form>
         )}
@@ -1593,15 +1563,15 @@ export default function Community() {
             </svg>
             <input
               type="search"
-              aria-label="Search posts"
-              placeholder="Search by title or tag"
+              aria-label={t("community.search_posts")}
+              placeholder={t("community.search_by_title_or_tag")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
           <select
             className="community-sort"
-            aria-label="Sort posts"
+            aria-label={t("community.sort_posts")}
             value={sort}
             onChange={(e) => setSort(e.target.value)}
           >
@@ -1614,7 +1584,7 @@ export default function Community() {
         </div>
 
         {inQuestions && (
-          <div className="community-statuses" role="group" aria-label="Status">
+          <div className="community-statuses" role="group" aria-label={t("community.status")}>
             {STATUSES.map((s) => (
               <button
                 key={s.id}
@@ -1654,8 +1624,8 @@ export default function Community() {
           </div>
         ) : visible.length === 0 ? (
           <div className="community-empty">
-            <h2>No results</h2>
-            <p className="community-empty-text">Try a different search, status or field.</p>
+            <h2>{t("community.no_results")}</h2>
+            <p className="community-empty-text">{t("community.try_a_different_search_status")}</p>
           </div>
         ) : (
           <div className="community-list">
@@ -1694,8 +1664,8 @@ export default function Community() {
                   <div className="community-card-main">
                     <div className="community-card-top">
                       <span className="community-field">{p.field}</span>
-                      {p.kind === "poll" && <span className="community-kind">Poll</span>}
-                      {p.solved && <span className="community-solved">Solved</span>}
+                      {p.kind === "poll" && <span className="community-kind">{t("community.poll")}</span>}
+                      {p.solved && <span className="community-solved">{t("community.solved")}</span>}
                     </div>
                     <h3>
                       <button type="button" className="community-title-btn" onClick={() => openPost(p)}>

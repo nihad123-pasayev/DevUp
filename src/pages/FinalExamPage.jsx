@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../supabaseclient.js";
 import { markLessonComplete } from "../progress.js";
 import { playCelebration } from "./UnitCelebration.js";
+import { useT } from "../i18n/useT";
 
 const CERT_PATH = "/certificates"; // Certificates bölməsinin yolu
 const LESSONS_PATH = "/lessons";
@@ -102,6 +103,7 @@ function Confetti() {
 }
 
 export default function FinalExamPage() {
+  const { t } = useT();
   const { id } = useParams();
   const navigate = useNavigate();
   const [res, setRes] = useState({ id: null, lesson: null, content: null });
@@ -226,14 +228,14 @@ export default function FinalExamPage() {
     setPhase("exam");
   }
 
-  if (loading) return <div className="fx-page"><p className="fx-muted">Loading…</p></div>;
+  if (loading) return <div className="fx-page"><p className="fx-muted">{t("finalexam.loading")}</p></div>;
   if (!res.lesson || !questions.length)
     return (
       <div className="fx-page">
         <div className="fx-card">
-          <h1>Final Exam</h1>
-          <p className="fx-muted">The exam questions are not available yet.</p>
-          <button className="fx-btn" onClick={() => navigate(LESSONS_PATH)}>Back to lessons</button>
+          <h1>{t("finalexam.final_exam")}</h1>
+          <p className="fx-muted">{t("finalexam.the_exam_questions_are_not")}</p>
+          <button className="fx-btn" onClick={() => navigate(LESSONS_PATH)}>{t("finalexam.back_to_lessons")}</button>
         </div>
       </div>
     );
@@ -243,25 +245,23 @@ export default function FinalExamPage() {
     return (
       <div className="fx-page">
         <div className="fx-card">
-          <div className="fx-badge">Final Exam</div>
-          <h1>Prove what you learned</h1>
-          <p className="fx-muted">
-            This exam covers all units of the roadmap, except the certification project.
-          </p>
+          <div className="fx-badge">{t("finalexam.final_exam")}</div>
+          <h1>{t("finalexam.prove_what_you_learned")}</h1>
+          <p className="fx-muted">{t("finalexam.this_exam_covers_all_units")}</p>
           <div className="fx-facts">
-            <div><b>{questions.length}</b><span>multiple-choice questions</span></div>
-            <div><b>{Math.round(limitSec / 60)} min</b><span>time limit</span></div>
-            <div><b>{passMark}%</b><span>to pass</span></div>
+            <div><b>{questions.length}</b><span>{t("finalexam.multiple_choice_questions")}</span></div>
+            <div><b>{Math.round(limitSec / 60)} min</b><span>{t("finalexam.time_limit")}</span></div>
+            <div><b>{passMark}%</b><span>{t("finalexam.to_pass")}</span></div>
           </div>
           <ul className="fx-rules">
-            <li>The timer starts when you press Start and keeps running if you refresh the page.</li>
-            <li>You can move between questions and change answers until you finish.</li>
-            <li>When time runs out, the exam is submitted automatically.</li>
-            <li>Passing completes the whole field and unlocks your certificate.</li>
+            <li>{t("finalexam.the_timer_starts_when_you")}</li>
+            <li>{t("finalexam.you_can_move_between_questions")}</li>
+            <li>{t("finalexam.when_time_runs_out_the")}</li>
+            <li>{t("finalexam.passing_completes_the_whole_field")}</li>
           </ul>
           <div className="fx-actions">
-            <button className="fx-btn" onClick={() => navigate(LESSONS_PATH)}>Back</button>
-            <button className="fx-btn is-primary" onClick={begin}>Start exam</button>
+            <button className="fx-btn" onClick={() => navigate(LESSONS_PATH)}>{t("finalexam.back")}</button>
+            <button className="fx-btn is-primary" onClick={begin}>{t("finalexam.start_exam")}</button>
           </div>
         </div>
       </div>
@@ -276,13 +276,13 @@ export default function FinalExamPage() {
       <div className="fx-page is-exam">
         <header className="fx-top">
           <div className="fx-top-l">
-            <b>Final Exam</b>
+            <b>{t("finalexam.final_exam")}</b>
             <span className="fx-muted">{answered}/{questions.length} answered</span>
           </div>
-          <div className={"fx-timer" + (low ? " is-low" : "")} role="timer" aria-label="Time left">
+          <div className={"fx-timer" + (low ? " is-low" : "")} role="timer" aria-label={t("finalexam.time_left")}>
             {fmt(left)}
           </div>
-          <button className="fx-btn is-primary" onClick={() => setConfirm(true)}>Finish</button>
+          <button className="fx-btn is-primary" onClick={() => setConfirm(true)}>{t("finalexam.finish")}</button>
         </header>
 
         <div className="fx-bar"><i style={{ width: `${(answered / questions.length) * 100}%` }} /></div>
@@ -330,18 +330,16 @@ export default function FinalExamPage() {
               })}
             </div>
             <div className="fx-actions">
-              <button className="fx-btn" disabled={cur === 0} onClick={() => setCur(cur - 1)}>Previous</button>
+              <button className="fx-btn" disabled={cur === 0} onClick={() => setCur(cur - 1)}>{t("finalexam.previous")}</button>
               <button
                 className="fx-btn is-primary"
                 disabled={cur === questions.length - 1}
                 onClick={() => setCur(cur + 1)}
-              >
-                Next
-              </button>
+              >{t("finalexam.next")}</button>
             </div>
           </section>
 
-          <aside className="fx-card fx-nav" aria-label="Questions">
+          <aside className="fx-card fx-nav" aria-label={t("finalexam.questions")}>
             <div className="fx-grid">
               {questions.map((_, i) => (
                 <button
@@ -361,15 +359,15 @@ export default function FinalExamPage() {
         {confirm && (
           <div className="fx-modal" role="dialog" aria-modal="true">
             <div className="fx-modal-card">
-              <h3>Finish the exam?</h3>
+              <h3>{t("finalexam.finish_the_exam")}</h3>
               <p className="fx-muted">
                 {questions.length - answered > 0
                   ? `You have ${questions.length - answered} unanswered question(s). They count as wrong.`
                   : "You answered every question."}
               </p>
               <div className="fx-actions">
-                <button className="fx-btn" onClick={() => setConfirm(false)}>Keep going</button>
-                <button className="fx-btn is-primary" onClick={() => finish(false)}>Submit</button>
+                <button className="fx-btn" onClick={() => setConfirm(false)}>{t("finalexam.keep_going")}</button>
+                <button className="fx-btn is-primary" onClick={() => finish(false)}>{t("finalexam.submit")}</button>
               </div>
             </div>
           </div>
@@ -388,19 +386,17 @@ export default function FinalExamPage() {
         {confetti && <Confetti />}
         <div className="fx-card fx-done">
           <Trophy />
-          <h1>Congratulations!</h1>
-          <p className="fx-lead">You passed the Final Exam and completed the whole field.</p>
+          <h1>{t("finalexam.congratulations")}</h1>
+          <p className="fx-lead">{t("finalexam.you_passed_the_final_exam")}</p>
           <div className="fx-stats">
-            <div><b>{r.pct}%</b><span>Your score</span></div>
-            <div><b>{r.correct} / {questions.length}</b><span>Correct answers</span></div>
-            <div><b>{fmtUsed(r.used)}</b><span>Time used</span></div>
+            <div><b>{r.pct}%</b><span>{t("finalexam.your_score")}</span></div>
+            <div><b>{r.correct} / {questions.length}</b><span>{t("finalexam.correct_answers")}</span></div>
+            <div><b>{fmtUsed(r.used)}</b><span>{t("finalexam.time_used")}</span></div>
           </div>
-          <div className="fx-note">
-            Your certificate is ready. You can get it from the Certificates section.
-          </div>
+          <div className="fx-note">{t("finalexam.your_certificate_is_ready_you")}</div>
           <div className="fx-actions is-center">
-            <button className="fx-btn" onClick={() => navigate(LESSONS_PATH)}>Back to lessons</button>
-            <button className="fx-btn is-primary" onClick={() => navigate(CERT_PATH)}>Get my certificate</button>
+            <button className="fx-btn" onClick={() => navigate(LESSONS_PATH)}>{t("finalexam.back_to_lessons")}</button>
+            <button className="fx-btn is-primary" onClick={() => navigate(CERT_PATH)}>{t("finalexam.get_my_certificate")}</button>
           </div>
         </div>
       </div>
@@ -423,10 +419,10 @@ export default function FinalExamPage() {
             </div>
           ))}
         </div>
-        <p className="fx-muted">Review the units where your score is low, then try again.</p>
+        <p className="fx-muted">{t("finalexam.review_the_units_where_your")}</p>
         <div className="fx-actions">
-          <button className="fx-btn" onClick={() => navigate(LESSONS_PATH)}>Back to lessons</button>
-          <button className="fx-btn is-primary" onClick={begin}>Try again</button>
+          <button className="fx-btn" onClick={() => navigate(LESSONS_PATH)}>{t("finalexam.back_to_lessons")}</button>
+          <button className="fx-btn is-primary" onClick={begin}>{t("finalexam.try_again")}</button>
         </div>
       </div>
     </div>

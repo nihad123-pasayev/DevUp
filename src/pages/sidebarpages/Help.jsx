@@ -1,5 +1,6 @@
 import Sidebar from "../Sidebar";
 import "./Help.css";
+import { useT } from "../../i18n/useT";
 
 const TABS = [
   { id: "faq", label: "FAQ" },
@@ -62,12 +63,13 @@ const CONTACT_TYPES = ["Question", "Report a bug", "Account issue"];
 const RATING_LABELS = ["Poor", "Fair", "Good", "Very good", "Great"];
 
 export default function Help() {
+  const { t } = useT();
   return (
      <Sidebar >
         <div className="help-page">
           <header className="help-header">
-            <h1>Help</h1>
-            <p>Find answers, chat with the assistant or get in touch.</p>
+            <h1>{t("help.help")}</h1>
+            <p>{t("help.find_answers_chat_with_the")}</p>
           </header>
 
           <div className="help-tabset">
@@ -113,8 +115,8 @@ export default function Help() {
                   </svg>
                   <input
                     type="search"
-                    aria-label="Search for help"
-                    placeholder="Search for help"
+                    aria-label={t("help.search_for_help")}
+                    placeholder={t("help.search_for_help")}
                   />
                 </div>
 
@@ -146,32 +148,24 @@ export default function Help() {
               <section id="help-panel-assistant" className="help-panel">
                 <div className="help-chat">
                   <div className="help-chat-head">
-                    <span className="help-bot">D</span>
+                    <span className="help-bot">{t("help.d")}</span>
                     <div>
-                      <h2>DevUp assistant</h2>
-                      <p>Ask anything about using DevUp.</p>
+                      <h2>{t("help.devup_assistant")}</h2>
+                      <p>{t("help.ask_anything_about_using_devup")}</p>
                     </div>
                   </div>
 
                   <div className="help-chat-body">
                     <div className="help-msg">
-                      <span className="help-bot is-small">D</span>
-                      <div className="help-bubble">
-                        Hi, I'm the DevUp assistant. What can I help you with?
-                      </div>
+                      <span className="help-bot is-small">{t("help.d")}</span>
+                      <div className="help-bubble">{t("help.hi_i_m_the_devup")}</div>
                     </div>
                     <div className="help-msg is-user">
-                      <div className="help-bubble">
-                        How do I earn a certificate?
-                      </div>
+                      <div className="help-bubble">{t("help.how_do_i_earn_a")}</div>
                     </div>
                     <div className="help-msg">
-                      <span className="help-bot is-small">D</span>
-                      <div className="help-bubble">
-                        Finish every lesson in a roadmap. The certificate then
-                        appears under Certificates, where you can view it and
-                        download it as a PDF.
-                      </div>
+                      <span className="help-bot is-small">{t("help.d")}</span>
+                      <div className="help-bubble">{t("help.finish_every_lesson_in_a")}</div>
                     </div>
                   </div>
 
@@ -186,28 +180,23 @@ export default function Help() {
                   <div className="help-chat-input">
                     <input
                       type="text"
-                      aria-label="Message the assistant"
-                      placeholder="Type your question"
+                      aria-label={t("help.message_the_assistant")}
+                      placeholder={t("help.type_your_question")}
                     />
-                    <button type="button" className="help-primary">
-                      Send
-                    </button>
+                    <button type="button" className="help-primary">{t("help.send")}</button>
                   </div>
                 </div>
               </section>
 
               <section id="help-panel-contact" className="help-panel">
                 <div className="help-card">
-                  <h2>Contact us</h2>
-                  <p className="help-card-text">
-                    Send us a message and we'll reply to the email on your
-                    account.
-                  </p>
+                  <h2>{t("help.contact_us")}</h2>
+                  <p className="help-card-text">{t("help.send_us_a_message_and")}</p>
 
                   <div
                     className="help-types"
                     role="radiogroup"
-                    aria-label="Message type"
+                    aria-label={t("help.message_type")}
                   >
                     {CONTACT_TYPES.map((t, i) => (
                       <label className="help-type" key={t}>
@@ -222,39 +211,34 @@ export default function Help() {
                   </div>
 
                   <div className="help-field">
-                    <label htmlFor="contact-subject">Subject</label>
+                    <label htmlFor="contact-subject">{t("help.subject")}</label>
                     <input
                       id="contact-subject"
                       type="text"
-                      placeholder="What's this about?"
+                      placeholder={t("help.what_s_this_about")}
                     />
                   </div>
                   <div className="help-field">
-                    <label htmlFor="contact-message">Message</label>
+                    <label htmlFor="contact-message">{t("help.message")}</label>
                     <textarea
                       id="contact-message"
                       rows={6}
-                      placeholder="Tell us what happened or what you need"
+                      placeholder={t("help.tell_us_what_happened_or")}
                     />
                   </div>
                   <div className="help-footer">
-                    <button type="button" className="help-primary">
-                      Send message
-                    </button>
+                    <button type="button" className="help-primary">{t("help.send_message")}</button>
                   </div>
                 </div>
               </section>
 
               <section id="help-panel-feedback" className="help-panel">
                 <div className="help-card">
-                  <h2>Feedback</h2>
-                  <p className="help-card-text">
-                    Tell us what's working and what isn't. You won't get a
-                    reply, but we read everything.
-                  </p>
+                  <h2>{t("help.feedback")}</h2>
+                  <p className="help-card-text">{t("help.tell_us_what_s_working")}</p>
 
                   <fieldset className="help-rating">
-                    <legend>How's your experience with DevUp?</legend>
+                    <legend>{t("help.how_s_your_experience_with")}</legend>
                     <div className="help-rating-row">
                       {RATING_LABELS.map((label, i) => (
                         <label className="help-rate" key={label}>
@@ -267,37 +251,31 @@ export default function Help() {
                   </fieldset>
 
                   <div className="help-field">
-                    <label htmlFor="feedback-like">What do you like?</label>
+                    <label htmlFor="feedback-like">{t("help.what_do_you_like")}</label>
                     <textarea
                       id="feedback-like"
                       rows={3}
-                      placeholder="Tell us what works well"
+                      placeholder={t("help.tell_us_what_works_well")}
                     />
                   </div>
                   <div className="help-field">
-                    <label htmlFor="feedback-improve">
-                      What should we improve?
-                    </label>
+                    <label htmlFor="feedback-improve">{t("help.what_should_we_improve")}</label>
                     <textarea
                       id="feedback-improve"
                       rows={3}
-                      placeholder="Tell us what to fix"
+                      placeholder={t("help.tell_us_what_to_fix")}
                     />
                   </div>
                   <div className="help-field">
-                    <label htmlFor="feedback-feature">
-                      Suggest a feature (optional)
-                    </label>
+                    <label htmlFor="feedback-feature">{t("help.suggest_a_feature_optional")}</label>
                     <textarea
                       id="feedback-feature"
                       rows={3}
-                      placeholder="What would you like to see in DevUp?"
+                      placeholder={t("help.what_would_you_like_to")}
                     />
                   </div>
                   <div className="help-footer">
-                    <button type="button" className="help-primary">
-                      Send feedback
-                    </button>
+                    <button type="button" className="help-primary">{t("help.send_feedback")}</button>
                   </div>
                 </div>
               </section>

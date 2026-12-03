@@ -6,6 +6,7 @@ import EditorImport from "react-simple-code-editor";
 import Prism from "prismjs";
 import LessonAIChat from "./LessonAIChat";
 import LessonNotes from "./LessonNotes";
+import { useT } from "../i18n/useT";
 
 // Bu paket köhnə (CommonJS) formatdadır; bəzi Vite versiyalarında komponent .default içində gəlir
 const Editor = EditorImport.default ?? EditorImport;
@@ -87,6 +88,7 @@ function StaticCode({ lang, code }) {
 }
 
 function Playground({ lang, initial }) {
+  const { t } = useT();
   const isHtml = lang === "html";
   const [code, setCode] = useState(initial);
   const [lines, setLines] = useState([]);
@@ -183,21 +185,15 @@ function Playground({ lang, initial }) {
       <div className="lc-play-bar">
         <span className="lc-play-lang">{LANG_LABEL[lang] || lang}</span>
         <div className="lc-play-actions">
-          <button type="button" className="lc-btn" onClick={reset}>
-            Reset
-          </button>
+          <button type="button" className="lc-btn" onClick={reset}>{t("lessoncontent.reset")}</button>
           <button type="button" className="lc-btn is-run" onClick={run}>
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
               <path d="M8 5v14l11-7z" fill="currentColor" />
-            </svg>
-            Run
-          </button>
+            </svg>{t("lessoncontent.run")}</button>
         </div>
       </div>
 
-      <label className="lc-sr" htmlFor={id}>
-        Code editor. Press Escape and then Tab to leave the editor.
-      </label>
+      <label className="lc-sr" htmlFor={id}>{t("lessoncontent.code_editor_press_escape_and")}</label>
       <div className="lc-play-editor">
         <Editor
           textareaId={id}
@@ -219,15 +215,15 @@ function Playground({ lang, initial }) {
       {isHtml ? (
         <iframe
           className="lc-preview"
-          title="Result"
+          title={t("lessoncontent.result")}
           sandbox="allow-scripts allow-forms"
           srcDoc={preview + FRAGMENT_FIX}
         />
       ) : (
-        <div className="lc-out" tabIndex={0} role="log" aria-label="Output">
-          <span className="lc-out-label">Output</span>
+        <div className="lc-out" tabIndex={0} role="log" aria-label={t("lessoncontent.output")}>
+          <span className="lc-out-label">{t("lessoncontent.output")}</span>
           {lines.length === 0 ? (
-            <p className="lc-out-empty">Press Run to see the result here.</p>
+            <p className="lc-out-empty">{t("lessoncontent.press_run_to_see_the")}</p>
           ) : (
             lines.map((l, i) => (
               <pre key={i} className={"lc-line is-" + l.kind}>

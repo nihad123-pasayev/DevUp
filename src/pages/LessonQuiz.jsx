@@ -2,6 +2,7 @@ import "./LessonQuiz.css";
 import { useEffect, useState } from "react";
 import { supabase } from "../supabaseclient";
 import SaveButton from "./SaveButton";
+import { useT } from "../i18n/useT";
 
 const COUNT = 10; // hər cəhddə neçə sual
 const PASS = 70; // keçid faizi
@@ -79,6 +80,7 @@ export default function LessonQuiz({
   userName,
   onActive,
 }) {
+  const { t } = useT();
   const [round, setRound] = useState(null); // null = başlanğıc ekranı
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState([]); // hər sual üçün seçilmiş variantın nömrəsi
@@ -212,7 +214,7 @@ export default function LessonQuiz({
   if (!round) {
     return (
       <div className="lq">
-        <h2>Quiz</h2>
+        <h2>{t("lessonquiz.quiz")}</h2>
         <p>
           You will get {Math.min(COUNT, bank.length)} random questions about
           this lesson. You have {LIMIT_MIN} minutes. Answer all of them, then
@@ -220,9 +222,7 @@ export default function LessonQuiz({
           {PASS}% to continue.
         </p>
         {passed && (
-          <p className="lq-box is-pass">
-            You already passed this quiz. You can retake it any time.
-          </p>
+          <p className="lq-box is-pass">{t("lessonquiz.you_already_passed_this_quiz")}</p>
         )}
         <div className="lq-actions">
           <button type="button" className="lq-btn is-primary" onClick={start}>
@@ -257,11 +257,9 @@ export default function LessonQuiz({
 
     return (
       <div className="lq">
-        <h2>Your result</h2>
+        <h2>{t("lessonquiz.your_result")}</h2>
         {timedOut && (
-          <p className="lq-note">
-            Time is up! Your answers were checked automatically.
-          </p>
+          <p className="lq-note">{t("lessonquiz.time_is_up_your_answers")}</p>
         )}
         <div className={"lq-score" + (pass ? " is-pass" : " is-low")}>
           <strong>
@@ -277,7 +275,7 @@ export default function LessonQuiz({
 
         <div className="lq-missed">
           <div className="lq-missed-head">
-            <h3>Answers</h3>
+            <h3>{t("lessonquiz.answers")}</h3>
             {savedKeys && wrong.length > 0 && (
               <div className="lq-saveall">
                 {bulk.msg && <span className="lq-saveall-msg">{bulk.msg}</span>}
@@ -293,7 +291,7 @@ export default function LessonQuiz({
                       : "Save all mistakes (" + unsaved.length + ")"}
                   </button>
                 ) : (
-                  <span className="lq-saveall-msg">All mistakes saved</span>
+                  <span className="lq-saveall-msg">{t("lessonquiz.all_mistakes_saved")}</span>
                 )}
               </div>
             )}
@@ -325,12 +323,12 @@ export default function LessonQuiz({
                 </div>
                 {!r.ok && (
                   <p>
-                    <span className="lq-tag is-wrong">Your answer</span>{" "}
+                    <span className="lq-tag is-wrong">{t("lessonquiz.your_answer")}</span>{" "}
                     {r.yours}
                   </p>
                 )}
                 <p>
-                  <span className="lq-tag is-right">Correct answer</span>{" "}
+                  <span className="lq-tag is-right">{t("lessonquiz.correct_answer")}</span>{" "}
                   {r.correct}
                 </p>
                 <p className="lq-why">{r.why}</p>
@@ -399,9 +397,7 @@ export default function LessonQuiz({
       </fieldset>
 
       {last && !allAnswered && (
-        <p className="lq-note">
-          Answer all questions to check your answers. Use Previous to go back.
-        </p>
+        <p className="lq-note">{t("lessonquiz.answer_all_questions_to_check")}</p>
       )}
 
       <div className="lq-actions">
@@ -410,9 +406,7 @@ export default function LessonQuiz({
             type="button"
             className="lq-btn is-ghost"
             onClick={() => setIndex(index - 1)}
-          >
-            Previous
-          </button>
+          >{t("lessonquiz.previous")}</button>
         )}
         {last ? (
           <button
@@ -420,17 +414,13 @@ export default function LessonQuiz({
             className="lq-btn is-primary"
             onClick={() => finish(false)}
             disabled={!allAnswered}
-          >
-            Check answers
-          </button>
+          >{t("lessonquiz.check_answers")}</button>
         ) : (
           <button
             type="button"
             className="lq-btn is-primary"
             onClick={() => setIndex(index + 1)}
-          >
-            Next
-          </button>
+          >{t("lessonquiz.next")}</button>
         )}
       </div>
     </div>

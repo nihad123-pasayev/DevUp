@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
+import { useT } from "../../i18n/useT";
 
 const ORG = "DevUp";
 const PAPER_W = 1000;
@@ -94,6 +95,7 @@ const dateText = (iso) =>
 
 /* ---------- Sertifikat kağızı (1000 x 707) ---------- */
 function Paper({ name, program, blurb, issued, code }) {
+  const { t } = useT();
   const uid = useId().replace(/:/g, "");
   const verifyUrl = `${window.location.origin}/verify/${code}`;
   return (
@@ -170,7 +172,7 @@ function Paper({ name, program, blurb, issued, code }) {
           className="cf-brand-logo"
           viewBox="0 0 514 242"
           role="img"
-          aria-label="DevUp"
+          aria-label={t("certificates.devup")}
         >
           <path
             d="M205 112L230 188L268 189L295 112L262 113L251 166L249 165L238 113ZM137 118L126 131L122 145L122 160L124 168L128 175L138 185L155 191L176 191L192 187L193 167L179 172L165 172L159 170L153 164L154 161L201 160L201 143L199 134L191 120L183 114L171 110L155 110L143 114ZM152 142L153 137L160 129L166 129L172 135L172 144L154 144ZM11 80L10 188L66 189L81 185L94 177L105 164L109 156L112 143L111 115L103 98L92 88L78 82L67 80ZM44 105L58 105L67 109L74 116L78 125L78 143L74 152L67 160L58 164L44 164L42 162L42 107Z"
@@ -196,31 +198,31 @@ function Paper({ name, program, blurb, issued, code }) {
             bgColor="#ffffff"
           />
         </div>
-        <div className="cf-qr-label">SCAN TO VERIFY</div>
+        <div className="cf-qr-label">{t("certificates.scan_to_verify")}</div>
         <div className="cf-qr-id">ID: {code}</div>
       </div>
 
       <div className="cf-kicker-row">
         <i />
-        <span className="cf-kicker">CERTIFICATE OF COMPLETION</span>
+        <span className="cf-kicker">{t("certificates.certificate_of_completion")}</span>
         <i />
       </div>
 
-      <div className="cf-small">This is proudly presented to</div>
+      <div className="cf-small">{t("certificates.this_is_proudly_presented_to")}</div>
       <div className="cf-name">{name}</div>
-      <div className="cf-for">for completing</div>
+      <div className="cf-for">{t("certificates.for_completing")}</div>
       <div className="cf-program">{program}</div>
       <div className="cf-blurb">{blurb}</div>
 
       <div className="cf-foot">
         <div>
-          <div className="cf-label">Issued</div>
+          <div className="cf-label">{t("certificates.issued")}</div>
           <div className="cf-date">{issued}</div>
         </div>
         <div className="cf-sign">
-          <div className="cf-sign-script">DevUp Academy</div>
+          <div className="cf-sign-script">{t("certificates.devup_academy")}</div>
           <div className="cf-sign-line" />
-          <div className="cf-label">Authorized signature</div>
+          <div className="cf-label">{t("certificates.authorized_signature")}</div>
         </div>
       </div>
     </div>
@@ -248,6 +250,7 @@ function Scaled({ paperRef, children }) {
 }
 
 function EarnedCard({ cert, name }) {
+  const { t } = useT();
   const paperRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -342,7 +345,7 @@ function EarnedCard({ cert, name }) {
     <article className="certs-card certs-earned">
       <div className="certs-row">
         <span className="certs-badge">{rm?.field}</span>
-        <span className="certs-status is-earned">Earned</span>
+        <span className="certs-status is-earned">{t("certificates.earned")}</span>
       </div>
       <Scaled>{paper}</Scaled>
       <div className="certs-row">
@@ -353,9 +356,7 @@ function EarnedCard({ cert, name }) {
         type="button"
         className="certs-start"
         onClick={() => setOpen(true)}
-      >
-        View certificate
-      </button>
+      >{t("certificates.view_certificate")}</button>
 
       {open && (
         <div className="cf-overlay" onClick={() => setOpen(false)}>
@@ -369,11 +370,9 @@ function EarnedCard({ cert, name }) {
             <button
               type="button"
               className="cf-close"
-              aria-label="Close"
+              aria-label={t("certificates.close")}
               onClick={() => setOpen(false)}
-            >
-              &times;
-            </button>
+            >{t("certificates.text")}</button>
             <Scaled paperRef={paperRef}>{paper}</Scaled>
             <div className="cf-row">
               <div>
@@ -389,9 +388,7 @@ function EarnedCard({ cert, name }) {
                 >
                   {busy ? "Preparing PDF…" : "Download PDF"}
                 </button>
-                <button type="button" className="cf-btn" onClick={linkedin}>
-                  Add to LinkedIn
-                </button>
+                <button type="button" className="cf-btn" onClick={linkedin}>{t("certificates.add_to_linkedin")}</button>
               </div>
             </div>
             <p className="cf-hint">
@@ -444,6 +441,7 @@ const EMPTY = {
 };
 
 export default function Certificates() {
+  const { t } = useT();
   const [data, setData] = useState({
     loading: true,
     error: "",
@@ -592,10 +590,8 @@ export default function Certificates() {
     <Sidebar>
       <div className="certs-page cf-page">
         <header className="cf-head">
-          <h1>Certificates</h1>
-          <p>
-            Pass a roadmap's Final Exam to earn its certificate of completion.
-          </p>
+          <h1>{t("certificates.certificates")}</h1>
+          <p>{t("certificates.pass_a_roadmap_s_final")}</p>
         </header>
 
         <div className="certs-tabs" role="tablist">
@@ -628,7 +624,7 @@ export default function Certificates() {
 
         {loading ? (
           <div className="certs-empty">
-            <p className="certs-empty-text">Loading...</p>
+            <p className="certs-empty-text">{t("certificates.loading")}</p>
           </div>
         ) : error ? (
           <div className="certs-empty">
@@ -643,8 +639,8 @@ export default function Certificates() {
           </div>
         ) : visible.length === 0 ? (
           <div className="certs-empty">
-            <h2>No results</h2>
-            <p className="certs-empty-text">Try a different field.</p>
+            <h2>{t("certificates.no_results")}</h2>
+            <p className="certs-empty-text">{t("certificates.try_a_different_field")}</p>
           </div>
         ) : (
           <div className="certs-grid">

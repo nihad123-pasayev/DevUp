@@ -7,6 +7,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
 import "./Notes.css";
+import { useT } from "../../i18n/useT";
 
 const FIELDS = [
   "All fields",
@@ -206,6 +207,7 @@ function readView() {
 }
 
 export default function Notes() {
+  const { t } = useT();
   const [user, setUser] = useState(null);
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -455,12 +457,10 @@ export default function Notes() {
       <div className="notes-page">
         <header className="notes-header">
           <div>
-            <h1>Notes</h1>
-            <p>Your private notes while you learn.</p>
+            <h1>{t("notes.notes")}</h1>
+            <p>{t("notes.your_private_notes_while_you")}</p>
           </div>
-          <button className="notes-primary" onClick={openNew}>
-            + Add note
-          </button>
+          <button className="notes-primary" onClick={openNew}>{t("notes.add_note")}</button>
         </header>
 
         <div className="notes-toolbar">
@@ -481,15 +481,15 @@ export default function Notes() {
             </svg>
             <input
               type="search"
-              aria-label="Search notes"
-              placeholder="Search notes"
+              aria-label={t("notes.search_notes")}
+              placeholder={t("notes.search_notes")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
           <select
             className="notes-sort"
-            aria-label="Sort notes"
+            aria-label={t("notes.sort_notes")}
             value={sort}
             onChange={(e) => setSort(e.target.value)}
           >
@@ -499,10 +499,10 @@ export default function Notes() {
               </option>
             ))}
           </select>
-          <div className="notes-view" role="group" aria-label="View">
+          <div className="notes-view" role="group" aria-label={t("notes.view")}>
             <button
               type="button"
-              aria-label="Grid view"
+              aria-label={t("notes.grid_view")}
               aria-pressed={view === "grid"}
               className={view === "grid" ? "is-active" : ""}
               onClick={() => changeView("grid")}
@@ -511,7 +511,7 @@ export default function Notes() {
             </button>
             <button
               type="button"
-              aria-label="List view"
+              aria-label={t("notes.list_view")}
               aria-pressed={view === "list"}
               className={view === "list" ? "is-active" : ""}
               onClick={() => changeView("list")}
@@ -527,7 +527,7 @@ export default function Notes() {
               Lesson: {filterLesson?.title ?? "this lesson"}
               <button
                 type="button"
-                aria-label="Clear lesson filter"
+                aria-label={t("notes.clear_lesson_filter")}
                 onClick={() => setParams({})}
               >
                 ×
@@ -552,7 +552,7 @@ export default function Notes() {
         </div>
 
         {loading ? (
-          <div className="notes-grid" aria-busy="true" aria-label="Loading notes">
+          <div className="notes-grid" aria-busy="true" aria-label={t("notes.loading_notes")}>
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <div className="notes-card notes-skel" key={i}>
                 <span className="notes-skel-line is-short" />
@@ -565,19 +565,15 @@ export default function Notes() {
           </div>
         ) : notes.length === 0 ? (
           <div className="notes-empty">
-            <h2>No notes yet</h2>
-            <p className="notes-empty-text">Write your first note.</p>
-            <button className="notes-primary notes-empty-btn" onClick={openNew}>
-              + Add note
-            </button>
+            <h2>{t("notes.no_notes_yet")}</h2>
+            <p className="notes-empty-text">{t("notes.write_your_first_note")}</p>
+            <button className="notes-primary notes-empty-btn" onClick={openNew}>{t("notes.add_note")}</button>
           </div>
         ) : visible.length === 0 ? (
           <div className="notes-empty">
-            <h2>No notes here</h2>
-            <p className="notes-empty-text">Try a different search or field.</p>
-            <button className="notes-secondary notes-empty-btn" onClick={clearFilters}>
-              Clear filters
-            </button>
+            <h2>{t("notes.no_notes_here")}</h2>
+            <p className="notes-empty-text">{t("notes.try_a_different_search_or")}</p>
+            <button className="notes-secondary notes-empty-btn" onClick={clearFilters}>{t("notes.clear_filters")}</button>
           </div>
         ) : (
           <div className={"notes-grid" + (view === "list" ? " is-list" : "")}>
@@ -606,7 +602,7 @@ export default function Notes() {
                       viewBox="0 0 24 24"
                       fill="currentColor"
                       role="img"
-                      aria-label="Pinned"
+                      aria-label={t("notes.pinned")}
                     >
                       <path d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l1.3 5.2 2 2a1 1 0 0 1-.7 1.7h-5v5a1 1 0 0 1-2 0v-5H6a1 1 0 0 1-.7-1.7l2-2L8.6 6 7.3 4.7A1 1 0 0 1 8 3h8Z" />
                     </svg>
@@ -656,11 +652,9 @@ export default function Notes() {
                     <button
                       type="button"
                       className="notes-close"
-                      aria-label="Close"
+                      aria-label={t("notes.close")}
                       onClick={closeModal}
-                    >
-                      ×
-                    </button>
+                    >{t("notes.text")}</button>
                   </div>
 
                   {draftRestored && (
@@ -673,7 +667,7 @@ export default function Notes() {
                   )}
 
                   <div className="notes-modal-fields">
-                    <label htmlFor="note-field">Field</label>
+                    <label htmlFor="note-field">{t("notes.field")}</label>
                     <select
                       id="note-field"
                       value={form.field}
@@ -684,56 +678,52 @@ export default function Notes() {
                       ))}
                     </select>
 
-                    <label htmlFor="note-title">Title</label>
+                    <label htmlFor="note-title">{t("notes.title")}</label>
                     <input
                       id="note-title"
                       type="text"
                       autoFocus
                       value={form.title}
                       onChange={(e) => updateForm({ title: e.target.value })}
-                      placeholder="Functions and scope"
+                      placeholder={t("notes.functions_and_scope")}
                     />
 
-                    <div className="notes-etabs" role="tablist" aria-label="Note editor">
+                    <div className="notes-etabs" role="tablist" aria-label={t("notes.note_editor")}>
                       <button
                         type="button"
                         role="tab"
                         aria-selected={editorTab === "write"}
                         className={editorTab === "write" ? "is-active" : ""}
                         onClick={() => setEditorTab("write")}
-                      >
-                        Write
-                      </button>
+                      >{t("notes.write")}</button>
                       <button
                         type="button"
                         role="tab"
                         aria-selected={editorTab === "preview"}
                         className={editorTab === "preview" ? "is-active" : ""}
                         onClick={() => setEditorTab("preview")}
-                      >
-                        Preview
-                      </button>
+                      >{t("notes.preview")}</button>
                     </div>
                     {editorTab === "write" ? (
                       <textarea
                         id="note-content"
-                        aria-label="Note"
+                        aria-label={t("notes.note")}
                         rows={10}
                         value={form.content}
                         onChange={(e) => updateForm({ content: e.target.value })}
-                        placeholder="Write in your own words. Wrap code in three backticks (```js) to format it."
+                        placeholder={t("notes.write_in_your_own_words")}
                       />
                     ) : (
                       <div className="notes-preview-box notes-body">
                         {form.content.trim() ? (
                           <NoteMarkdown text={form.content} />
                         ) : (
-                          <p className="notes-muted">Nothing to preview yet.</p>
+                          <p className="notes-muted">{t("notes.nothing_to_preview_yet")}</p>
                         )}
                       </div>
                     )}
                     <details className="notes-help">
-  <summary>How to format</summary>
+  <summary>{t("notes.how_to_format")}</summary>
   <ul>
     <li>
       Code block: put <code>```js</code> on its own line, your
@@ -747,10 +737,10 @@ export default function Notes() {
       <code>## Heading</code>, <code>**bold**</code>,{" "}
       <code>- list item</code>, <code>&gt; quote</code>.
     </li>
-    <li>Use the Preview tab to check how it looks.</li>
+    <li>{t("notes.use_the_preview_tab_to")}</li>
   </ul>
 </details>
-<p className="notes-tip">Markdown works. Ctrl+Enter saves.</p>
+<p className="notes-tip">{t("notes.markdown_works_ctrl_enter_saves")}</p>
                   </div>
 
                   {formError && <p className="notes-error">{formError}</p>}
@@ -770,9 +760,7 @@ export default function Notes() {
                           ? openView(modal.note)
                           : closeModal()
                       }
-                    >
-                      Cancel
-                    </button>
+                    >{t("notes.cancel")}</button>
                   </div>
                 </form>
               ) : (
@@ -795,8 +783,8 @@ export default function Notes() {
                       <button
                         type="button"
                         className="notes-icon-btn"
-                        aria-label="Download"
-                        title="Download as .md"
+                        aria-label={t("notes.download")}
+                        title={t("notes.download_as_md")}
                         onClick={() => downloadNote(modal.note)}
                       >
                         <Icon name="download" />
@@ -804,8 +792,8 @@ export default function Notes() {
                       <button
                         type="button"
                         className="notes-icon-btn"
-                        aria-label="Edit"
-                        title="Edit"
+                        aria-label={t("notes.edit")}
+                        title={t("notes.edit")}
                         onClick={() => openEdit(modal.note)}
                       >
                         <Icon name="edit" />
@@ -813,8 +801,8 @@ export default function Notes() {
                       <button
                         type="button"
                         className="notes-icon-btn is-danger"
-                        aria-label="Delete"
-                        title="Delete"
+                        aria-label={t("notes.delete")}
+                        title={t("notes.delete")}
                         onClick={() => setConfirmDelete(true)}
                       >
                         <Icon name="trash" />
@@ -822,8 +810,8 @@ export default function Notes() {
                       <button
                         type="button"
                         className="notes-icon-btn is-plain"
-                        aria-label="Close"
-                        title="Close"
+                        aria-label={t("notes.close")}
+                        title={t("notes.close")}
                         onClick={closeModal}
                       >
                         <Icon name="x" />
@@ -850,7 +838,7 @@ export default function Notes() {
 
                   {confirmDelete && (
                     <div className="notes-confirm">
-                      <p>Delete this note? This can't be undone.</p>
+                      <p>{t("notes.delete_this_note_this_can")}</p>
                       <div className="notes-modal-actions">
                         <button
                           type="button"
@@ -864,9 +852,7 @@ export default function Notes() {
                           type="button"
                           className="notes-secondary"
                           onClick={() => setConfirmDelete(false)}
-                        >
-                          Cancel
-                        </button>
+                        >{t("notes.cancel")}</button>
                       </div>
                     </div>
                   )}

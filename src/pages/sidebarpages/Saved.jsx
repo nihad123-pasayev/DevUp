@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
 import "./Saved.css";
+import { useT } from "../../i18n/useT";
 
 const TYPES = [
   { id: "resource", label: "Resource" },
@@ -127,6 +128,7 @@ function hostOf(url) {
 }
 
 export default function Saved() {
+  const { t } = useT();
   const [items, setItems] = useState([]);
   const [collections, setCollections] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -462,8 +464,8 @@ export default function Saved() {
       <div className="saved-page">
         <header className="saved-header">
           <div>
-            <h1>Saved</h1>
-            <p>Everything you bookmarked, in one place.</p>
+            <h1>{t("saved.saved")}</h1>
+            <p>{t("saved.everything_you_bookmarked_in_one")}</p>
           </div>
           <div className="saved-header-actions">
             {mistakesTodo.length > 0 && (
@@ -475,15 +477,13 @@ export default function Saved() {
                 Review mistakes ({mistakesTodo.length})
               </button>
             )}
-            <button type="button" className="saved-primary" onClick={openAdd}>
-              + Add link
-            </button>
+            <button type="button" className="saved-primary" onClick={openAdd}>{t("saved.add_link")}</button>
           </div>
         </header>
 
         <div className="saved-layout">
-          <aside className="saved-rail" aria-label="Collections">
-            <p className="saved-rail-title">Collections</p>
+          <aside className="saved-rail" aria-label={t("saved.collections")}>
+            <p className="saved-rail-title">{t("saved.collections")}</p>
             <ul className="saved-rail-list">
               <li>
                 <button
@@ -495,7 +495,7 @@ export default function Saved() {
                   aria-current={collection === "all" ? "true" : undefined}
                   onClick={() => pickCollection("all")}
                 >
-                  <span>All saved</span>
+                  <span>{t("saved.all_saved")}</span>
                   <span className="saved-rail-count">{counts.all}</span>
                 </button>
               </li>
@@ -523,8 +523,8 @@ export default function Saved() {
               <form className="saved-new" onSubmit={createCollection}>
                 <input
                   type="text"
-                  aria-label="Collection name"
-                  placeholder="Collection name"
+                  aria-label={t("saved.collection_name")}
+                  placeholder={t("saved.collection_name")}
                   maxLength={40}
                   autoFocus
                   value={newName}
@@ -534,9 +534,7 @@ export default function Saved() {
                   }}
                 />
                 <div className="saved-new-actions">
-                  <button type="submit" className="saved-small-primary">
-                    Create
-                  </button>
+                  <button type="submit" className="saved-small-primary">{t("saved.create")}</button>
                   <button
                     type="button"
                     className="saved-small"
@@ -545,9 +543,7 @@ export default function Saved() {
                       setNewName("");
                       setColError("");
                     }}
-                  >
-                    Cancel
-                  </button>
+                  >{t("saved.cancel")}</button>
                 </div>
               </form>
             ) : (
@@ -559,8 +555,7 @@ export default function Saved() {
                   setColError("");
                 }}
               >
-                <Icon name="plus" /> New collection
-              </button>
+                <Icon name="plus" />{t("saved.new_collection")}</button>
             )}
             {colError && (
               <p className="saved-error" role="alert">
@@ -576,7 +571,7 @@ export default function Saved() {
                   <form className="saved-rename" onSubmit={renameCollection}>
                     <input
                       type="text"
-                      aria-label="Rename collection"
+                      aria-label={t("saved.rename_collection")}
                       maxLength={40}
                       autoFocus
                       value={renameValue}
@@ -585,16 +580,12 @@ export default function Saved() {
                         setColError("");
                       }}
                     />
-                    <button type="submit" className="saved-small-primary">
-                      Save
-                    </button>
+                    <button type="submit" className="saved-small-primary">{t("saved.save")}</button>
                     <button
                       type="button"
                       className="saved-small"
                       onClick={() => setRenaming(false)}
-                    >
-                      Cancel
-                    </button>
+                    >{t("saved.cancel")}</button>
                   </form>
                 ) : (
                   <>
@@ -608,16 +599,12 @@ export default function Saved() {
                           setRenaming(true);
                           setConfirmDeleteCol(false);
                         }}
-                      >
-                        Rename
-                      </button>
+                      >{t("saved.rename")}</button>
                       <button
                         type="button"
                         className="saved-small is-danger"
                         onClick={() => setConfirmDeleteCol(true)}
-                      >
-                        Delete
-                      </button>
+                      >{t("saved.delete")}</button>
                     </div>
                   </>
                 )}
@@ -625,22 +612,18 @@ export default function Saved() {
             )}
             {activeCollection && confirmDeleteCol && (
               <div className="saved-confirm">
-                <p>Delete this collection? The items stay in All saved.</p>
+                <p>{t("saved.delete_this_collection_the_items")}</p>
                 <div className="saved-confirm-actions">
                   <button
                     type="button"
                     className="saved-danger"
                     onClick={deleteCollection}
-                  >
-                    Yes, delete
-                  </button>
+                  >{t("saved.yes_delete")}</button>
                   <button
                     type="button"
                     className="saved-small"
                     onClick={() => setConfirmDeleteCol(false)}
-                  >
-                    Cancel
-                  </button>
+                  >{t("saved.cancel")}</button>
                 </div>
               </div>
             )}
@@ -650,19 +633,19 @@ export default function Saved() {
                 <Icon name="search" size={20} />
                 <input
                   type="search"
-                  aria-label="Search saved items"
-                  placeholder="Search saved items"
+                  aria-label={t("saved.search_saved_items")}
+                  placeholder={t("saved.search_saved_items")}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </div>
               <select
                 className="saved-select"
-                aria-label="Type"
+                aria-label={t("saved.type")}
                 value={type}
                 onChange={(e) => setType(e.target.value)}
               >
-                <option value="all">All types</option>
+                <option value="all">{t("saved.all_types")}</option>
                 {TYPES.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.label}
@@ -671,7 +654,7 @@ export default function Saved() {
               </select>
               <select
                 className="saved-select"
-                aria-label="Field"
+                aria-label={t("saved.field")}
                 value={field}
                 onChange={(e) => setField(e.target.value)}
               >
@@ -681,17 +664,17 @@ export default function Saved() {
               </select>
               <select
                 className="saved-select"
-                aria-label="Status"
+                aria-label={t("saved.status")}
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
               >
-                <option value="all">Any status</option>
-                <option value="todo">To do</option>
-                <option value="done">Done</option>
+                <option value="all">{t("saved.any_status")}</option>
+                <option value="todo">{t("saved.to_do")}</option>
+                <option value="done">{t("saved.done")}</option>
               </select>
               <select
                 className="saved-select"
-                aria-label="Sort"
+                aria-label={t("saved.sort")}
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
               >
@@ -713,7 +696,7 @@ export default function Saved() {
               <div
                 className="saved-grid"
                 aria-busy="true"
-                aria-label="Loading saved items"
+                aria-label={t("saved.loading_saved_items")}
               >
                 {[0, 1, 2, 3, 4, 5].map((i) => (
                   <div className="saved-card saved-skel" key={i}>
@@ -726,18 +709,13 @@ export default function Saved() {
               </div>
             ) : items.length === 0 ? (
               <div className="saved-empty">
-                <h2>Nothing saved yet</h2>
-                <p className="saved-empty-text">
-                  Tap the bookmark icon on a lesson, resource or project to keep
-                  it here.
-                </p>
+                <h2>{t("saved.nothing_saved_yet")}</h2>
+                <p className="saved-empty-text">{t("saved.tap_the_bookmark_icon_on")}</p>
                 <button
                   type="button"
                   className="saved-primary"
                   onClick={openAdd}
-                >
-                  + Add link
-                </button>
+                >{t("saved.add_link")}</button>
               </div>
             ) : visible.length === 0 ? (
               <div className="saved-empty">
@@ -754,9 +732,7 @@ export default function Saved() {
                     type="button"
                     className="saved-secondary"
                     onClick={clearFilters}
-                  >
-                    Clear filters
-                  </button>
+                  >{t("saved.clear_filters")}</button>
                 )}
               </div>
             ) : (
@@ -839,11 +815,11 @@ export default function Saved() {
                         </button>
                         <select
                           className="saved-move"
-                          aria-label="Collection"
+                          aria-label={t("saved.collection")}
                           value={i.collection_id ?? ""}
                           onChange={(e) => moveItem(i, e.target.value)}
                         >
-                          <option value="">No collection</option>
+                          <option value="">{t("saved.no_collection")}</option>
                           {collections.map((c) => (
                             <option key={c.id} value={c.id}>
                               {c.name}
@@ -854,9 +830,7 @@ export default function Saved() {
                           type="button"
                           className="saved-remove"
                           onClick={() => removeItem(i.id)}
-                        >
-                          Remove
-                        </button>
+                        >{t("saved.remove")}</button>
                       </div>
                     </article>
                   );
@@ -877,41 +851,41 @@ export default function Saved() {
               onSubmit={submitLink}
             >
               <div className="saved-modal-head">
-                <h2 id="saved-modal-title">Add link</h2>
+                <h2 id="saved-modal-title">{t("saved.add_link_2")}</h2>
                 <button
                   type="button"
                   className="saved-close"
-                  aria-label="Close"
+                  aria-label={t("saved.close")}
                   onClick={() => setAddOpen(false)}
                 >
                   <Icon name="x" size={18} />
                 </button>
               </div>
               <div className="saved-fields">
-                <label htmlFor="saved-url">Link</label>
+                <label htmlFor="saved-url">{t("saved.link")}</label>
                 <input
                   id="saved-url"
                   type="text"
                   inputMode="url"
                   autoFocus
-                  placeholder="https://react.dev/learn"
+                  placeholder={t("saved.https_react_dev_learn")}
                   value={linkForm.url}
                   onChange={(e) => {
                     setLinkForm({ ...linkForm, url: e.target.value });
                     setLinkError("");
                   }}
                 />
-                <label htmlFor="saved-title">Title (optional)</label>
+                <label htmlFor="saved-title">{t("saved.title_optional")}</label>
                 <input
                   id="saved-title"
                   type="text"
-                  placeholder="Shown on the card. Defaults to the site name."
+                  placeholder={t("saved.shown_on_the_card_defaults")}
                   value={linkForm.title}
                   onChange={(e) =>
                     setLinkForm({ ...linkForm, title: e.target.value })
                   }
                 />
-                <label htmlFor="saved-link-field">Field (optional)</label>
+                <label htmlFor="saved-link-field">{t("saved.field_optional")}</label>
                 <select
                   id="saved-link-field"
                   value={linkForm.field}
@@ -919,14 +893,12 @@ export default function Saved() {
                     setLinkForm({ ...linkForm, field: e.target.value })
                   }
                 >
-                  <option value="">No field</option>
+                  <option value="">{t("saved.no_field")}</option>
                   {NOTE_FIELDS.map((f) => (
                     <option key={f}>{f}</option>
                   ))}
                 </select>
-                <label htmlFor="saved-link-collection">
-                  Collection (optional)
-                </label>
+                <label htmlFor="saved-link-collection">{t("saved.collection_optional")}</label>
                 <select
                   id="saved-link-collection"
                   value={linkForm.collection}
@@ -934,18 +906,18 @@ export default function Saved() {
                     setLinkForm({ ...linkForm, collection: e.target.value })
                   }
                 >
-                  <option value="">No collection</option>
+                  <option value="">{t("saved.no_collection")}</option>
                   {collections.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
                   ))}
                 </select>
-                <label htmlFor="saved-note">Note (optional)</label>
+                <label htmlFor="saved-note">{t("saved.note_optional")}</label>
                 <input
                   id="saved-note"
                   type="text"
-                  placeholder="Why it is useful"
+                  placeholder={t("saved.why_it_is_useful")}
                   value={linkForm.note}
                   onChange={(e) =>
                     setLinkForm({ ...linkForm, note: e.target.value })
@@ -965,9 +937,7 @@ export default function Saved() {
                   type="button"
                   className="saved-secondary"
                   onClick={() => setAddOpen(false)}
-                >
-                  Cancel
-                </button>
+                >{t("saved.cancel")}</button>
               </div>
             </form>
           </div>
@@ -983,11 +953,11 @@ export default function Saved() {
               onMouseDown={(e) => e.stopPropagation()}
             >
               <div className="saved-modal-head">
-                <h2 id="saved-modal-title">Review mistakes</h2>
+                <h2 id="saved-modal-title">{t("saved.review_mistakes")}</h2>
                 <button
                   type="button"
                   className="saved-close"
-                  aria-label="Close"
+                  aria-label={t("saved.close")}
                   onClick={() => setReview(null)}
                 >
                   <Icon name="x" size={18} />
@@ -1046,9 +1016,7 @@ export default function Saved() {
                         type="button"
                         className="saved-secondary"
                         onClick={nextQuestion}
-                      >
-                        Skip
-                      </button>
+                      >{t("saved.skip")}</button>
                     )}
                   </div>
                 </>
@@ -1057,18 +1025,13 @@ export default function Saved() {
                   <p className="saved-review-q">
                     {review.correct} of {review.queue.length} correct.
                   </p>
-                  <p className="saved-empty-text">
-                    Questions you got right are marked Done. The rest stay in
-                    your list.
-                  </p>
+                  <p className="saved-empty-text">{t("saved.questions_you_got_right_are")}</p>
                   <div className="saved-modal-actions">
                     <button
                       type="button"
                       className="saved-primary"
                       onClick={() => setReview(null)}
-                    >
-                      Close
-                    </button>
+                    >{t("saved.close")}</button>
                   </div>
                 </>
               )}

@@ -13,6 +13,7 @@ import {
   unlockedStageIds,
   LOCK_MESSAGE,
 } from "../../progress.js";
+import { useT } from "../../i18n/useT";
 
 const STATUS_FILTERS = [
   { id: "all", label: "All" },
@@ -85,6 +86,7 @@ function spot(e) {
 }
 
 function LessonsPage() {
+  const { t } = useT();
   const [roadmaps, setRoadmaps] = useState([]);
   const [progress, setProgress] = useState({});
   const [loading, setLoading] = useState(true);
@@ -227,8 +229,8 @@ function LessonsPage() {
     <Sidebar>
       <main className="lessons-page">
         <div className="lessons-header">
-          <h1>Lessons</h1>
-          <p>Browse every roadmap and pick up where you left off.</p>
+          <h1>{t("lessons.lessons")}</h1>
+          <p>{t("lessons.browse_every_roadmap_and_pick")}</p>
         </div>
 
         <div className="lessons-sticky">
@@ -249,7 +251,7 @@ function LessonsPage() {
               </svg>
               <input
                 type="text"
-                placeholder="Search lessons or roadmaps"
+                placeholder={t("lessons.search_lessons_or_roadmaps")}
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
               />
@@ -304,22 +306,16 @@ function LessonsPage() {
 
         {!loading && roadmaps.length === 0 && (
           <div className="lessons-empty">
-            <h2>No lessons yet</h2>
-            <p className="lessons-empty-text">
-              Add a roadmap from your dashboard to see its lessons here.
-            </p>
-            <Link className="lessons-card-btn" to="/dashboard">
-              Go to dashboard
-            </Link>
+            <h2>{t("lessons.no_lessons_yet")}</h2>
+            <p className="lessons-empty-text">{t("lessons.add_a_roadmap_from_your")}</p>
+            <Link className="lessons-card-btn" to="/dashboard">{t("lessons.go_to_dashboard")}</Link>
           </div>
         )}
 
         {!loading && roadmaps.length > 0 && visible.length === 0 && (
           <div className="lessons-empty">
-            <h2>Nothing found</h2>
-            <p className="lessons-empty-text">
-              Try a different search or filter.
-            </p>
+            <h2>{t("lessons.nothing_found")}</h2>
+            <p className="lessons-empty-text">{t("lessons.try_a_different_search_or")}</p>
           </div>
         )}
 
@@ -344,9 +340,7 @@ function LessonsPage() {
                       type="button"
                       className="lessons-switch"
                       onClick={() => setPickerOpen(true)}
-                    >
-                      Change path
-                    </button>
+                    >{t("lessons.change_path")}</button>
                   )}
                 </div>
                 <div
@@ -433,7 +427,7 @@ function LessonsPage() {
                           {s.title || s.name}
                         </span>
                         {isCurrent && (
-                          <span className="lessons-current">Current</span>
+                          <span className="lessons-current">{t("lessons.current")}</span>
                         )}
                         <span
                           className="lessons-stage-meter"

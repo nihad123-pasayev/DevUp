@@ -6,6 +6,7 @@ import { supabase } from "../supabaseclient.js";
 import { markLessonComplete } from "../progress.js";
 import "./ProjectPage.css";
 import PhonePreview from "../pages/PhonePreview.jsx";
+import { useT } from "../i18n/useT";
 
 /* ---------- helpers ---------- */
 const QUIET = { log() {}, info() {}, warn() {}, error() {} };
@@ -197,6 +198,7 @@ function Guide({ text }) {
 
 /* ---------- page ---------- */
 export default function ProjectPage() {
+  const { t } = useT();
   const { lessonId } = useParams();
   const navigate = useNavigate();
   const codeKey = `dp-code-${lessonId}`;
@@ -497,21 +499,19 @@ export default function ProjectPage() {
       encodeURIComponent(window.location.origin + window.location.pathname);
   }
 
-  if (loading) return <div className="pp-state">Loading project...</div>;
+  if (loading) return <div className="pp-state">{t("project.loading_project")}</div>;
   if (error) return <div className="pp-state">{error}</div>;
 
   return (
     <div className="pp">
       {/* top bar */}
       <header className="pp-top">
-        <button type="button" className="pp-back" onClick={() => navigate(-1)}>
-          &larr; Back
-        </button>
+        <button type="button" className="pp-back" onClick={() => navigate(-1)}>{t("project.back")}</button>
         <div className="pp-title">
-          <span className="pp-tag">Unit project</span>
+          <span className="pp-tag">{t("project.unit_project")}</span>
           <h1>{data.title}</h1>
         </div>
-        <div className="pp-prog" aria-label="Progress">
+        <div className="pp-prog" aria-label={t("project.progress")}>
           <div className="pp-bar">
             <div
               style={{ width: `${(passedCount / milestones.length) * 100}%` }}
@@ -524,7 +524,7 @@ export default function ProjectPage() {
       </header>
 
       {/* mobile switch */}
-      <nav className="pp-switch" aria-label="Panels">
+      <nav className="pp-switch" aria-label={t("project.panels")}>
         {[
           ["guide", "Guide"],
           ["code", "Code"],
@@ -548,21 +548,13 @@ export default function ProjectPage() {
             <div className="pp-bar-top">
               <span>{fileName}</span>
               <div className="pp-actions">
-                <button type="button" onClick={resetCode}>
-                  Reset
-                </button>
-                <button type="button" onClick={showSolution}>
-                  Show solution
-                </button>
+                <button type="button" onClick={resetCode}>{t("project.reset")}</button>
+                <button type="button" onClick={showSolution}>{t("project.show_solution")}</button>
                 {finished && (
-                  <button type="button" onClick={downloadCode}>
-                    Download
-                  </button>
+                  <button type="button" onClick={downloadCode}>{t("project.download")}</button>
                 )}
                 {finished && gh.status === "pushing" && (
-                  <button type="button" disabled>
-                    Pushing…
-                  </button>
+                  <button type="button" disabled>{t("project.pushing")}</button>
                 )}
                 {finished && gh.status !== "pushing" && (
                   <>
@@ -572,9 +564,7 @@ export default function ProjectPage() {
                         onClick={() =>
                           window.open(gh.url, "_blank", "noopener")
                         }
-                      >
-                        View on GitHub ↗
-                      </button>
+                      >{t("project.view_on_github")}</button>
                     )}
                     <button type="button" onClick={startGithub}>
                       {gh.status === "done" ? "Update GitHub" : "Add to GitHub"}
@@ -602,7 +592,7 @@ export default function ProjectPage() {
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
-              aria-label="Code editor"
+              aria-label={t("project.code_editor")}
             />
           </div>
           <div className={"pp-pane pp-preview" + (phoneKind ? " pp-phone" : "")}>
@@ -619,7 +609,7 @@ export default function ProjectPage() {
             </div>
             {isHtml && (
               <iframe
-                title="Page preview"
+                title={t("project.page_preview")}
                 srcDoc={preview}
                 sandbox="allow-scripts allow-forms allow-modals"
               />
@@ -628,7 +618,7 @@ export default function ProjectPage() {
               <>
                 <iframe
                   ref={frameRef}
-                  title="Code runner"
+                  title={t("project.code_runner")}
                   srcDoc={runner}
                   sandbox="allow-scripts"
                   style={{ display: "none" }}
@@ -663,9 +653,7 @@ export default function ProjectPage() {
               type="button"
               className={tab === "start" ? "on" : ""}
               onClick={() => selectTab("start")}
-            >
-              Start
-            </button>
+            >{t("project.start")}</button>
             {milestones.map((m) => (
               <button
                 key={m.id}
@@ -683,9 +671,7 @@ export default function ProjectPage() {
               type="button"
               className={tab === "finish" ? "on" : ""}
               onClick={() => selectTab("finish")}
-            >
-              Finish
-            </button>
+            >{t("project.finish")}</button>
           </div>
 
           <div className="pp-guide" ref={guideRef}>
@@ -733,7 +719,7 @@ export default function ProjectPage() {
 
             {finished && tab === "finish" && (
               <div className="pp-results good">
-                <strong>Project complete</strong>
+                <strong>{t("project.project_complete")}</strong>
                 <p>
                   Great work.{" "}
                   {data.done_text || "You built a full web page with HTML."}{" "}
@@ -772,9 +758,7 @@ export default function ProjectPage() {
                 type="button"
                 className="pp-primary"
                 onClick={() => selectTab(1)}
-              >
-                Start milestone 1
-              </button>
+              >{t("project.start_milestone_1")}</button>
             )}
           </div>
         </aside>

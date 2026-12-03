@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../supabaseclient.js";
 import "./LessonAIChat.css";
+import { useT } from "../i18n/useT";
 
 const FUNCTION_NAME = "dynamic-endpoint";
 const BOT_AVATAR = "/photos/ai-bot.png";
@@ -60,10 +61,12 @@ function renderAnswer(text) {
 }
 
 function Avatar() {
-  return <img className="ai-avatar" src={BOT_AVATAR} alt="AI" />;
+  const { t } = useT();
+  return <img className="ai-avatar" src={BOT_AVATAR} alt={t("lessonaichat.ai")} />;
 }
 
 export default function LessonAIChat({ lessonId, lessonTitle }) {
+  const { t } = useT();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -227,35 +230,29 @@ export default function LessonAIChat({ lessonId, lessonTitle }) {
         type="button"
         className="ai-fab"
         onClick={() => setOpen(true)}
-        aria-label="Open AI assistant"
-      >
-        Ask AI
-      </button>
+        aria-label={t("lessonaichat.open_ai_assistant")}
+      >{t("lessonaichat.ask_ai")}</button>
 
       <aside className={`ai-panel ${open ? "ai-panel-open" : ""}`}>
         <div className="ai-header">
           <Avatar />
           <div className="ai-header-text">
-            <p className="ai-title">AI Assistant</p>
+            <p className="ai-title">{t("lessonaichat.ai_assistant")}</p>
             <p className="ai-subtitle">{lessonTitle}</p>
           </div>
           <button
             type="button"
             className="ai-close"
             onClick={() => setOpen(false)}
-            aria-label="Close assistant"
-          >
-            ×
-          </button>
+            aria-label={t("lessonaichat.close_assistant")}
+          >{t("lessonaichat.text")}</button>
         </div>
 
         <div className="ai-messages" ref={listRef}>
           {messages.length === 0 && (
             <div className="ai-empty">
-              <p>Didn't understand something in this lesson? Ask here.</p>
-              <p className="ai-empty-example">
-                For example: "Explain this with a simple example"
-              </p>
+              <p>{t("lessonaichat.didn_t_understand_something_in")}</p>
+              <p className="ai-empty-example">{t("lessonaichat.for_example_explain_this_with")}</p>
             </div>
           )}
 
@@ -288,7 +285,7 @@ export default function LessonAIChat({ lessonId, lessonTitle }) {
           {waiting && (
             <div className="ai-row ai-row-bot">
               <Avatar />
-              <span className="ai-thinking">Thinking…</span>
+              <span className="ai-thinking">{t("lessonaichat.thinking")}</span>
             </div>
           )}
         </div>
@@ -300,16 +297,14 @@ export default function LessonAIChat({ lessonId, lessonTitle }) {
           className="ai-summary-btn"
           onClick={() => ask("summary", "")}
           disabled={loading}
-        >
-          Make a lesson summary
-        </button>
+        >{t("lessonaichat.make_a_lesson_summary")}</button>
 
         <form className="ai-form" onSubmit={handleSubmit}>
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Message"
+            placeholder={t("lessonaichat.message")}
             rows={1}
             maxLength={2000}
             disabled={loading}
@@ -318,7 +313,7 @@ export default function LessonAIChat({ lessonId, lessonTitle }) {
             type="submit"
             className="ai-send"
             disabled={loading || !input.trim()}
-            aria-label="Send"
+            aria-label={t("lessonaichat.send")}
           >
             <svg
               width="18"

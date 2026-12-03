@@ -3,6 +3,7 @@ import "./Verify.css";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "/src/supabaseclient.js";
+import { useT } from "../../i18n/useT";
 
 // Certificates.jsx ilə eyni ad məntiqi
 function displayName(rm) {
@@ -26,6 +27,7 @@ const dateText = (iso) =>
   });
 
 function Logo() {
+  const { t } = useT();
   return (
     <div className="vf-brand">
       <svg className="vf-icon" viewBox="0 0 244 248" aria-hidden="true">
@@ -38,7 +40,7 @@ function Logo() {
           fill="#0b72f5"
         />
       </svg>
-      <svg className="vf-logo" viewBox="0 0 514 242" role="img" aria-label="DevUp">
+      <svg className="vf-logo" viewBox="0 0 514 242" role="img" aria-label={t("verify.devup")}>
         <path
           d="M205 112L230 188L268 189L295 112L262 113L251 166L249 165L238 113ZM137 118L126 131L122 145L122 160L124 168L128 175L138 185L155 191L176 191L192 187L193 167L179 172L165 172L159 170L153 164L154 161L201 160L201 143L199 134L191 120L183 114L171 110L155 110L143 114ZM152 142L153 137L160 129L166 129L172 135L172 144L154 144ZM11 80L10 188L66 189L81 185L94 177L105 164L109 156L112 143L111 115L103 98L92 88L78 82L67 80ZM44 105L58 105L67 109L74 116L78 125L78 143L74 152L67 160L58 164L44 164L42 162L42 107Z"
           fill="#132039"
@@ -56,18 +58,19 @@ function Logo() {
 
 /* Nəticə kartı (yalnız görünüş) */
 export function VerifyResult({ status, row, code }) {
+  const { t } = useT();
   if (status === "loading") {
     return (
       <div className="vf-state">
-        <p className="vf-muted">Checking…</p>
+        <p className="vf-muted">{t("verify.checking")}</p>
       </div>
     );
   }
   if (status === "error") {
     return (
       <div className="vf-state is-error" role="alert">
-        <h2>Couldn't check right now</h2>
-        <p>Please try again in a moment.</p>
+        <h2>{t("verify.couldn_t_check_right_now")}</h2>
+        <p>{t("verify.please_try_again_in_a")}</p>
       </div>
     );
   }
@@ -75,7 +78,7 @@ export function VerifyResult({ status, row, code }) {
     return (
       <div className="vf-state is-bad" role="status">
         <div className="vf-mark is-bad" aria-hidden="true">!</div>
-        <h2>Certificate not found</h2>
+        <h2>{t("verify.certificate_not_found")}</h2>
         <p>
           No certificate matches <b className="vf-code">{code}</b>. Check the
           code and try again.
@@ -97,24 +100,24 @@ export function VerifyResult({ status, row, code }) {
       </p>
       <dl className="vf-list">
         <div>
-          <dt>Awarded to</dt>
+          <dt>{t("verify.awarded_to")}</dt>
           <dd className="vf-big">{row.recipient_name}</dd>
         </div>
         <div>
-          <dt>Program</dt>
+          <dt>{t("verify.program")}</dt>
           <dd>{displayName(row)}</dd>
         </div>
         <div>
-          <dt>Issued</dt>
+          <dt>{t("verify.issued")}</dt>
           <dd>{dateText(row.issued_at)}</dd>
         </div>
         <div>
-          <dt>Certificate ID</dt>
+          <dt>{t("verify.certificate_id")}</dt>
           <dd className="vf-code">{row.code}</dd>
         </div>
         <div>
-          <dt>Issued by</dt>
-          <dd>DevUp Academy</dd>
+          <dt>{t("verify.issued_by")}</dt>
+          <dd>{t("verify.devup_academy")}</dd>
         </div>
       </dl>
     </div>
@@ -123,6 +126,7 @@ export function VerifyResult({ status, row, code }) {
 
 /* Giriş sahəsi: kod dəyişəndə `key` ilə yenidən yaranır */
 function VerifyForm({ initial }) {
+  const { t } = useT();
   const navigate = useNavigate();
   const [input, setInput] = useState(initial);
 
@@ -138,19 +142,18 @@ function VerifyForm({ initial }) {
         className="vf-input"
         value={input}
         onChange={(e) => setInput(e.target.value)}
-        placeholder="DU-XXXXXXXXXX"
-        aria-label="Certificate ID"
+        placeholder={t("verify.du_xxxxxxxxxx")}
+        aria-label={t("verify.certificate_id")}
         autoComplete="off"
         spellCheck={false}
       />
-      <button type="submit" className="vf-btn" disabled={!input.trim()}>
-        Verify
-      </button>
+      <button type="submit" className="vf-btn" disabled={!input.trim()}>{t("verify.verify")}</button>
     </form>
   );
 }
 
 export default function Verify() {
+  const { t } = useT();
   const { code: param } = useParams();
   const code = (param || "").trim().toUpperCase();
   // nəticə hansı koda aiddirsə, onunla birlikdə saxlanır
@@ -189,10 +192,8 @@ export default function Verify() {
     <main className="vf-page">
       <div className="vf-card">
         <Logo />
-        <h1 className="vf-title">Verify a certificate</h1>
-        <p className="vf-muted">
-          Enter the certificate ID or scan the QR code on the certificate.
-        </p>
+        <h1 className="vf-title">{t("verify.verify_a_certificate")}</h1>
+        <p className="vf-muted">{t("verify.enter_the_certificate_id_or")}</p>
 
         <VerifyForm key={code} initial={code} />
 

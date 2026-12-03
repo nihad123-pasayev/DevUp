@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from "react"
 import Sidebar from "../Sidebar"
 import { supabase } from "../../supabaseclient"
 import "./Achievements.css"
+import { useT } from "../../i18n/useT";
 
 const FLAME =
   "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"
@@ -99,6 +100,7 @@ function Icon({ d, size = 22, className = "" }) {
 }
 
 function Achievements() {
+  const { t } = useT();
   const [tab, setTab] = useState("board")
   const [period, setPeriod] = useState("week")
   const [stats, setStats] = useState(null)
@@ -194,11 +196,11 @@ function Achievements() {
   return (
     <Sidebar>
       <div className="ach-page">
-        <h1 className="ach-title">Achievements</h1>
+        <h1 className="ach-title">{t("achievements.achievements")}</h1>
 
         <div className="ach-summary">
           <div className="ach-card">
-            <span className="ach-label">Level</span>
+            <span className="ach-label">{t("achievements.level")}</span>
             <div className="ach-big-row">
               <span className="ach-big">{s.level}</span>
             </div>
@@ -210,10 +212,10 @@ function Achievements() {
 
           <div className="ach-card">
             <div className="ach-label-row">
-              <span className="ach-label">Total XP</span>
+              <span className="ach-label">{t("achievements.total_xp")}</span>
               <button
                 className="ach-info-btn"
-                aria-label="How XP works"
+                aria-label={t("achievements.how_xp_works")}
                 aria-expanded={showInfo}
                 onClick={() => setShowInfo((v) => !v)}
               >
@@ -228,11 +230,11 @@ function Achievements() {
           </div>
 
           <div className="ach-card">
-            <span className="ach-label">Current streak</span>
+            <span className="ach-label">{t("achievements.current_streak")}</span>
             <div className="ach-big-row">
               <Icon d={FLAME} size={32} className="ach-flame" />
               <span className="ach-big">{s.current_streak}</span>
-              <span className="ach-sub">days</span>
+              <span className="ach-sub">{t("achievements.days")}</span>
             </div>
             <span className="ach-note">
               {s.today_xp > 0 ? "Streak is safe for today" : "Finish one lesson today to keep it"}
@@ -242,10 +244,10 @@ function Achievements() {
 
         {showInfo && (
           <section className="ach-panel">
-            <h2 className="ach-h2">How XP works</h2>
+            <h2 className="ach-h2">{t("achievements.how_xp_works")}</h2>
             <table className="ach-table">
               <thead>
-                <tr><th>What you complete</th><th>XP</th></tr>
+                <tr><th>{t("achievements.what_you_complete")}</th><th>{t("achievements.xp")}</th></tr>
               </thead>
               <tbody>
                 {XP_RULES.map((r) => (
@@ -253,9 +255,7 @@ function Achievements() {
                 ))}
               </tbody>
             </table>
-            <p className="ach-info-note">
-              Each lesson counts once. You reach a new level every 500 XP. Your streak grows when you earn XP on consecutive days.
-            </p>
+            <p className="ach-info-note">{t("achievements.each_lesson_counts_once_you")}</p>
           </section>
         )}
 
@@ -277,7 +277,7 @@ function Achievements() {
           <section className="ach-panel">
             <div className="ach-panel-head">
               <div>
-                <h2 className="ach-h2">Leaderboard</h2>
+                <h2 className="ach-h2">{t("achievements.leaderboard")}</h2>
                 <span className="ach-muted">{periodNote}</span>
               </div>
               <div className="ach-periods">
@@ -301,8 +301,8 @@ function Achievements() {
               </div>
             )}
 
-            {!rows && <p className="ach-empty">Loading...</p>}
-            {rows && rows.length === 0 && <p className="ach-empty">No learners yet.</p>}
+            {!rows && <p className="ach-empty">{t("achievements.loading")}</p>}
+            {rows && rows.length === 0 && <p className="ach-empty">{t("achievements.no_learners_yet")}</p>}
 
             {rows && rows.length > 0 && (
               <div className="ach-rows">
@@ -321,13 +321,13 @@ function Achievements() {
                       </div>
                       <div className="ach-name-wrap">
                         <span className="ach-name">{p.display_name}</span>
-                        {p.is_you && <span className="ach-you">You</span>}
+                        {p.is_you && <span className="ach-you">{t("achievements.you")}</span>}
                       </div>
                       <div className="ach-streak" aria-label={`Streak ${p.streak} days`}>
                         <Icon d={FLAME} size={18} className="ach-flame" />
                         <span>{p.streak}</span>
                       </div>
-                      <span className="ach-xp">{fmt(p.xp)} <small>XP</small></span>
+                      <span className="ach-xp">{fmt(p.xp)} <small>{t("achievements.xp")}</small></span>
                     </div>
                   </Fragment>
                 ))}
@@ -348,7 +348,7 @@ function Achievements() {
                   <span className="ach-badge-desc">{b.desc}</span>
                 </div>
                 {b.earned ? (
-                  <span className="ach-earned">Earned</span>
+                  <span className="ach-earned">{t("achievements.earned")}</span>
                 ) : (
                   <div className="ach-progress">
                     <div className="ach-bar"><div className="ach-bar-fill grey" style={{ width: b.pct + "%" }} /></div>
@@ -364,7 +364,7 @@ function Achievements() {
           <section className="ach-activity">
             <div className="ach-panel">
               <div className="ach-goal-head">
-                <h2 className="ach-h2">Daily goal</h2>
+                <h2 className="ach-h2">{t("achievements.daily_goal")}</h2>
                 <span className="ach-goal-text">{Math.min(s.today_xp, 50)} / 50 XP today</span>
               </div>
               <div className="ach-bar thick">
@@ -374,7 +374,7 @@ function Achievements() {
 
             <div className="ach-panel">
               {activity.length === 0 ? (
-                <p className="ach-empty">Loading...</p>
+                <p className="ach-empty">{t("achievements.loading")}</p>
               ) : (
                 <>
                   <div className="ach-cal-head">
@@ -382,7 +382,7 @@ function Achievements() {
                     <div className="ach-cal-nav">
                       <button
                         className="ach-nav-btn"
-                        aria-label="Previous month"
+                        aria-label={t("achievements.previous_month")}
                         disabled={viewIdx <= firstIdx}
                         onClick={() => setMonthOffset((o) => o - 1)}
                       >
@@ -390,7 +390,7 @@ function Achievements() {
                       </button>
                       <button
                         className="ach-nav-btn"
-                        aria-label="Next month"
+                        aria-label={t("achievements.next_month")}
                         disabled={monthOffset >= 0}
                         onClick={() => setMonthOffset((o) => o + 1)}
                       >
@@ -421,11 +421,11 @@ function Achievements() {
                   </div>
 
                   <div className="ach-legend">
-                    <span>Less</span>
+                    <span>{t("achievements.less")}</span>
                     {[0, 1, 2, 3, 4].map((lv) => (
                       <span key={lv} className={"ach-swatch lv" + lv} />
                     ))}
-                    <span>More</span>
+                    <span>{t("achievements.more")}</span>
                   </div>
                 </>
               )}

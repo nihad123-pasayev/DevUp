@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./UnitQuiz.css";
+import { useT } from "../i18n/useT";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const ROUND_COUNT = 25; // Bankdan hər cəhddə seçiləcək sual sayı (10 + 10 + 5)
@@ -63,6 +64,7 @@ export default function UnitQuiz({
   onContinue,
   onActive,
 }) {
+  const { t } = useT();
   const bankTotal = questions.length;
   const activeCount = Math.min(bankTotal, roundSize);
   const partCount = Math.ceil(activeCount / partSize);
@@ -174,7 +176,7 @@ export default function UnitQuiz({
   }, [onActive]);
 
   if (bankTotal === 0) {
-    return <p className="uq-empty">This quiz has no questions yet.</p>;
+    return <p className="uq-empty">{t("unitquiz.this_quiz_has_no_questions")}</p>;
   }
 
   /* ---------- ARTIQ KEÇİLİB ---------- */
@@ -182,18 +184,14 @@ export default function UnitQuiz({
     return (
       <div className="uq">
         <div className="uq-result uq-result--pass">
-          <h2 className="uq-result-title">You already passed this quiz</h2>
-          <p className="uq-result-text">
-            You can retake it any time to practice. Your progress stays saved.
-          </p>
+          <h2 className="uq-result-title">{t("unitquiz.you_already_passed_this_quiz")}</h2>
+          <p className="uq-result-text">{t("unitquiz.you_can_retake_it_any")}</p>
           <div className="uq-actions uq-actions--center">
             <button
               type="button"
               className="uq-btn uq-btn--ghost"
               onClick={() => setRetaking(true)}
-            >
-              Retake quiz
-            </button>
+            >{t("unitquiz.retake_quiz")}</button>
           </div>
         </div>
       </div>
@@ -205,7 +203,7 @@ export default function UnitQuiz({
     return (
       <div className="uq">
         <div className="uq-start">
-          <h2 className="uq-start-title">Unit quiz</h2>
+          <h2 className="uq-start-title">{t("unitquiz.unit_quiz")}</h2>
           <ul className="uq-rules">
             <li>
               <strong>{activeCount} questions</strong> in {partCount} parts
@@ -217,12 +215,10 @@ export default function UnitQuiz({
             <li>
               Pass mark: <strong>{passPercent}%</strong> ({needed} of {activeCount} correct answers)
             </li>
-            <li>Unanswered questions count as incorrect</li>
-            <li>If you leave this page during the quiz, your answers will be lost</li>
+            <li>{t("unitquiz.unanswered_questions_count_as_incorr")}</li>
+            <li>{t("unitquiz.if_you_leave_this_page")}</li>
           </ul>
-          <button type="button" className="uq-btn uq-btn--primary" onClick={startQuiz}>
-            Start quiz
-          </button>
+          <button type="button" className="uq-btn uq-btn--primary" onClick={startQuiz}>{t("unitquiz.start_quiz")}</button>
         </div>
       </div>
     );
@@ -238,7 +234,7 @@ export default function UnitQuiz({
           </p>
           <h2 className="uq-result-title">{result.passed ? "You passed" : "Not passed yet"}</h2>
           {result.timeUp && (
-            <p className="uq-result-text">Time is up. Your answers were checked automatically.</p>
+            <p className="uq-result-text">{t("unitquiz.time_is_up_your_answers")}</p>
           )}
           <p className="uq-result-text">
             {result.passed
@@ -248,14 +244,10 @@ export default function UnitQuiz({
 
           <div className="uq-actions uq-actions--center">
             {result.passed && onContinue && (
-              <button type="button" className="uq-btn uq-btn--primary" onClick={onContinue}>
-                Continue
-              </button>
+              <button type="button" className="uq-btn uq-btn--primary" onClick={onContinue}>{t("unitquiz.continue")}</button>
             )}
             {!result.passed && (
-              <button type="button" className="uq-btn uq-btn--primary" onClick={retry}>
-                Try again
-              </button>
+              <button type="button" className="uq-btn uq-btn--primary" onClick={retry}>{t("unitquiz.try_again")}</button>
             )}
             <button
               type="button"
@@ -322,7 +314,7 @@ export default function UnitQuiz({
             <span
               className={"uq-timer" + (secondsLeft <= 300 ? " uq-timer--low" : "")}
               role="timer"
-              aria-label="Time left"
+              aria-label={t("unitquiz.time_left")}
             >
               {formatTime(secondsLeft)}
             </span>
@@ -383,9 +375,7 @@ export default function UnitQuiz({
               type="button"
               className="uq-btn uq-btn--ghost"
               onClick={() => goToPart(partIndex - 1)}
-            >
-              Previous part
-            </button>
+            >{t("unitquiz.previous_part")}</button>
           )}
           {!isLastPart && (
             <button
@@ -393,9 +383,7 @@ export default function UnitQuiz({
               className="uq-btn uq-btn--primary"
               disabled={!partDone}
               onClick={() => goToPart(partIndex + 1)}
-            >
-              Next part
-            </button>
+            >{t("unitquiz.next_part")}</button>
           )}
           {isLastPart && (
             <button
@@ -403,9 +391,7 @@ export default function UnitQuiz({
               className="uq-btn uq-btn--primary"
               disabled={!allDone}
               onClick={() => finish(false)}
-            >
-              Check answers
-            </button>
+            >{t("unitquiz.check_answers")}</button>
           )}
         </div>
       </div>

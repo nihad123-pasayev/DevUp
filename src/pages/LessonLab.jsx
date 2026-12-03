@@ -4,6 +4,7 @@ import EditorImport from "react-simple-code-editor";
 import Prism from "prismjs";
 import LessonContent from "./LessonContent.jsx";
 import PhonePreview from "./PhonePreview.jsx";
+import { useT } from "../i18n/useT";
 
 const Editor = EditorImport.default ?? EditorImport;
 
@@ -214,6 +215,7 @@ function Tick() {
 }
 
 export default function LessonLab({ data, done, onComplete }) {
+  const { t } = useT();
   const steps = data?.steps || [];
   const editorId = useId();
   const [index, setIndex] = useState(0);
@@ -496,7 +498,7 @@ export default function LessonLab({ data, done, onComplete }) {
       <div className="ll-left">
         {isForm ? (
           <div className="ll-form">
-            <h3>Your answers</h3>
+            <h3>{t("lessonlab.your_answers")}</h3>
             {(step.fields || []).map((f) => {
               const key = index + ":" + f.id;
               return (
@@ -507,7 +509,7 @@ export default function LessonLab({ data, done, onComplete }) {
                       value={answers[key] ?? ""}
                       onChange={(e) => setAnswer(key, e.target.value)}
                     >
-                      <option value="">Choose...</option>
+                      <option value="">{t("lessonlab.choose")}</option>
                       {f.options.map((o) => (
                         <option key={o} value={o}>
                           {o}
@@ -549,7 +551,7 @@ export default function LessonLab({ data, done, onComplete }) {
                 paddingBottom: "8px",
               }}
             >
-              <span className="ll-lang">Terminal</span>
+              <span className="ll-lang">{t("lessonlab.terminal")}</span>
               <div className="ll-bar-actions">
                 <button
                   type="button"
@@ -559,9 +561,7 @@ export default function LessonLab({ data, done, onComplete }) {
                     setTermInput("");
                     setTermTaskIdx(0);
                   }}
-                >
-                  Reset
-                </button>
+                >{t("lessonlab.reset")}</button>
               </div>
             </div>
 
@@ -603,9 +603,7 @@ export default function LessonLab({ data, done, onComplete }) {
                 marginTop: "12px",
               }}
             >
-              <span style={{ color: "#4af626", marginRight: "8px" }}>
-                student@linux:~$
-              </span>
+              <span style={{ color: "#4af626", marginRight: "8px" }}>{t("lessonlab.student_linux")}</span>
               <input
                 type="text"
                 value={termInput}
@@ -635,9 +633,7 @@ export default function LessonLab({ data, done, onComplete }) {
                   type="button"
                   className="ll-tool"
                   onClick={() => setCode(step.starter || "")}
-                >
-                  Reset
-                </button>
+                >{t("lessonlab.reset")}</button>
                 <button type="button" className="ll-tool is-run" onClick={run}>
                   <svg
                     viewBox="0 0 24 24"
@@ -646,15 +642,11 @@ export default function LessonLab({ data, done, onComplete }) {
                     aria-hidden="true"
                   >
                     <path d="M8 5v14l11-7z" fill="currentColor" />
-                  </svg>
-                  Run
-                </button>
+                  </svg>{t("lessonlab.run")}</button>
               </div>
             </div>
 
-            <label className="ll-sr" htmlFor={editorId}>
-              Code editor. Press Escape and then Tab to leave the editor.
-            </label>
+            <label className="ll-sr" htmlFor={editorId}>{t("lessonlab.code_editor_press_escape_and")}</label>
             <div className="ll-editor">
               <Editor
                 textareaId={editorId}
@@ -681,7 +673,7 @@ export default function LessonLab({ data, done, onComplete }) {
               style={step.preview ? { display: "none" } : undefined}
               tabIndex={0}
               role="log"
-              aria-label="Output"
+              aria-label={t("lessonlab.output")}
             >
               <span className="ll-out-label">
                 {isHtml ? (htmlVisual ? "Preview" : "Console") : "Output"}
@@ -690,7 +682,7 @@ export default function LessonLab({ data, done, onComplete }) {
                 htmlPreview ? (
                   <>
                     <iframe
-                      title="HTML Preview"
+                      title={t("lessonlab.html_preview")}
                       srcDoc={htmlPreview}
                       sandbox="allow-scripts"
                       style={
@@ -718,9 +710,7 @@ export default function LessonLab({ data, done, onComplete }) {
                         }}
                       >
                         {htmlVisual && (
-                          <div style={{ color: "#888", marginBottom: "6px" }}>
-                            Console
-                          </div>
+                          <div style={{ color: "#888", marginBottom: "6px" }}>{t("lessonlab.console")}</div>
                         )}
                         {htmlLogs.map((l, i) => (
                           <pre
@@ -742,22 +732,16 @@ export default function LessonLab({ data, done, onComplete }) {
                       </div>
                     )}
                     {!htmlVisual && htmlLogs.length === 0 && (
-                      <p className="ll-out-empty">
-                        The code ran. Nothing was printed.
-                      </p>
+                      <p className="ll-out-empty">{t("lessonlab.the_code_ran_nothing_was")}</p>
                     )}
                   </>
                 ) : (
-                  <p className="ll-out-empty">
-                    Press Run to preview your HTML here.
-                  </p>
+                  <p className="ll-out-empty">{t("lessonlab.press_run_to_preview_your")}</p>
                 )
               ) : (
                 <>
                   {out.lines.length === 0 && !out.error ? (
-                    <p className="ll-out-empty">
-                      Press Run to see the result here.
-                    </p>
+                    <p className="ll-out-empty">{t("lessonlab.press_run_to_see_the")}</p>
                   ) : (
                     out.lines.map((l, i) => (
                       <pre key={i} className={"ll-line is-" + l.kind}>
@@ -776,7 +760,7 @@ export default function LessonLab({ data, done, onComplete }) {
       </div>
 
       <div className="ll-right">
-        <ol className="ll-steps" aria-label="Lab steps">
+        <ol className="ll-steps" aria-label={t("lessonlab.lab_steps")}>
           {steps.map((s, i) => {
             const open = i === 0 || passed[i - 1];
             return (
@@ -816,7 +800,7 @@ export default function LessonLab({ data, done, onComplete }) {
               borderRadius: "8px",
             }}
           >
-            <h3 style={{ margin: "0 0 12px 0", fontSize: "16px" }}>Tasks:</h3>
+            <h3 style={{ margin: "0 0 12px 0", fontSize: "16px" }}>{t("lessonlab.tasks")}</h3>
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {step.tasks.map((t, i) => {
                 const isDone = i < termTaskIdx;
@@ -850,7 +834,7 @@ export default function LessonLab({ data, done, onComplete }) {
 
         {hint && step.hint && (
           <div className="ll-hint">
-            <strong>Hint:</strong> {step.hint}
+            <strong>{t("lessonlab.hint")}</strong> {step.hint}
           </div>
         )}
 
@@ -860,17 +844,13 @@ export default function LessonLab({ data, done, onComplete }) {
               type="button"
               className="ll-act"
               onClick={() => setHint(true)}
-            >
-              Show hint
-            </button>
+            >{t("lessonlab.show_hint")}</button>
           )}
           {!isForm &&
             !isTerminal &&
             step.solution &&
             fails[index] >= SOLUTION_AFTER && (
-              <button type="button" className="ll-act" onClick={showSolution}>
-                Show solution
-              </button>
+              <button type="button" className="ll-act" onClick={showSolution}>{t("lessonlab.show_solution")}</button>
             )}
 
           {!isTerminal && (
@@ -879,9 +859,7 @@ export default function LessonLab({ data, done, onComplete }) {
               className="ll-act is-primary"
               onClick={check}
               disabled={busy}
-            >
-              Check my answer
-            </button>
+            >{t("lessonlab.check_my_answer")}</button>
           )}
 
           {passed[index] && index < steps.length - 1 && (
@@ -889,9 +867,7 @@ export default function LessonLab({ data, done, onComplete }) {
               type="button"
               className="ll-act"
               onClick={() => go(index + 1)}
-            >
-              Next step
-            </button>
+            >{t("lessonlab.next_step")}</button>
           )}
         </div>
 
@@ -901,8 +877,8 @@ export default function LessonLab({ data, done, onComplete }) {
             role="status"
             aria-live="polite"
           >
-            {msg.type === "ok" && <strong>Success! </strong>}
-            {msg.type === "error" && <strong>Not quite yet:</strong>}
+            {msg.type === "ok" && <strong>{t("lessonlab.success")}</strong>}
+            {msg.type === "error" && <strong>{t("lessonlab.not_quite_yet")}</strong>}
             <ul>
               {msg.items.map((t, i) => (
                 <li key={i}>{t}</li>

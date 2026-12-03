@@ -13,6 +13,7 @@ import { supabase } from "../supabaseclient.js";
 import { markLessonComplete } from "../progress.js";
 import { playCelebration } from "./UnitCelebration.js";
 import PhonePreview from "./PhonePreview.jsx";
+import { useT } from "../i18n/useT";
 
 const THEME = {
   colors: {
@@ -158,6 +159,7 @@ async function githubError(error) {
 }
 
 function Workspace({ lessonId, title, data, store, setStore, onReset }) {
+  const { t } = useT();
   const navigate = useNavigate();
   const { sandpack } = useSandpack();
   const parts = data.parts;
@@ -378,11 +380,9 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
                 <path d="M5 12l5 5 9-10" />
               </svg>
             </span>
-            <h2>Congratulations!</h2>
-            <p>You finished the DevFolio project and completed the Web certification project. Great work!</p>
-            <button type="button" className="cp-btn is-primary" onClick={() => navigate("/lessons")}>
-              Back to lessons
-            </button>
+            <h2>{t("capstone.congratulations")}</h2>
+            <p>{t("capstone.you_finished_the_devfolio_project")}</p>
+            <button type="button" className="cp-btn is-primary" onClick={() => navigate("/lessons")}>{t("capstone.back_to_lessons")}</button>
           </div>
         </div>
       )}
@@ -391,22 +391,22 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6cb2ff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" /></svg>
           DevUp
         </Link>
-        <nav className="cp-crumb" aria-label="Breadcrumb">
-          <Link to="/lessons">Lessons</Link>
+        <nav className="cp-crumb" aria-label={t("capstone.breadcrumb")}>
+          <Link to="/lessons">{t("capstone.lessons")}</Link>
           <span aria-hidden="true">/</span>
           <span className="cp-crumb-now">{title}</span>
         </nav>
         <div className="cp-actions">
           {part.download && (
-            <button type="button" className="cp-btn is-dark" onClick={download}>Download code</button>
+            <button type="button" className="cp-btn is-dark" onClick={download}>{t("capstone.download_code")}</button>
           )}
           {part.download && gh.status === "pushing" && (
-            <button type="button" className="cp-btn is-dark" disabled>Pushing to GitHub…</button>
+            <button type="button" className="cp-btn is-dark" disabled>{t("capstone.pushing_to_github")}</button>
           )}
           {part.download && gh.status !== "pushing" && (
             <>
               {gh.status === "done" && gh.url && (
-                <a className="cp-btn is-dark" href={gh.url} target="_blank" rel="noreferrer">View on GitHub ↗</a>
+                <a className="cp-btn is-dark" href={gh.url} target="_blank" rel="noreferrer">{t("capstone.view_on_github")}</a>
               )}
               <button type="button" className="cp-btn is-dark" onClick={startGithub}>
                 {gh.status === "done" ? "Update GitHub" : "Add to GitHub"}
@@ -418,19 +418,17 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
               {gh.message}
             </span>
           )}
-          <button type="button" className="cp-btn is-dark" onClick={() => { if (window.confirm("Reset the code of this part to its starting version?")) { setResults(null); onReset(partIdx); } }}>Reset</button>
+          <button type="button" className="cp-btn is-dark" onClick={() => { if (window.confirm("Reset the code of this part to its starting version?")) { setResults(null); onReset(partIdx); } }}>{t("capstone.reset")}</button>
           <button type="button" className="cp-btn is-primary" onClick={() => { sandpack.runSandpack(); setTab("preview"); }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z" /></svg>
-            Run
-          </button>
-          <button type="button" className="cp-btn" disabled={!allDone || saving} onClick={submit}>Submit project</button>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z" /></svg>{t("capstone.run")}</button>
+          <button type="button" className="cp-btn" disabled={!allDone || saving} onClick={submit}>{t("capstone.submit_project")}</button>
         </div>
       </header>
 
       <main className="cp-main">
-        <section className="cp-left" aria-label="Code editor">
+        <section className="cp-left" aria-label={t("capstone.code_editor")}>
           <div className="cp-editor">
-            <div className="cp-files"><div className="cp-files-h">FILES</div><SandpackFileExplorer /></div>
+            <div className="cp-files"><div className="cp-files-h">{t("capstone.files")}</div><SandpackFileExplorer /></div>
             <div className="cp-code"><SandpackCodeEditor showTabs showLineNumbers showInlineErrors closableTabs={false} style={{ height: "100%" }} /></div>
           </div>
           <div className={"cp-out" + (big ? " is-big" : "")}>
@@ -459,10 +457,10 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
           </div>
         </section>
 
-        <aside className="cp-right" aria-label="Instructions">
+        <aside className="cp-right" aria-label={t("capstone.instructions")}>
           <div className="cp-card">
             <div className="cp-card-h">
-              <span className="cp-label">PROJECT PARTS</span>
+              <span className="cp-label">{t("capstone.project_parts")}</span>
               <span className="cp-muted">{store.done.length} of {parts.length} done</span>
             </div>
             <div className="cp-steps">
@@ -488,47 +486,47 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
 
             {part.review && (
               <div className="cp-review">
-                <strong>Need a refresher?</strong> {rich(part.review)}
+                <strong>{t("capstone.need_a_refresher")}</strong> {rich(part.review)}
               </div>
             )}
 
             <div>
-              <div className="cp-label">YOUR TASKS</div>
+              <div className="cp-label">{t("capstone.your_tasks")}</div>
               <ul className="cp-tasks">
-                {part.tasks.map((t, i) => {
-                  const r = results ? results[t.id] : null;
+                {part.tasks.map((task, i) => {
+                  const r = results ? results[task.id] : null;
                   const ok = results ? r?.ok : partDone;
                   const bad = !!r && !r.ok;
                   return (
-                    <Fragment key={t.id}>
-                      {t.group && t.group !== part.tasks[i - 1]?.group && (
-                        <li className="cp-group">{t.group}</li>
+                    <Fragment key={task.id}>
+                      {task.group && task.group !== part.tasks[i - 1]?.group && (
+                        <li className="cp-group">{task.group}</li>
                       )}
                       <li className={"cp-task" + (bad ? " is-bad" : "")}>
-                        {t.manual ? (
+                        {task.manual ? (
                           <button
                             type="button"
                             role="checkbox"
-                            aria-checked={!!store.manual?.[t.id]}
-                            aria-label={"Done: " + t.text.replace(/`/g, "")}
-                            className={"cp-box cp-box-btn" + (store.manual?.[t.id] ? " is-ok" : "") + (bad ? " is-bad" : "")}
-                            onClick={() => toggleManual(t.id)}
+                            aria-checked={!!store.manual?.[task.id]}
+                            aria-label={"Done: " + task.text.replace(/`/g, "")}
+                            className={"cp-box cp-box-btn" + (store.manual?.[task.id] ? " is-ok" : "") + (bad ? " is-bad" : "")}
+                            onClick={() => toggleManual(task.id)}
                           >
-                            {store.manual?.[t.id] && <Tick />}
+                            {store.manual?.[task.id] && <Tick />}
                           </button>
                         ) : (
                           <span className={"cp-box" + (ok ? " is-ok" : "") + (bad ? " is-bad" : "")}>{ok && <Tick />}</span>
                         )}
                         <div className="cp-task-body">
-                          <span>{rich(t.text)}</span>
+                          <span>{rich(task.text)}</span>
                           {bad && <span className="cp-task-err" role="alert">{rich(r.fail)}</span>}
-                          {(t.hint || t.example) && (
+                          {(task.hint || task.example) && (
                             <details className="cp-th">
-                              <summary>Hint</summary>
+                              <summary>{t("capstone.hint")}</summary>
                               <div>
-                                {t.hint && <p>{rich(t.hint)}</p>}
-                                {t.example && <pre><code>{t.example}</code></pre>}
-                                {t.ref && <p className="cp-ref">Lesson: {t.ref}</p>}
+                                {task.hint && <p>{rich(task.hint)}</p>}
+                                {task.example && <pre><code>{task.example}</code></pre>}
+                                {task.ref && <p className="cp-ref">Lesson: {task.ref}</p>}
                               </div>
                             </details>
                           )}
@@ -558,7 +556,7 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
 
             {part.hint && (
               <details className="cp-hint">
-                <summary>Need a hint?</summary>
+                <summary>{t("capstone.need_a_hint")}</summary>
                 <div>{rich(part.hint)}</div>
               </details>
             )}
@@ -573,12 +571,10 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
 
             <div className="cp-nav">
               <button type="button" className="cp-btn is-primary is-block" onClick={check}>
-                <Tick size={16} />
-                Check my work
-              </button>
+                <Tick size={16} />{t("capstone.check_my_work")}</button>
               <div className="cp-nav-row">
-                <button type="button" className="cp-btn is-block" disabled={partIdx === 0} onClick={() => { setResults(null); goTo(partIdx - 1); }}>Previous part</button>
-                <button type="button" className="cp-btn is-block" disabled={!partDone || partIdx === parts.length - 1} onClick={() => { setResults(null); goTo(partIdx + 1); }}>Next part</button>
+                <button type="button" className="cp-btn is-block" disabled={partIdx === 0} onClick={() => { setResults(null); goTo(partIdx - 1); }}>{t("capstone.previous_part")}</button>
+                <button type="button" className="cp-btn is-block" disabled={!partDone || partIdx === parts.length - 1} onClick={() => { setResults(null); goTo(partIdx + 1); }}>{t("capstone.next_part")}</button>
               </div>
             </div>
           </div>
@@ -589,6 +585,7 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
 }
 
 function CapstoneInner({ id }) {
+  const { t } = useT();
   const [state, setState] = useState({ loading: true, lesson: null, data: null });
   const [store, setStore] = useState(() => readStore(id));
   const [resetKey, setResetKey] = useState(0);
@@ -708,12 +705,12 @@ function CapstoneInner({ id }) {
     [part],
   );
 
-  if (state.loading) return <div className="cp-center">Loading...</div>;
+  if (state.loading) return <div className="cp-center">{t("capstone.loading")}</div>;
   if (!state.lesson || !parts || !parts.length || !part)
     return (
       <div className="cp-center">
-        <p>This project is not ready yet.</p>
-        <Link to="/lessons" className="cp-btn is-primary">Back to lessons</Link>
+        <p>{t("capstone.this_project_is_not_ready")}</p>
+        <Link to="/lessons" className="cp-btn is-primary">{t("capstone.back_to_lessons")}</Link>
       </div>
     );
 

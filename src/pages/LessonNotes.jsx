@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "/src/supabaseclient.js";
 import "./sidebarpages/Notes.css";
+import { useT } from "../i18n/useT";
 
 const NOTE_FIELDS = [
   "Web",
@@ -15,6 +16,7 @@ const NOTE_FIELDS = [
 
 // Slim bar above the lesson theory: take a note for this lesson
 export default function LessonNotes({ lessonId, lessonTitle }) {
+  const { t } = useT();
   const [count, setCount] = useState(0);
   const [lessonField, setLessonField] = useState(NOTE_FIELDS[0]);
   const [refresh, setRefresh] = useState(0);
@@ -121,18 +123,12 @@ export default function LessonNotes({ lessonId, lessonTitle }) {
         </span>
         <div className="lnotes-actions">
           {saved && (
-            <span className="lnotes-saved" role="status">
-              Note saved
-            </span>
+            <span className="lnotes-saved" role="status">{t("lessonnotes.note_saved")}</span>
           )}
           {count > 0 && (
-            <Link className="lnotes-link" to={`/notes?lesson=${lessonId}`}>
-              View notes
-            </Link>
+            <Link className="lnotes-link" to={`/notes?lesson=${lessonId}`}>{t("lessonnotes.view_notes")}</Link>
           )}
-          <button type="button" className="lnotes-add" onClick={openModal}>
-            + Take a note
-          </button>
+          <button type="button" className="lnotes-add" onClick={openModal}>{t("lessonnotes.take_a_note")}</button>
         </div>
       </div>
 
@@ -153,19 +149,17 @@ export default function LessonNotes({ lessonId, lessonTitle }) {
               }}
             >
               <div className="notes-modal-head">
-                <h2 id="lnotes-title">Note for this lesson</h2>
+                <h2 id="lnotes-title">{t("lessonnotes.note_for_this_lesson")}</h2>
                 <button
                   type="button"
                   className="notes-close"
-                  aria-label="Close"
+                  aria-label={t("lessonnotes.close")}
                   onClick={() => setOpen(false)}
-                >
-                  ×
-                </button>
+                >{t("lessonnotes.text")}</button>
               </div>
 
               <div className="notes-modal-fields">
-                <label htmlFor="lnote-field">Field</label>
+                <label htmlFor="lnote-field">{t("lessonnotes.field")}</label>
                 <select
                   id="lnote-field"
                   value={form.field}
@@ -176,7 +170,7 @@ export default function LessonNotes({ lessonId, lessonTitle }) {
                   ))}
                 </select>
 
-                <label htmlFor="lnote-title">Title</label>
+                <label htmlFor="lnote-title">{t("lessonnotes.title")}</label>
                 <input
                   id="lnote-title"
                   type="text"
@@ -187,7 +181,7 @@ export default function LessonNotes({ lessonId, lessonTitle }) {
                   }}
                 />
 
-                <label htmlFor="lnote-content">Note</label>
+                <label htmlFor="lnote-content">{t("lessonnotes.note")}</label>
                 <textarea
                   id="lnote-content"
                   rows={8}
@@ -197,7 +191,7 @@ export default function LessonNotes({ lessonId, lessonTitle }) {
                     setForm({ ...form, content: e.target.value });
                     setError("");
                   }}
-                  placeholder="Write in your own words. Markdown works. Wrap code in three backticks (```js)."
+                  placeholder={t("lessonnotes.write_in_your_own_words")}
                 />
               </div>
 
@@ -210,9 +204,7 @@ export default function LessonNotes({ lessonId, lessonTitle }) {
                   type="button"
                   className="notes-secondary"
                   onClick={() => setOpen(false)}
-                >
-                  Cancel
-                </button>
+                >{t("lessonnotes.cancel")}</button>
               </div>
             </form>
           </div>

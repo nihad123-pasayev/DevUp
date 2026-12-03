@@ -4,6 +4,7 @@ import * as JsxRuntime from "react/jsx-runtime";
 import * as RNWeb from "react-native-web";
 import { transform } from "sucrase";
 import "./PhonePreview.css";
+import { useT } from "../i18n/useT";
 
 // Compiles the lesson's TypeScript/JSX and runs it with react-native-web, right in the page.
 function compile(code) {
@@ -121,6 +122,7 @@ function SnackPhone({ code, files }) {
 }
 
 function DartPadFrame({ code }) {
+  const { t } = useT();
   const frameRef = useRef(null);
   const codeRef = useRef(code);
   const readyRef = useRef(false);
@@ -157,22 +159,17 @@ function DartPadFrame({ code }) {
   return (
     <div className="pv-wrap">
       <div className="pv-dart-bar">
-        <span>Flutter preview</span>
-        <button type="button" onClick={() => setRound((n) => n + 1)}>
-          Reload preview
-        </button>
+        <span>{t("phonepreview.flutter_preview")}</span>
+        <button type="button" onClick={() => setRound((n) => n + 1)}>{t("phonepreview.reload_preview")}</button>
       </div>
       <iframe
         key={round}
         ref={frameRef}
         className="pv-dart"
-        title="Flutter preview"
+        title={t("phonepreview.flutter_preview")}
         src="https://dartpad.dev/?embed=true&theme=light"
       />
-      <p className="pv-note">
-        Your code is sent to the preview automatically when you type. Finish
-        the TODO steps, then press Run inside the frame.
-      </p>
+      <p className="pv-note">{t("phonepreview.your_code_is_sent_to")}</p>
     </div>
   );
 }
