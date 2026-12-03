@@ -6,6 +6,9 @@ const SELECTOR = [
   ".ll-terminal", ".ll-editor", ".ll-code", ".lc-play-editor", ".pp-editor", ".pp-console", ".cp-editor",
   ".lq-code", ".fx-code", ".community-codeblock", ".notes-codeblock", ".ai-code-block", ".ai-inline-code",
   ".vf-code", ".settings-theme-preview",
+  // Brend, sertifikat və ixtisas/texnologiya adları ingiliscə qalır
+  ".cf-paper", ".cf-program", ".cf-name", ".brand", ".vf-brand", ".vf-logo",
+  ".lessons-stage-title", ".chip", ".settings-chip", ".notes-chip", ".resources-tags", ".community-tags",
 ].join(",");
 
 function mark(root) {
