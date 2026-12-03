@@ -160,7 +160,7 @@ export const LEGAL_DOCS = [
       {
         h: "6. What other people can see",
         ul: [
-          "Community posts and answers show your name and what you wrote.",
+          "Leaderboards show your first name and the first letter of your surname, with your XP and streak. You can hide your name in Settings > Privacy, and then you appear as \"Anonymous learner\".",
           "Leaderboards show your name or username and your XP.",
           "Your profile fields (name, username, bio, country, photo, links) are shown only where DevUp displays profiles.",
           "Your email, notes, saved items and detailed progress are private to you.",
@@ -184,6 +184,7 @@ export const LEGAL_DOCS = [
           "Download a copy of your data (Settings > Account > Export your data).",
           "Reset your learning progress or delete your account permanently (Settings > Account > Danger zone).",
           "Turn notification types on or off (Settings > Notifications).",
+          "Hide your name on leaderboards (Settings > Privacy).",
         ],
       },
       {

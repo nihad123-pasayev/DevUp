@@ -739,6 +739,8 @@ const ru = {
   "dashboard.choose_first": "Выбери первую карту",
   "dashboard.add_below": "Добавь карту ниже, чтобы начать",
   "dashboard.choose_roadmap_cta": "Сначала выбери карту",
+  "settings.show_on_board": "Показывать моё имя в таблицах лидеров",
+  "settings.show_on_board_text": "Если выключено, другие ученики видят тебя как «Анонимный ученик». Твой ранг и XP всё равно учитываются.",
 };
 
 export default ru;

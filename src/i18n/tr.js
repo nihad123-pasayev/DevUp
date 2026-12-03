@@ -739,6 +739,8 @@ const tr = {
   "dashboard.choose_first": "İlk yol haritanı seç",
   "dashboard.add_below": "Başlamak için aşağıdan bir yol haritası ekle",
   "dashboard.choose_roadmap_cta": "Önce bir yol haritası seç",
+  "settings.show_on_board": "Adımı liderlik tablolarında göster",
+  "settings.show_on_board_text": "Kapalıysa, diğer öğrenenler seni “Anonim öğrenen” olarak görür. Sıralaman ve XP'n yine sayılır.",
 };
 
 export default tr;

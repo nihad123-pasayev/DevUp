@@ -742,6 +742,8 @@ const az = {
   "dashboard.choose_first": "İlk yol xəritəni seç",
   "dashboard.add_below": "Başlamaq üçün aşağıdan yol xəritəsi əlavə et",
   "dashboard.choose_roadmap_cta": "Əvvəlcə yol xəritəsi seç",
+  "settings.show_on_board": "Adımı liderlər cədvəlində göstər",
+  "settings.show_on_board_text": "Söndürülübsə, digər öyrənənlər səni “Anonim öyrənən” kimi görür. Reytinqin və XP-n yenə də sayılır.",
 };
 
 export default az;

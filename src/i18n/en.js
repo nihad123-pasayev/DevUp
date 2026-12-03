@@ -742,6 +742,8 @@ const en = {
   "dashboard.choose_first": "Choose your first roadmap",
   "dashboard.add_below": "Add a roadmap below to begin",
   "dashboard.choose_roadmap_cta": "Pick a roadmap first",
+  "settings.show_on_board": "Show my name on leaderboards",
+  "settings.show_on_board_text": "When off, other learners see you as “Anonymous learner”. Your rank and XP still count.",
 };
 
 export default en;

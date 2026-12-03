@@ -83,10 +83,8 @@ const DEFAULT_PREFS = {
   updates: false,
 };
 
-
-
 const PROFILE_COLS =
-  "full_name, username, bio, country, avatar_url, github_url, linkedin_url, website_url, notification_prefs";
+  "full_name, username, bio, country, avatar_url, github_url, linkedin_url, website_url, notification_prefs, show_on_leaderboard";
 
 const EMPTY_FORM = {
   full_name: "",
@@ -312,6 +310,7 @@ export default function Settings() {
   const [mfaCode, setMfaCode] = useState("");
   const [pwCurrent, setPwCurrent] = useState("");
   const [legalDoc, setLegalDoc] = useState(null);
+  const [showOnBoard, setShowOnBoard] = useState(true);
   const [exportState, setExportState] = useState("idle"); // idle | preparing | done | error
   useEffect(() => {
     const hasError = /error_code/.test(
@@ -375,6 +374,7 @@ export default function Settings() {
       });
       setAvatar(row.avatar_url ?? null);
       setPrefs({ ...DEFAULT_PREFS, ...(row.notification_prefs || {}) });
+      setShowOnBoard(row.show_on_leaderboard ?? true);
       setSkills(s.data || []);
       setMfaFactor((f.data && f.data.totp && f.data.totp[0]) || null);
       setLoaded(true);
@@ -777,6 +777,20 @@ export default function Settings() {
       say("notifications", "error", "Could not save. Please try again.");
     }
   }
+  async function toggleBoard() {
+    if (!user) return;
+    const previous = showOnBoard;
+    const next = !previous;
+    setShowOnBoard(next);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ show_on_leaderboard: next })
+      .eq("id", user.id);
+    if (error) {
+      setShowOnBoard(previous);
+      say("privacy", "error", "Could not save. Please try again.");
+    }
+  }
 
   /* ---------- Derived ---------- */
   const identities = (user && user.identities) || [];
@@ -1011,6 +1025,27 @@ export default function Settings() {
             <section id="account" className="settings-section">
               <h2>{t("settings.account")}</h2>
               <p className="settings-section-text">{t("settings.sign_in_details_and_account")}</p>
+              <div className="settings-card">
+                <div className="settings-row">
+                  <div className="settings-row-text">
+                    <h4>{t("settings.show_on_board")}</h4>
+                    <p>
+                      {t("settings.show_on_board_text")}
+                    </p>
+                  </div>
+                  <label className="settings-switch">
+                    <input
+                      type="checkbox"
+                      aria-label={t("settings.show_on_board")}
+                      checked={showOnBoard}
+                      disabled={!loaded}
+                      onChange={toggleBoard}
+                    />
+                    <span className="settings-slider" />
+                  </label>
+                </div>
+                <Notice notice={notice} area="privacy" />
+              </div>
               <div className="settings-card">
                 <div className="settings-row">
                   <div className="settings-row-text">
@@ -1445,8 +1480,8 @@ export default function Settings() {
         />
       )}
       {legalDoc && (
-  <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
-)}
+        <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+      )}
     </Sidebar>
   );
 }
