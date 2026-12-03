@@ -1,9 +1,11 @@
 import en from "./en";
 import az from "./az";
+import ru from "./ru";
+import tr from "./tr";
 
-export const LANGS = ["en", "az"];
+export const LANGS = ["en", "az", "ru", "tr"];
 
-const dictionaries = { en, az };
+const dictionaries = { en, az, ru, tr };
 
 // translate("az", "greeting", { name: "Nihad" }) replaces {name} in the text
 export function translate(lang, key, vars) {
