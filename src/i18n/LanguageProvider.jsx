@@ -26,7 +26,9 @@ export default function LanguageProvider({ children }) {
   const [lang, setLangState] = useState(readStored);
 
   useEffect(() => {
-    document.documentElement.lang = lang;
+    // Dərs/quiz/lab mətni bazadan ingiliscə gəlir. html lang="az" olsa, Chrome səhifəni
+    // artıq Azərbaycanca sayıb "Translate" təklif etmir. Ona görə həmişə "en" qalır.
+    document.documentElement.lang = "en";
   }, [lang]);
 
   // After sign in, use the language saved on the profile (if the user chose one)
