@@ -223,8 +223,8 @@ function ContinueCarousel({ slides }) {
               aria-hidden={i !== idx}
             >
               <small>{t("dashboard.continue_learning")}</small>
-              <h2>{s.title}</h2>
-              <p>{s.sub}</p>
+              <h2>{t(s.title)}</h2>
+              <p>{t(s.sub)}</p>
               <div className="bar">
                 <i style={{ width: `${s.pct}%` }} />
               </div>
@@ -235,7 +235,7 @@ function ContinueCarousel({ slides }) {
                 onClick={s.onGo}
                 tabIndex={i === idx ? 0 : -1}
               >
-                {s.cta}
+                {t(s.cta)}
               </button>
               <svg className="deco" viewBox="0 0 24 24">
                 <path d="M5 19L19 5M9 5h10v10" />
@@ -430,18 +430,18 @@ export default function DashboardPage() {
   return (
     <Sidebar>
       <div className="dpage">
-        <h1>Welcome back, {firstName}</h1>
+        <h1>Welcome back, {t(firstName)}</h1>
         <NotificationBell />
         <div className="chips">
           <span className="chip">
-            Daily goal: <b>{profile?.daily_time ?? "Not set"}</b>
+            Daily goal: <b>{profile?.daily_time ?? t("Not set")}</b>
           </span>
           <span className="chip">
-            Goal: <b>{profile?.goal ?? "Not set"}</b>
+            Goal: <b>{profile?.goal ?? t("Not set")}</b>
           </span>
         </div>
 
-        {error && <p className="form-error">{error}</p>}
+        {error && <p className="form-error">{t(error)}</p>}
 
         <ContinueCarousel slides={slides} />
 
@@ -454,7 +454,7 @@ export default function DashboardPage() {
           </div>
           <div className="stat" onMouseMove={spot}>
             <span>{t("dashboard.learning_time")}</span>
-            <b>{stats.time}</b>
+            <b>{t(stats.time)}</b>
           </div>
           <div className="stat" onMouseMove={spot}>
             <span>{t("dashboard.day_streak")}</span>
@@ -483,15 +483,15 @@ export default function DashboardPage() {
                   </button>
                   <div className="top">
                     <div className="ic">
-                      <Icon>{f.icon}</Icon>
+                      <Icon>{t(f.icon)}</Icon>
                     </div>
                     <div>
-                      <b>{f.name}</b>
+                      <b>{t(f.name)}</b>
                       <span className="m">{statusOf(pct)}</span>
                     </div>
                   </div>
                   <div className="row">
-                    Progress<em>{pct}%</em>
+                    Progress<em>{t(pct)}%</em>
                   </div>
                   <div className="bar">
                     <i style={{ width: `${pct}%` }} />
@@ -514,11 +514,11 @@ export default function DashboardPage() {
               {otherFields.map((f) => (
                 <div className="item" key={f.name} onMouseMove={spot}>
                   <div className="ic">
-                    <Icon>{f.icon}</Icon>
+                    <Icon>{t(f.icon)}</Icon>
                   </div>
                   <div className="txt">
-                    <b>{f.name}</b>
-                    <span>{f.desc}</span>
+                    <b>{t(f.name)}</b>
+                    <span>{t(f.desc)}</span>
                   </div>
                   <button
                     className="add"
@@ -549,7 +549,7 @@ export default function DashboardPage() {
             >
               <h2 id="del-title">{t("dashboard.remove_roadmap")}</h2>
               <p>
-                Are you sure you want to remove <b>{toDelete}</b> from your
+                Are you sure you want to remove <b>{t(toDelete)}</b> from your
                 roadmaps? You can add it again later.
               </p>
               <div className="actions">
@@ -565,7 +565,7 @@ export default function DashboardPage() {
                   onClick={removeField}
                   disabled={saving}
                 >
-                  {saving ? "Removing..." : "Yes, remove"}
+                  {saving ? t("Removing...") : t("Yes, remove")}
                 </button>
               </div>
             </div>

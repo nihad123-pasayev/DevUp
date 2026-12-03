@@ -192,8 +192,8 @@ export default function Secondsignup() {
             <p className="count">
               {t("onboarding.step_of", { n: step + 1, total: steps.length })}
             </p>
-            <h1>{current.q}</h1>
-            <p className="sub">{current.s}</p>
+            <h1>{t(current.q)}</h1>
+            <p className="sub">{t(current.s)}</p>
 
             <div className={current.grid ? "opts grid" : "opts"}>
               {current.opts.map((o) => (
@@ -206,18 +206,18 @@ export default function Secondsignup() {
                 >
                   {o.icon && (
                     <i>
-                      <svg viewBox="0 0 24 24">{o.icon}</svg>
+                      <svg viewBox="0 0 24 24">{t(o.icon)}</svg>
                     </i>
                   )}
                   <div>
-                    <b>{o.label}</b>
-                    {o.desc && <span>{o.desc}</span>}
+                    <b>{t(o.label)}</b>
+                    {o.desc && <span>{t(o.desc)}</span>}
                   </div>
                 </button>
               ))}
             </div>
 
-            {error && <p className="form-error">{error}</p>}
+            {error && <p className="form-error">{t(error)}</p>}
 
             <div className="nav">
               {step > 0 && (
@@ -235,9 +235,9 @@ export default function Secondsignup() {
               >
                 {step === steps.length - 1
                   ? saving
-                    ? "Saving..."
-                    : "Finish"
-                  : "Continue"}
+                    ? t("Saving...")
+                    : t("Finish")
+                  : t("Continue")}
               </button>
             </div>
           </>

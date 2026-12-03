@@ -214,7 +214,7 @@ export default function Saved() {
       .eq("id", id)
       .select("id");
     if (error || !data?.length) {
-      setActionError("Couldn't remove the item. Try again.");
+      setActionError(t("Couldn't remove the item. Try again."));
       return;
     }
     setItems((prev) => prev.filter((i) => i.id !== id));
@@ -258,7 +258,7 @@ export default function Saved() {
     const name = newName.trim();
     if (!name) return;
     if (collections.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
-      setColError("You already have a collection with this name.");
+      setColError(t("You already have a collection with this name."));
       return;
     }
     const { data, error } = await supabase
@@ -266,7 +266,7 @@ export default function Saved() {
       .insert({ name })
       .select("id, name, created_at");
     if (error || !data?.length) {
-      setColError("Couldn't create the collection. Try again.");
+      setColError(t("Couldn't create the collection. Try again."));
       return;
     }
     setCollections((prev) => [...prev, data[0]]);
@@ -287,7 +287,7 @@ export default function Saved() {
           c.name.toLowerCase() === name.toLowerCase(),
       )
     ) {
-      setColError("You already have a collection with this name.");
+      setColError(t("You already have a collection with this name."));
       return;
     }
     const { data, error } = await supabase
@@ -296,7 +296,7 @@ export default function Saved() {
       .eq("id", activeCollection.id)
       .select("id");
     if (error || !data?.length) {
-      setColError("Couldn't rename the collection. Try again.");
+      setColError(t("Couldn't rename the collection. Try again."));
       return;
     }
     setCollections((prev) =>
@@ -315,7 +315,7 @@ export default function Saved() {
       .eq("id", id)
       .select("id");
     if (error || !data?.length) {
-      setColError("Couldn't delete the collection. Try again.");
+      setColError(t("Couldn't delete the collection. Try again."));
       return;
     }
     setCollections((prev) => prev.filter((c) => c.id !== id));
@@ -354,12 +354,12 @@ export default function Saved() {
     e.preventDefault();
     const url = normalizeUrl(linkForm.url);
     if (!url) {
-      setLinkError("Enter a valid web link, like https://react.dev.");
+      setLinkError(t("Enter a valid web link, like https://react.dev."));
       return;
     }
     const { data: auth } = await supabase.auth.getUser();
     if (!auth?.user) {
-      setLinkError("Log in to save links.");
+      setLinkError(t("Log in to save links."));
       return;
     }
     setBusy(true);
@@ -378,11 +378,11 @@ export default function Saved() {
       .select(ITEM_COLUMNS);
     setBusy(false);
     if (error?.code === "23505") {
-      setLinkError("This link is already saved.");
+      setLinkError(t("This link is already saved."));
       return;
     }
     if (error || !data?.length) {
-      setLinkError("Couldn't save the link. Try again.");
+      setLinkError(t("Couldn't save the link. Try again."));
       return;
     }
     setItems((prev) => [data[0], ...prev]);
@@ -496,7 +496,7 @@ export default function Saved() {
                   onClick={() => pickCollection("all")}
                 >
                   <span>{t("saved.all_saved")}</span>
-                  <span className="saved-rail-count">{counts.all}</span>
+                  <span className="saved-rail-count">{t(counts.all)}</span>
                 </button>
               </li>
               {collections.map((c) => (
@@ -510,7 +510,7 @@ export default function Saved() {
                     aria-current={collection === c.id ? "true" : undefined}
                     onClick={() => pickCollection(c.id)}
                   >
-                    <span className="saved-rail-name">{c.name}</span>
+                    <span className="saved-rail-name">{t(c.name)}</span>
                     <span className="saved-rail-count">
                       {counts[c.id] ?? 0}
                     </span>
@@ -559,7 +559,7 @@ export default function Saved() {
             )}
             {colError && (
               <p className="saved-error" role="alert">
-                {colError}
+                {t(colError)}
               </p>
             )}
           </aside>
@@ -589,7 +589,7 @@ export default function Saved() {
                   </form>
                 ) : (
                   <>
-                    <h2>{activeCollection.name}</h2>
+                    <h2>{t(activeCollection.name)}</h2>
                     <div className="saved-col-actions">
                       <button
                         type="button"
@@ -646,9 +646,9 @@ export default function Saved() {
                 onChange={(e) => setType(e.target.value)}
               >
                 <option value="all">{t("saved.all_types")}</option>
-                {TYPES.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label}
+                {TYPES.map((tx) => (
+                  <option key={tx.id} value={tx.id}>
+                    {t(tx.label)}
                   </option>
                 ))}
               </select>
@@ -659,7 +659,7 @@ export default function Saved() {
                 onChange={(e) => setField(e.target.value)}
               >
                 {FIELDS.map((f) => (
-                  <option key={f}>{f}</option>
+                  <option key={f}>{t(f)}</option>
                 ))}
               </select>
               <select
@@ -680,7 +680,7 @@ export default function Saved() {
               >
                 {SORTS.map((s) => (
                   <option key={s.value} value={s.value}>
-                    {s.label}
+                    {t(s.label)}
                   </option>
                 ))}
               </select>
@@ -688,7 +688,7 @@ export default function Saved() {
 
             {actionError && (
               <p className="saved-error" role="alert">
-                {actionError}
+                {t(actionError)}
               </p>
             )}
 
@@ -720,12 +720,12 @@ export default function Saved() {
             ) : visible.length === 0 ? (
               <div className="saved-empty">
                 <h2>
-                  {filtersActive ? "No results" : "This collection is empty"}
+                  {filtersActive ? t("No results") : t("This collection is empty")}
                 </h2>
                 <p className="saved-empty-text">
                   {filtersActive
-                    ? "Try a different search or filter."
-                    : "Use the Collection menu on a saved item to move it here."}
+                    ? t("Try a different search or filter.")
+                    : t("Use the Collection menu on a saved item to move it here.")}
                 </p>
                 {filtersActive && (
                   <button
@@ -755,7 +755,7 @@ export default function Saved() {
                           {TYPE_LABELS[i.item_type] ?? i.item_type}
                         </span>
                         {i.field && (
-                          <span className="saved-field">{i.field}</span>
+                          <span className="saved-field">{t(i.field)}</span>
                         )}
                       </div>
                       <h3>
@@ -767,11 +767,11 @@ export default function Saved() {
                               target="_blank"
                               rel="noreferrer"
                             >
-                              {i.title}
+                              {t(i.title)}
                             </a>
                           ) : (
                             <Link className="saved-title-link" to={i.link}>
-                              {i.title}
+                              {t(i.title)}
                             </Link>
                           )
                         ) : (
@@ -779,7 +779,7 @@ export default function Saved() {
                         )}
                       </h3>
                       {i.description && (
-                        <p className="saved-desc">{i.description}</p>
+                        <p className="saved-desc">{t(i.description)}</p>
                       )}
                       <div className="saved-card-meta">
                         <span>{formatDate(i.created_at)}</span>
@@ -794,11 +794,11 @@ export default function Saved() {
                               target="_blank"
                               rel="noreferrer"
                             >
-                              {openLabel}
+                              {t(openLabel)}
                             </a>
                           ) : (
                             <Link className="saved-open" to={i.link}>
-                              {openLabel}
+                              {t(openLabel)}
                             </Link>
                           ))}
                         <button
@@ -811,7 +811,7 @@ export default function Saved() {
                           onClick={() => toggleStatus(i)}
                         >
                           <Icon name="check" />
-                          {i.status === "done" ? "Done" : "Mark done"}
+                          {i.status === "done" ? t("Done") : t("Mark done")}
                         </button>
                         <select
                           className="saved-move"
@@ -822,7 +822,7 @@ export default function Saved() {
                           <option value="">{t("saved.no_collection")}</option>
                           {collections.map((c) => (
                             <option key={c.id} value={c.id}>
-                              {c.name}
+                              {t(c.name)}
                             </option>
                           ))}
                         </select>
@@ -895,7 +895,7 @@ export default function Saved() {
                 >
                   <option value="">{t("saved.no_field")}</option>
                   {NOTE_FIELDS.map((f) => (
-                    <option key={f}>{f}</option>
+                    <option key={f}>{t(f)}</option>
                   ))}
                 </select>
                 <label htmlFor="saved-link-collection">{t("saved.collection_optional")}</label>
@@ -909,7 +909,7 @@ export default function Saved() {
                   <option value="">{t("saved.no_collection")}</option>
                   {collections.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name}
+                      {t(c.name)}
                     </option>
                   ))}
                 </select>
@@ -926,12 +926,12 @@ export default function Saved() {
               </div>
               {linkError && (
                 <p className="saved-error" role="alert">
-                  {linkError}
+                  {t(linkError)}
                 </p>
               )}
               <div className="saved-modal-actions">
                 <button type="submit" className="saved-primary" disabled={busy}>
-                  {busy ? "Saving..." : "Save link"}
+                  {busy ? t("Saving...") : t("Save link")}
                 </button>
                 <button
                   type="button"
@@ -969,7 +969,7 @@ export default function Saved() {
                   <p className="saved-review-count">
                     {t("common.question_of", { n: review.index + 1, total: review.queue.length })}
                   </p>
-                  <p className="saved-review-q">{current.payload.q}</p>
+                  <p className="saved-review-q">{t(current.payload.q)}</p>
                   <div className="saved-options">
                     {current.payload.options.map((o, i) => {
                       let cls = "saved-option";
@@ -985,7 +985,7 @@ export default function Saved() {
                           disabled={review.picked !== null}
                           onClick={() => pickAnswer(i)}
                         >
-                          {o}
+                          {t(o)}
                         </button>
                       );
                     })}
@@ -994,10 +994,10 @@ export default function Saved() {
                     <div className="saved-why">
                       <strong>
                         {review.picked === current.payload.answer
-                          ? "Correct."
-                          : "Not quite."}
+                          ? t("Correct.")
+                          : t("Not quite.")}
                       </strong>{" "}
-                      {current.payload.why}
+                      {t(current.payload.why)}
                     </div>
                   )}
                   <div className="saved-modal-actions">
@@ -1008,8 +1008,8 @@ export default function Saved() {
                         onClick={nextQuestion}
                       >
                         {review.index + 1 < review.queue.length
-                          ? "Next question"
-                          : "Finish"}
+                          ? t("Next question")
+                          : t("Finish")}
                       </button>
                     ) : (
                       <button

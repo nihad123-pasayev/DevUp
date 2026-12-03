@@ -251,7 +251,7 @@ export default function FinalExamPage() {
           <div className="fx-facts">
             <div><b>{questions.length}</b><span>{t("finalexam.multiple_choice_questions")}</span></div>
             <div><b>{t("common.min", { n: Math.round(limitSec / 60) })}</b><span>{t("finalexam.time_limit")}</span></div>
-            <div><b>{passMark}%</b><span>{t("finalexam.to_pass")}</span></div>
+            <div><b>{t(passMark)}%</b><span>{t("finalexam.to_pass")}</span></div>
           </div>
           <ul className="fx-rules">
             <li>{t("finalexam.the_timer_starts_when_you")}</li>
@@ -324,7 +324,7 @@ export default function FinalExamPage() {
                     }
                   >
                     <span className="fx-letter">{q.multi ? (sel ? "\u2713" : "") : "ABCDE"[i]}</span>
-                    <span>{o}</span>
+                    <span>{t(o)}</span>
                   </button>
                 );
               })}
@@ -390,7 +390,7 @@ export default function FinalExamPage() {
           <p className="fx-lead">{t("finalexam.you_passed_the_final_exam")}</p>
           <div className="fx-stats">
             <div><b>{r.pct}%</b><span>{t("finalexam.your_score")}</span></div>
-            <div><b>{r.correct} / {questions.length}</b><span>{t("finalexam.correct_answers")}</span></div>
+            <div><b>{t(r.correct)} / {questions.length}</b><span>{t("finalexam.correct_answers")}</span></div>
             <div><b>{fmtUsed(r.used)}</b><span>{t("finalexam.time_used")}</span></div>
           </div>
           <div className="fx-note">{t("finalexam.your_certificate_is_ready_you")}</div>
@@ -405,7 +405,7 @@ export default function FinalExamPage() {
   return (
     <div className="fx-page">
       <div className="fx-card">
-        <div className="fx-badge is-fail">{r.auto ? "Time is up" : "Not passed yet"}</div>
+        <div className="fx-badge is-fail">{r.auto ? t("Time is up") : t("Not passed yet")}</div>
         <h1>{r.pct}%</h1>
         <p className="fx-muted">
           {t("finalexam.result_text", { a: r.correct, total: questions.length, pass: passMark })}
@@ -413,9 +413,9 @@ export default function FinalExamPage() {
         <div className="fx-units">
           {unitRows.map(([name, v]) => (
             <div key={name} className="fx-unit">
-              <span>{name}</span>
+              <span>{t(name)}</span>
               <i><u style={{ width: `${(v.right / v.total) * 100}%` }} /></i>
-              <b>{v.right}/{v.total}</b>
+              <b>{t(v.right)}/{v.total}</b>
             </div>
           ))}
         </div>

@@ -290,15 +290,15 @@ export default function LessonPage() {
     ]).then(([l, c]) => {
       if (off) return;
       if (l.error)
-        console.error("lesson error:", l.error.code, l.error.message);
+        console.error(t("lesson error:"), l.error.code, l.error.message);
       if (c.error)
-        console.error("content error:", c.error.code, c.error.message);
+        console.error(t("content error:"), c.error.code, c.error.message);
       setRes({ id, lesson: l.data, content: c.data });
     });
     return () => {
       off = true;
     };
-  }, [id]);
+  }, [id, t]);
 
   // Bu dərs hansı roadmap-da və hansı bölmədədir
   let roadmap = null;
@@ -413,9 +413,9 @@ export default function LessonPage() {
       label: `Continue to ${PARTS[partIdx + 1].label}`,
     };
   } else if (next) {
-    nextLink = { to: lessonPath(next), label: "Next lesson" };
+    nextLink = { to: lessonPath(next), label: t("Next lesson") };
   } else {
-    nextLink = { to: "/lessons", label: "Finish unit" };
+    nextLink = { to: "/lessons", label: t("Finish unit") };
   }
 
   // Video: yalnız YouTube linki/ID-si yazılıbsa göstərilir
@@ -513,13 +513,13 @@ export default function LessonPage() {
           className="lp-toggle"
           onClick={togglePanel}
           aria-expanded={open}
-          aria-label={open ? "Hide course contents" : "Show course contents"}
+          aria-label={open ? t("Hide course contents") : t("Show course contents")}
         >
           <PanelIcon />
         </button>
         <Link className="lp-back" to="/lessons">
           <Arrow dir="left" />{t("lesson.lessons")}</Link>
-        {stageName && <span className="lp-crumb">{stageName}</span>}
+        {stageName && <span className="lp-crumb">{t(stageName)}</span>}
       </header>
 
       <div className="lp-body">
@@ -529,7 +529,7 @@ export default function LessonPage() {
           <aside className="lpc" aria-label={t("lesson.course_contents")}>
             <div className="lpc-head">
               <span className="lpc-eyebrow">{t("lesson.unit")}</span>
-              <h2 className="lpc-title">{stageName || "Contents"}</h2>
+              <h2 className="lpc-title">{stageName || t("Contents")}</h2>
             </div>
 
             <ol className="lpc-list">
@@ -591,7 +591,7 @@ export default function LessonPage() {
                                 (current === p.id ? " is-current" : "")
                               }
                             >
-                              {p.label}
+                              {t(p.label)}
                             </Link>
                           </li>
                         ))}
@@ -628,15 +628,15 @@ export default function LessonPage() {
             <div className="lp-head">
               <div className="lp-meta">
                 <span className="lp-kind">
-                  {isRes ? "Resource" : info ? info.label : "Theory"}
+                  {isRes ? t("Resource") : info ? info.label : t("Theory")}
                 </span>
                 {stageName && idx >= 0 && (
                   <span className="lp-count">
-                    {stageName} · {t("common.n_of", { n: idx + 1, total: list.length })}
+                    {t(stageName)} · {t("common.n_of", { n: idx + 1, total: list.length })}
                   </span>
                 )}
               </div>
-              <h1>{title}</h1>
+              <h1>{t(title)}</h1>
             </div>
 
             {missing && (
@@ -654,7 +654,7 @@ export default function LessonPage() {
                   key={id + "-resource"}
                   text={partText}
                   videoSrc={videoSrc}
-                  title={title}
+                  title={t(title)}
                 />
               ) : (
                 <>
@@ -662,7 +662,7 @@ export default function LessonPage() {
                     <div className="lp-video">
                       <iframe
                         src={videoSrc}
-                        title={title}
+                        title={t(title)}
                         allow="accelerometer; encrypted-media; picture-in-picture; fullscreen"
                         allowFullScreen
                       />
@@ -678,7 +678,7 @@ export default function LessonPage() {
                       />
                     ) : (
                       <>
-                        <h2>{title}</h2>
+                        <h2>{t(title)}</h2>
                         <p>{t("lesson.lesson_text_will_be_added")}</p>
                       </>
                     )}
@@ -744,8 +744,8 @@ export default function LessonPage() {
                 </article>
               ) : (
                 <article className="lp-card lp-soon">
-                  <h2>{info.label}</h2>
-                  <p>{info.text}</p>
+                  <h2>{t(info.label)}</h2>
+                  <p>{t(info.text)}</p>
                 </article>
               ))}
 
@@ -818,7 +818,7 @@ export default function LessonPage() {
                   {!direct && !isRes && (
                     <span className="lp-step">
                       {t("unitquiz.part_of", { n: partIdx + 1, total: PARTS.length })} ·{" "}
-                      {PARTS[partIdx].label}
+                      {t(PARTS[partIdx].label)}
                     </span>
                   )}
                   {blocked ? (
@@ -826,12 +826,12 @@ export default function LessonPage() {
                       className="lp-btn is-primary is-disabled"
                       aria-disabled="true"
                     >
-                      {nextLink.label}
+                      {t(nextLink.label)}
                       <Arrow />
                     </span>
                   ) : (
                     <Link className="lp-btn is-primary" to={nextLink.to}>
-                      {nextLink.label}
+                      {t(nextLink.label)}
                       <Arrow />
                     </Link>
                   )}
@@ -839,10 +839,10 @@ export default function LessonPage() {
                 {blocked && (
                   <p className="lp-hint">
                     {quizBlocked
-                      ? "Score at least 70% on the quiz to continue."
+                      ? t("Score at least 70% on the quiz to continue.")
                       : labBlocked
-                        ? "Complete all lab steps to continue."
-                        : "Mark the lesson as completed to continue."}
+                        ? t("Complete all lab steps to continue.")
+                        : t("Mark the lesson as completed to continue.")}
                   </p>
                 )}
               </>
@@ -880,7 +880,7 @@ export default function LessonPage() {
               to={nextLink.to}
               onClick={() => setCelebrate("")}
             >
-              {nextLink.label}
+              {t(nextLink.label)}
               <Arrow />
             </Link>
             <span className="lp-done-bar" aria-hidden="true" />
@@ -910,7 +910,7 @@ export default function LessonPage() {
                 <path d="M5 12l5 5 9-10" />
               </svg>
             </span>
-            <h2>{next ? "Quiz passed!" : "Unit completed!"}</h2>
+            <h2>{next ? t("Quiz passed!") : t("Unit completed!")}</h2>
             <p>
               {next
                 ? t("lesson.passed_unit_quiz")
@@ -921,7 +921,7 @@ export default function LessonPage() {
               to={nextLink.to}
               onClick={() => setUnitDone(false)}
             >
-              {nextLink.label}
+              {t(nextLink.label)}
               <Arrow />
             </Link>
             <span className="lp-done-bar" aria-hidden="true" />

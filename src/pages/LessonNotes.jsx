@@ -87,14 +87,14 @@ export default function LessonNotes({ lessonId, lessonTitle }) {
   async function submit(e) {
     e.preventDefault();
     if (!form.title.trim() || !form.content.trim()) {
-      setError("Enter a title and your note.");
+      setError(t("Enter a title and your note."));
       return;
     }
     setBusy(true);
     const { data: auth } = await supabase.auth.getUser();
     if (!auth?.user) {
       setBusy(false);
-      setError("Log in to add notes.");
+      setError(t("Log in to add notes."));
       return;
     }
     const { error: err } = await supabase.from("notes").insert({
@@ -106,7 +106,7 @@ export default function LessonNotes({ lessonId, lessonTitle }) {
     });
     setBusy(false);
     if (err) {
-      setError("Couldn't save the note. Try again.");
+      setError(t("Couldn't save the note. Try again."));
       return;
     }
     setOpen(false);
@@ -119,7 +119,7 @@ export default function LessonNotes({ lessonId, lessonTitle }) {
       <div className="lnotes-bar">
         <span className="lnotes-label">
           {t("lessonnotes.notes_for_lesson")}
-          {count > 0 && <span className="lnotes-count">{count}</span>}
+          {count > 0 && <span className="lnotes-count">{t(count)}</span>}
         </span>
         <div className="lnotes-actions">
           {saved && (
@@ -166,7 +166,7 @@ export default function LessonNotes({ lessonId, lessonTitle }) {
                   onChange={(e) => setForm({ ...form, field: e.target.value })}
                 >
                   {NOTE_FIELDS.map((f) => (
-                    <option key={f}>{f}</option>
+                    <option key={f}>{t(f)}</option>
                   ))}
                 </select>
 
@@ -195,10 +195,10 @@ export default function LessonNotes({ lessonId, lessonTitle }) {
                 />
               </div>
 
-              {error && <p className="notes-error">{error}</p>}
+              {error && <p className="notes-error">{t(error)}</p>}
               <div className="notes-modal-actions">
                 <button type="submit" className="notes-primary" disabled={busy}>
-                  {busy ? "Saving..." : "Save note"}
+                  {busy ? t("Saving...") : t("Save note")}
                 </button>
                 <button
                   type="button"

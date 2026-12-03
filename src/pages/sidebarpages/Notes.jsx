@@ -120,6 +120,7 @@ function downloadNote(note) {
 
 // Code block with language label and a Copy button
 function CodeBlock({ children }) {
+  const { t } = useT();
   const [copied, setCopied] = useState(false);
   const className = children?.props?.className ?? "";
   const lang = (className.match(/language-([\w+#-]+)/) || [])[1];
@@ -144,7 +145,7 @@ function CodeBlock({ children }) {
       <div className="notes-code-bar">
         <span>{lang ?? "code"}</span>
         <button type="button" onClick={copy}>
-          {copied ? "Copied" : "Copy"}
+          {copied ? t("Copied") : t("Copy")}
         </button>
       </div>
       <pre className="notes-code">{children}</pre>
@@ -157,13 +158,14 @@ const REMARK_PLUGINS = [remarkGfm, remarkBreaks];
 const REHYPE_PLUGINS = [[rehypeHighlight, { ignoreMissing: true }]];
 
 function NoteMarkdown({ text }) {
+  const { t } = useT();
   return (
     <ReactMarkdown
       remarkPlugins={REMARK_PLUGINS}
       rehypePlugins={REHYPE_PLUGINS}
       components={MD_COMPONENTS}
     >
-      {text}
+      {t(text)}
     </ReactMarkdown>
   );
 }
@@ -345,11 +347,11 @@ export default function Notes() {
   async function submitNote(e) {
     e.preventDefault();
     if (!form.title.trim() || !form.content.trim()) {
-      setFormError("Enter a title and your note.");
+      setFormError(t("Enter a title and your note."));
       return;
     }
     if (!user) {
-      setFormError("Log in to add notes.");
+      setFormError(t("Log in to add notes."));
       return;
     }
     const payload = {
@@ -367,7 +369,7 @@ export default function Notes() {
         .select(NOTE_COLUMNS);
       setBusy(false);
       if (error || !data?.length) {
-        setFormError("Couldn't save the changes. Try again.");
+        setFormError(t("Couldn't save the changes. Try again."));
         return;
       }
       setFormError("");
@@ -378,7 +380,7 @@ export default function Notes() {
         .insert({ user_id: user.id, ...payload });
       setBusy(false);
       if (error) {
-        setFormError("Couldn't save the note. Try again.");
+        setFormError(t("Couldn't save the note. Try again."));
         return;
       }
       clearDraft();
@@ -396,7 +398,7 @@ export default function Notes() {
       .select(NOTE_COLUMNS);
     setBusy(false);
     if (error || !data?.length) {
-      setFormError("Couldn't update the pin. Try again.");
+      setFormError(t("Couldn't update the pin. Try again."));
       return;
     }
     setFormError("");
@@ -413,7 +415,7 @@ export default function Notes() {
       .select("id");
     setBusy(false);
     if (error || !data?.length) {
-      setFormError("Couldn't delete the note. Try again.");
+      setFormError(t("Couldn't delete the note. Try again."));
       return;
     }
     closeModal();
@@ -495,7 +497,7 @@ export default function Notes() {
           >
             {SORTS.map((s) => (
               <option key={s.value} value={s.value}>
-                {s.label}
+                {t(s.label)}
               </option>
             ))}
           </select>
@@ -545,7 +547,7 @@ export default function Notes() {
               className={"notes-tab" + (field === f ? " is-active" : "")}
               onClick={() => setField(f)}
             >
-              {f}
+              {t(f)}
               {counts[f] > 0 && <span className="notes-count">{counts[f]}</span>}
             </button>
           ))}
@@ -593,7 +595,7 @@ export default function Notes() {
                 }}
               >
                 <div className="notes-card-top">
-                  <span className="notes-field">{n.field}</span>
+                  <span className="notes-field">{t(n.field)}</span>
                   {n.pinned && (
                     <svg
                       className="notes-pin"
@@ -608,7 +610,7 @@ export default function Notes() {
                     </svg>
                   )}
                 </div>
-                <h3>{n.title}</h3>
+                <h3>{t(n.title)}</h3>
                 <p className="notes-preview">{previewText(n.content)}</p>
                 <div className="notes-card-foot">
                   <span className="notes-lesson">
@@ -647,7 +649,7 @@ export default function Notes() {
                 >
                   <div className="notes-modal-head">
                     <h2 id="notes-modal-title">
-                      {modal.mode === "edit" ? "Edit note" : "New note"}
+                      {modal.mode === "edit" ? t("Edit note") : t("New note")}
                     </h2>
                     <button
                       type="button"
@@ -674,7 +676,7 @@ export default function Notes() {
                       onChange={(e) => updateForm({ field: e.target.value })}
                     >
                       {NOTE_FIELDS.map((f) => (
-                        <option key={f}>{f}</option>
+                        <option key={f}>{t(f)}</option>
                       ))}
                     </select>
 
@@ -741,14 +743,14 @@ export default function Notes() {
 <p className="notes-tip">{t("notes.markdown_works_ctrl_enter_saves")}</p>
                   </div>
 
-                  {formError && <p className="notes-error">{formError}</p>}
+                  {formError && <p className="notes-error">{t(formError)}</p>}
                   <div className="notes-modal-actions">
                     <button
                       type="submit"
                       className="notes-primary"
                       disabled={busy}
                     >
-                      {busy ? "Saving..." : "Save note"}
+                      {busy ? t("Saving...") : t("Save note")}
                     </button>
                     <button
                       type="button"
@@ -764,15 +766,15 @@ export default function Notes() {
               ) : (
                 <>
                   <div className="notes-drawer-top">
-                    <span className="notes-field">{modal.note.field}</span>
+                    <span className="notes-field">{t(modal.note.field)}</span>
                     <div className="notes-icons">
                       <button
                         type="button"
                         className={
                           "notes-icon-btn" + (modal.note.pinned ? " is-on" : "")
                         }
-                        aria-label={modal.note.pinned ? "Unpin" : "Pin"}
-                        title={modal.note.pinned ? "Unpin" : "Pin"}
+                        aria-label={modal.note.pinned ? t("Unpin") : t("Pin")}
+                        title={modal.note.pinned ? t("Unpin") : t("Pin")}
                         onClick={() => togglePin(modal.note)}
                         disabled={busy}
                       >
@@ -818,7 +820,7 @@ export default function Notes() {
                   </div>
 
                   <h2 id="notes-modal-title" className="notes-drawer-title">
-                    {modal.note.title}
+                    {t(modal.note.title)}
                   </h2>
                   <div className="notes-meta">
                     <span className="notes-date">
@@ -844,7 +846,7 @@ export default function Notes() {
                           onClick={deleteNote}
                           disabled={busy}
                         >
-                          {busy ? "Deleting..." : "Yes, delete"}
+                          {busy ? t("Deleting...") : t("Yes, delete")}
                         </button>
                         <button
                           type="button"
@@ -854,7 +856,7 @@ export default function Notes() {
                       </div>
                     </div>
                   )}
-                  {formError && <p className="notes-error">{formError}</p>}
+                  {formError && <p className="notes-error">{t(formError)}</p>}
 
                   <div className="notes-body">
                     <NoteMarkdown text={modal.note.content} />

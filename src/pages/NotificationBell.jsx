@@ -123,7 +123,7 @@ export default function NotificationBell() {
         type="button"
         className="notif-btn"
         aria-label={
-          unread > 0 ? `Notifications, ${unread} unread` : "Notifications"
+          unread > 0 ? `Notifications, ${unread} unread` : t("Notifications")
         }
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
@@ -161,10 +161,10 @@ export default function NotificationBell() {
                   >
                     <span className="notif-dot" aria-hidden="true" />
                     <span className="notif-text">
-                      <span className="notif-title">{n.title}</span>
-                      {n.body && <span className="notif-body">{n.body}</span>}
+                      <span className="notif-title">{t(n.title)}</span>
+                      {n.body && <span className="notif-body">{t(n.body)}</span>}
                       <span className="notif-meta">
-                        {TYPE_LABEL[n.type] || "Notification"} ·{" "}
+                        {TYPE_LABEL[n.type] || t("Notification")} ·{" "}
                         {fmtTime(n.created_at)}
                       </span>
                     </span>

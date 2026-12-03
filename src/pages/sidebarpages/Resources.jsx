@@ -148,6 +148,7 @@ function tiltLeave(e) {
 }
 
 function BookCover({ r, large }) {
+  const { t } = useT();
   const color = COVER_COLORS[r.fields && r.fields[0]] || "#243b55";
   return (
     <div
@@ -157,10 +158,10 @@ function BookCover({ r, large }) {
     >
       <div className="resources-book-body">
         <div className="resources-book-front">
-          <span className="resources-book-topic">{r.topic}</span>
-          <strong className="resources-book-title">{r.title}</strong>
+          <span className="resources-book-topic">{t(r.topic)}</span>
+          <strong className="resources-book-title">{t(r.title)}</strong>
           {r.author ? (
-            <span className="resources-book-author">{r.author}</span>
+            <span className="resources-book-author">{t(r.author)}</span>
           ) : null}
         </div>
         <div className="resources-book-pages" />
@@ -189,7 +190,7 @@ function ResourceCard({ r, isSaved, onSaved, onOpen }) {
           <SaveButton
             itemType="resource"
             itemId={r.id}
-            title={r.title}
+            title={t(r.title)}
             description={describe(r)}
             field={(r.fields && r.fields[0]) || null}
             link={r.url}
@@ -256,21 +257,21 @@ function ResourceCard({ r, isSaved, onSaved, onOpen }) {
               e.currentTarget.style.visibility = "hidden";
             }}
           />
-          <span>{host}</span>
+          <span>{t(host)}</span>
         </div>
       ) : null}
 
       <h3 className={r.type === "book" ? "resources-sr" : undefined}>
-        {r.title}
+        {t(r.title)}
       </h3>
-      {meta ? <p>{meta}</p> : null}
+      {meta ? <p>{t(meta)}</p> : null}
 
       <div className="resources-tags">
-        {r.topic ? <span>{r.topic}</span> : null}
+        {r.topic ? <span>{t(r.topic)}</span> : null}
         {r.language && r.language !== "en" ? (
           <span>{LANGUAGE_NAMES[r.language] || r.language}</span>
         ) : null}
-        <span className="is-price">{r.price}</span>
+        <span className="is-price">{t(r.price)}</span>
       </div>
 
       {opensModal ? (
@@ -368,7 +369,7 @@ function ResourceModal({ r, isSaved, copied, onSaved, onCopy, onClose }) {
           <div className="resources-player">
             <iframe
               src={src}
-              title={r.title}
+              title={t(r.title)}
               allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
@@ -377,21 +378,21 @@ function ResourceModal({ r, isSaved, copied, onSaved, onCopy, onClose }) {
         ) : null}
 
         <div className="resources-dialog-body">
-          <h2 id="resources-dialog-title">{r.title}</h2>
+          <h2 id="resources-dialog-title">{t(r.title)}</h2>
           {r.author ? (
             <p className="resources-dialog-author">
               {r.type === "video" ? "By " : "Author: "}
-              {r.author}
+              {t(r.author)}
             </p>
           ) : null}
 
           <div className="resources-tags">
-            {r.topic ? <span>{r.topic}</span> : null}
+            {r.topic ? <span>{t(r.topic)}</span> : null}
             {(r.formats || []).map((f) => (
-              <span key={f}>{f}</span>
+              <span key={f}>{t(f)}</span>
             ))}
             <span>{LANGUAGE_NAMES[r.language] || r.language}</span>
-            <span className="is-price">{r.price}</span>
+            <span className="is-price">{t(r.price)}</span>
           </div>
 
           <div className="resources-dialog-actions">
@@ -401,13 +402,13 @@ function ResourceModal({ r, isSaved, copied, onSaved, onCopy, onClose }) {
               target="_blank"
               rel="noreferrer"
             >
-              {primary}
+              {t(primary)}
             </a>
             <SaveButton
               label
               itemType="resource"
               itemId={r.id}
-              title={r.title}
+              title={t(r.title)}
               description={describe(r)}
               field={(r.fields && r.fields[0]) || null}
               link={r.url}
@@ -419,7 +420,7 @@ function ResourceModal({ r, isSaved, copied, onSaved, onCopy, onClose }) {
               className="resources-secondary"
               onClick={() => onCopy(r)}
             >
-              {copied ? "Link copied" : "Copy link"}
+              {copied ? t("Link copied") : t("Copy link")}
             </button>
           </div>
 
@@ -499,11 +500,11 @@ function SuggestModal({ initialType, onClose }) {
     e.preventDefault();
     if (sending) return;
     if (!validLink(link)) {
-      setError("Enter a valid link, for example https://example.com/page.");
+      setError(t("Enter a valid link, for example https://example.com/page."));
       return;
     }
     if (text.trim().length < DESC_MIN) {
-      setError("Add a short description (at least 10 characters).");
+      setError(t("Add a short description (at least 10 characters)."));
       return;
     }
     setError("");
@@ -522,7 +523,7 @@ function SuggestModal({ initialType, onClose }) {
         setSending(false);
       })
       .catch(() => {
-        setError("Could not send your suggestion. Please try again.");
+        setError(t("Could not send your suggestion. Please try again."));
         setSending(false);
       });
   }
@@ -585,18 +586,18 @@ function SuggestModal({ initialType, onClose }) {
               role="radiogroup"
               aria-labelledby="resources-kind-label"
             >
-              {SUGGEST_TYPES.map((t) => (
+              {SUGGEST_TYPES.map((tx) => (
                 <button
-                  key={t.id}
+                  key={tx.id}
                   type="button"
                   role="radio"
-                  aria-checked={kind === t.id}
+                  aria-checked={kind === tx.id}
                   className={
-                    "resources-type" + (kind === t.id ? " is-active" : "")
+                    "resources-type" + (kind === tx.id ? " is-active" : "")
                   }
-                  onClick={() => setKind(t.id)}
+                  onClick={() => setKind(tx.id)}
                 >
-                  {t.label}
+                  {t(tx.label)}
                 </button>
               ))}
             </div>
@@ -632,12 +633,12 @@ function SuggestModal({ initialType, onClose }) {
               onChange={(e) => setText(e.target.value)}
             />
             <div className="resources-form-count">
-              {text.length}/{DESC_MAX}
+              {text.length}/{t(DESC_MAX)}
             </div>
 
             {error ? (
               <p className="resources-form-error" role="alert">
-                {error}
+                {t(error)}
               </p>
             ) : null}
 
@@ -652,7 +653,7 @@ function SuggestModal({ initialType, onClose }) {
                 className="resources-primary"
                 disabled={sending}
               >
-                {sending ? "Sending…" : "Send suggestion"}
+                {sending ? t("Sending…") : t("Send suggestion")}
               </button>
             </div>
           </form>
@@ -872,15 +873,15 @@ export default function Resources() {
         </header>
 
         <div className="resources-tabs" role="tablist">
-          {TYPES.map((t) => (
+          {TYPES.map((tx) => (
             <button
-              key={t.id}
+              key={tx.id}
               role="tab"
-              aria-selected={type === t.id}
-              className={"resources-tab" + (type === t.id ? " is-active" : "")}
-              onClick={() => changeType(t.id)}
+              aria-selected={type === tx.id}
+              className={"resources-tab" + (type === tx.id ? " is-active" : "")}
+              onClick={() => changeType(tx.id)}
             >
-              {t.label}
+              {t(tx.label)}
             </button>
           ))}
         </div>
@@ -918,7 +919,7 @@ export default function Resources() {
                 }
                 onClick={() => changeField(f)}
               >
-                {f}
+                {t(f)}
               </button>
             ))}
           </div>
@@ -930,7 +931,7 @@ export default function Resources() {
             >
               {LANGUAGES.map((l) => (
                 <option key={l.id} value={l.id}>
-                  {l.label}
+                  {t(l.label)}
                 </option>
               ))}
             </select>
@@ -941,7 +942,7 @@ export default function Resources() {
             >
               {SORTS.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.label}
+                  {t(s.label)}
                 </option>
               ))}
             </select>
@@ -1019,7 +1020,7 @@ export default function Resources() {
               disabled={loading}
               onClick={() => setLimit((n) => n + PAGE_SIZE)}
             >
-              {loading ? "Loading…" : "Load more"}
+              {loading ? t("Loading…") : t("Load more")}
             </button>
           </div>
         ) : null}

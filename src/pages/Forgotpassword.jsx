@@ -86,11 +86,11 @@ export default function ForgotPassword() {
     e.preventDefault();
     setError("");
     if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+      setError(t("Password must be at least 8 characters."));
       return;
     }
     if (password !== confirm) {
-      setError("Passwords do not match.");
+      setError(t("Passwords do not match."));
       return;
     }
     setLoading(true);
@@ -137,7 +137,7 @@ export default function ForgotPassword() {
             <div>
               <h2>{t("forgotpassword.check_your_email")}</h2>
               <p className="sub">
-                We sent a password reset link to <b>{email}</b>. Open it to
+                We sent a password reset link to <b>{t(email)}</b>. Open it to
                 choose a new password.
               </p>
               <Link className="btn" to="/login">{t("forgotpassword.back_to_log_in")}</Link>
@@ -154,12 +154,12 @@ export default function ForgotPassword() {
           {(mode === "request" || mode === "reset") && (
             <>
               <h2>
-                {mode === "reset" ? "Set new password" : "Forgot password?"}
+                {mode === "reset" ? t("Set new password") : t("Forgot password?")}
               </h2>
               <p className="sub">
                 {mode === "reset"
-                  ? "Choose a new password for your account."
-                  : "Enter your email and we will send you a reset link."}
+                  ? t("Choose a new password for your account.")
+                  : t("Enter your email and we will send you a reset link.")}
               </p>
 
               <form onSubmit={mode === "reset" ? handleReset : handleRequest}>
@@ -211,7 +211,7 @@ export default function ForgotPassword() {
                   </>
                 )}
 
-                {error && <p className="form-error">{error}</p>}
+                {error && <p className="form-error">{t(error)}</p>}
                 <button
                   className="btn primary"
                   type="submit"
@@ -219,11 +219,11 @@ export default function ForgotPassword() {
                 >
                   {mode === "reset"
                     ? loading
-                      ? "Saving..."
-                      : "Reset password"
+                      ? t("Saving...")
+                      : t("Reset password")
                     : loading
-                      ? "Sending..."
-                      : "Send reset link"}
+                      ? t("Sending...")
+                      : t("Send reset link")}
                 </button>
               </form>
 

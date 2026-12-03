@@ -660,3 +660,7 @@
   font-size: 14px;
   line-height: 1.5;
 }
+/* The certificate is a paper document, so it stays light in dark mode */
+.cf-paper {
+  color-scheme: light;
+}

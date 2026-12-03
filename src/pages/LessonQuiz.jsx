@@ -173,7 +173,7 @@ export default function LessonQuiz({
     const { data: auth } = await supabase.auth.getUser();
     const user = auth && auth.user;
     if (!user) {
-      setBulk({ busy: false, msg: "Log in to save." });
+      setBulk({ busy: false, msg: t("Log in to save.") });
       return;
     }
     const todo = wrong.filter((r) => !savedKeys.has(r.key));
@@ -199,7 +199,7 @@ export default function LessonQuiz({
       })
       .select("item_id");
     if (error || !data || data.length === 0) {
-      setBulk({ busy: false, msg: "Could not save. Try again." });
+      setBulk({ busy: false, msg: t("Could not save. Try again.") });
       return;
     }
     setSavedKeys((prev) => {
@@ -260,9 +260,9 @@ export default function LessonQuiz({
         )}
         <div className={"lq-score" + (pass ? " is-pass" : " is-low")}>
           <strong>
-            {score} / {rows.length}
+            {t(score)} / {rows.length}
           </strong>
-          <span>{percent}%</span>
+          <span>{t(percent)}%</span>
         </div>
         <p className={"lq-box " + (pass ? "is-pass" : "is-fail")}>
           {pass
@@ -275,7 +275,7 @@ export default function LessonQuiz({
             <h3>{t("lessonquiz.answers")}</h3>
             {savedKeys && wrong.length > 0 && (
               <div className="lq-saveall">
-                {bulk.msg && <span className="lq-saveall-msg">{bulk.msg}</span>}
+                {bulk.msg && <span className="lq-saveall-msg">{t(bulk.msg)}</span>}
                 {unsaved.length > 0 ? (
                   <button
                     type="button"
@@ -284,7 +284,7 @@ export default function LessonQuiz({
                     onClick={() => saveAll(wrong)}
                   >
                     {bulk.busy
-                      ? "Saving…"
+                      ? t("Saving…")
                       : "Save all mistakes (" + unsaved.length + ")"}
                   </button>
                 ) : (
@@ -321,14 +321,14 @@ export default function LessonQuiz({
                 {!r.ok && (
                   <p>
                     <span className="lq-tag is-wrong">{t("lessonquiz.your_answer")}</span>{" "}
-                    {r.yours}
+                    {t(r.yours)}
                   </p>
                 )}
                 <p>
                   <span className="lq-tag is-right">{t("lessonquiz.correct_answer")}</span>{" "}
-                  {r.correct}
+                  {t(r.correct)}
                 </p>
-                <p className="lq-why">{r.why}</p>
+                <p className="lq-why">{t(r.why)}</p>
               </li>
             ))}
           </ul>
@@ -336,7 +336,7 @@ export default function LessonQuiz({
 
         <div className="lq-actions">
           <button type="button" className="lq-btn is-primary" onClick={start}>
-            {pass ? "Retry quiz" : "Try again"}
+            {pass ? t("Retry quiz") : t("Try again")}
           </button>
         </div>
       </div>
@@ -388,7 +388,7 @@ export default function LessonQuiz({
               checked={answers[index] === i}
               onChange={() => pick(i)}
             />
-            <span>{o.text}</span>
+            <span>{t(o.text)}</span>
           </label>
         ))}
       </fieldset>

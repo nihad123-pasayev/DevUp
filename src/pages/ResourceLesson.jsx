@@ -1,5 +1,6 @@
 import "./ResourceLesson.css";
 import LessonContent from "./LessonContent.jsx";
+import { useT } from "../i18n/useT";
 
 // theory mətnini "## " başlıqlarına görə bölmələrə ayırır
 function splitSections(md) {
@@ -25,6 +26,7 @@ function sectionKind(title) {
 
 // "- [Ad](url): izah" sətirlərini link kartlarına çevirir
 function LinkCards({ body }) {
+  const { t } = useT();
   const items = [...body.matchAll(/^- \[(.+?)\]\((.+?)\)(?::\s*(.*))?$/gm)].map(
     (m) => ({ title: m[1], url: m[2], desc: m[3] || "" }),
   );
@@ -46,9 +48,9 @@ function LinkCards({ body }) {
             target="_blank"
             rel="noreferrer"
           >
-            <b>{it.title}</b>
-            {it.desc && <span>{it.desc}</span>}
-            <em>{host} ↗</em>
+            <b>{t(it.title)}</b>
+            {it.desc && <span>{t(it.desc)}</span>}
+            <em>{t(host)} ↗</em>
           </a>
         );
       })}
@@ -57,6 +59,7 @@ function LinkCards({ body }) {
 }
 
 export default function ResourceLesson({ text, videoSrc, title }) {
+  const { t } = useT();
   const sections = splitSections(text || "");
   // video bölməsi ilk bölmədən sonra gəlsin
   const vi = sections.findIndex((s) => /video/i.test(s.title));
@@ -71,7 +74,7 @@ export default function ResourceLesson({ text, videoSrc, title }) {
         const kind = sectionKind(s.title);
         return (
           <section key={s.title} className={"rl-sec rl-" + kind}>
-            <h2>{s.title}</h2>
+            <h2>{t(s.title)}</h2>
             {kind === "links" ? (
               <LinkCards body={s.body} />
             ) : (
@@ -80,7 +83,7 @@ export default function ResourceLesson({ text, videoSrc, title }) {
                   <div className="video-wrapper">
                     <iframe
                       src={videoSrc}
-                      title={title}
+                      title={t(title)}
                       allow="accelerometer; encrypted-media; picture-in-picture; fullscreen"
                       allowFullScreen
                     />

@@ -327,7 +327,7 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
           clientId: ghClientId,
           lessonId,
           repoName: "devfolio",
-          description: "DevFolio, built on DevUp",
+          description: t("DevFolio, built on DevUp"),
           files: buildFilesRef.current(),
         },
       });
@@ -336,14 +336,14 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
         setGh((g) => ({ ...g, status: "error", message }));
         return;
       }
-      setGh({ status: "done", url: data.url, message: data.created ? "Repository created!" : "Repository updated!" });
+      setGh({ status: "done", url: data.url, message: data.created ? t("Repository created!") : t("Repository updated!") });
     }
     push();
-  }, [ghCode, ghClientId, lessonId]);
+  }, [ghCode, ghClientId, lessonId, t]);
 
   function startGithub() {
     if (!ghClientId) {
-      setGh((g) => ({ ...g, status: "error", message: "GitHub is not set up yet." }));
+      setGh((g) => ({ ...g, status: "error", message: t("GitHub is not set up yet.") }));
       return;
     }
     const state = crypto.randomUUID();
@@ -394,7 +394,7 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
         <nav className="cp-crumb" aria-label={t("capstone.breadcrumb")}>
           <Link to="/lessons">{t("capstone.lessons")}</Link>
           <span aria-hidden="true">/</span>
-          <span className="cp-crumb-now">{title}</span>
+          <span className="cp-crumb-now">{t(title)}</span>
         </nav>
         <div className="cp-actions">
           {part.download && (
@@ -409,16 +409,16 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
                 <a className="cp-btn is-dark" href={gh.url} target="_blank" rel="noreferrer">{t("capstone.view_on_github")}</a>
               )}
               <button type="button" className="cp-btn is-dark" onClick={startGithub}>
-                {gh.status === "done" ? "Update GitHub" : "Add to GitHub"}
+                {gh.status === "done" ? t("Update GitHub") : t("Add to GitHub")}
               </button>
             </>
           )}
           {part.download && gh.message && (
             <span role={gh.status === "error" ? "alert" : "status"} style={{ color: gh.status === "error" ? "#ff9b9b" : "#7be0a3", fontSize: 13, alignSelf: "center" }}>
-              {gh.message}
+              {t(gh.message)}
             </span>
           )}
-          <button type="button" className="cp-btn is-dark" onClick={() => { if (window.confirm("Reset the code of this part to its starting version?")) { setResults(null); onReset(partIdx); } }}>{t("capstone.reset")}</button>
+          <button type="button" className="cp-btn is-dark" onClick={() => { if (window.confirm(t("Reset the code of this part to its starting version?"))) { setResults(null); onReset(partIdx); } }}>{t("capstone.reset")}</button>
           <button type="button" className="cp-btn is-primary" onClick={() => { sandpack.runSandpack(); setTab("preview"); }}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z" /></svg>{t("capstone.run")}</button>
           <button type="button" className="cp-btn" disabled={!allDone || saving} onClick={submit}>{t("capstone.submit_project")}</button>
@@ -433,13 +433,13 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
           </div>
           <div className={"cp-out" + (big ? " is-big" : "")}>
             <div className="cp-out-tabs" role="tablist">
-              {["preview", "console"].map((t) => (
-                <button key={t} type="button" role="tab" aria-selected={tab === t} className={"cp-out-tab" + (tab === t ? " is-on" : "")} onClick={() => setTab(t)}>
-                  {t === "preview" ? "Preview" : "Console"}
+              {["preview", "console"].map((tx) => (
+                <button key={tx} type="button" role="tab" aria-selected={tab === tx} className={"cp-out-tab" + (tab === tx ? " is-on" : "")} onClick={() => setTab(tx)}>
+                  {tx === "preview" ? t("Preview") : t("Console")}
                 </button>
               ))}
               <button type="button" className="cp-out-expand" onClick={() => setBig((v) => !v)} aria-pressed={big}>
-                {big ? "Close (Esc)" : "Expand"}
+                {big ? t("Close (Esc)") : t("Expand")}
               </button>
             </div>
             <div className="cp-out-body" style={{ display: tab === "preview" ? "block" : "none" }}>
@@ -470,7 +470,7 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
                 return (
                   <button key={i} type="button" disabled={!canOpen(i)} onClick={() => { setResults(null); goTo(i); }} aria-current={cur ? "step" : undefined} className={"cp-step" + (d ? " is-done" : "") + (cur ? " is-cur" : "")}>
                     <span className="cp-dot">{d ? <Tick /> : i + 1}</span>
-                    {p.short}
+                    {t(p.short)}
                   </button>
                 );
               })}
@@ -480,7 +480,7 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
           <div className="cp-card cp-part">
             <div>
               <span className="cp-chip">{t("capstone.part_unit", { n: partIdx + 1, unit: part.unit })}</span>
-              <h2>{part.title}</h2>
+              <h2>{t(part.title)}</h2>
               <p>{rich(part.intro)}</p>
             </div>
 
@@ -500,7 +500,7 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
                   return (
                     <Fragment key={task.id}>
                       {task.group && task.group !== part.tasks[i - 1]?.group && (
-                        <li className="cp-group">{task.group}</li>
+                        <li className="cp-group">{t(task.group)}</li>
                       )}
                       <li className={"cp-task" + (bad ? " is-bad" : "")}>
                         {task.manual ? (
@@ -542,11 +542,11 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
               <div className="cp-fields">
                 {part.fields.map((f) => (
                   <label key={f.id} className="cp-field">
-                    <span>{f.label}</span>
+                    <span>{t(f.label)}</span>
                     <input
                       type="url"
                       value={store.fields?.[f.id] || ""}
-                      placeholder={f.placeholder}
+                      placeholder={t(f.placeholder)}
                       onChange={(e) => setField(f.id, e.target.value)}
                     />
                   </label>

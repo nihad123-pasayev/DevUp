@@ -216,10 +216,11 @@ function readUrlError() {
   };
 }
 function Notice({ notice, area }) {
+  const { t } = useT();
   if (!notice || notice.area !== area) return null;
   return (
     <p className={"settings-notice is-" + notice.type} role="status">
-      {notice.text}
+      {t(notice.text)}
     </p>
   );
 }
@@ -249,12 +250,12 @@ function ConfirmModal({
           if (e.key === "Escape") onCancel();
         }}
       >
-        <h3 id="settings-modal-title">{title}</h3>
-        <p>{text}</p>
+        <h3 id="settings-modal-title">{t(title)}</h3>
+        <p>{t(text)}</p>
         {phrase && (
           <div className="settings-field">
             <label htmlFor="confirm-phrase">
-              Type <b>{phrase}</b> to confirm
+              Type <b>{t(phrase)}</b> to confirm
             </label>
             <input
               id="confirm-phrase"
@@ -278,7 +279,7 @@ function ConfirmModal({
             disabled={locked}
             onClick={onConfirm}
           >
-            {busy ? "Please wait..." : confirmLabel}
+            {busy ? t("Please wait...") : confirmLabel}
           </button>
         </div>
       </div>
@@ -403,7 +404,7 @@ export default function Settings() {
       say(
         "profile",
         "error",
-        "Username must be 3–20 characters: lowercase letters, numbers and underscores.",
+        t("Username must be 3–20 characters: lowercase letters, numbers and underscores."),
       );
       return;
     }
@@ -433,8 +434,8 @@ export default function Settings() {
         "profile",
         "error",
         error.code === "23505"
-          ? "That username is already taken."
-          : "Could not save. Please check your inputs and try again.",
+          ? t("That username is already taken.")
+          : t("Could not save. Please check your inputs and try again."),
       );
       return;
     }
@@ -445,7 +446,7 @@ export default function Settings() {
       linkedin_url: urls.linkedin_url ?? "",
       website_url: urls.website_url ?? "",
     }));
-    say("profile", "ok", "Profile saved.");
+    say("profile", "ok", t("Profile saved."));
   }
 
   async function onAvatarPick(e) {
@@ -453,11 +454,11 @@ export default function Settings() {
     e.target.value = "";
     if (!file || !user) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      say("profile", "error", "Please choose a JPG, PNG or WebP image.");
+      say("profile", "error", t("Please choose a JPG, PNG or WebP image."));
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
-      say("profile", "error", "The image must be smaller than 2 MB.");
+      say("profile", "error", t("The image must be smaller than 2 MB."));
       return;
     }
     setBusy("avatar");
@@ -467,7 +468,7 @@ export default function Settings() {
       .upload(path, file, { upsert: true, contentType: file.type });
     if (up.error) {
       setBusy("");
-      say("profile", "error", "Upload failed. Please try again.");
+      say("profile", "error", t("Upload failed. Please try again."));
       return;
     }
     const url =
@@ -480,11 +481,11 @@ export default function Settings() {
       .eq("id", user.id);
     setBusy("");
     if (error) {
-      say("profile", "error", "Could not save the photo. Please try again.");
+      say("profile", "error", t("Could not save the photo. Please try again."));
       return;
     }
     setAvatar(url);
-    say("profile", "ok", "Photo updated.");
+    say("profile", "ok", t("Photo updated."));
   }
 
   async function removeAvatar() {
@@ -497,11 +498,11 @@ export default function Settings() {
       .eq("id", user.id);
     setBusy("");
     if (error) {
-      say("profile", "error", "Could not remove the photo. Please try again.");
+      say("profile", "error", t("Could not remove the photo. Please try again."));
       return;
     }
     setAvatar(null);
-    say("profile", "ok", "Photo removed.");
+    say("profile", "ok", t("Photo removed."));
   }
 
   /* ---------- Account ---------- */
@@ -514,11 +515,11 @@ export default function Settings() {
     e.preventDefault();
     const next = emailInput.trim();
     if (!/^\S+@\S+\.\S+$/.test(next)) {
-      say("email", "error", "Enter a valid email address.");
+      say("email", "error", t("Enter a valid email address."));
       return;
     }
     if (user && next.toLowerCase() === (user.email || "").toLowerCase()) {
-      say("email", "error", "That is already your email.");
+      say("email", "error", t("That is already your email."));
       return;
     }
     setBusy("email");
@@ -535,29 +536,29 @@ export default function Settings() {
     say(
       "email",
       "ok",
-      "Check your inbox to confirm the new address. Your current email stays active until you do.",
+      t("Check your inbox to confirm the new address. Your current email stays active until you do."),
     );
   }
 
   async function changePassword(e) {
     e.preventDefault();
     if (!pwCurrent) {
-      say("password", "error", "Enter your current password.");
+      say("password", "error", t("Enter your current password."));
       return;
     }
     if (pwNew.length < 8) {
-      say("password", "error", "Password must be at least 8 characters.");
+      say("password", "error", t("Password must be at least 8 characters."));
       return;
     }
     if (pwNew !== pwRepeat) {
-      say("password", "error", "The two passwords do not match.");
+      say("password", "error", t("The two passwords do not match."));
       return;
     }
     if (pwNew === pwCurrent) {
       say(
         "password",
         "error",
-        "The new password must be different from the current one.",
+        t("The new password must be different from the current one."),
       );
       return;
     }
@@ -584,7 +585,7 @@ export default function Settings() {
     setPwCurrent("");
     setPwNew("");
     setPwRepeat("");
-    say("password", "ok", "Password updated.");
+    say("password", "ok", t("Password updated."));
   }
 
   async function connectProvider(provider) {
@@ -603,7 +604,7 @@ export default function Settings() {
     }
     const { data } = await supabase.auth.getUser();
     if (data.user) setUser(data.user);
-    say("connected", "ok", "Account disconnected.");
+    say("connected", "ok", t("Account disconnected."));
   }
   async function startMfa() {
     setBusy("mfa");
@@ -635,7 +636,7 @@ export default function Settings() {
     e.preventDefault();
     const clean = mfaCode.replace(/\s/g, "");
     if (!/^\d{6}$/.test(clean)) {
-      say("mfa", "error", "Enter the 6-digit code from your app.");
+      say("mfa", "error", t("Enter the 6-digit code from your app."));
       return;
     }
     setBusy("mfa");
@@ -656,7 +657,7 @@ export default function Settings() {
     say(
       "mfa",
       "ok",
-      "Two-factor authentication is on. You will be asked for a code when you sign in.",
+      t("Two-factor authentication is on. You will be asked for a code when you sign in."),
     );
   }
 
@@ -680,18 +681,18 @@ export default function Settings() {
       return;
     }
     setMfaFactor(null);
-    say("mfa", "ok", "Two-factor authentication is off.");
+    say("mfa", "ok", t("Two-factor authentication is off."));
   }
 
   async function copySecret() {
     try {
       await navigator.clipboard.writeText(mfaSetup.secret);
-      say("mfa", "ok", "Key copied.");
+      say("mfa", "ok", t("Key copied."));
     } catch {
       say(
         "mfa",
         "error",
-        "Could not copy. Select the key and copy it manually.",
+        t("Could not copy. Select the key and copy it manually."),
       );
     }
   }
@@ -736,14 +737,14 @@ export default function Settings() {
     setBusy("");
     closeConfirm();
     if (error) {
-      say("danger", "error", "Could not reset progress. Please try again.");
+      say("danger", "error", t("Could not reset progress. Please try again."));
       return;
     }
     setSkills([]);
     say(
       "danger",
       "ok",
-      "Your lesson progress was cleared. Your certificates are kept.",
+      t("Your lesson progress was cleared. Your certificates are kept."),
     );
   }
 
@@ -755,7 +756,7 @@ export default function Settings() {
     if (error) {
       setBusy("");
       closeConfirm();
-      say("danger", "error", "Could not delete the account. Please try again.");
+      say("danger", "error", t("Could not delete the account. Please try again."));
       return;
     }
     await supabase.auth.signOut();
@@ -774,7 +775,7 @@ export default function Settings() {
       .eq("id", user.id);
     if (error) {
       setPrefs(previous);
-      say("notifications", "error", "Could not save. Please try again.");
+      say("notifications", "error", t("Could not save. Please try again."));
     }
   }
   async function toggleBoard() {
@@ -788,7 +789,7 @@ export default function Settings() {
       .eq("id", user.id);
     if (error) {
       setShowOnBoard(previous);
-      say("privacy", "error", "Could not save. Please try again.");
+      say("privacy", "error", t("Could not save. Please try again."));
     }
   }
 
@@ -861,7 +862,7 @@ export default function Settings() {
                       disabled={busy === "avatar"}
                       onClick={() => fileRef.current && fileRef.current.click()}
                     >
-                      {busy === "avatar" ? "Uploading..." : "Upload photo"}
+                      {busy === "avatar" ? t("Uploading...") : t("Upload photo")}
                     </button>
                     <button
                       type="button"
@@ -936,12 +937,12 @@ export default function Settings() {
                   <div className="settings-grid">
                     {LINKS.map((l) => (
                       <div className="settings-field" key={l.id}>
-                        <label htmlFor={"link-" + l.id}>{l.label}</label>
+                        <label htmlFor={"link-" + l.id}>{t(l.label)}</label>
                         <input
                           id={"link-" + l.id}
                           type="text"
                           inputMode="url"
-                          placeholder={l.placeholder}
+                          placeholder={t(l.placeholder)}
                           value={form[l.id]}
                           onChange={setField(l.id)}
                         />
@@ -956,7 +957,7 @@ export default function Settings() {
                       className="settings-primary"
                       disabled={!loaded || busy === "profile"}
                     >
-                      {busy === "profile" ? "Saving..." : "Save changes"}
+                      {busy === "profile" ? t("Saving...") : t("Save changes")}
                     </button>
                   </div>
                 </form>
@@ -967,7 +968,7 @@ export default function Settings() {
                   <h3 className="settings-skills-title">{t("settings.skills_learning")}</h3>
                   <span className="settings-skills-count">
                     {skills.length === 0
-                      ? "No skills yet"
+                      ? t("No skills yet")
                       : `${completedSkills} completed · ${skills.length - completedSkills} in progress`}
                   </span>
                 </div>
@@ -979,7 +980,7 @@ export default function Settings() {
 
                 {skillGroups.map((g) => (
                   <div className="settings-skill-group" key={g.label}>
-                    <h4>{g.label}</h4>
+                    <h4>{t(g.label)}</h4>
                     {g.items.map((s) => {
                       const pct = Math.round((s.done / s.total) * 100);
                       const complete = s.done >= s.total;
@@ -990,7 +991,7 @@ export default function Settings() {
                         >
                           <div className="settings-skill-top">
                             <span className="settings-skill-name">
-                              {s.stage}
+                              {t(s.stage)}
                             </span>
                             {complete ? (
                               <span className="settings-chip">{t("settings.completed")}</span>
@@ -1003,7 +1004,7 @@ export default function Settings() {
                           <div
                             className="settings-skill-bar"
                             role="progressbar"
-                            aria-label={s.stage}
+                            aria-label={t(s.stage)}
                             aria-valuemin={0}
                             aria-valuemax={100}
                             aria-valuenow={pct}
@@ -1057,7 +1058,7 @@ export default function Settings() {
                     className="settings-btn"
                     onClick={() => togglePanel("email")}
                   >
-                    {panel === "email" ? "Cancel" : "Change email"}
+                    {panel === "email" ? t("Cancel") : t("Change email")}
                   </button>
                 </div>
                 {panel === "email" && (
@@ -1078,7 +1079,7 @@ export default function Settings() {
                       className="settings-primary"
                       disabled={busy === "email"}
                     >
-                      {busy === "email" ? "Sending..." : "Update email"}
+                      {busy === "email" ? t("Sending...") : t("Update email")}
                     </button>
                   </form>
                 )}
@@ -1093,7 +1094,7 @@ export default function Settings() {
                     className="settings-btn"
                     onClick={() => togglePanel("password")}
                   >
-                    {panel === "password" ? "Cancel" : "Change password"}
+                    {panel === "password" ? t("Cancel") : t("Change password")}
                   </button>
                 </div>
                 {panel === "password" && hasPassword && (
@@ -1137,7 +1138,7 @@ export default function Settings() {
                       className="settings-primary"
                       disabled={busy === "password"}
                     >
-                      {busy === "password" ? "Saving..." : "Update password"}
+                      {busy === "password" ? t("Saving...") : t("Update password")}
                     </button>
                   </form>
                 )}
@@ -1159,12 +1160,12 @@ export default function Settings() {
                     <div className="settings-row" key={c.name}>
                       <div className="settings-row-text">
                         <h4>
-                          {c.name}{" "}
+                          {t(c.name)}{" "}
                           {identity && (
                             <span className="settings-chip">{t("settings.connected")}</span>
                           )}
                         </h4>
-                        <p>{c.text}</p>
+                        <p>{t(c.text)}</p>
                       </div>
                       {identity ? (
                         <button
@@ -1173,7 +1174,7 @@ export default function Settings() {
                           disabled={identities.length < 2}
                           title={
                             identities.length < 2
-                              ? "This is your only sign-in method"
+                              ? t("This is your only sign-in method")
                               : undefined
                           }
                           onClick={() => disconnectProvider(identity)}
@@ -1258,7 +1259,7 @@ export default function Settings() {
                         className="settings-primary"
                         disabled={busy === "mfa"}
                       >
-                        {busy === "mfa" ? "Checking..." : "Turn on"}
+                        {busy === "mfa" ? t("Checking...") : t("Turn on")}
                       </button>
                       <button
                         type="button"
@@ -1295,10 +1296,10 @@ export default function Settings() {
                     onClick={exportData}
                     disabled={exportState === "preparing"}
                   >
-                    {exportState === "preparing" && "Preparing…"}
-                    {exportState === "done" && "✓ Downloaded"}
-                    {exportState === "error" && "Failed, try again"}
-                    {exportState === "idle" && "Download my data"}
+                    {exportState === "preparing" && t("Preparing…")}
+                    {exportState === "done" && t("✓ Downloaded")}
+                    {exportState === "error" && t("Failed, try again")}
+                    {exportState === "idle" && t("Download my data")}
                   </button>
                 </div>
                 <Notice notice={notice} area="account" />
@@ -1411,13 +1412,13 @@ export default function Settings() {
                 {NOTIFICATIONS.map((n) => (
                   <div className="settings-row" key={n.id}>
                     <div className="settings-row-text">
-                      <h4>{n.title}</h4>
-                      <p>{n.text}</p>
+                      <h4>{t(n.title)}</h4>
+                      <p>{t(n.text)}</p>
                     </div>
                     <label className="settings-switch">
                       <input
                         type="checkbox"
-                        aria-label={n.title}
+                        aria-label={t(n.title)}
                         checked={!!prefs[n.id]}
                         disabled={!loaded}
                         onChange={() => togglePref(n.id)}
@@ -1438,9 +1439,9 @@ export default function Settings() {
     {LEGAL_DOCS.map((d) => (
       <div className="settings-row" key={d.id}>
         <div className="settings-row-text">
-          <h4>{d.name}</h4>
+          <h4>{t(d.name)}</h4>
           <p>
-            Version {d.version} · Updated {d.updated}
+            Version {t(d.version)} · Updated {t(d.updated)}
           </p>
         </div>
         <button

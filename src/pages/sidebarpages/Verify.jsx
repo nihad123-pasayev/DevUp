@@ -80,7 +80,7 @@ export function VerifyResult({ status, row, code }) {
         <div className="vf-mark is-bad" aria-hidden="true">!</div>
         <h2>{t("verify.certificate_not_found")}</h2>
         <p>
-          {t("verify.no_match_pre")} <b className="vf-code">{code}</b>. {t("verify.no_match_post")}
+          {t("verify.no_match_pre")} <b className="vf-code">{t(code)}</b>. {t("verify.no_match_post")}
         </p>
       </div>
     );
@@ -91,16 +91,16 @@ export function VerifyResult({ status, row, code }) {
       <div className={"vf-mark " + (revoked ? "is-bad" : "is-ok")} aria-hidden="true">
         {revoked ? "!" : "\u2713"}
       </div>
-      <h2>{revoked ? "Certificate revoked" : "Valid certificate"}</h2>
+      <h2>{revoked ? t("Certificate revoked") : t("Valid certificate")}</h2>
       <p className="vf-lead">
         {revoked
-          ? "This certificate is no longer valid."
-          : "This certificate was issued by DevUp Academy."}
+          ? t("This certificate is no longer valid.")
+          : t("This certificate was issued by DevUp Academy.")}
       </p>
       <dl className="vf-list">
         <div>
           <dt>{t("verify.awarded_to")}</dt>
-          <dd className="vf-big">{row.recipient_name}</dd>
+          <dd className="vf-big">{t(row.recipient_name)}</dd>
         </div>
         <div>
           <dt>{t("verify.program")}</dt>
@@ -112,7 +112,7 @@ export function VerifyResult({ status, row, code }) {
         </div>
         <div>
           <dt>{t("verify.certificate_id")}</dt>
-          <dd className="vf-code">{row.code}</dd>
+          <dd className="vf-code">{t(row.code)}</dd>
         </div>
         <div>
           <dt>{t("verify.issued_by")}</dt>
@@ -171,7 +171,7 @@ export default function Verify() {
       });
       if (off) return;
       if (error) {
-        console.error("verify:", error.message);
+        console.error(t("verify:"), error.message);
         setRes({ code, status: "error", row: null });
       } else if (!data || data.length === 0) {
         setRes({ code, status: "notfound", row: null });
@@ -182,7 +182,7 @@ export default function Verify() {
     return () => {
       off = true;
     };
-  }, [code]);
+  }, [code, t]);
 
   // kod var, amma nəticə hələ başqa koda aiddirsə → yüklənir
   const status = !code ? "idle" : res.code === code ? res.status : "loading";

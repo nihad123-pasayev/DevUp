@@ -160,7 +160,7 @@ export default function Login() {
                   type="button"
                   className="pw-toggle"
                   onClick={() => setShowPw((v) => !v)}
-                  aria-label={showPw ? "Hide password" : "Show password"}
+                  aria-label={showPw ? t("Hide password") : t("Show password")}
                 >
                   {showPw ? (
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -180,12 +180,12 @@ export default function Login() {
 
             {error && (
               <p className="form-error" role="alert">
-                {error}
+                {t(error)}
               </p>
             )}
             <button className="btn primary" type="submit" disabled={loading}>
               {loading && <span className="spin" aria-hidden="true" />}
-              {loading ? "Logging in..." : "Log in"}
+              {loading ? t("Logging in...") : t("Log in")}
             </button>
           </form>
 

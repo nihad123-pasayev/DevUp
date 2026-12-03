@@ -69,11 +69,11 @@ export default function Signup() {
     e.preventDefault();
     setError("");
     if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+      setError(t("Password must be at least 8 characters."));
       return;
     }
     if (!agree) {
-      setError("Please accept the Terms and Privacy Policy.");
+      setError(t("Please accept the Terms and Privacy Policy."));
       return;
     }
     setLoading(true);
@@ -90,7 +90,7 @@ export default function Signup() {
     if (signUpError)
       setError(
         signUpError.message === "User already registered"
-          ? "An account with this email already exists."
+          ? t("An account with this email already exists.")
           : signUpError.message,
       );
     else setSent(true);
@@ -151,7 +151,7 @@ export default function Signup() {
             <div className="sent">
               <h2>{t("signup.check_your_email")}</h2>
               <p className="sub">
-                We sent a confirmation link to <b>{email}</b>. Click it to
+                We sent a confirmation link to <b>{t(email)}</b>. Click it to
                 activate your account.
               </p>
               <Link className="btn primary" to="/login">{t("signup.back_to_log_in")}</Link>
@@ -208,7 +208,7 @@ export default function Signup() {
                       className="eye"
                       type="button"
                       aria-label={
-                        showPassword ? "Hide password" : "Show password"
+                        showPassword ? t("Hide password") : t("Show password")
                       }
                       onClick={() => setShowPassword(!showPassword)}
                     >
@@ -261,7 +261,7 @@ export default function Signup() {
 
                 {error && (
                   <p className="form-error" role="alert">
-                    {error}
+                    {t(error)}
                   </p>
                 )}
                 <button
@@ -270,7 +270,7 @@ export default function Signup() {
                   disabled={loading}
                 >
                   {loading && <span className="spin" aria-hidden="true" />}
-                  {loading ? "Creating..." : "Create account"}
+                  {loading ? t("Creating...") : t("Create account")}
                 </button>
               </form>
 

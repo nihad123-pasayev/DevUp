@@ -49,7 +49,7 @@ export default function MfaGate({ children }) {
     e.preventDefault();
     const clean = code.replace(/\s/g, "");
     if (!/^\d{6}$/.test(clean)) {
-      setError("Enter the 6-digit code from your app.");
+      setError(t("Enter the 6-digit code from your app."));
       return;
     }
     setBusy(true);
@@ -91,11 +91,11 @@ export default function MfaGate({ children }) {
         />
         {error && (
           <p className="mfa-error" role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
         <button type="submit" className="mfa-primary" disabled={busy}>
-          {busy ? "Checking..." : "Verify"}
+          {busy ? t("Checking...") : t("Verify")}
         </button>
         <button type="button" className="mfa-link" onClick={cancel}>{t("mfagate.sign_out")}</button>
       </form>

@@ -306,7 +306,7 @@ export default function LessonLab({ data, done, onComplete }) {
         lines: [
           {
             kind: "log",
-            text: "This step is not run. Press Check my answer to test it.",
+            text: t("This step is not run. Press Check my answer to test it."),
           },
         ],
         error: "",
@@ -503,7 +503,7 @@ export default function LessonLab({ data, done, onComplete }) {
               const key = index + ":" + f.id;
               return (
                 <label key={key} className="ll-field">
-                  <span>{f.label}</span>
+                  <span>{t(f.label)}</span>
                   {f.kind === "select" ? (
                     <select
                       value={answers[key] ?? ""}
@@ -512,7 +512,7 @@ export default function LessonLab({ data, done, onComplete }) {
                       <option value="">{t("lessonlab.choose")}</option>
                       {f.options.map((o) => (
                         <option key={o} value={o}>
-                          {o}
+                          {t(o)}
                         </option>
                       ))}
                     </select>
@@ -578,7 +578,7 @@ export default function LessonLab({ data, done, onComplete }) {
                 {termHistory.map((h, i) => (
                   <div key={i} style={{ marginBottom: "6px" }}>
                     <div style={{ color: "#4af626" }}>
-                      student@linux:~$ {h.in}
+                      student@linux:~$ {t(h.in)}
                     </div>
                     {h.out && (
                       <div
@@ -588,7 +588,7 @@ export default function LessonLab({ data, done, onComplete }) {
                           marginTop: "4px",
                         }}
                       >
-                        {h.out}
+                        {t(h.out)}
                       </div>
                     )}
                   </div>
@@ -627,7 +627,7 @@ export default function LessonLab({ data, done, onComplete }) {
         ) : (
           <div className="ll-code">
             <div className="ll-bar">
-              <span className="ll-lang">{langLabel}</span>
+              <span className="ll-lang">{t(langLabel)}</span>
               <div className="ll-bar-actions">
                 <button
                   type="button"
@@ -676,7 +676,7 @@ export default function LessonLab({ data, done, onComplete }) {
               aria-label={t("lessonlab.output")}
             >
               <span className="ll-out-label">
-                {isHtml ? (htmlVisual ? "Preview" : "Console") : "Output"}
+                {isHtml ? (htmlVisual ? t("Preview") : t("Console")) : t("Output")}
               </span>
               {isHtml ? (
                 htmlPreview ? (
@@ -787,7 +787,7 @@ export default function LessonLab({ data, done, onComplete }) {
         <p className="ll-count">
           {t("lessonlab.step_of", { n: index + 1, total: steps.length })}
         </p>
-        <h2>{step.title}</h2>
+        <h2>{t(step.title)}</h2>
         <LessonContent key={"ll-text-" + index} text={step.text} />
 
         {isTerminal && step.tasks && (
@@ -802,7 +802,7 @@ export default function LessonLab({ data, done, onComplete }) {
           >
             <h3 style={{ margin: "0 0 12px 0", fontSize: "16px" }}>{t("lessonlab.tasks")}</h3>
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-              {step.tasks.map((t, i) => {
+              {step.tasks.map((tx, i) => {
                 const isDone = i < termTaskIdx;
                 const isCurrent = i === termTaskIdx;
                 return (
@@ -824,7 +824,7 @@ export default function LessonLab({ data, done, onComplete }) {
                     <span style={{ flexShrink: 0 }}>
                       {isDone ? "✓" : isCurrent ? "👉" : "○"}
                     </span>
-                    <span>{t.instruction}</span>
+                    <span>{t(tx.instruction)}</span>
                   </li>
                 );
               })}
@@ -834,7 +834,7 @@ export default function LessonLab({ data, done, onComplete }) {
 
         {hint && step.hint && (
           <div className="ll-hint">
-            <strong>{t("lessonlab.hint")}</strong> {step.hint}
+            <strong>{t("lessonlab.hint")}</strong> {t(step.hint)}
           </div>
         )}
 
@@ -880,8 +880,8 @@ export default function LessonLab({ data, done, onComplete }) {
             {msg.type === "ok" && <strong>{t("lessonlab.success")}</strong>}
             {msg.type === "error" && <strong>{t("lessonlab.not_quite_yet")}</strong>}
             <ul>
-              {msg.items.map((t, i) => (
-                <li key={i}>{t}</li>
+              {msg.items.map((tx, i) => (
+                <li key={i}>{t(tx)}</li>
               ))}
             </ul>
           </div>

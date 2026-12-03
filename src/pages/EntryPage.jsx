@@ -305,7 +305,7 @@ function HeroTerminal({ cmd }) {
         </div>
         {TERM_LINES.slice(0, shown).map((l) => (
           <div className="term-line term-out" key={l}>
-            {l}
+            {t(l)}
           </div>
         ))}
         {shown >= TERM_LINES.length && (
@@ -438,7 +438,7 @@ function EntryPage() {
       .select("*, stages(*, lessons(*))")
       .eq(FIELD_COLUMN, FIELD_LIST.find((x) => x.id === fieldId).name);
 
-    if (error) console.error("Roadmap error:", error);
+    if (error) console.error(t("Roadmap error:"), error);
 
     const list = (data || []).map((r) => ({
       ...r,
@@ -602,7 +602,7 @@ function EntryPage() {
                 <span className="h1-top">
                   Learn{" "}
                   <span className="h1-word" key={heroWord.word}>
-                    {heroWord.word}
+                    {t(heroWord.word)}
                   </span>
                 </span>{" "}
                 from zero. Level up every day.
@@ -695,8 +695,8 @@ function EntryPage() {
                   <span className="field-num">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <h3>{f.name}</h3>
-                  <p>{f.desc}</p>
+                  <h3>{t(f.name)}</h3>
+                  <p>{t(f.desc)}</p>
                   <button
                     type="button"
                     className="field-link"
@@ -737,13 +737,13 @@ function EntryPage() {
         <p className="marquee-label">{t("entry.technologies_you_will_learn")}</p>
         <div className="marquee-track">
           <div className="marquee-row">
-            {[...TECH, ...TECH].map((t, i) => (
+            {[...TECH, ...TECH].map((tx, i) => (
               <span
                 className="tech-pill"
                 key={i}
                 aria-hidden={i >= TECH.length}
               >
-                {t}
+                {t(tx)}
               </span>
             ))}
           </div>
@@ -876,7 +876,7 @@ function EntryPage() {
                                             .replace(/\s+/g, "-")
                                         }
                                       >
-                                        {l.type}
+                                        {t(l.type)}
                                       </em>
                                     )}
                                   </li>

@@ -229,9 +229,9 @@ export default function UnitQuiz({
       <div className="uq">
         <div className={"uq-result " + (result.passed ? "uq-result--pass" : "uq-result--fail")}>
           <p className="uq-result-score">
-            {result.score} / {total}
+            {t(result.score)} / {t(total)}
           </p>
-          <h2 className="uq-result-title">{result.passed ? "You passed" : "Not passed yet"}</h2>
+          <h2 className="uq-result-title">{result.passed ? t("You passed") : t("Not passed yet")}</h2>
           {result.timeUp && (
             <p className="uq-result-text">{t("unitquiz.time_is_up_your_answers")}</p>
           )}
@@ -253,7 +253,7 @@ export default function UnitQuiz({
               className="uq-btn uq-btn--ghost"
               onClick={() => setShowReview((v) => !v)}
             >
-              {showReview ? "Hide answers" : "Review answers"}
+              {showReview ? t("Hide answers") : t("Review answers")}
             </button>
           </div>
         </div>
@@ -274,14 +274,14 @@ export default function UnitQuiz({
                     return (
                       <div key={o} className={"uq-option uq-option--static" + state}>
                         <span className="uq-letter">{LETTERS[o]}</span>
-                        <span className="uq-option-text">{option}</span>
+                        <span className="uq-option-text">{t(option)}</span>
                       </div>
                     );
                   })}
                 </div>
                 <p className="uq-why">
                   <strong>{answers[qIndex] === item.answer ? "Correct. " : "Explanation. "}</strong>
-                  {item.why}
+                  {t(item.why)}
                 </p>
               </div>
             ))}
@@ -350,7 +350,7 @@ export default function UnitQuiz({
                     onChange={() => choose(qIndex, o)}
                   />
                   <span className="uq-letter">{LETTERS[o]}</span>
-                  <span className="uq-option-text">{option}</span>
+                  <span className="uq-option-text">{t(option)}</span>
                 </label>
               ))}
             </div>
@@ -365,8 +365,8 @@ export default function UnitQuiz({
               ? t("unitquiz.all_answered")
               : t("unitquiz.answer_every")
             : partDone
-            ? "Part complete. Move on when you are ready."
-            : "Answer every question in this part to continue."}
+            ? t("Part complete. Move on when you are ready.")
+            : t("Answer every question in this part to continue.")}
         </p>
         <div className="uq-actions">
           {partIndex > 0 && (

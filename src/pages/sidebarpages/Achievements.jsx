@@ -233,11 +233,11 @@ function Achievements() {
             <span className="ach-label">{t("achievements.current_streak")}</span>
             <div className="ach-big-row">
               <Icon d={FLAME} size={32} className="ach-flame" />
-              <span className="ach-big">{s.current_streak}</span>
+              <span className="ach-big">{t(s.current_streak)}</span>
               <span className="ach-sub">{t("achievements.days")}</span>
             </div>
             <span className="ach-note">
-              {s.today_xp > 0 ? "Streak is safe for today" : "Finish one lesson today to keep it"}
+              {s.today_xp > 0 ? t("Streak is safe for today") : t("Finish one lesson today to keep it")}
             </span>
           </div>
         </div>
@@ -251,7 +251,7 @@ function Achievements() {
               </thead>
               <tbody>
                 {XP_RULES.map((r) => (
-                  <tr key={r.what}><td>{r.what}</td><td>{r.xp}</td></tr>
+                  <tr key={r.what}><td>{t(r.what)}</td><td>{r.xp}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -260,15 +260,15 @@ function Achievements() {
         )}
 
         <div className="ach-tabs" role="tablist">
-          {TABS.map((t) => (
+          {TABS.map((tx) => (
             <button
-              key={t.id}
+              key={tx.id}
               role="tab"
-              aria-selected={tab === t.id}
-              className={"ach-tab" + (tab === t.id ? " active" : "")}
-              onClick={() => setTab(t.id)}
+              aria-selected={tab === tx.id}
+              className={"ach-tab" + (tab === tx.id ? " active" : "")}
+              onClick={() => setTab(tx.id)}
             >
-              {t.label}
+              {t(tx.label)}
             </button>
           ))}
         </div>
@@ -278,7 +278,7 @@ function Achievements() {
             <div className="ach-panel-head">
               <div>
                 <h2 className="ach-h2">{t("achievements.leaderboard")}</h2>
-                <span className="ach-muted">{periodNote}</span>
+                <span className="ach-muted">{t(periodNote)}</span>
               </div>
               <div className="ach-periods">
                 {PERIODS.map((p) => (
@@ -288,7 +288,7 @@ function Achievements() {
                     className={"ach-pill" + (period === p.id ? " active" : "")}
                     onClick={() => setPeriod(p.id)}
                   >
-                    {p.label}
+                    {t(p.label)}
                   </button>
                 ))}
               </div>
@@ -297,7 +297,7 @@ function Achievements() {
             {hint && (
               <div className="ach-hint">
                 <Icon d={UP} size={20} />
-                <span>{hint}</span>
+                <span>{t(hint)}</span>
               </div>
             )}
 
@@ -312,7 +312,7 @@ function Achievements() {
                       <div className="ach-gap" aria-hidden="true">···</div>
                     )}
                     <div className={"ach-row" + (p.is_you ? " you" : "")}>
-                      <span className={"ach-rank" + (p.rank <= 3 ? " medal m" + p.rank : "")}>{p.rank}</span>
+                      <span className={"ach-rank" + (p.rank <= 3 ? " medal m" + p.rank : "")}>{t(p.rank)}</span>
                       <div
                         className="ach-avatar"
                         style={p.is_you ? undefined : { background: TINTS[i % TINTS.length] }}
@@ -320,7 +320,7 @@ function Achievements() {
                         {p.display_name.charAt(0)}
                       </div>
                       <div className="ach-name-wrap">
-                        <span className="ach-name">{p.display_name}</span>
+                        <span className="ach-name">{t(p.display_name)}</span>
                         {p.is_you && <span className="ach-you">{t("achievements.you")}</span>}
                       </div>
                       <div className="ach-streak" aria-label={`Streak ${p.streak} days`}>
@@ -344,15 +344,15 @@ function Achievements() {
                   <Icon d={b.d} size={26} />
                 </div>
                 <div className="ach-badge-text">
-                  <span className="ach-badge-title">{b.title}</span>
-                  <span className="ach-badge-desc">{b.desc}</span>
+                  <span className="ach-badge-title">{t(b.title)}</span>
+                  <span className="ach-badge-desc">{t(b.desc)}</span>
                 </div>
                 {b.earned ? (
                   <span className="ach-earned">{t("achievements.earned")}</span>
                 ) : (
                   <div className="ach-progress">
                     <div className="ach-bar"><div className="ach-bar-fill grey" style={{ width: b.pct + "%" }} /></div>
-                    <span className="ach-progress-text">{b.progress}</span>
+                    <span className="ach-progress-text">{t(b.progress)}</span>
                   </div>
                 )}
               </div>
@@ -378,7 +378,7 @@ function Achievements() {
               ) : (
                 <>
                   <div className="ach-cal-head">
-                    <h2 className="ach-h2">{MONTHS[viewMonth]} {viewYear}</h2>
+                    <h2 className="ach-h2">{MONTHS[viewMonth]} {t(viewYear)}</h2>
                     <div className="ach-cal-nav">
                       <button
                         className="ach-nav-btn"
@@ -401,7 +401,7 @@ function Achievements() {
 
                   <div className="ach-cal">
                     {WEEKDAYS.map((w) => (
-                      <span key={w} className="ach-wd">{w}</span>
+                      <span key={w} className="ach-wd">{t(w)}</span>
                     ))}
                     {calendar.map((c) =>
                       c.blank ? (
@@ -414,7 +414,7 @@ function Achievements() {
                           }
                           title={`${c.key}: ${c.xp} XP`}
                         >
-                          {c.n}
+                          {t(c.n)}
                         </div>
                       )
                     )}

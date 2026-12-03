@@ -32,9 +32,9 @@ export default function LegalModal({ doc, onClose }) {
       >
         <header className="legal-head">
           <div>
-            <h2 id="legal-title">{doc.name}</h2>
+            <h2 id="legal-title">{t(doc.name)}</h2>
             <p className="legal-meta">
-              Version {doc.version} · Updated {doc.updated}
+              Version {t(doc.version)} · Updated {t(doc.updated)}
             </p>
           </div>
           <button
@@ -51,15 +51,15 @@ export default function LegalModal({ doc, onClose }) {
         </header>
 
         <div className="legal-body">
-          <p className="legal-intro">{doc.intro}</p>
+          <p className="legal-intro">{t(doc.intro)}</p>
           {doc.sections.map((s) => (
             <section key={s.h}>
-              <h3>{s.h}</h3>
-              {s.p && s.p.map((t, i) => <p key={i}>{t}</p>)}
+              <h3>{t(s.h)}</h3>
+              {s.p && s.p.map((tx, i) => <p key={i}>{t(tx)}</p>)}
               {s.ul && (
                 <ul>
-                  {s.ul.map((t, i) => (
-                    <li key={i}>{t}</li>
+                  {s.ul.map((tx, i) => (
+                    <li key={i}>{t(tx)}</li>
                   ))}
                 </ul>
               )}

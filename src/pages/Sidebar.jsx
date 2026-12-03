@@ -216,7 +216,7 @@ export default function DashboardLayout({ children }) {
         <div className="menu" role="navigation" aria-label={t("sidebar.main")}>
           {MENU.map((group, gi) => (
             <div className="group" key={gi}>
-              {group.title && <p className="gt">{group.title}</p>}
+              {group.title && <p className="gt">{t(group.title)}</p>}
               {group.items.map((it) => (
                 <Link
                   className={`mi${isActive(it.to) ? " on" : ""}`}
@@ -224,8 +224,8 @@ export default function DashboardLayout({ children }) {
                   to={it.to}
                   onClick={() => setOpen(false)}
                 >
-                  <Icon>{it.icon}</Icon>
-                  {it.label}
+                  <Icon>{t(it.icon)}</Icon>
+                  {t(it.label)}
                 </Link>
               ))}
             </div>
@@ -236,7 +236,7 @@ export default function DashboardLayout({ children }) {
           <div className="user">
             <div className="av">{firstName[0].toUpperCase()}</div>
             <div>
-              <b>{firstName}</b>
+              <b>{t(firstName)}</b>
               <span>{t("sidebar.learner")}</span>
             </div>
           </div>

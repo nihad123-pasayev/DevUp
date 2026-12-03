@@ -108,21 +108,21 @@ export default function MobilePicker({ open, current, onPick, onClose }) {
                 >
                   <div className="mp-card-top">
                     <span className="mp-icon" aria-hidden="true">
-                      {o.icon}
+                      {t(o.icon)}
                     </span>
-                    <h3>{o.title}</h3>
+                    <h3>{t(o.title)}</h3>
                   </div>
-                  <p className="mp-desc">{o.desc}</p>
+                  <p className="mp-desc">{t(o.desc)}</p>
                   <ul>
-                    {o.points.map(([ic, t]) => (
-                      <li key={t}>
-                        <span aria-hidden="true">{ic}</span>
-                        {t}
+                    {o.points.map(([ic, tx]) => (
+                      <li key={tx}>
+                        <span aria-hidden="true">{t(ic)}</span>
+                        {t(tx)}
                       </li>
                     ))}
                   </ul>
                   <p className="mp-best">
-                    <b>{t("mobilepicker.best_for")}</b> {o.best}
+                    <b>{t("mobilepicker.best_for")}</b> {t(o.best)}
                   </p>
                   <button
                     type="button"
@@ -130,7 +130,7 @@ export default function MobilePicker({ open, current, onPick, onClose }) {
                     onClick={() => handleSelect(o.id)}
                   >
                     {isChosen
-                      ? "Current path"
+                      ? t("Current path")
                       : current
                         ? `Switch to ${o.title}`
                         : `Choose ${o.title}`}

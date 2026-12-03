@@ -9,6 +9,8 @@ const dictionaries = { en, az, ru, tr };
 
 // translate("az", "greeting", { name: "Nihad" }) replaces {name} in the text
 export function translate(lang, key, vars) {
+  // t() is also used on data that may not be text, so pass anything else through
+  if (typeof key !== "string") return key;
   const dict = dictionaries[lang] || en;
   let text = dict[key] ?? en[key] ?? key;
   if (vars) {

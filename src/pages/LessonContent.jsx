@@ -131,7 +131,7 @@ function Playground({ lang, initial }) {
     } catch {
       addLine({
         kind: "error",
-        text: "This browser cannot run the code here.",
+        text: t("This browser cannot run the code here."),
       });
       return;
     }
@@ -148,7 +148,7 @@ function Playground({ lang, initial }) {
     };
     worker.onerror = (e) => {
       e.preventDefault();
-      addLine({ kind: "error", text: e.message || "Something went wrong." });
+      addLine({ kind: "error", text: e.message || t("Something went wrong.") });
       stop();
     };
 
@@ -158,7 +158,7 @@ function Playground({ lang, initial }) {
         watchdog = setTimeout(() => {
           addLine({
             kind: "error",
-            text: "Stopped: the code ran for too long. Check for a loop that never ends.",
+            text: t("Stopped: the code ran for too long. Check for a loop that never ends."),
           });
           stop();
         }, REPLY_WAIT_MS);
@@ -275,6 +275,7 @@ export default function LessonContent({
   lessonId,
   lessonTitle,
 }) {
+  const { t } = useT();
   const raw = text ?? content ?? "";
 
   const body = (
@@ -295,7 +296,7 @@ export default function LessonContent({
           lessonId={lessonId}
           lessonTitle={lessonTitle}
         />
-        {body}
+        {t(body)}
       </div>
       <LessonAIChat
         key={lessonId}

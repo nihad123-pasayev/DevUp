@@ -85,13 +85,13 @@ export default function Help() {
             ))}
 
             <div className="help-tabs">
-              {TABS.map((t) => (
+              {TABS.map((tx) => (
                 <label
-                  key={t.id}
+                  key={tx.id}
                   className="help-tab"
-                  htmlFor={"help-tab-" + t.id}
+                  htmlFor={"help-tab-" + tx.id}
                 >
-                  {t.label}
+                  {t(tx.label)}
                 </label>
               ))}
             </div>
@@ -127,7 +127,7 @@ export default function Help() {
                       type="button"
                       className={"help-pill" + (i === 0 ? " is-active" : "")}
                     >
-                      {c}
+                      {t(c)}
                     </button>
                   ))}
                 </div>
@@ -136,10 +136,10 @@ export default function Help() {
                   {FAQ.map((f) => (
                     <details className="help-faq-item" key={f.q}>
                       <summary>
-                        <span className="help-faq-q">{f.q}</span>
-                        <span className="help-faq-cat">{f.category}</span>
+                        <span className="help-faq-q">{t(f.q)}</span>
+                        <span className="help-faq-cat">{t(f.category)}</span>
                       </summary>
-                      <p>{f.a}</p>
+                      <p>{t(f.a)}</p>
                     </details>
                   ))}
                 </div>
@@ -172,7 +172,7 @@ export default function Help() {
                   <div className="help-prompts">
                     {PROMPTS.map((p) => (
                       <button key={p} type="button" className="help-prompt">
-                        {p}
+                        {t(p)}
                       </button>
                     ))}
                   </div>
@@ -198,14 +198,14 @@ export default function Help() {
                     role="radiogroup"
                     aria-label={t("help.message_type")}
                   >
-                    {CONTACT_TYPES.map((t, i) => (
-                      <label className="help-type" key={t}>
+                    {CONTACT_TYPES.map((tx, i) => (
+                      <label className="help-type" key={tx}>
                         <input
                           type="radio"
                           name="contact-type"
                           defaultChecked={i === 0}
                         />
-                        <span className="help-type-box">{t}</span>
+                        <span className="help-type-box">{t(tx)}</span>
                       </label>
                     ))}
                   </div>
@@ -244,7 +244,7 @@ export default function Help() {
                         <label className="help-rate" key={label}>
                           <input type="radio" name="rating" value={i + 1} />
                           <span className="help-rate-box">{i + 1}</span>
-                          <span className="help-rate-label">{label}</span>
+                          <span className="help-rate-label">{t(label)}</span>
                         </label>
                       ))}
                     </div>

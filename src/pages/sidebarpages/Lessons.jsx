@@ -288,7 +288,7 @@ function LessonsPage() {
                 >
                   {TAB_ICONS[f] || TAB_ICONS.all}
                 </svg>
-                {f === "all" ? "All fields" : f}
+                {f === "all" ? t("All fields") : f}
               </button>
             ))}
             <span className="lessons-tab-ind" ref={indRef} />
@@ -326,8 +326,8 @@ function LessonsPage() {
             <article className="lessons-roadmap" key={r.id}>
               <header className="lessons-hero" onMouseMove={spot}>
                 <div className="lessons-hero-text">
-                  <span className="lessons-card-field">{r.field}</span>
-                  <h3>{r.title}</h3>
+                  <span className="lessons-card-field">{t(r.field)}</span>
+                  <h3>{t(r.title)}</h3>
                   <div className="lessons-hero-meta">
                     <span>
                       {t("lessons.n_lessons", { done: st.done, total: st.total })}
@@ -440,7 +440,7 @@ function LessonsPage() {
                           />
                         </span>
                         <span className="lessons-stage-count">
-                          {sDone}/{total}
+                          {t(sDone)}/{t(total)}
                         </span>
                       </button>
 
@@ -462,7 +462,7 @@ function LessonsPage() {
 
                             const pill = stt === "in_progress" && (
                               <span className="lessons-start">
-                                {st.done > 0 ? "Continue" : "Start"}
+                                {st.done > 0 ? t("Continue") : t("Start")}
                               </span>
                             );
 
@@ -472,7 +472,7 @@ function LessonsPage() {
                                 <>
                                   <i className={"lessons-dot " + stt} />
                                   <span className="lessons-item-title">
-                                    {title}
+                                    {t(title)}
                                   </span>
                                   {l.kind && !isRes && (
                                     <em
@@ -483,7 +483,7 @@ function LessonsPage() {
                                       {String(l.kind).replace(/_/g, " ")}
                                     </em>
                                   )}
-                                  {pill}
+                                  {t(pill)}
                                   {locked ? (
                                     <LockIcon className="lessons-go" />
                                   ) : (
@@ -509,14 +509,14 @@ function LessonsPage() {
                                       aria-disabled="true"
                                       onClick={showLock}
                                     >
-                                      {inner}
+                                      {t(inner)}
                                     </button>
                                   ) : (
                                     <Link
                                       to={`/lessons/lesson/${l.id}`}
                                       className={cls}
                                     >
-                                      {inner}
+                                      {t(inner)}
                                     </Link>
                                   )}
                                 </li>
@@ -542,9 +542,9 @@ function LessonsPage() {
                                 >
                                   <i className={"lessons-dot " + stt} />
                                   <span className="lessons-item-title">
-                                    {title}
+                                    {t(title)}
                                   </span>
-                                  {pill}
+                                  {t(pill)}
                                   {locked ? (
                                     <LockIcon className="lessons-drop" />
                                   ) : (
@@ -573,7 +573,7 @@ function LessonsPage() {
                                       >
                                         <span>{p.label || title}</span>
                                         <em className="lessons-part-tag">
-                                          {p.tag}
+                                          {t(p.tag)}
                                         </em>
                                       </Link>
                                     ))}
@@ -602,7 +602,7 @@ function LessonsPage() {
 
         {toast && (
           <div className="lessons-toast" role="status">
-            {toast}
+            {t(toast)}
           </div>
         )}
       </main>

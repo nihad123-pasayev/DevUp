@@ -238,7 +238,7 @@ export default function LessonAIChat({ lessonId, lessonTitle }) {
           <Avatar />
           <div className="ai-header-text">
             <p className="ai-title">{t("lessonaichat.ai_assistant")}</p>
-            <p className="ai-subtitle">{lessonTitle}</p>
+            <p className="ai-subtitle">{t(lessonTitle)}</p>
           </div>
           <button
             type="button"
@@ -259,7 +259,7 @@ export default function LessonAIChat({ lessonId, lessonTitle }) {
           {messages.map((m, i) =>
             m.role === "user" ? (
               <div key={i} className="ai-row ai-row-user">
-                <div className="ai-msg ai-msg-user">{m.text}</div>
+                <div className="ai-msg ai-msg-user">{t(m.text)}</div>
               </div>
             ) : (
               <div key={i} className="ai-row ai-row-bot">
@@ -274,7 +274,7 @@ export default function LessonAIChat({ lessonId, lessonTitle }) {
                       }
                       onClick={() => copyAnswer(m.text, i)}
                     >
-                      {copiedIndex === i ? "Copied" : "Copy"}
+                      {copiedIndex === i ? t("Copied") : t("Copy")}
                     </button>
                   )}
                 </div>
@@ -290,7 +290,7 @@ export default function LessonAIChat({ lessonId, lessonTitle }) {
           )}
         </div>
 
-        {error && <p className="ai-error">{error}</p>}
+        {error && <p className="ai-error">{t(error)}</p>}
 
         <button
           type="button"

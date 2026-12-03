@@ -138,6 +138,7 @@ async function removeImages(paths) {
 }
 
 function useImagePicker() {
+  const { t } = useT();
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
   const counter = useRef(0);
@@ -155,7 +156,7 @@ function useImagePicker() {
       try {
         const blob = await compressImage(file);
         if (blob.size > MAX_BYTES) {
-          setError("Each image must be under 2 MB.");
+          setError(t("Each image must be under 2 MB."));
           continue;
         }
         counter.current += 1;
@@ -205,7 +206,7 @@ function ImageField({ picker, id }) {
         <div className="community-previews">
           {picker.items.map((it) => (
             <div key={it.id} className="community-preview-item">
-              <img src={it.url} alt={it.name} />
+              <img src={it.url} alt={t(it.name)} />
               <button
                 type="button"
                 className="community-preview-remove"
@@ -243,7 +244,7 @@ function ImageField({ picker, id }) {
       />
       {picker.error && (
         <p className="community-error" role="alert">
-          {picker.error}
+          {t(picker.error)}
         </p>
       )}
     </div>
@@ -319,14 +320,15 @@ function Lightbox({ images, index, onClose, onIndex }) {
 /* ---------- likes ---------- */
 
 function LikeButton({ liked, count, disabled, title, onClick, onShowLikers }) {
+  const { t } = useT();
   return (
     <span className="community-like-wrap">
       <button
         type="button"
         className={"community-like" + (liked ? " is-liked" : "")}
         aria-pressed={liked}
-        aria-label={liked ? "Remove like" : "Like"}
-        title={title}
+        aria-label={liked ? t("Remove like") : t("Like")}
+        title={t(title)}
         disabled={disabled}
         onClick={onClick}
       >
@@ -351,10 +353,10 @@ function LikeButton({ liked, count, disabled, title, onClick, onShowLikers }) {
           aria-label={"See who liked (" + count + ")"}
           onClick={onShowLikers}
         >
-          {count}
+          {t(count)}
         </button>
       ) : (
-        <span className="community-like-count is-plain">{count}</span>
+        <span className="community-like-count is-plain">{t(count)}</span>
       )}
     </span>
   );
@@ -405,6 +407,7 @@ function highlight(code, lang) {
 }
 
 function CodeBlock({ code, lang }) {
+  const { t } = useT();
   const [copied, setCopied] = useState(false);
   const timer = useRef(null);
 
@@ -428,7 +431,7 @@ function CodeBlock({ code, lang }) {
       <div className="community-codebar">
         <span>{lang || "code"}</span>
         <button type="button" onClick={copy}>
-          {copied ? "Copied" : "Copy"}
+          {copied ? t("Copied") : t("Copy")}
         </button>
       </div>
       <pre className="community-code">
@@ -455,6 +458,7 @@ function Body({ text }) {
 /* ---------- poll ---------- */
 
 function PollBox({ post, myVote, onVote, compact }) {
+  const { t } = useT();
   const options = post.poll_options || [];
   const total = pollTotal(post);
   return (
@@ -473,14 +477,14 @@ function PollBox({ post, myVote, onVote, compact }) {
             <span className="community-option-fill" style={{ width: pct + "%" }} />
             <span className="community-option-label">
               {mine ? "✓ " : ""}
-              {o.label}
+              {t(o.label)}
             </span>
-            <span className="community-option-pct">{pct}%</span>
+            <span className="community-option-pct">{t(pct)}%</span>
           </button>
         );
       })}
       <p className="community-poll-foot">
-        {total} {total === 1 ? "vote" : "votes"}
+        {t(total)} {total === 1 ? "vote" : "votes"}
         {myVote ? " · tap your choice again to remove your vote" : " · tap an option to vote"}
       </p>
     </div>
@@ -718,11 +722,11 @@ export default function Community() {
     if (posting) return;
     const isPoll = tab === "question" && postType === "poll";
     if (!form.title.trim() || (!isPoll && !form.body.trim())) {
-      setFormError(isPoll ? "Enter your question." : "Enter a title and details.");
+      setFormError(isPoll ? t("Enter your question.") : t("Enter a title and details."));
       return;
     }
     if (!user) {
-      setFormError("Log in to post.");
+      setFormError(t("Log in to post."));
       return;
     }
     const tags = form.tags
@@ -735,15 +739,15 @@ export default function Community() {
     if (isPoll) {
       options = form.options.map((o) => o.trim()).filter(Boolean);
       if (form.title.trim().length < 5) {
-        setFormError("The question must be at least 5 characters.");
+        setFormError(t("The question must be at least 5 characters."));
         return;
       }
       if (options.length < 2) {
-        setFormError("Add at least two options.");
+        setFormError(t("Add at least two options."));
         return;
       }
       if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) {
-        setFormError("Options must be different.");
+        setFormError(t("Options must be different."));
         return;
       }
     }
@@ -754,7 +758,7 @@ export default function Community() {
       paths = await uploadAll(postPicker.items);
     } catch {
       setPosting(false);
-      setFormError("Couldn't upload the images. Try again.");
+      setFormError(t("Couldn't upload the images. Try again."));
       return;
     }
 
@@ -784,7 +788,7 @@ export default function Community() {
     if (error) {
       await removeImages(paths);
       setFormError(
-        error.code === "P0001" && error.message ? error.message : "Couldn't post. Try again.",
+        error.code === "P0001" && error.message ? error.message : t("Couldn't post. Try again."),
       );
       return;
     }
@@ -799,11 +803,11 @@ export default function Community() {
     e.preventDefault();
     if (answering) return;
     if (!answerText.trim()) {
-      setAnswerError("Write something first.");
+      setAnswerError(t("Write something first."));
       return;
     }
     if (!user) {
-      setAnswerError("Log in to reply.");
+      setAnswerError(t("Log in to reply."));
       return;
     }
     setAnswering(true);
@@ -812,7 +816,7 @@ export default function Community() {
       paths = await uploadAll(answerPicker.items);
     } catch {
       setAnswering(false);
-      setAnswerError("Couldn't upload the images. Try again.");
+      setAnswerError(t("Couldn't upload the images. Try again."));
       return;
     }
     const { error } = await supabase.from("answers").insert({
@@ -825,7 +829,7 @@ export default function Community() {
     setAnswering(false);
     if (error) {
       await removeImages(paths);
-      setAnswerError("Couldn't send. Try again.");
+      setAnswerError(t("Couldn't send. Try again."));
       return;
     }
     setAnswerText("");
@@ -859,11 +863,11 @@ export default function Community() {
     const title = editing.title.trim();
     const isPost = editing.type === "post";
     if (isPost ? !title : !body) {
-      setEditError(isPost ? "The title can't be empty." : "Write something first.");
+      setEditError(isPost ? t("The title can't be empty.") : t("Write something first."));
       return;
     }
     if (isPost && selected.kind !== "poll" && !body) {
-      setEditError("Enter a title and details.");
+      setEditError(t("Enter a title and details."));
       return;
     }
     setSaving(true);
@@ -872,7 +876,7 @@ export default function Community() {
       : await supabase.from("answers").update({ body }).eq("id", editing.id);
     setSaving(false);
     if (error) {
-      setEditError("Couldn't save. Try again.");
+      setEditError(t("Couldn't save. Try again."));
       return;
     }
     const edited_at = new Date().toISOString();
@@ -945,7 +949,7 @@ export default function Community() {
 
   async function votePoll(post, optionId) {
     if (!user) {
-      flash("Log in to vote.");
+      flash(t("Log in to vote."));
       return;
     }
     if (pendingPoll.current.has(post.id)) return;
@@ -969,7 +973,7 @@ export default function Community() {
     pendingPoll.current.delete(post.id);
     if (result.error) {
       applyPollVote(post.id, next, prev);
-      flash("Couldn't save your vote. Try again.");
+      flash(t("Couldn't save your vote. Try again."));
     }
   }
 
@@ -990,7 +994,7 @@ export default function Community() {
 
   async function togglePostLike(post) {
     if (!user) {
-      flash("Log in to like.");
+      flash(t("Log in to like."));
       return;
     }
     if (post.user_id === user.id) return;
@@ -1006,7 +1010,7 @@ export default function Community() {
     pendingLike.current.delete(post.id);
     if (result.error) {
       applyPostLike(post.id, had);
-      flash("Couldn't save your like. Try again.");
+      flash(t("Couldn't save your like. Try again."));
     }
   }
 
@@ -1028,7 +1032,7 @@ export default function Community() {
 
   async function toggleUpvote(answer) {
     if (!user) {
-      flash("Log in to like.");
+      flash(t("Log in to like."));
       return;
     }
     if (answer.user_id === user.id) return;
@@ -1044,7 +1048,7 @@ export default function Community() {
     pendingUpvote.current.delete(answer.id);
     if (result.error) {
       applyUpvote(answer.id, had);
-      flash("Couldn't save your like. Try again.");
+      flash(t("Couldn't save your like. Try again."));
     }
   }
 
@@ -1076,7 +1080,7 @@ export default function Community() {
 
   const notices = notice ? (
     <div className="community-notice" role="status">
-      {notice}
+      {t(notice)}
     </div>
   ) : null;
 
@@ -1106,11 +1110,11 @@ export default function Community() {
       <Sidebar>
         <div className="community-page">
           <button className="community-back" onClick={closePost}>{t("community.back_to_community")}</button>
-          {notices}
+          {t(notices)}
 
           <article className="community-detail">
             <div className="community-card-top">
-              <span className="community-field">{selected.field}</span>
+              <span className="community-field">{t(selected.field)}</span>
               {selected.kind === "poll" && <span className="community-kind">{t("community.poll")}</span>}
               {selected.solved && <span className="community-solved">{t("community.solved")}</span>}
             </div>
@@ -1137,23 +1141,23 @@ export default function Community() {
                 />
                 {editError && (
                   <p className="community-error" role="alert">
-                    {editError}
+                    {t(editError)}
                   </p>
                 )}
                 <div className="community-form-actions">
                   <button type="submit" className="community-primary" disabled={saving}>
-                    {saving ? "Saving…" : "Save"}
+                    {saving ? t("Saving…") : t("Save")}
                   </button>
                   <button type="button" className="community-secondary" onClick={() => setEditing(null)}>{t("community.cancel")}</button>
                 </div>
               </form>
             ) : (
               <>
-                <h1>{selected.title}</h1>
+                <h1>{t(selected.title)}</h1>
                 <div className="community-meta">
                   <span className="community-avatar">{initials(selected.author_name)}</span>
                   <span>
-                    {selected.author_name} · {timeAgo(selected.created_at)}
+                    {t(selected.author_name)} · {timeAgo(selected.created_at)}
                     {selected.edited_at ? " · " + t("community.edited") : ""} · {t("community.views_n", { n: selected.views })}
                   </span>
                 </div>
@@ -1166,8 +1170,8 @@ export default function Community() {
             )}
             {(selected.tags || []).length > 0 && (
               <div className="community-tags">
-                {selected.tags.map((t) => (
-                  <span key={t}>{t}</span>
+                {selected.tags.map((tx) => (
+                  <span key={tx}>{t(tx)}</span>
                 ))}
               </div>
             )}
@@ -1208,7 +1212,7 @@ export default function Community() {
                   <div className="community-meta">
                     <span className="community-avatar">{initials(a.author_name)}</span>
                     <span>
-                      {a.author_name} · {timeAgo(a.created_at)}
+                      {t(a.author_name)} · {timeAgo(a.created_at)}
                       {a.edited_at ? " · edited" : ""}
                     </span>
                     {a.is_accepted && <span className="community-solved">{t("community.best_answer")}</span>}
@@ -1227,12 +1231,12 @@ export default function Community() {
                       />
                       {editError && (
                         <p className="community-error" role="alert">
-                          {editError}
+                          {t(editError)}
                         </p>
                       )}
                       <div className="community-form-actions">
                         <button type="submit" className="community-primary" disabled={saving}>
-                          {saving ? "Saving…" : "Save"}
+                          {saving ? t("Saving…") : t("Save")}
                         </button>
                         <button type="button" className="community-secondary" onClick={() => setEditing(null)}>{t("community.cancel")}</button>
                       </div>
@@ -1268,7 +1272,7 @@ export default function Community() {
             })}
             {answers.length === 0 && (
               <p className="community-empty-text">
-                No {manyWord} yet. Be the first to write one.
+                No {t(manyWord)} yet. Be the first to write one.
               </p>
             )}
           </div>
@@ -1276,10 +1280,10 @@ export default function Community() {
           <form className="community-form" onSubmit={submitAnswer}>
             <label htmlFor="answer-text">
               {selected.kind === "question"
-                ? "Your answer"
+                ? t("Your answer")
                 : selected.kind === "poll"
-                  ? "Your comment"
-                  : "Your reply"}
+                  ? t("Your comment")
+                  : t("Your reply")}
             </label>
             <textarea
               id="answer-text"
@@ -1293,15 +1297,15 @@ export default function Community() {
               placeholder={t("community.wrap_code_in_three_backticks")}
             />
             <ImageField picker={answerPicker} id="answer-images" />
-            {answerError && <p className="community-error">{answerError}</p>}
+            {answerError && <p className="community-error">{t(answerError)}</p>}
             <button type="submit" className="community-primary" disabled={answering}>
               {answering
-                ? "Posting…"
+                ? t("Posting…")
                 : selected.kind === "question"
-                  ? "Post answer"
+                  ? t("Post answer")
                   : selected.kind === "poll"
-                    ? "Post comment"
-                    : "Post reply"}
+                    ? t("Post comment")
+                    : t("Post reply")}
             </button>
           </form>
           {deleteTarget && (
@@ -1314,12 +1318,12 @@ export default function Community() {
                 onClick={(e) => e.stopPropagation()}
               >
                 <h2 id="delete-title">
-                  {deleteTarget.type === "post" ? "Delete this post?" : "Delete this answer?"}
+                  {deleteTarget.type === "post" ? t("Delete this post?") : t("Delete this answer?")}
                 </h2>
                 <p>
                   {deleteTarget.type === "post"
-                    ? "Its answers will be deleted too. This can't be undone."
-                    : "This can't be undone."}
+                    ? t("Its answers will be deleted too. This can't be undone.")
+                    : t("This can't be undone.")}
                 </p>
                 <div className="community-modal-actions">
                   <button
@@ -1363,7 +1367,7 @@ export default function Community() {
             </div>
           </div>
         )}
-        {viewer}
+        {t(viewer)}
       </Sidebar>
     );
   }
@@ -1401,7 +1405,7 @@ export default function Community() {
         </div>
         <p className="community-hint">{t(TAB_HINTS[tab])}</p>
 
-        {notices}
+        {t(notices)}
 
         {askOpen && (
           <form className="community-form" onSubmit={submitPost}>
@@ -1422,7 +1426,7 @@ export default function Community() {
                         setFormError("");
                       }}
                     >
-                      {label}
+                      {t(label)}
                     </button>
                   ))}
                 </div>
@@ -1436,11 +1440,11 @@ export default function Community() {
               onChange={(e) => setForm({ ...form, field: e.target.value })}
             >
               {POST_FIELDS.map((f) => (
-                <option key={f}>{f}</option>
+                <option key={f}>{t(f)}</option>
               ))}
             </select>
 
-            <label htmlFor="post-title">{formPoll ? "Your question" : "Title"}</label>
+            <label htmlFor="post-title">{formPoll ? t("Your question") : t("Title")}</label>
             <input
               id="post-title"
               type="text"
@@ -1452,15 +1456,15 @@ export default function Community() {
               }}
               placeholder={
                 formQuestion
-                  ? "How do I center a div with Flexbox?"
+                  ? t("How do I center a div with Flexbox?")
                   : formPoll
-                    ? "React or Vue: which should I learn first?"
-                    : "How I learned React"
+                    ? t("React or Vue: which should I learn first?")
+                    : t("How I learned React")
               }
             />
 
             <label htmlFor="post-body">
-              {formPoll ? "Details (optional)" : formQuestion ? "Details" : "Your experience"}
+              {formPoll ? t("Details (optional)") : formQuestion ? t("Details") : t("Your experience")}
             </label>
             <textarea
               id="post-body"
@@ -1473,10 +1477,10 @@ export default function Community() {
               onPaste={(e) => pasteImages(e, postPicker)}
               placeholder={
                 formPoll
-                  ? "Tell people what you are choosing for"
+                  ? t("Tell people what you are choosing for")
                   : formQuestion
-                    ? "Wrap code in three backticks to format it"
-                    : "What did you do, what worked, and what would you tell someone starting today?"
+                    ? t("Wrap code in three backticks to format it")
+                    : t("What did you do, what worked, and what would you tell someone starting today?")
               }
             />
 
@@ -1533,12 +1537,12 @@ export default function Community() {
 
             {formError && (
               <p className="community-error" role="alert">
-                {formError}
+                {t(formError)}
               </p>
             )}
             <div className="community-form-actions">
               <button type="submit" className="community-primary" disabled={posting}>
-                {posting ? "Posting…" : "Post"}
+                {posting ? t("Posting…") : t("Post")}
               </button>
               <button type="button" className="community-secondary" onClick={closeForm}>{t("community.cancel")}</button>
             </div>
@@ -1606,7 +1610,7 @@ export default function Community() {
               className={"community-pill" + (field === f ? " is-active" : "")}
               onClick={() => setField(f)}
             >
-              {f}
+              {t(f)}
             </button>
           ))}
         </div>
@@ -1619,8 +1623,8 @@ export default function Community() {
           </div>
         ) : posts.length === 0 ? (
           <div className="community-empty">
-            <h2>{emptyTitle}</h2>
-            <p className="community-empty-text">{emptyText}</p>
+            <h2>{t(emptyTitle)}</h2>
+            <p className="community-empty-text">{t(emptyText)}</p>
           </div>
         ) : visible.length === 0 ? (
           <div className="community-empty">
@@ -1654,8 +1658,8 @@ export default function Community() {
                 >
                   <div className="community-card-side">
                     <div className={"community-stat" + stateClass}>
-                      <strong>{count}</strong>
-                      <span>{sideWord}</span>
+                      <strong>{t(count)}</strong>
+                      <span>{t(sideWord)}</span>
                     </div>
                     <div className="community-views">
                       {t("community.views_n", { n: p.views })}
@@ -1663,13 +1667,13 @@ export default function Community() {
                   </div>
                   <div className="community-card-main">
                     <div className="community-card-top">
-                      <span className="community-field">{p.field}</span>
+                      <span className="community-field">{t(p.field)}</span>
                       {p.kind === "poll" && <span className="community-kind">{t("community.poll")}</span>}
                       {p.solved && <span className="community-solved">{t("community.solved")}</span>}
                     </div>
                     <h3>
                       <button type="button" className="community-title-btn" onClick={() => openPost(p)}>
-                        {p.title}
+                        {t(p.title)}
                       </button>
                     </h3>
                     {p.kind === "poll" ? (
@@ -1682,8 +1686,8 @@ export default function Community() {
                     <ImageGrid paths={p.images} onOpen={openLightbox} small />
                     {(p.tags || []).length > 0 && (
                       <div className="community-tags">
-                        {p.tags.map((t) => (
-                          <span key={t}>{t}</span>
+                        {p.tags.map((tx) => (
+                          <span key={tx}>{t(tx)}</span>
                         ))}
                       </div>
                     )}
@@ -1691,7 +1695,7 @@ export default function Community() {
                       <div className="community-meta">
                         <span className="community-avatar">{initials(p.author_name)}</span>
                         <span>
-                          {p.author_name} · {timeAgo(p.created_at)}
+                          {t(p.author_name)} · {timeAgo(p.created_at)}
                         </span>
                       </div>
                       <div className="community-stats">
@@ -1712,7 +1716,7 @@ export default function Community() {
           </div>
         )}
       </div>
-      {viewer}
+      {t(viewer)}
     </Sidebar>
   );
 }

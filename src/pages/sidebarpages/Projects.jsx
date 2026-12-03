@@ -247,7 +247,7 @@ function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label={idea.title}
+        aria-label={t(idea.title)}
         onClick={(e) => e.stopPropagation()}
         style={{
           width: "min(560px, 100%)",
@@ -289,14 +289,14 @@ function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
               {idea.level}
             </span>
             <span style={{ color, fontWeight: 700, fontSize: 14 }}>
-              {idea.field}
+              {t(idea.field)}
             </span>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <SaveButton
               itemType="idea"
               itemId={idea.id}
-              title={idea.title}
+              title={t(idea.title)}
               description={idea.summary}
               field={idea.field}
               link={"/projects?idea=" + idea.id}
@@ -322,10 +322,10 @@ function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
         </div>
 
         <h2 style={{ margin: "16px 0 12px", fontSize: 28, lineHeight: 1.2 }}>
-          {idea.title}
+          {t(idea.title)}
         </h2>
         <p style={{ margin: 0, lineHeight: 1.6, color: "#334155" }}>
-          {idea.summary}
+          {t(idea.summary)}
         </p>
 
         {idea.features.length > 0 && (
@@ -333,7 +333,7 @@ function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
             <h3 style={h}>{t("projects.what_to_build")}</h3>
             <ul style={list}>
               {idea.features.map((f, i) => (
-                <li key={i}>{f}</li>
+                <li key={i}>{t(f)}</li>
               ))}
             </ul>
           </>
@@ -344,7 +344,7 @@ function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
             <h3 style={h}>{t("projects.bonus_challenges")}</h3>
             <ul style={list}>
               {idea.bonus.map((f, i) => (
-                <li key={i}>{f}</li>
+                <li key={i}>{t(f)}</li>
               ))}
             </ul>
           </>
@@ -369,7 +369,7 @@ function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
               app-ideas collection ↗
             </a>
           ) : (
-            "app-ideas collection"
+            t("app-ideas collection")
           )}{" "}
           by Florin Pop and contributors (MIT license).
         </p>
@@ -442,7 +442,7 @@ export default function Projects() {
           const c = content.get(d.lesson_id);
           return {
             id: d.lesson_id,
-            title: c?.ptitle || d.lessons?.title || "Project",
+            title: c?.ptitle || d.lessons?.title || t("Project"),
             type: c?.type,
             field: road?.field || "",
             roadmap: road?.title || "",
@@ -459,7 +459,7 @@ export default function Projects() {
       setLoading(false);
     }
     loadProjects();
-  }, []);
+  }, [t]);
 
   // İstifadəçinin ən çox oxuduğu 2 sahə ("For you" üçün)
   useEffect(() => {
@@ -586,15 +586,15 @@ export default function Projects() {
         </header>
 
         <div className="projects-tabs" role="tablist">
-          {TABS.map((t) => (
+          {TABS.map((tx) => (
             <button
-              key={t.id}
+              key={tx.id}
               role="tab"
-              aria-selected={tab === t.id}
-              className={"projects-tab" + (tab === t.id ? " is-active" : "")}
-              onClick={() => setTab(t.id)}
+              aria-selected={tab === tx.id}
+              className={"projects-tab" + (tab === tx.id ? " is-active" : "")}
+              onClick={() => setTab(tx.id)}
             >
-              {t.label}
+              {t(tx.label)}
             </button>
           ))}
         </div>
@@ -630,7 +630,7 @@ export default function Projects() {
                 className={"projects-field" + (field === f ? " is-active" : "")}
                 onClick={() => setField(f)}
               >
-                {f}
+                {t(f)}
               </button>
             ))}
           </div>
@@ -644,7 +644,7 @@ export default function Projects() {
                   }
                   onClick={() => setLevel(l)}
                 >
-                  {l}
+                  {t(l)}
                 </button>
               ))}
             </div>
@@ -706,24 +706,24 @@ export default function Projects() {
                         className="projects-card-field"
                         style={{ color, fontWeight: 600 }}
                       >
-                        {p.field}
+                        {t(p.field)}
                       </span>
                     </div>
-                    <h3>{p.title}</h3>
+                    <h3>{t(p.title)}</h3>
                     <p>
                       {p.roadmap.replace(/\s*\(.*\)$/, "")}
                       {p.roadmap ? " · " : ""}
                       {p.type === "capstone"
-                        ? "Certification project"
-                        : "Unit project"}
+                        ? t("Certification project")
+                        : t("Unit project")}
                     </p>
                     <div
                       className="projects-tech"
                       style={{ alignItems: "center" }}
                     >
-                      {p.track && <span style={tint}>{p.track}</span>}
-                      {p.tech.map((t) => (
-                        <span key={t}>{t}</span>
+                      {p.track && <span style={tint}>{t(p.track)}</span>}
+                      {p.tech.map((tx) => (
+                        <span key={tx}>{t(tx)}</span>
                       ))}
                       {p.repo && (
                         <a
@@ -756,7 +756,7 @@ export default function Projects() {
                             cursor: "pointer",
                           }}
                         >
-                          {copiedId === p.id ? "Copied" : "Share"}
+                          {copiedId === p.id ? t("Copied") : t("Share")}
                         </button>
                       )}
                     </div>
@@ -820,12 +820,12 @@ export default function Projects() {
                           className="projects-card-field"
                           style={{ color, fontWeight: 600 }}
                         >
-                          {p.field}
+                          {t(p.field)}
                         </span>
                         <SaveButton
                           itemType="idea"
                           itemId={p.id}
-                          title={p.title}
+                          title={t(p.title)}
                           description={p.summary}
                           field={p.field}
                           link={"/projects?idea=" + p.id}
@@ -834,7 +834,7 @@ export default function Projects() {
                         />
                       </span>
                     </div>
-                    <h3>{p.title}</h3>
+                    <h3>{t(p.title)}</h3>
                     <p
                       style={{
                         display: "-webkit-box",
@@ -843,7 +843,7 @@ export default function Projects() {
                         overflow: "hidden",
                       }}
                     >
-                      {p.summary}
+                      {t(p.summary)}
                     </p>
                     <div className="projects-tech">
                       {p.features.length > 0 && (
@@ -887,7 +887,7 @@ export default function Projects() {
                 if (!items.length) return null;
                 return (
                   <section key={sec} style={{ marginBottom: 36 }}>
-                    <h2 style={{ fontSize: 22, margin: "8px 0 6px" }}>{sec}</h2>
+                    <h2 style={{ fontSize: 22, margin: "8px 0 6px" }}>{t(sec)}</h2>
                     <p
                       style={{
                         margin: "0 0 16px",
@@ -980,7 +980,7 @@ export default function Projects() {
                                 className="projects-card-field"
                                 style={{ color, fontWeight: 600 }}
                               >
-                                {x.field === "Any" ? "Any field" : x.field}
+                                {x.field === "Any" ? t("Any field") : x.field}
                               </span>
                               {forYou && (
                                 <span
@@ -989,11 +989,11 @@ export default function Projects() {
                                 >{t("projects.for_you")}</span>
                               )}
                             </div>
-                            <h3>{x.name}</h3>
-                            <p>{x.text}</p>
+                            <h3>{t(x.name)}</h3>
+                            <p>{t(x.text)}</p>
                             <div className="projects-tech">
-                              {x.tags.map((t) => (
-                                <span key={t}>{t}</span>
+                              {x.tags.map((tx) => (
+                                <span key={tx}>{t(tx)}</span>
                               ))}
                             </div>
                             <span className="projects-visit">{t("projects.visit_site")}</span>

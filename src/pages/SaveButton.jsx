@@ -120,7 +120,7 @@ export default function SaveButton({
       .eq("item_id", id)
       .select("id");
     if (err || !data?.length) {
-      setError("Couldn't move it.");
+      setError(t("Couldn't move it."));
       return;
     }
     setError("");
@@ -144,7 +144,7 @@ export default function SaveButton({
         .select("id");
       setBusy(false);
       if (err || !data?.length) {
-        setError("Couldn't remove it.");
+        setError(t("Couldn't remove it."));
         return;
       }
       setSaved(false);
@@ -154,7 +154,7 @@ export default function SaveButton({
     const { data: auth } = await supabase.auth.getUser();
     if (!auth?.user) {
       setBusy(false);
-      setError("Log in to save.");
+      setError(t("Log in to save."));
       return;
     }
     const { data, error: err } = await supabase
@@ -173,7 +173,7 @@ export default function SaveButton({
     setBusy(false);
     // 23505 = it was already saved (another tab): treat as saved
     if (err?.code !== "23505" && (err || !data?.length)) {
-      setError("Couldn't save it.");
+      setError(t("Couldn't save it."));
       return;
     }
     setSaved(true);
@@ -188,8 +188,8 @@ export default function SaveButton({
           "save-btn" + (saved ? " is-saved" : "") + (label ? " has-label" : "")
         }
         aria-pressed={Boolean(saved)}
-        aria-label={saved ? "Remove from saved" : "Save"}
-        title={saved ? "Remove from saved" : "Save"}
+        aria-label={saved ? t("Remove from saved") : t("Save")}
+        title={saved ? t("Remove from saved") : t("Save")}
         disabled={busy || saved === null}
         ref={btnRef}
         onClick={toggle}
@@ -207,11 +207,11 @@ export default function SaveButton({
         >
           <path d="M6 4h12v17l-6-4-6 4V4Z" />
         </svg>
-        {label && <span>{saved ? "Saved" : "Save"}</span>}
+        {label && <span>{saved ? t("Saved") : t("Save")}</span>}
       </button>
       {error && (
         <span className="save-error" role="alert">
-          {error}
+          {t(error)}
         </span>
       )}
       {pick &&
@@ -235,7 +235,7 @@ export default function SaveButton({
                     aria-pressed={pick.current === c.id}
                     onClick={() => chooseCollection(c.id)}
                   >
-                    <span>{c.name}</span>
+                    <span>{t(c.name)}</span>
                     {pick.current === c.id && (
                       <svg
                         viewBox="0 0 24 24"

@@ -209,15 +209,15 @@ function Paper({ name, program, blurb, issued, code }) {
       </div>
 
       <div className="cf-small">{t("certificates.this_is_proudly_presented_to")}</div>
-      <div className="cf-name">{name}</div>
+      <div className="cf-name">{t(name)}</div>
       <div className="cf-for">{t("certificates.for_completing")}</div>
-      <div className="cf-program">{program}</div>
-      <div className="cf-blurb">{blurb}</div>
+      <div className="cf-program">{t(program)}</div>
+      <div className="cf-blurb">{t(blurb)}</div>
 
       <div className="cf-foot">
         <div>
           <div className="cf-label">{t("certificates.issued")}</div>
-          <div className="cf-date">{issued}</div>
+          <div className="cf-date">{t(issued)}</div>
         </div>
         <div className="cf-sign">
           <div className="cf-sign-script">{t("certificates.devup_academy")}</div>
@@ -316,7 +316,7 @@ function EarnedCard({ cert, name }) {
       pdf.addImage(png, "PNG", 0, 0, PAPER_W, PAPER_H);
       pdf.save(`DevUp - ${program} certificate.pdf`);
     } catch (e) {
-      console.error("certificate pdf:", e);
+      console.error(t("certificate pdf:"), e);
       setErr("Couldn't create the PDF. Try again.");
     } finally {
       setBusy(false);
@@ -344,12 +344,12 @@ function EarnedCard({ cert, name }) {
   return (
     <article className="certs-card certs-earned">
       <div className="certs-row">
-        <span className="certs-badge">{rm?.field}</span>
+        <span className="certs-badge">{t(rm?.field)}</span>
         <span className="certs-status is-earned">{t("certificates.earned")}</span>
       </div>
-      <Scaled>{paper}</Scaled>
+      <Scaled>{t(paper)}</Scaled>
       <div className="certs-row">
-        <h3>{program}</h3>
+        <h3>{t(program)}</h3>
         <span className="certs-note">{t("certificates.issued_on", { date: issued })}</span>
       </div>
       <button
@@ -373,10 +373,10 @@ function EarnedCard({ cert, name }) {
               aria-label={t("certificates.close")}
               onClick={() => setOpen(false)}
             >{t("certificates.text")}</button>
-            <Scaled paperRef={paperRef}>{paper}</Scaled>
+            <Scaled paperRef={paperRef}>{t(paper)}</Scaled>
             <div className="cf-row">
               <div>
-                <h2 className="cf-title">{program}</h2>
+                <h2 className="cf-title">{t(program)}</h2>
                 <p className="cf-meta">{t("certificates.issued_on", { date: issued })}</p>
               </div>
               <div className="cf-actions">
@@ -386,7 +386,7 @@ function EarnedCard({ cert, name }) {
                   onClick={download}
                   disabled={busy}
                 >
-                  {busy ? "Preparing PDF…" : "Download PDF"}
+                  {busy ? t("Preparing PDF…") : t("Download PDF")}
                 </button>
                 <button type="button" className="cf-btn" onClick={linkedin}>{t("certificates.add_to_linkedin")}</button>
               </div>
@@ -400,7 +400,7 @@ function EarnedCard({ cert, name }) {
             </p>
             {err && (
               <p className="cf-error" role="alert">
-                {err}
+                {t(err)}
               </p>
             )}
           </div>
@@ -464,7 +464,7 @@ export default function Certificates() {
           setData((d) => ({
             ...d,
             loading: false,
-            error: "Sign in to see your certificates.",
+            error: t("Sign in to see your certificates."),
           }));
         return;
       }
@@ -492,9 +492,9 @@ export default function Certificates() {
         supabase.rpc("my_roadmap_progress"),
       ]);
       if (off) return;
-      if (rm.error) console.error("roadmaps:", rm.error.message);
-      if (ct.error) console.error("certificates:", ct.error.message);
-      if (pg.error) console.error("progress:", pg.error.message);
+      if (rm.error) console.error(t("roadmaps:"), rm.error.message);
+      if (ct.error) console.error(t("certificates:"), ct.error.message);
+      if (pg.error) console.error(t("progress:"), pg.error.message);
       const prog = {};
       (pg.data || []).forEach((r) => {
         prog[r.roadmap_id] = { total: r.total, done: r.done };
@@ -544,7 +544,7 @@ export default function Certificates() {
         "DevUp Learner";
       setData({
         loading: false,
-        error: rm.error ? "Couldn't load roadmaps." : "",
+        error: rm.error ? t("Couldn't load roadmaps.") : "",
         name,
         roadmaps: rm.data || [],
         certs: certRows,
@@ -555,7 +555,7 @@ export default function Certificates() {
     return () => {
       off = true;
     };
-  }, []);
+  }, [t]);
 
   const { loading, error, name, roadmaps, certs, prog, stages } = data;
 
@@ -595,16 +595,16 @@ export default function Certificates() {
         </header>
 
         <div className="certs-tabs" role="tablist">
-          {TABS.map((t) => (
+          {TABS.map((tx) => (
             <button
-              key={t.id}
+              key={tx.id}
               type="button"
               role="tab"
-              aria-selected={tab === t.id}
-              className={"certs-tab" + (tab === t.id ? " is-active" : "")}
-              onClick={() => setTab(t.id)}
+              aria-selected={tab === tx.id}
+              className={"certs-tab" + (tab === tx.id ? " is-active" : "")}
+              onClick={() => setTab(tx.id)}
             >
-              {t.label} <span className="certs-count">{counts[t.id]}</span>
+              {t(tx.label)} <span className="certs-count">{counts[tx.id]}</span>
             </button>
           ))}
         </div>
@@ -617,7 +617,7 @@ export default function Certificates() {
               className={"certs-field" + (field === f ? " is-active" : "")}
               onClick={() => setField(f)}
             >
-              {f}
+              {t(f)}
             </button>
           ))}
         </div>
@@ -629,7 +629,7 @@ export default function Certificates() {
         ) : error ? (
           <div className="certs-empty">
             <p className="certs-empty-text" role="alert">
-              {error}
+              {t(error)}
             </p>
           </div>
         ) : counts[tab] === 0 ? (
@@ -668,14 +668,14 @@ export default function Certificates() {
               return (
                 <article className="certs-card" key={rm.id}>
                   <div className="certs-row">
-                    <span className="certs-badge">{rm.field}</span>
+                    <span className="certs-badge">{t(rm.field)}</span>
                     <span
                       className={
                         "certs-status" +
                         (state === "progress" ? " is-progress" : "")
                       }
                     >
-                      {state === "progress" ? "In progress" : "Not started"}
+                      {state === "progress" ? t("In progress") : t("Not started")}
                     </span>
                   </div>
                   <h3>{displayName(rm)}</h3>

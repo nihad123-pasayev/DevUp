@@ -189,9 +189,10 @@ function buildRunner(code, runId) {
 }
 
 function Guide({ text }) {
+  const { t } = useT();
   return (
     <div className="pp-md">
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>{t(text)}</ReactMarkdown>
     </div>
   );
 }
@@ -240,7 +241,7 @@ export default function ProjectPage() {
         .maybeSingle();
       if (!alive) return;
       if (err || !row?.lab_data || row.lab_data.type !== "project") {
-        setError("This project could not be loaded.");
+        setError(t("This project could not be loaded."));
       } else {
         setData(row.lab_data);
         setCode(localStorage.getItem(codeKey) ?? row.lab_data.starter);
@@ -361,7 +362,7 @@ export default function ProjectPage() {
     localStorage.setItem(passKey, JSON.stringify(nextPassed));
 
     if (items.length) {
-      setResults({ title: "Not finished yet", items, ok: false });
+      setResults({ title: t("Not finished yet"), items, ok: false });
       setFinishing(false);
       return;
     }
@@ -373,7 +374,7 @@ export default function ProjectPage() {
       }
       await markLessonComplete(lessonId);
     } catch (e) {
-      console.error("finishProject error:", e);
+      console.error(t("finishProject error:"), e);
     }
     localStorage.setItem(doneKey, "1");
     setFinished(true);
@@ -384,7 +385,7 @@ export default function ProjectPage() {
   function resetCode() {
     if (
       window.confirm(
-        "Reset the editor to the starter code? Your code will be lost.",
+        t("Reset the editor to the starter code? Your code will be lost."),
       )
     ) {
       setCode(data.starter);
@@ -394,7 +395,7 @@ export default function ProjectPage() {
   function showSolution() {
     if (
       window.confirm(
-        "Replace your code with the reference solution? Your code will be lost.",
+        t("Replace your code with the reference solution? Your code will be lost."),
       )
     ) {
       setCode(data.solution);
@@ -479,11 +480,11 @@ export default function ProjectPage() {
       setGh({
         status: "done",
         url: res.url,
-        message: res.created ? "Repository created!" : "Repository updated!",
+        message: res.created ? t("Repository created!") : t("Repository updated!"),
       });
     }
     push();
-  }, [ghCode, data, lessonId]);
+  }, [ghCode, data, lessonId, t]);
 
   function startGithub() {
     const state = crypto.randomUUID();
@@ -500,7 +501,7 @@ export default function ProjectPage() {
   }
 
   if (loading) return <div className="pp-state">{t("project.loading_project")}</div>;
-  if (error) return <div className="pp-state">{error}</div>;
+  if (error) return <div className="pp-state">{t(error)}</div>;
 
   return (
     <div className="pp">
@@ -509,7 +510,7 @@ export default function ProjectPage() {
         <button type="button" className="pp-back" onClick={() => navigate(-1)}>{t("project.back")}</button>
         <div className="pp-title">
           <span className="pp-tag">{t("project.unit_project")}</span>
-          <h1>{data.title}</h1>
+          <h1>{t(data.title)}</h1>
         </div>
         <div className="pp-prog" aria-label={t("project.progress")}>
           <div className="pp-bar">
@@ -518,7 +519,7 @@ export default function ProjectPage() {
             />
           </div>
           <span>
-            {passedCount}/{milestones.length}
+            {t(passedCount)}/{milestones.length}
           </span>
         </div>
       </header>
@@ -536,7 +537,7 @@ export default function ProjectPage() {
             className={view === k ? "on" : ""}
             onClick={() => setView(k)}
           >
-            {l}
+            {t(l)}
           </button>
         ))}
       </nav>
@@ -546,7 +547,7 @@ export default function ProjectPage() {
         <section className="pp-left">
           <div className="pp-pane pp-editor">
             <div className="pp-bar-top">
-              <span>{fileName}</span>
+              <span>{t(fileName)}</span>
               <div className="pp-actions">
                 <button type="button" onClick={resetCode}>{t("project.reset")}</button>
                 <button type="button" onClick={showSolution}>{t("project.show_solution")}</button>
@@ -567,7 +568,7 @@ export default function ProjectPage() {
                       >{t("project.view_on_github")}</button>
                     )}
                     <button type="button" onClick={startGithub}>
-                      {gh.status === "done" ? "Update GitHub" : "Add to GitHub"}
+                      {gh.status === "done" ? t("Update GitHub") : t("Add to GitHub")}
                     </button>
                   </>
                 )}
@@ -582,7 +583,7 @@ export default function ProjectPage() {
                   color: gh.status === "error" ? "#ff9b9b" : "#7be0a3",
                 }}
               >
-                {gh.message}
+                {t(gh.message)}
               </div>
             )}
             <textarea
@@ -599,12 +600,12 @@ export default function ProjectPage() {
             <div className="pp-bar-top">
               <span>
                 {isHtml
-                  ? "Preview"
+                  ? t("Preview")
                   : phoneKind
-                    ? "Phone preview"
+                    ? t("Phone preview")
                     : canRun
-                      ? "Console"
-                      : "Output"}
+                      ? t("Console")
+                      : t("Output")}
               </span>
             </div>
             {isHtml && (
@@ -659,7 +660,7 @@ export default function ProjectPage() {
                 type="button"
                 className={`${tab === m.id ? "on" : ""} ${passed[m.id] ? "ok" : ""}`}
                 onClick={() => selectTab(m.id)}
-                title={m.title}
+                title={t(m.title)}
               >
                 {m.id}
               </button>
@@ -678,7 +679,7 @@ export default function ProjectPage() {
             {current && (
               <>
                 <p className="pp-ms-name">
-                  {t("project.milestone_n", { n: current.id })}: {current.title}
+                  {t("project.milestone_n", { n: current.id })}: {t(current.title)}
                 </p>
                 <Guide text={current.text} />
               </>
@@ -691,7 +692,7 @@ export default function ProjectPage() {
                   {milestones.map((m) => (
                     <li key={m.id} className={passed[m.id] ? "ok" : ""}>
                       <span>{passed[m.id] ? t("project.passed") : t("project.not_passed")}</span>
-                      {t("project.milestone_n", { n: m.id })}: {m.title}
+                      {t("project.milestone_n", { n: m.id })}: {t(m.title)}
                     </li>
                   ))}
                 </ul>
@@ -709,7 +710,7 @@ export default function ProjectPage() {
                   {results.items
                     .filter((i) => !i.ok)
                     .map((i, idx) => (
-                      <li key={idx}>{i.fail}</li>
+                      <li key={idx}>{t(i.fail)}</li>
                     ))}
                 </ul>
               </div>
@@ -748,7 +749,7 @@ export default function ProjectPage() {
                   ? t("project.completed")
                   : finishing
                     ? t("project.checking")
-                    : "Finish project"}
+                    : t("Finish project")}
               </button>
             )}
             {tab === "start" && (
