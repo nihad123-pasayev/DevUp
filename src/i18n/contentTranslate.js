@@ -3,11 +3,11 @@
 // olunmuş interfeys mətnləri toxunulmaz qalır. Nəticələr localStorage-də keşlənir.
 import { SELECTOR as PROTECTED } from "./protectCode";
 import { dictionaries } from "./translate";
+import { supabase } from "../supabaseclient.js";
 
 const ROOTS = ".lessons-page, .lp-shell, .lp-main, .pp, .cp-shell, .fx-page, .projects-page, .resources-page";
 const CACHE_KEY = "devup-trc-";
 const MAX_CACHE_CHARS = 1500000;
-const ENDPOINT = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&dt=t&tl=";
 
 let lang = "en";
 let uiValues = new Set();
@@ -51,39 +51,15 @@ function wanted(text) {
   return true;
 }
 
-const MAX_Q = 1500; // GET URL çox uzun olmasın deyə
+const MAX_Q = 4000; // bir paketdə maksimum simvol
 
-async function fetchOne(text) {
-  const res = await fetch(ENDPOINT + lang + "&q=" + encodeURIComponent(text));
-  if (!res.ok) throw new Error("tr " + res.status);
-  const data = await res.json();
-  return (data[0] || []).map((p) => p[0]).join("");
-}
-
-async function fetchRaw(text) {
-  if (text.length <= MAX_Q) return fetchOne(text);
-  // Uzun mətni cümlə sərhədlərində hissələrə böl
-  const parts = [];
-  let cur = "";
-  for (const piece of text.split(/(?<=[.!?])\s+/)) {
-    if ((cur + " " + piece).length > MAX_Q && cur) { parts.push(cur); cur = piece; }
-    else cur = cur ? cur + " " + piece : piece;
-  }
-  if (cur) parts.push(cur);
-  const out = [];
-  for (const part of parts) out.push(await fetchOne(part.slice(0, MAX_Q)));
-  return out.join(" ");
-}
-
-// Bir sorğuda bir neçə mətn: sətir sonu ilə ayrılır, nəticə eyni sayda hissəyə bölünməlidir.
+// Tərcümə Supabase edge function-dan gəlir (CORS problemi yoxdur, nəticə bazada keşlənir)
 async function fetchBatch(texts) {
-  if (texts.length === 1) return [await fetchRaw(texts[0])];
-  const out = (await fetchRaw(texts.join("\n"))).split("\n");
-  if (out.length === texts.length) return out.map((x) => x.trim());
-  // Say uyğun gəlmədi: tək-tək tərcümə et
-  const res = [];
-  for (const t of texts) res.push(await fetchRaw(t));
-  return res;
+  const { data, error } = await supabase.functions.invoke("translate", { body: { lang, texts } });
+  if (error) throw new Error(error.message || "translate failed");
+  const list = data && data.translations;
+  if (!Array.isArray(list) || list.length !== texts.length) throw new Error("bad response");
+  return list;
 }
 
 function applyTo(node, original, translated) {
@@ -113,6 +89,7 @@ function pump() {
         failures = 0;
         stats.ok += jobs.length;
         jobs.forEach((job, i) => {
+          if (!trs[i]) return;
           cache[job.text] = trs[i];
           cacheDirty = true;
           job.nodes.forEach((n) => applyTo(n, originals.get(n), trs[i]));
