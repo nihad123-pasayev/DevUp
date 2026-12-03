@@ -8,7 +8,7 @@ const cors = {
 };
 const LANGS = ["az", "ru", "tr"];
 const MAX_TEXTS = 40;
-const MAX_LEN = 3000;
+const MAX_LEN = 12000;
 const CHUNK = 1500;
 
 const json = (body: unknown, status = 200) =>
