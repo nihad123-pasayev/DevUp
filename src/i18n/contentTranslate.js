@@ -43,7 +43,7 @@ function wanted(text) {
   if (s.length < 3 || !/[A-Za-z]{3,}/.test(s)) return false;
   if (NON_EN.test(s)) return false; // Kiril, ə, ı, ş… artıq tərcümə olunub
   if (uiValues.has(s)) return false; // interfeys sətri
-  if (/[{}();=<>[\]\\]|=>|\/\//.test(s)) return false; // kod parçası
+  if (/[{};=<>[\]\\]|=>|\/\/|\w\(\)|\w\([^)\s]*\)\s*[;{.]/.test(s)) return false; // kod parçası
   if (!/\s/.test(s) && !/^[A-Z][a-z]{4,}$/.test(s)) return false; // tək söz: yalnız Böyük hərflə başlayan adi söz
   if (/^[\w./:#@-]+$/.test(s) && !/\s/.test(s) && /[./:#@_]/.test(s)) return false; // url, yol, identifikator
   return true;
