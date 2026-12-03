@@ -1382,6 +1382,18 @@ const az = {
   "You sign in with Google or GitHub, so this account has no password yet. To create one, use": "Google və ya GitHub ilə daxil olursan, ona görə bu hesabın hələ parolu yoxdur. Yaratmaq üçün bunu istifadə et:",
   "Forgot password": "Parolu unutdum",
   "Two-factor authentication": "İki mərhələli autentifikasiya",
+  // ---- English-as-key ----
+  "How do I earn a certificate?": "Sertifikatı necə qazanım?",
+  "Finish every lesson in a roadmap. The certificate then appears under Certificates, where you can view it and download it as a PDF.": "Yol xəritəsindəki bütün dərsləri bitir. Sertifikat Sertifikatlar bölməsində görünür, orada onu görə və PDF kimi yükləyə bilərsən.",
+  "There is a problem in your code: ": "Kodunda problem var: ",
+  "Lesson not found": "Dərs tapılmadı",
+  "Invalid login credentials": "E-poçt və ya parol səhvdir",
+  "Email not confirmed": "E-poçt təsdiqlənməyib",
+  "This preview cannot load the module: ": "Bu önbaxış modulu yükləyə bilmir: ",
+  "User already registered": "İstifadəçi artıq qeydiyyatdan keçib",
+  "Explanation.": "İzah.",
+  "Switched to {name}": "{name} sahəsinə keçildi",
+  "You can add up to {n} images.": "Ən çox {n} şəkil əlavə edə bilərsən.",
 };
 
 export default az;

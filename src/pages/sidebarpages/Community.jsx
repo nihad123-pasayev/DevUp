@@ -147,10 +147,10 @@ function useImagePicker() {
     setError("");
     const room = MAX_IMAGES - items.length;
     if (room <= 0) {
-      setError("You can add up to " + MAX_IMAGES + " images.");
+      setError(t("You can add up to {n} images.", { n: MAX_IMAGES }));
       return;
     }
-    if (files.length > room) setError("You can add up to " + MAX_IMAGES + " images.");
+    if (files.length > room) setError(t("You can add up to {n} images.", { n: MAX_IMAGES }));
     const added = [];
     for (const file of files.slice(0, room)) {
       try {
@@ -1250,7 +1250,7 @@ export default function Community() {
                       liked={myAnswerVotes.has(a.id)}
                       count={a.votes || 0}
                       disabled={!!own}
-                      title={own ? "You can't like your own " + words(selected.kind)[0] : undefined}
+                      title={own ? t("You can't like your own post") : undefined}
                       onClick={() => toggleUpvote(a)}
                       onShowLikers={likersFor("answer", a.id)}
                     />

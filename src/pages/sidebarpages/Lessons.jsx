@@ -137,7 +137,7 @@ function LessonsPage() {
     if (id !== track && (await setMobileTrack(id))) {
       setTrack(id);
       setRoadmaps(await getMyRoadmaps());
-      setToast("Switched to " + id);
+      setToast(t("Switched to {name}", { name: id }));
     }
     setPickerOpen(false);
   };

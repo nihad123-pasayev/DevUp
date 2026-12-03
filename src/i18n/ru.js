@@ -1379,6 +1379,18 @@ const ru = {
   "You sign in with Google or GitHub, so this account has no password yet. To create one, use": "Ты входишь через Google или GitHub, поэтому у аккаунта пока нет пароля. Чтобы создать его, используй",
   "Forgot password": "Забыли пароль",
   "Two-factor authentication": "Двухфакторная аутентификация",
+  // ---- English-as-key ----
+  "How do I earn a certificate?": "Как получить сертификат?",
+  "Finish every lesson in a roadmap. The certificate then appears under Certificates, where you can view it and download it as a PDF.": "Пройди все уроки карты. Сертификат появится в разделе «Сертификаты», где его можно посмотреть и скачать в PDF.",
+  "There is a problem in your code: ": "В твоём коде есть проблема: ",
+  "Lesson not found": "Урок не найден",
+  "Invalid login credentials": "Неверная почта или пароль",
+  "Email not confirmed": "Почта не подтверждена",
+  "This preview cannot load the module: ": "Этот предпросмотр не может загрузить модуль: ",
+  "User already registered": "Пользователь уже зарегистрирован",
+  "Explanation.": "Объяснение.",
+  "Switched to {name}": "Переключено на {name}",
+  "You can add up to {n} images.": "Можно добавить не более {n} изображений.",
 };
 
 export default ru;

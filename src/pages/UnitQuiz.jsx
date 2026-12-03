@@ -280,7 +280,7 @@ export default function UnitQuiz({
                   })}
                 </div>
                 <p className="uq-why">
-                  <strong>{answers[qIndex] === item.answer ? "Correct. " : "Explanation. "}</strong>
+                  <strong>{answers[qIndex] === item.answer ? t("Correct.") + " " : t("Explanation.") + " "}</strong>
                   {t(item.why)}
                 </p>
               </div>

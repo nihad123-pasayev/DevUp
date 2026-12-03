@@ -1379,6 +1379,18 @@ const tr = {
   "You sign in with Google or GitHub, so this account has no password yet. To create one, use": "Google veya GitHub ile giriş yapıyorsun, bu yüzden hesabın henüz parolası yok. Oluşturmak için şunu kullan:",
   "Forgot password": "Parolamı unuttum",
   "Two-factor authentication": "İki adımlı doğrulama",
+  // ---- English-as-key ----
+  "How do I earn a certificate?": "Sertifikayı nasıl kazanırım?",
+  "Finish every lesson in a roadmap. The certificate then appears under Certificates, where you can view it and download it as a PDF.": "Bir yol haritasındaki tüm dersleri bitir. Sertifika Sertifikalar bölümünde görünür, orada görüntüleyip PDF olarak indirebilirsin.",
+  "There is a problem in your code: ": "Kodunda bir sorun var: ",
+  "Lesson not found": "Ders bulunamadı",
+  "Invalid login credentials": "E-posta veya parola yanlış",
+  "Email not confirmed": "E-posta doğrulanmadı",
+  "This preview cannot load the module: ": "Bu önizleme modülü yükleyemiyor: ",
+  "User already registered": "Kullanıcı zaten kayıtlı",
+  "Explanation.": "Açıklama.",
+  "Switched to {name}": "{name} alanına geçildi",
+  "You can add up to {n} images.": "En fazla {n} görsel ekleyebilirsin.",
 };
 
 export default tr;
