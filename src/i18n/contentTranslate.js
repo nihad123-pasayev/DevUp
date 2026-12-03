@@ -4,7 +4,7 @@
 import { SELECTOR as PROTECTED } from "./protectCode";
 import { dictionaries } from "./translate";
 
-const ROOTS = ".lp-main, .pp, .cp-shell, .fx-page, .projects-page, .resources-page";
+const ROOTS = ".lessons-page, .lp-shell, .lp-main, .pp, .cp-shell, .fx-page, .projects-page, .resources-page";
 const CACHE_KEY = "devup-trc-";
 const MAX_CACHE_CHARS = 1500000;
 const ENDPOINT = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&dt=t&tl=";

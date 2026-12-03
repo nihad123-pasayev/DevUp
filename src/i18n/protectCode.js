@@ -8,7 +8,7 @@ export const SELECTOR = [
   ".vf-code", ".settings-theme-preview",
   // Brend, sertifikat və ixtisas/texnologiya adları ingiliscə qalır
   ".cf-paper", ".cf-program", ".cf-name", ".brand", ".vf-brand", ".vf-logo",
-  ".lessons-stage-title", ".chip", ".settings-chip", ".notes-chip", ".resources-tags", ".community-tags",
+  ".chip", ".settings-chip", ".notes-chip", ".resources-tags", ".community-tags",
 ].join(",");
 
 function mark(root) {

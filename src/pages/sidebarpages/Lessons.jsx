@@ -288,7 +288,7 @@ function LessonsPage() {
                 >
                   {TAB_ICONS[f] || TAB_ICONS.all}
                 </svg>
-                {f === "all" ? t("All fields") : f}
+                {f === "all" ? t("All fields") : t(f)}
               </button>
             ))}
             <span className="lessons-tab-ind" ref={indRef} />
