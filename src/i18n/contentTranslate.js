@@ -49,7 +49,7 @@ function wanted(text) {
   return true;
 }
 
-async function fetchTranslation(text) {
+async function fetchRaw(text) {
   const res = await fetch(ENDPOINT + lang, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -58,6 +58,17 @@ async function fetchTranslation(text) {
   if (!res.ok) throw new Error("tr " + res.status);
   const data = await res.json();
   return (data[0] || []).map((p) => p[0]).join("");
+}
+
+// Bir sorğuda bir neçə mətn: sətir sonu ilə ayrılır, nəticə eyni sayda hissəyə bölünməlidir.
+async function fetchBatch(texts) {
+  if (texts.length === 1) return [await fetchRaw(texts[0])];
+  const out = (await fetchRaw(texts.join("\n"))).split("\n");
+  if (out.length === texts.length) return out.map((x) => x.trim());
+  // Say uyğun gəlmədi: tək-tək tərcümə et
+  const res = [];
+  for (const t of texts) res.push(await fetchRaw(t));
+  return res;
 }
 
 function applyTo(node, original, translated) {
@@ -70,22 +81,32 @@ function applyTo(node, original, translated) {
 }
 
 function pump() {
-  while (active < 4 && queue.length && Date.now() >= pausedUntil) {
-    const job = queue.shift();
+  while (active < 2 && queue.length && Date.now() >= pausedUntil) {
+    const jobs = [];
+    let size = 0;
+    while (queue.length && jobs.length < 30 && size < 3500) {
+      const j = queue.shift();
+      jobs.push(j);
+      size += j.text.length;
+    }
     active++;
     const l = lang;
-    fetchTranslation(job.text)
-      .then((tr) => {
+    fetchBatch(jobs.map((j) => j.text))
+      .then((trs) => {
         if (l !== lang) return;
         failures = 0;
-        cache[job.text] = tr;
-        cacheDirty = true;
-        job.nodes.forEach((n) => applyTo(n, originals.get(n), tr));
+        jobs.forEach((job, i) => {
+          cache[job.text] = trs[i];
+          cacheDirty = true;
+          job.nodes.forEach((n) => applyTo(n, originals.get(n), trs[i]));
+        });
       })
-      .catch(() => {
-        if (++failures >= 3) { pausedUntil = Date.now() + 60000; failures = 0; setTimeout(pump, 61000); }
+      .catch((e) => {
+        console.warn("[devup translate]", e && e.message);
+        queue.unshift(...jobs);
+        if (++failures >= 3) { pausedUntil = Date.now() + 30000; failures = 0; setTimeout(pump, 31000); }
       })
-      .finally(() => { active--; pump(); if (!queue.length && !active) saveCache(); });
+      .finally(() => { active--; setTimeout(pump, 150); if (!queue.length && !active) saveCache(); });
   }
 }
 
@@ -95,7 +116,7 @@ function enqueue(node) {
   if (!wanted(raw)) return;
   const el = node.parentElement;
   if (!el || !el.closest(ROOTS) || el.closest(PROTECTED) || el.closest("[translate='no']")) return;
-  const text = raw.trim();
+  const text = raw.trim().replace(/\s+/g, " ");
   originals.set(node, raw);
   if (cache[text] !== undefined) { applyTo(node, raw, cache[text]); return; }
   const job = queue.find((j) => j.text === text);
