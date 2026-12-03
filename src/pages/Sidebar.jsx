@@ -246,7 +246,7 @@ export default function DashboardLayout({ children }) {
             onClick={() => setConfirmLogout(true)}
           >
             {logoutIcon}
-            Log out
+            {t("Log out")}
           </button>
         </div>
       </aside>
@@ -275,7 +275,7 @@ export default function DashboardLayout({ children }) {
           onClick={() => setConfirmLogout(true)}
         >
           {logoutIcon}
-          Log out
+          {t("Log out")}
         </button>
       </header>
 
