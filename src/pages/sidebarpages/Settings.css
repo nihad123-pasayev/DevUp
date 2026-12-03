@@ -816,3 +816,12 @@ button.settings-link {
   font-family: inherit;
   cursor: pointer;
 }
+.settings-hint-link {
+  color: light-dark(#0b72f5, hsl(213.6 92.1% 64%));
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.settings-hint-link:hover {
+  text-decoration: underline;
+}

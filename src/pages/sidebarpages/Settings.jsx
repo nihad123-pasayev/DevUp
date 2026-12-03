@@ -1350,6 +1350,7 @@ export default function Settings() {
                 <p className="settings-hint">
                   {t("language.missing")}{" "}
                   <a
+                    className="settings-hint-link"
                     href={
                       "https://mail.google.com/mail/?" +
                       new URLSearchParams({
