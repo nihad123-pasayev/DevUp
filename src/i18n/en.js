@@ -13,7 +13,7 @@ const en = {
   "language.title": "Language",
   "language.text": "Choose the language DevUp uses.",
   "language.label": "Display language",
-  "language.hint": "The interface language changes right away. Lessons stay in English for now.",
+  "language.hint": "The interface language changes right away.",
   // ---- auto-extracted ----
   "entry.devup_terminal": "devup — terminal",
   "entry.fields": "Fields",

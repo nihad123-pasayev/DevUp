@@ -11,7 +11,7 @@ const ru = {
   "language.title": "Язык",
   "language.text": "Выбери язык, который использует DevUp.",
   "language.label": "Язык интерфейса",
-  "language.hint": "Язык интерфейса меняется сразу. Уроки пока остаются на английском.",
+  "language.hint": "Язык интерфейса меняется сразу.",
   "theme.light": "Светлая",
   "theme.dark": "Тёмная",
   "theme.system": "Системная",

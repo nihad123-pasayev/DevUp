@@ -13,7 +13,7 @@ const az = {
   "language.title": "Dil",
   "language.text": "DevUp-ın istifadə etdiyi dili seçin.",
   "language.label": "Göstərilən dil",
-  "language.hint": "İnterfeys dili dərhal dəyişir. Dərslər hələlik ingilis dilində qalır.",
+  "language.hint": "İnterfeys dili dərhal dəyişir.",
   // ---- auto-extracted ----
   "entry.devup_terminal": "devup — terminal",
   "entry.fields": "Sahələr",

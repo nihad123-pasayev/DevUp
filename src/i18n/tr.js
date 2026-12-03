@@ -11,7 +11,7 @@ const tr = {
   "language.title": "Dil",
   "language.text": "DevUp'ın kullandığı dili seç.",
   "language.label": "Görüntüleme dili",
-  "language.hint": "Arayüz dili hemen değişir. Dersler şimdilik İngilizce kalır.",
+  "language.hint": "Arayüz dili hemen değişir.",
   "theme.light": "Açık",
   "theme.dark": "Koyu",
   "theme.system": "Sistem",
