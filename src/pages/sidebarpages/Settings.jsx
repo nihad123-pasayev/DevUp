@@ -1312,6 +1312,25 @@ export default function Settings() {
                   </select>
                 </div>
                 <p className="settings-hint">{t("language.hint")}</p>
+                <p className="settings-hint">
+                  {t("language.missing")}{" "}
+                  <a
+                    href={
+                      "https://mail.google.com/mail/?" +
+                      new URLSearchParams({
+                        view: "cm",
+                        fs: "1",
+                        to: "devup.team.az@gmail.com",
+                        su: "Language request",
+                        body: "Hello DevUp team,\n\nI would like DevUp to be available in this language: \n\nThank you.",
+                      }).toString()
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t("language.missing_link")}
+                  </a>
+                </p>
               </div>
             </section>
 

@@ -368,16 +368,16 @@ export default function DashboardPage() {
         return {
           key: f.name,
           name: f.name,
-          title: `${pct > 0 ? "Continue" : "Start"} ${f.name}`,
+          title: t(pct > 0 ? "dashboard.continue_field" : "dashboard.start_field", { name: f.name }),
           sub: `${f.name} · ${
             nxt
               ? nxt.title || nxt.name
               : rm
-                ? "All lessons completed"
-                : "Lesson 1"
+                ? t("dashboard.all_done")
+                : t("dashboard.lesson_1")
           }`,
           pct,
-          cta: "Go to lessons",
+          cta: t("dashboard.go_to_lessons"),
           disabled: false,
           onGo: () => navigate("/lessons"),
         };
@@ -386,10 +386,10 @@ export default function DashboardPage() {
         {
           key: "empty",
           name: "",
-          title: "Choose your first roadmap",
-          sub: "Add a roadmap below to begin",
+          title: t("dashboard.choose_first"),
+          sub: t("dashboard.add_below"),
           pct: 0,
-          cta: "Lessons coming soon",
+          cta: t("dashboard.choose_roadmap_cta"),
           disabled: true,
         },
       ];
