@@ -6,8 +6,9 @@ import LegalModal from "../LegalModal";
 import { LEGAL_DOCS } from "../legalDocuments";
 import { useT } from "../../i18n/useT";
 import { useTheme } from "../../theme/useTheme";
+import { LANGUAGE_ENABLED } from "../../i18n/config";
 
-const NAV = [
+const ALL_NAV = [
   { id: "profile", label: "Profile" },
   { id: "account", label: "Account" },
   { id: "language", label: "Language" },
@@ -15,6 +16,7 @@ const NAV = [
   { id: "notifications", label: "Notifications" },
   { id: "privacy", label: "Privacy" },
 ];
+const NAV = ALL_NAV.filter((n) => LANGUAGE_ENABLED || n.id !== "language");
 
 const LINKS = [
   {
@@ -1333,6 +1335,7 @@ export default function Settings() {
             </section>
 
             {/* ---------------- Language ---------------- */}
+            {LANGUAGE_ENABLED && (
             <section id="language" className="settings-section">
               <h2>{t("settings.language")}</h2>
               <p className="settings-section-text">{t("settings.choose_the_language_devup_uses")}</p>
@@ -1369,6 +1372,7 @@ export default function Settings() {
                 </p>
               </div>
             </section>
+            )}
 
             {/* ---------------- Appearance ---------------- */}
             <section id="appearance" className="settings-section">

@@ -7,6 +7,7 @@ export const SELECTOR = [
   ".lq-code", ".fx-code", ".community-codeblock", ".notes-codeblock", ".ai-code-block", ".ai-inline-code",
   ".vf-code", ".settings-theme-preview",
   // Brend, sertifikat və ixtisas/texnologiya adları ingiliscə qalır
+  ".lessons-stage-title", ".lessons-tab", ".lessons-card-field", "[class*='logo']", "[class*='brand']",
   ".cf-paper", ".cf-program", ".cf-name", ".brand", ".vf-brand", ".vf-logo",
   ".chip", ".settings-chip", ".notes-chip", ".resources-tags", ".community-tags",
 ].join(",");

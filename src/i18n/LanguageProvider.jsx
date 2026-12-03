@@ -1,4 +1,5 @@
 import { setContentLang } from "./contentTranslate";
+import { LANGUAGE_ENABLED } from "./config";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabaseclient.js";
 import { LanguageContext } from "./LanguageContext";
@@ -24,17 +25,18 @@ function store(lang) {
 }
 
 export default function LanguageProvider({ children }) {
-  const [lang, setLangState] = useState(readStored);
+  const [lang, setLangState] = useState(() => (LANGUAGE_ENABLED ? readStored() : "en"));
 
   useEffect(() => {
     // Dərs/quiz/lab mətni bazadan ingiliscə gəlir. html lang="az" olsa, Chrome səhifəni
     // artıq Azərbaycanca sayıb "Translate" təklif etmir. Ona görə həmişə "en" qalır.
     document.documentElement.lang = "en";
-    setContentLang(lang);
+    setContentLang(LANGUAGE_ENABLED ? lang : "en");
   }, [lang]);
 
   // After sign in, use the language saved on the profile (if the user chose one)
   useEffect(() => {
+    if (!LANGUAGE_ENABLED) return undefined;
     let cancelled = false;
 
     async function syncFromProfile(userId) {
@@ -65,7 +67,7 @@ export default function LanguageProvider({ children }) {
   }, []);
 
   const setLang = useCallback(async (next) => {
-    if (!LANGS.includes(next)) return;
+    if (!LANGUAGE_ENABLED || !LANGS.includes(next)) return;
     setLangState(next);
     store(next);
     const { data } = await supabase.auth.getSession();
