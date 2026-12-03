@@ -81,10 +81,8 @@ const DEFAULT_PREFS = {
   updates: false,
 };
 
-
-
 const PROFILE_COLS =
-  "full_name, username, bio, country, avatar_url, github_url, linkedin_url, website_url, notification_prefs";
+  "full_name, username, bio, country, avatar_url, github_url, linkedin_url, website_url, notification_prefs, show_on_leaderboard";
 
 const EMPTY_FORM = {
   full_name: "",
@@ -309,6 +307,7 @@ export default function Settings() {
   const [mfaCode, setMfaCode] = useState("");
   const [pwCurrent, setPwCurrent] = useState("");
   const [legalDoc, setLegalDoc] = useState(null);
+  const [showOnBoard, setShowOnBoard] = useState(true);
   const [exportState, setExportState] = useState("idle"); // idle | preparing | done | error
   useEffect(() => {
     const hasError = /error_code/.test(
@@ -372,6 +371,7 @@ export default function Settings() {
       });
       setAvatar(row.avatar_url ?? null);
       setPrefs({ ...DEFAULT_PREFS, ...(row.notification_prefs || {}) });
+      setShowOnBoard(row.show_on_leaderboard ?? true);
       setSkills(s.data || []);
       setMfaFactor((f.data && f.data.totp && f.data.totp[0]) || null);
       setLoaded(true);
@@ -774,6 +774,20 @@ export default function Settings() {
       say("notifications", "error", "Could not save. Please try again.");
     }
   }
+  async function toggleBoard() {
+    if (!user) return;
+    const previous = showOnBoard;
+    const next = !previous;
+    setShowOnBoard(next);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ show_on_leaderboard: next })
+      .eq("id", user.id);
+    if (error) {
+      setShowOnBoard(previous);
+      say("privacy", "error", "Could not save. Please try again.");
+    }
+  }
 
   /* ---------- Derived ---------- */
   const identities = (user && user.identities) || [];
@@ -1022,6 +1036,28 @@ export default function Settings() {
               <p className="settings-section-text">
                 Sign-in details and account security.
               </p>
+              <div className="settings-card">
+                <div className="settings-row">
+                  <div className="settings-row-text">
+                    <h4>Show my name on leaderboards</h4>
+                    <p>
+                      When off, other learners see you as “Anonymous learner”.
+                      Your rank and XP still count.
+                    </p>
+                  </div>
+                  <label className="settings-switch">
+                    <input
+                      type="checkbox"
+                      aria-label="Show my name on leaderboards"
+                      checked={showOnBoard}
+                      disabled={!loaded}
+                      onChange={toggleBoard}
+                    />
+                    <span className="settings-slider" />
+                  </label>
+                </div>
+                <Notice notice={notice} area="privacy" />
+              </div>
               <div className="settings-card">
                 <div className="settings-row">
                   <div className="settings-row-text">
@@ -1438,33 +1474,33 @@ export default function Settings() {
 
             {/* ---------------- Privacy ---------------- */}
             <section id="privacy" className="settings-section">
-  <h2>Privacy</h2>
-  <p className="settings-section-text">
-    How DevUp works and how we handle your data.
-  </p>
-  <div className="settings-card">
-    {LEGAL_DOCS.map((d) => (
-      <div className="settings-row" key={d.id}>
-        <div className="settings-row-text">
-          <h4>{d.name}</h4>
-          <p>
-            Version {d.version} · Updated {d.updated}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="settings-link"
-          onClick={() => setLegalDoc(d)}
-        >
-          Read
-        </button>
-      </div>
-    ))}
-    <p className="settings-hint">
-      You can download or delete your data any time in Account.
-    </p>
-  </div>
-</section>
+              <h2>Privacy</h2>
+              <p className="settings-section-text">
+                How DevUp works and how we handle your data.
+              </p>
+              <div className="settings-card">
+                {LEGAL_DOCS.map((d) => (
+                  <div className="settings-row" key={d.id}>
+                    <div className="settings-row-text">
+                      <h4>{d.name}</h4>
+                      <p>
+                        Version {d.version} · Updated {d.updated}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="settings-link"
+                      onClick={() => setLegalDoc(d)}
+                    >
+                      Read
+                    </button>
+                  </div>
+                ))}
+                <p className="settings-hint">
+                  You can download or delete your data any time in Account.
+                </p>
+              </div>
+            </section>
           </div>
         </div>
       </div>
@@ -1493,8 +1529,8 @@ export default function Settings() {
         />
       )}
       {legalDoc && (
-  <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
-)}
+        <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+      )}
     </Sidebar>
   );
 }
