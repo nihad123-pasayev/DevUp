@@ -4,6 +4,7 @@ import { supabase } from "../../supabaseclient";
 import "./Settings.css";
 import LegalModal from "../LegalModal";
 import { LEGAL_DOCS } from "../legalDocuments";
+import { useT } from "../../i18n/useT";
 
 const NAV = [
   { id: "profile", label: "Profile" },
@@ -235,6 +236,7 @@ function ConfirmModal({
   onConfirm,
   onCancel,
 }) {
+  const { t } = useT();
   const locked = busy || (phrase && typed !== phrase);
   return (
     <div className="settings-overlay" onClick={onCancel}>
@@ -270,9 +272,7 @@ function ConfirmModal({
             className="settings-btn"
             onClick={onCancel}
             autoFocus
-          >
-            Cancel
-          </button>
+          >{t("settings.cancel")}</button>
           <button
             type="button"
             className="settings-btn-danger-solid"
@@ -288,6 +288,7 @@ function ConfirmModal({
 }
 
 export default function Settings() {
+  const { t, lang, setLang } = useT();
   const [active, setActive] = useState(NAV[0].id);
   const [user, setUser] = useState(null);
   const [loaded, setLoaded] = useState(false);
@@ -799,12 +800,12 @@ export default function Settings() {
     <Sidebar>
       <div className="settings-page">
         <header className="settings-header">
-          <h1>Settings</h1>
-          <p>Manage your profile, account and preferences.</p>
+          <h1>{t("settings.settings")}</h1>
+          <p>{t("settings.manage_your_profile_account_and")}</p>
         </header>
 
         <div className="settings-body">
-          <nav className="settings-nav" aria-label="Settings sections">
+          <nav className="settings-nav" aria-label={t("settings.settings_sections")}>
             {NAV.map((n) => (
               <a
                 key={n.id}
@@ -814,7 +815,7 @@ export default function Settings() {
                 }
                 aria-current={active === n.id ? "true" : undefined}
               >
-                {n.label}
+                {t("nav." + n.id)}
               </a>
             ))}
           </nav>
@@ -822,14 +823,12 @@ export default function Settings() {
           <div className="settings-content">
             {/* ---------------- Profile ---------------- */}
             <section id="profile" className="settings-section">
-              <h2>Profile</h2>
-              <p className="settings-section-text">
-                This is how you appear to other learners.
-              </p>
+              <h2>{t("settings.profile")}</h2>
+              <p className="settings-section-text">{t("settings.this_is_how_you_appear")}</p>
               <div className="settings-card">
                 <div className="settings-avatar-row">
                   <div className="settings-avatar">
-                    {avatar ? <img src={avatar} alt="Your profile" /> : initial}
+                    {avatar ? <img src={avatar} alt={t("settings.your_profile")} /> : initial}
                   </div>
                   <div className="settings-avatar-actions">
                     <input
@@ -838,7 +837,7 @@ export default function Settings() {
                       accept="image/jpeg,image/png,image/webp"
                       className="settings-file"
                       onChange={onAvatarPick}
-                      aria-label="Upload photo"
+                      aria-label={t("settings.upload_photo")}
                     />
                     <button
                       type="button"
@@ -853,16 +852,14 @@ export default function Settings() {
                       className="settings-btn-text"
                       disabled={!avatar || busy === "avatar"}
                       onClick={removeAvatar}
-                    >
-                      Remove
-                    </button>
+                    >{t("settings.remove")}</button>
                   </div>
                 </div>
 
                 <form onSubmit={saveProfile}>
                   <div className="settings-grid">
                     <div className="settings-field">
-                      <label htmlFor="full-name">Full name</label>
+                      <label htmlFor="full-name">{t("settings.full_name")}</label>
                       <input
                         id="full-name"
                         type="text"
@@ -872,35 +869,33 @@ export default function Settings() {
                       />
                     </div>
                     <div className="settings-field">
-                      <label htmlFor="username">Username</label>
+                      <label htmlFor="username">{t("settings.username")}</label>
                       <input
                         id="username"
                         type="text"
                         maxLength={20}
-                        placeholder="username"
+                        placeholder={t("settings.username_2")}
                         value={form.username}
                         onChange={setField("username")}
                       />
                     </div>
                     <div className="settings-field settings-wide">
-                      <label htmlFor="email">Email</label>
+                      <label htmlFor="email">{t("settings.email")}</label>
                       <input
                         id="email"
                         type="email"
                         value={(user && user.email) || ""}
                         readOnly
                       />
-                      <span className="settings-field-hint">
-                        Only you can see this. To change it, go to Account.
-                      </span>
+                      <span className="settings-field-hint">{t("settings.only_you_can_see_this")}</span>
                     </div>
                     <div className="settings-field settings-wide">
-                      <label htmlFor="bio">About me</label>
+                      <label htmlFor="bio">{t("settings.about_me")}</label>
                       <textarea
                         id="bio"
                         rows={3}
                         maxLength={300}
-                        placeholder="Tell others a little about yourself"
+                        placeholder={t("settings.tell_others_a_little_about")}
                         value={form.bio}
                         onChange={setField("bio")}
                       />
@@ -909,19 +904,19 @@ export default function Settings() {
                       </span>
                     </div>
                     <div className="settings-field">
-                      <label htmlFor="country">Country</label>
+                      <label htmlFor="country">{t("settings.country")}</label>
                       <input
                         id="country"
                         type="text"
                         maxLength={60}
-                        placeholder="Azerbaijan"
+                        placeholder={t("settings.azerbaijan")}
                         value={form.country}
                         onChange={setField("country")}
                       />
                     </div>
                   </div>
 
-                  <h3 className="settings-subtitle">Links</h3>
+                  <h3 className="settings-subtitle">{t("settings.links")}</h3>
                   <div className="settings-grid">
                     {LINKS.map((l) => (
                       <div className="settings-field" key={l.id}>
@@ -953,23 +948,17 @@ export default function Settings() {
 
               <div className="settings-card">
                 <div className="settings-skills-head">
-                  <h3 className="settings-skills-title">
-                    Skills &amp; learning
-                  </h3>
+                  <h3 className="settings-skills-title">{t("settings.skills_learning")}</h3>
                   <span className="settings-skills-count">
                     {skills.length === 0
                       ? "No skills yet"
                       : `${completedSkills} completed · ${skills.length - completedSkills} in progress`}
                   </span>
                 </div>
-                <p className="settings-skills-text">
-                  Built automatically from the lessons you finish.
-                </p>
+                <p className="settings-skills-text">{t("settings.built_automatically_from_the_lessons")}</p>
 
                 {skills.length === 0 && (
-                  <p className="settings-hint">
-                    Finish your first lesson and your skills will appear here.
-                  </p>
+                  <p className="settings-hint">{t("settings.finish_your_first_lesson_and")}</p>
                 )}
 
                 {skillGroups.map((g) => (
@@ -988,7 +977,7 @@ export default function Settings() {
                               {s.stage}
                             </span>
                             {complete ? (
-                              <span className="settings-chip">Completed</span>
+                              <span className="settings-chip">{t("settings.completed")}</span>
                             ) : (
                               <span className="settings-skill-count">
                                 {s.done} / {s.total} lessons
@@ -1018,14 +1007,12 @@ export default function Settings() {
 
             {/* ---------------- Account ---------------- */}
             <section id="account" className="settings-section">
-              <h2>Account</h2>
-              <p className="settings-section-text">
-                Sign-in details and account security.
-              </p>
+              <h2>{t("settings.account")}</h2>
+              <p className="settings-section-text">{t("settings.sign_in_details_and_account")}</p>
               <div className="settings-card">
                 <div className="settings-row">
                   <div className="settings-row-text">
-                    <h4>Email</h4>
+                    <h4>{t("settings.email")}</h4>
                     <p>{(user && user.email) || "..."}</p>
                   </div>
                   <button
@@ -1039,7 +1026,7 @@ export default function Settings() {
                 {panel === "email" && (
                   <form className="settings-inline" onSubmit={changeEmail}>
                     <div className="settings-field">
-                      <label htmlFor="new-email">New email</label>
+                      <label htmlFor="new-email">{t("settings.new_email")}</label>
                       <input
                         id="new-email"
                         type="email"
@@ -1061,8 +1048,8 @@ export default function Settings() {
 
                 <div className="settings-row">
                   <div className="settings-row-text">
-                    <h4>Password</h4>
-                    <p>Choose a strong password you don't use elsewhere.</p>
+                    <h4>{t("settings.password")}</h4>
+                    <p>{t("settings.choose_a_strong_password_you")}</p>
                   </div>
                   <button
                     type="button"
@@ -1075,7 +1062,7 @@ export default function Settings() {
                 {panel === "password" && hasPassword && (
                   <form className="settings-inline" onSubmit={changePassword}>
                     <div className="settings-field">
-                      <label htmlFor="current-password">Current password</label>
+                      <label htmlFor="current-password">{t("settings.current_password")}</label>
                       <input
                         id="current-password"
                         type="password"
@@ -1084,12 +1071,10 @@ export default function Settings() {
                         autoComplete="current-password"
                       />
                     </div>
-                    <a className="settings-link-small" href="/forgot-password">
-                      Forgot your current password?
-                    </a>
+                    <a className="settings-link-small" href="/forgot-password">{t("settings.forgot_your_current_password")}</a>
                     <div className="settings-grid settings-grid-tight">
                       <div className="settings-field">
-                        <label htmlFor="new-password">New password</label>
+                        <label htmlFor="new-password">{t("settings.new_password")}</label>
                         <input
                           id="new-password"
                           type="password"
@@ -1099,7 +1084,7 @@ export default function Settings() {
                         />
                       </div>
                       <div className="settings-field">
-                        <label htmlFor="repeat-password">Repeat password</label>
+                        <label htmlFor="repeat-password">{t("settings.repeat_password")}</label>
                         <input
                           id="repeat-password"
                           type="password"
@@ -1139,7 +1124,7 @@ export default function Settings() {
                         <h4>
                           {c.name}{" "}
                           {identity && (
-                            <span className="settings-chip">Connected</span>
+                            <span className="settings-chip">{t("settings.connected")}</span>
                           )}
                         </h4>
                         <p>{c.text}</p>
@@ -1155,17 +1140,13 @@ export default function Settings() {
                               : undefined
                           }
                           onClick={() => disconnectProvider(identity)}
-                        >
-                          Disconnect
-                        </button>
+                        >{t("settings.disconnect")}</button>
                       ) : (
                         <button
                           type="button"
                           className="settings-btn"
                           onClick={() => connectProvider(c.provider)}
-                        >
-                          Connect
-                        </button>
+                        >{t("settings.connect")}</button>
                       )}
                     </div>
                   );
@@ -1178,10 +1159,7 @@ export default function Settings() {
                       Two-factor authentication{" "}
                       {mfaFactor && <span className="settings-chip">On</span>}
                     </h4>
-                    <p>
-                      Ask for a code from an authenticator app every time you
-                      sign in.
-                    </p>
+                    <p>{t("settings.ask_for_a_code_from")}</p>
                   </div>
                   {mfaFactor ? (
                     <button
@@ -1189,9 +1167,7 @@ export default function Settings() {
                       className="settings-btn"
                       disabled={busy === "mfa"}
                       onClick={disableMfa}
-                    >
-                      Turn off
-                    </button>
+                    >{t("settings.turn_off")}</button>
                   ) : (
                     !mfaSetup && (
                       <button
@@ -1199,46 +1175,36 @@ export default function Settings() {
                         className="settings-btn"
                         disabled={busy === "mfa"}
                         onClick={startMfa}
-                      >
-                        Enable
-                      </button>
+                      >{t("settings.enable")}</button>
                     )
                   )}
                 </div>
                 {mfaSetup && (
                   <form className="settings-inline" onSubmit={confirmMfa}>
                     <ol className="settings-steps">
-                      <li>
-                        Install an authenticator app (Google Authenticator,
-                        Microsoft Authenticator or Authy).
-                      </li>
-                      <li>Scan this QR code with the app.</li>
-                      <li>Enter the 6-digit code the app shows.</li>
+                      <li>{t("settings.install_an_authenticator_app_google")}</li>
+                      <li>{t("settings.scan_this_qr_code_with")}</li>
+                      <li>{t("settings.enter_the_6_digit_code")}</li>
                     </ol>
                     <img
                       className="settings-qr"
                       src={mfaSetup.qr}
-                      alt="QR code for your authenticator app"
+                      alt={t("settings.qr_code_for_your_authenticator")}
                       width="180"
                       height="180"
                     />
                     <div className="settings-secret">
-                      <span>Can't scan? Enter this key instead:</span>
+                      <span>{t("settings.can_t_scan_enter_this")}</span>
                       <code>{mfaSetup.secret}</code>
                       <button
                         type="button"
                         className="settings-btn"
                         onClick={copySecret}
-                      >
-                        Copy key
-                      </button>
+                      >{t("settings.copy_key")}</button>
                     </div>
-                    <p className="settings-warn">
-                      Save this key somewhere safe. If you lose your phone and
-                      the key, you will not be able to sign in.
-                    </p>
+                    <p className="settings-warn">{t("settings.save_this_key_somewhere_safe")}</p>
                     <div className="settings-field">
-                      <label htmlFor="mfa-code">6-digit code</label>
+                      <label htmlFor="mfa-code">{t("settings.6_digit_code")}</label>
                       <input
                         id="mfa-code"
                         type="text"
@@ -1261,30 +1227,26 @@ export default function Settings() {
                         type="button"
                         className="settings-btn"
                         onClick={cancelMfa}
-                      >
-                        Cancel
-                      </button>
+                      >{t("settings.cancel")}</button>
                     </div>
                   </form>
                 )}
                 <Notice notice={notice} area="mfa" />
                 <div className="settings-row">
                   <div className="settings-row-text">
-                    <h4>Sign out of all devices</h4>
-                    <p>You'll need to sign in again everywhere.</p>
+                    <h4>{t("settings.sign_out_of_all_devices")}</h4>
+                    <p>{t("settings.you_ll_need_to_sign")}</p>
                   </div>
                   <button
                     type="button"
                     className="settings-btn"
                     onClick={signOutEverywhere}
-                  >
-                    Sign out everywhere
-                  </button>
+                  >{t("settings.sign_out_everywhere")}</button>
                 </div>
                 <div className="settings-row">
                   <div className="settings-row-text">
-                    <h4>Export your data</h4>
-                    <p>Download a copy of your profile, notes and projects.</p>
+                    <h4>{t("settings.export_your_data")}</h4>
+                    <p>{t("settings.download_a_copy_of_your")}</p>
                   </div>
                   <button
                     type="button"
@@ -1306,35 +1268,28 @@ export default function Settings() {
               </div>
 
               <div className="settings-card settings-danger">
-                <h3 className="settings-danger-title">Danger zone</h3>
+                <h3 className="settings-danger-title">{t("settings.danger_zone")}</h3>
                 <div className="settings-row">
                   <div className="settings-row-text">
-                    <h4>Reset progress</h4>
-                    <p>
-                      Clear all lesson progress and start over. Your account
-                      stays.
-                    </p>
+                    <h4>{t("settings.reset_progress")}</h4>
+                    <p>{t("settings.clear_all_lesson_progress_and")}</p>
                   </div>
                   <button
                     type="button"
                     className="settings-btn-danger"
                     onClick={() => setConfirm("reset")}
-                  >
-                    Reset progress
-                  </button>
+                  >{t("settings.reset_progress")}</button>
                 </div>
                 <div className="settings-row">
                   <div className="settings-row-text">
-                    <h4>Delete account</h4>
-                    <p>Permanently delete your account and all your data.</p>
+                    <h4>{t("settings.delete_account")}</h4>
+                    <p>{t("settings.permanently_delete_your_account_and")}</p>
                   </div>
                   <button
                     type="button"
                     className="settings-btn-danger-solid"
                     onClick={() => setConfirm("delete")}
-                  >
-                    Delete account
-                  </button>
+                  >{t("settings.delete_account")}</button>
                 </div>
                 <Notice notice={notice} area="danger" />
               </div>
@@ -1342,63 +1297,55 @@ export default function Settings() {
 
             {/* ---------------- Language ---------------- */}
             <section id="language" className="settings-section">
-              <h2>Language</h2>
-              <p className="settings-section-text">
-                Choose the language DevUp uses.
-              </p>
+              <h2>{t("settings.language")}</h2>
+              <p className="settings-section-text">{t("settings.choose_the_language_devup_uses")}</p>
               <div className="settings-card">
                 <div className="settings-field settings-narrow">
-                  <label htmlFor="language-select">Display language</label>
-                  <select id="language-select" defaultValue="en">
+                  <label htmlFor="language-select">{t("settings.display_language")}</label>
+                  <select id="language-select" value={lang} onChange={(e) => setLang(e.target.value)}>
                     <option value="en">English</option>
-                    <option value="az" disabled>
-                      Azərbaycanca (coming soon)
-                    </option>
+                    <option value="az">Azərbaycanca</option>
                   </select>
                 </div>
-                <p className="settings-hint">More languages are coming soon.</p>
+                <p className="settings-hint">{t("language.hint")}</p>
               </div>
             </section>
 
             {/* ---------------- Appearance ---------------- */}
             <section id="appearance" className="settings-section">
-              <h2>Appearance</h2>
-              <p className="settings-section-text">
-                Pick how DevUp looks for you.
-              </p>
+              <h2>{t("settings.appearance")}</h2>
+              <p className="settings-section-text">{t("settings.pick_how_devup_looks_for")}</p>
               <div className="settings-card">
                 <div
                   className="settings-themes"
                   role="radiogroup"
-                  aria-label="Theme"
+                  aria-label={t("settings.theme")}
                 >
-                  {THEMES.map((t) => (
+                  {THEMES.map((th) => (
                     <label
                       className={
                         "settings-theme" +
-                        (t.id !== "light" ? " is-disabled" : "")
+                        (th.id !== "light" ? " is-disabled" : "")
                       }
-                      key={t.id}
+                      key={th.id}
                     >
                       <input
                         type="radio"
                         name="theme"
-                        value={t.id}
-                        defaultChecked={t.id === "light"}
-                        disabled={t.id !== "light"}
+                        value={th.id}
+                        defaultChecked={th.id === "light"}
+                        disabled={th.id !== "light"}
                       />
-                      <span className={"settings-theme-preview is-" + t.id}>
+                      <span className={"settings-theme-preview is-" + th.id}>
                         <span className="settings-theme-bar" />
                         <span className="settings-theme-line" />
                         <span className="settings-theme-line is-short" />
                       </span>
                       <span className="settings-theme-name">
-                        {t.label}
-                        {t.id !== "light" && (
+                        {t("theme." + th.id)}
+                        {th.id !== "light" && (
                           <span className="settings-theme-soon">
-                            {" "}
-                            · Coming soon
-                          </span>
+                            {" "}{t("settings.coming_soon")}</span>
                         )}
                       </span>
                     </label>
@@ -1409,10 +1356,8 @@ export default function Settings() {
 
             {/* ---------------- Notifications ---------------- */}
             <section id="notifications" className="settings-section">
-              <h2>Notifications</h2>
-              <p className="settings-section-text">
-                Choose what we email you about.
-              </p>
+              <h2>{t("settings.notifications")}</h2>
+              <p className="settings-section-text">{t("settings.choose_what_we_email_you")}</p>
               <div className="settings-card">
                 {NOTIFICATIONS.map((n) => (
                   <div className="settings-row" key={n.id}>
@@ -1438,10 +1383,8 @@ export default function Settings() {
 
             {/* ---------------- Privacy ---------------- */}
             <section id="privacy" className="settings-section">
-  <h2>Privacy</h2>
-  <p className="settings-section-text">
-    How DevUp works and how we handle your data.
-  </p>
+  <h2>{t("settings.privacy")}</h2>
+  <p className="settings-section-text">{t("settings.how_devup_works_and_how")}</p>
   <div className="settings-card">
     {LEGAL_DOCS.map((d) => (
       <div className="settings-row" key={d.id}>
@@ -1455,14 +1398,10 @@ export default function Settings() {
           type="button"
           className="settings-link"
           onClick={() => setLegalDoc(d)}
-        >
-          Read
-        </button>
+        >{t("settings.read")}</button>
       </div>
     ))}
-    <p className="settings-hint">
-      You can download or delete your data any time in Account.
-    </p>
+    <p className="settings-hint">{t("settings.you_can_download_or_delete")}</p>
   </div>
 </section>
           </div>
@@ -1471,7 +1410,7 @@ export default function Settings() {
 
       {confirm === "reset" && (
         <ConfirmModal
-          title="Reset your progress?"
+          title={t("settings.reset_your_progress")}
           text="All lesson progress, quiz results and project submissions will be cleared. Your certificates, notes and account stay. This cannot be undone."
           confirmLabel="Reset progress"
           busy={busy === "reset"}
@@ -1481,7 +1420,7 @@ export default function Settings() {
       )}
       {confirm === "delete" && (
         <ConfirmModal
-          title="Delete your account?"
+          title={t("settings.delete_your_account")}
           text="Your account and everything you created on DevUp (progress, notes, posts, certificates) will be permanently deleted. This cannot be undone."
           confirmLabel="Delete account"
           phrase="DELETE"

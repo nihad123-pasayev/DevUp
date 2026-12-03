@@ -5,6 +5,7 @@ import { FaGithub } from "react-icons/fa";
 import { supabase } from "../supabaseclient";
 import logo from "/photos/logo.png";
 import "./LoginPage.css";
+import { useT } from "../i18n/useT";
 
 function BrandText() {
   return (
@@ -36,6 +37,7 @@ function BrandText() {
 }
 
 export default function Login() {
+  const { t } = useT();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -89,26 +91,20 @@ export default function Login() {
           <h1>
             Welcome back. <em>Keep leveling up.</em>
           </h1>
-          <p>Pick up right where you left off on your roadmap.</p>
+          <p>{t("login.pick_up_right_where_you")}</p>
           <ul className="perks">
             <li>
               <svg viewBox="0 0 24 24">
                 <path d="M5 12l5 5 9-10" />
-              </svg>
-              Roadmaps for every IT field
-            </li>
+              </svg>{t("login.roadmaps_for_every_it_field")}</li>
             <li>
               <svg viewBox="0 0 24 24">
                 <path d="M5 12l5 5 9-10" />
-              </svg>
-              Short lessons with real practice
-            </li>
+              </svg>{t("login.short_lessons_with_real_practice")}</li>
             <li>
               <svg viewBox="0 0 24 24">
                 <path d="M5 12l5 5 9-10" />
-              </svg>
-              Track your progress every day
-            </li>
+              </svg>{t("login.track_your_progress_every_day")}</li>
           </ul>
 
           
@@ -126,17 +122,17 @@ export default function Login() {
             <BrandText />
           </Link>
 
-          <h2>Log in</h2>
-          <p className="sub">Enter your details to continue learning.</p>
+          <h2>{t("login.log_in")}</h2>
+          <p className="sub">{t("login.enter_your_details_to_continue")}</p>
 
           <form onSubmit={handleSubmit}>
             <label className="field">
-              <span>Email</span>
+              <span>{t("login.email")}</span>
               <input
                 type="email"
                 name="email"
                 className={error ? "invalid" : ""}
-                placeholder="you@example.com"
+                placeholder={t("login.you_example_com")}
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -146,17 +142,15 @@ export default function Login() {
 
             <label className="field">
               <div className="pass-row">
-                <p style={{ fontWeight: "bold" }}>Password</p>{" "}
-                <Link to="/forgot-password" className="forgot-pssw">
-                  Forgot password?
-                </Link>
+                <p style={{ fontWeight: "bold" }}>{t("login.password")}</p>{" "}
+                <Link to="/forgot-password" className="forgot-pssw">{t("login.forgot_password")}</Link>
               </div>
               <div className="pw-wrap">
                 <input
                   type={showPw ? "text" : "password"}
                   name="password"
                   className={error ? "invalid" : ""}
-                  placeholder="Enter your password"
+                  placeholder={t("login.enter_your_password")}
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -195,7 +189,7 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="or">or continue with</div>
+          <div className="or">{t("login.or_continue_with")}</div>
 
           <div className="social">
             <button
@@ -203,15 +197,13 @@ export default function Login() {
               type="button"
               onClick={() => handleOAuth("google")}
             >
-              <FcGoogle size={18} /> Google
-            </button>
+              <FcGoogle size={18} />{t("login.google")}</button>
             <button
               className="btn"
               type="button"
               onClick={() => handleOAuth("github")}
             >
-              <FaGithub size={18} /> GitHub
-            </button>
+              <FaGithub size={18} />{t("login.github")}</button>
           </div>
 
           <p className="switch">

@@ -15,6 +15,7 @@ import {
 } from "../progress.js";
 import MobilePicker from "./MobilePicker";
 import NotificationBell from "./NotificationBell";
+import { useT } from "../i18n/useT";
 const FIELDS = [
   {
     name: "Web",
@@ -118,6 +119,7 @@ function Icon({ children }) {
   );
 }
 function ContinueCarousel({ slides }) {
+  const { t } = useT();
   const [index, setIndex] = useState(0);
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -220,7 +222,7 @@ function ContinueCarousel({ slides }) {
               onMouseLeave={spotOut}
               aria-hidden={i !== idx}
             >
-              <small>Continue learning</small>
+              <small>{t("dashboard.continue_learning")}</small>
               <h2>{s.title}</h2>
               <p>{s.sub}</p>
               <div className="bar">
@@ -250,7 +252,7 @@ function ContinueCarousel({ slides }) {
             className="cont-arrow"
             onClick={() => go(idx - 1)}
             disabled={idx === 0}
-            aria-label="Previous roadmap"
+            aria-label={t("dashboard.previous_roadmap")}
           >
             <svg viewBox="0 0 24 24">
               <path d="M15 6l-6 6 6 6" />
@@ -272,7 +274,7 @@ function ContinueCarousel({ slides }) {
             className="cont-arrow"
             onClick={() => go(idx + 1)}
             disabled={idx === count - 1}
-            aria-label="Next roadmap"
+            aria-label={t("dashboard.next_roadmap")}
           >
             <svg viewBox="0 0 24 24">
               <path d="M9 6l6 6-6 6" />
@@ -284,6 +286,7 @@ function ContinueCarousel({ slides }) {
   );
 }
 export default function DashboardPage() {
+  const { t } = useT();
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
@@ -444,24 +447,24 @@ export default function DashboardPage() {
 
         <div className="stats">
           <div className="stat" onMouseMove={spot}>
-            <span>Lessons completed</span>
+            <span>{t("dashboard.lessons_completed")}</span>
             <b>
               <CountUp value={stats.lessons} />
             </b>
           </div>
           <div className="stat" onMouseMove={spot}>
-            <span>Learning time</span>
+            <span>{t("dashboard.learning_time")}</span>
             <b>{stats.time}</b>
           </div>
           <div className="stat" onMouseMove={spot}>
-            <span>Day streak</span>
+            <span>{t("dashboard.day_streak")}</span>
             <b>
               {stats.streak} {stats.streak === 1 ? "day" : "days"}
             </b>
           </div>
         </div>
 
-        <h3 className="sec">Your roadmaps</h3>
+        <h3 className="sec">{t("dashboard.your_roadmaps")}</h3>
         {myFields.length > 0 ? (
           <div className="grid">
             {myFields.map((f) => {
@@ -499,14 +502,14 @@ export default function DashboardPage() {
           </div>
         ) : (
           <div className="empty">
-            <b>You have not chosen any fields yet.</b>
-            <span>Pick a field below to start your first roadmap.</span>
+            <b>{t("dashboard.you_have_not_chosen_any")}</b>
+            <span>{t("dashboard.pick_a_field_below_to")}</span>
           </div>
         )}
 
         {otherFields.length > 0 && (
           <>
-            <h3 className="sec">Explore other fields</h3>
+            <h3 className="sec">{t("dashboard.explore_other_fields")}</h3>
             <div className="list">
               {otherFields.map((f) => (
                 <div className="item" key={f.name} onMouseMove={spot}>
@@ -525,9 +528,7 @@ export default function DashboardPage() {
                         ? setMobilePick(true)
                         : addField(f.name)
                     }
-                  >
-                    Add roadmap
-                  </button>
+                  >{t("dashboard.add_roadmap")}</button>
                 </div>
               ))}
             </div>
@@ -546,7 +547,7 @@ export default function DashboardPage() {
               aria-labelledby="del-title"
               onClick={(e) => e.stopPropagation()}
             >
-              <h2 id="del-title">Remove roadmap?</h2>
+              <h2 id="del-title">{t("dashboard.remove_roadmap")}</h2>
               <p>
                 Are you sure you want to remove <b>{toDelete}</b> from your
                 roadmaps? You can add it again later.
@@ -557,9 +558,7 @@ export default function DashboardPage() {
                   type="button"
                   onClick={() => setToDelete(null)}
                   disabled={saving}
-                >
-                  Cancel
-                </button>
+                >{t("dashboard.cancel")}</button>
                 <button
                   className="btn danger"
                   type="button"

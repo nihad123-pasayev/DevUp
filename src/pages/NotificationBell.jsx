@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseclient.js";
 import "./NotificationBell.css";
+import { useT } from "../i18n/useT";
 
 const TYPE_LABEL = {
   reply: "Answer",
@@ -27,6 +28,7 @@ function fmtTime(iso) {
 }
 
 export default function NotificationBell() {
+  const { t } = useT();
   const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
@@ -135,21 +137,19 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="notif-panel" role="region" aria-label="Notifications">
+        <div className="notif-panel" role="region" aria-label={t("notificationbell.notifications")}>
           <div className="notif-head-row">
-            <b>Notifications</b>
+            <b>{t("notificationbell.notifications")}</b>
             <button
               type="button"
               className="notif-markall"
               onClick={markAll}
               disabled={unread === 0}
-            >
-              Mark all as read
-            </button>
+            >{t("notificationbell.mark_all_as_read")}</button>
           </div>
 
           {items.length === 0 ? (
-            <p className="notif-empty">You are all caught up.</p>
+            <p className="notif-empty">{t("notificationbell.you_are_all_caught_up")}</p>
           ) : (
             <ul className="notif-list">
               {items.map((n) => (

@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import "./LegalModal.css";
+import { useT } from "../i18n/useT";
 
 export default function LegalModal({ doc, onClose }) {
+  const { t } = useT();
   const closeBtn = useRef(null);
   const onCloseRef = useRef(onClose);
 
@@ -40,7 +42,7 @@ export default function LegalModal({ doc, onClose }) {
             className="legal-x"
             ref={closeBtn}
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("legalmodal.close")}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
@@ -66,9 +68,7 @@ export default function LegalModal({ doc, onClose }) {
         </div>
 
         <footer className="legal-foot">
-          <button type="button" className="legal-close" onClick={onClose}>
-            Close
-          </button>
+          <button type="button" className="legal-close" onClick={onClose}>{t("legalmodal.close")}</button>
         </footer>
       </div>
     </div>,

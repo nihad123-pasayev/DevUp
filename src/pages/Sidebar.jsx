@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import logo from "/photos/logo.png";
 import { supabase } from "../supabaseclient.js";
 import "./Sidebar.css";
+import { useT } from "../i18n/useT";
 
 const MENU = [
   {
@@ -155,6 +156,7 @@ function BrandText() {
   );
 }
 export default function DashboardLayout({ children }) {
+  const { t } = useT();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [user, setUser] = useState(null);
@@ -211,7 +213,7 @@ export default function DashboardLayout({ children }) {
           <BrandText />
         </Link>
 
-        <div className="menu" role="navigation" aria-label="Main">
+        <div className="menu" role="navigation" aria-label={t("sidebar.main")}>
           {MENU.map((group, gi) => (
             <div className="group" key={gi}>
               {group.title && <p className="gt">{group.title}</p>}
@@ -235,7 +237,7 @@ export default function DashboardLayout({ children }) {
             <div className="av">{firstName[0].toUpperCase()}</div>
             <div>
               <b>{firstName}</b>
-              <span>Learner</span>
+              <span>{t("sidebar.learner")}</span>
             </div>
           </div>
           <button
@@ -254,7 +256,7 @@ export default function DashboardLayout({ children }) {
           <button
             className="menu-btn"
             type="button"
-            aria-label="Open menu"
+            aria-label={t("sidebar.open_menu")}
             aria-expanded={open}
             onClick={() => setOpen(true)}
           >
@@ -290,19 +292,15 @@ export default function DashboardLayout({ children }) {
             aria-labelledby="out-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="out-title">Log out?</h2>
-            <p>Are you sure you want to log out?</p>
+            <h2 id="out-title">{t("sidebar.log_out")}</h2>
+            <p>{t("sidebar.are_you_sure_you_want")}</p>
             <div className="out-actions">
               <button
                 type="button"
                 autoFocus
                 onClick={() => setConfirmLogout(false)}
-              >
-                Cancel
-              </button>
-              <button className="out-yes" type="button" onClick={handleLogout}>
-                Yes, log out
-              </button>
+              >{t("sidebar.cancel")}</button>
+              <button className="out-yes" type="button" onClick={handleLogout}>{t("sidebar.yes_log_out")}</button>
             </div>
           </div>
         </div>

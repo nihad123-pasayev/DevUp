@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "../supabaseclient.js";
 import logo from "/photos/logo.png";
+import { useT } from "../i18n/useT";
 
 function BrandText() {
   return (
@@ -259,6 +260,7 @@ function CodeRain() {
   return <canvas className="code-rain" ref={ref} aria-hidden="true" />;
 }
 function HeroTerminal({ cmd }) {
+  const { t } = useT();
   const full = `devup start ${cmd}`;
   const [typed, setTyped] = useState(() =>
     prefersReduced() ? full.length : 0,
@@ -293,7 +295,7 @@ function HeroTerminal({ cmd }) {
         <span className="dot" />
         <span className="dot" />
         <span className="dot" />
-        <span className="term-title">devup — terminal</span>
+        <span className="term-title">{t("entry.devup_terminal")}</span>
       </div>
       <div className="term-body">
         <div className="term-line">
@@ -383,6 +385,7 @@ const FIELD_COLUMN = "field"; // roadmaps cədvəlində field-i saxlayan sütun
 const ord = (x) => x.position ?? x.order_index ?? x.sort_order ?? x.id;
 
 function EntryPage() {
+  const { t } = useT();
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -545,9 +548,9 @@ function EntryPage() {
               <BrandText />
             </a>
             <div className="links">
-              <a href="#fields">Fields</a>
-              <a href="#how">How it works</a>
-              <a href="#about">About</a>
+              <a href="#fields">{t("entry.fields")}</a>
+              <a href="#how">{t("entry.how_it_works")}</a>
+              <a href="#about">{t("entry.about")}</a>
             </div>
             <div className="nav-cta">
               {!checking &&
@@ -556,9 +559,7 @@ function EntryPage() {
                     className="btn ghost"
                     type="button"
                     onClick={() => setConfirmLogout(true)}
-                  >
-                    Log out
-                  </button>
+                  >{t("entry.log_out")}</button>
                 ) : (
                   <Link className="animated-button" to="/login">
                     <svg
@@ -568,7 +569,7 @@ function EntryPage() {
                     >
                       <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path>
                     </svg>
-                    <span className="text">Log in </span>
+                    <span className="text">{t("entry.log_in")}</span>
                     <span className="circle"></span>
                     <svg
                       viewBox="0 0 24 24"
@@ -590,9 +591,7 @@ function EntryPage() {
                       d="M24 12l-5.657 5.657-1.414-1.414L21.172 12l-4.243-4.243 1.414-1.414L24 12zM2.828 12l4.243 4.243-1.414 1.414L0 12l5.657-5.657L7.07 7.757 2.828 12zm6.96 9H7.66l6.552-18h2.128L9.788 21z"
                       fill="currentColor"
                     ></path>
-                  </svg>
-                  Get started
-                </span>
+                  </svg>{t("entry.get_started")}</span>
               </Link>
             </div>
           </nav>
@@ -608,18 +607,12 @@ function EntryPage() {
                 </span>{" "}
                 from zero. Level up every day.
               </h1>
-              <p>
-                DevUp gives you a clear roadmap for every IT field, from your
-                first line of code to job-ready skills. Learn step by step and
-                practice as you go.
-              </p>
+              <p>{t("entry.devup_gives_you_a_clear")}</p>
               <div className="actions">
                 <Link className="hover-btn" to={user ? "/dashboard" : "/login"}>
-                  <span className="text">Start Learning</span>
+                  <span className="text">{t("entry.start_learning")}</span>
                 </Link>
-                <a className="btn" href="#fields">
-                  Browse fields
-                </a>
+                <a className="btn" href="#fields">{t("entry.browse_fields")}</a>
               </div>
             </div>
 
@@ -627,16 +620,14 @@ function EntryPage() {
               <HeroTerminal key={heroWord.cmd} cmd={heroWord.cmd} />
               <div
                 className="tiles"
-                aria-label="IT fields you can learn on DevUp"
+                aria-label={t("entry.it_fields_you_can_learn")}
               >
                 <a href="#frontend" className="tile">
                   <i>
                     <svg viewBox="0 0 24 24">
                       <path d="M8 7l-5 5 5 5M16 7l5 5-5 5" />
                     </svg>
-                  </i>
-                  Web
-                </a>
+                  </i>{t("entry.web")}</a>
                 <a href="#backend" className="tile">
                   <i>
                     <svg viewBox="0 0 24 24">
@@ -644,26 +635,20 @@ function EntryPage() {
                       <rect x="3" y="14" width="18" height="6" rx="1.5" />
                       <path d="M7 7h.01M7 17h.01" />
                     </svg>
-                  </i>
-                  Backend
-                </a>
+                  </i>{t("entry.backend")}</a>
                 <a href="#mobile" className="tile">
                   <i>
                     <svg viewBox="0 0 24 24">
                       <rect x="7" y="2" width="10" height="20" rx="2" />
                       <path d="M11 18h2" />
                     </svg>
-                  </i>
-                  Mobile
-                </a>
+                  </i>{t("entry.mobile")}</a>
                 <a href="#cybersecurity" className="tile">
                   <i>
                     <svg viewBox="0 0 24 24">
                       <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
                     </svg>
-                  </i>
-                  Cybersecurity
-                </a>
+                  </i>{t("entry.cybersecurity")}</a>
                 <a href="#data" className="tile">
                   <i>
                     <svg viewBox="0 0 24 24">
@@ -671,9 +656,7 @@ function EntryPage() {
                       <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
                       <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
                     </svg>
-                  </i>
-                  Data
-                </a>
+                  </i>{t("entry.data")}</a>
                 <a href="#ai" className="tile">
                   <i>
                     <svg viewBox="0 0 24 24">
@@ -681,17 +664,13 @@ function EntryPage() {
                       <path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4" />
                       <path d="M12 9.5l.9 1.6 1.6.9-1.6.9-.9 1.6-.9-1.6-1.6-.9 1.6-.9z" />
                     </svg>
-                  </i>
-                  Artificial Intelligence
-                </a>
+                  </i>{t("entry.artificial_intelligence")}</a>
                 <a href="#devops" className="tile">
                   <i>
                     <svg viewBox="0 0 24 24">
                       <path d="M7 18a4 4 0 010-8 5 5 0 019.5-1A4.5 4.5 0 0117 18z" />
                     </svg>
-                  </i>
-                  DevOps &amp; Cloud
-                </a>
+                  </i>{t("entry.devops_cloud")}</a>
               </div>
             </div>
           </header>
@@ -700,11 +679,8 @@ function EntryPage() {
 
       <section id="fields">
         <div className="wrap">
-          <h2>Pick a field. Follow the roadmap.</h2>
-          <p className="sub">
-            Every field starts at zero and is split into small lessons, so you
-            always know what to learn next.
-          </p>
+          <h2>{t("entry.pick_a_field_follow_the")}</h2>
+          <p className="sub">{t("entry.every_field_starts_at_zero")}</p>
           <div className="fields-list">
             {FIELD_LIST.map((f, i) => (
               <article
@@ -725,9 +701,7 @@ function EntryPage() {
                     type="button"
                     className="field-link"
                     onClick={() => openRoadmap(f.id)}
-                  >
-                    View roadmap
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                  >{t("entry.view_roadmap")}<svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M5 12h14M13 6l6 6-6 6" />
                     </svg>
                   </button>
@@ -740,29 +714,27 @@ function EntryPage() {
 
       <section className="how" id="how">
         <div className="wrap">
-          <h2>How DevUp works</h2>
-          <p className="sub">
-            Three steps, repeated until you reach your goal.
-          </p>
+          <h2>{t("entry.how_devup_works")}</h2>
+          <p className="sub">{t("entry.three_steps_repeated_until_you")}</p>
           <ol>
             <li className="reveal" style={{ "--d": "0s" }}>
-              <b>Choose a field</b>
-              <span>Select the area you want to learn.</span>
+              <b>{t("entry.choose_a_field")}</b>
+              <span>{t("entry.select_the_area_you_want")}</span>
             </li>
             <li className="reveal" style={{ "--d": "0.12s" }}>
-              <b>Practice and level up</b>
-              <span>Do exercises and track your progress.</span>
+              <b>{t("entry.practice_and_level_up")}</b>
+              <span>{t("entry.do_exercises_and_track_your")}</span>
             </li>
             <li className="reveal" style={{ "--d": "0.24s" }}>
-              <b>Complete lessons and get a certificate </b>
-              <span>Complete short lessons in the right order.</span>
+              <b>{t("entry.complete_lessons_and_get_a")}</b>
+              <span>{t("entry.complete_short_lessons_in_the")}</span>
             </li>
           </ol>
         </div>
       </section>
 
-      <section className="marquee" aria-label="Technologies you will learn">
-        <p className="marquee-label">Technologies you will learn</p>
+      <section className="marquee" aria-label={t("entry.technologies_you_will_learn")}>
+        <p className="marquee-label">{t("entry.technologies_you_will_learn")}</p>
         <div className="marquee-track">
           <div className="marquee-row">
             {[...TECH, ...TECH].map((t, i) => (
@@ -780,18 +752,16 @@ function EntryPage() {
 
       <section className="cta" id="about">
         <div className="wrap reveal">
-          <h2>Ready to level up?</h2>
-          <p>Create a free account and start your first lesson today.</p>
-          <a className="btn primary" href="#">
-            Get started
-          </a>
+          <h2>{t("entry.ready_to_level_up")}</h2>
+          <p>{t("entry.create_a_free_account_and")}</p>
+          <a className="btn primary" href="#">{t("entry.get_started")}</a>
         </div>
       </section>
 
       <div className="wrap">
         <footer>
           <span>© 2026 DevUp</span>
-          <span>Contact · GitHub · Terms</span>
+          <span>{t("entry.contact_github_terms")}</span>
         </footer>
       </div>
 
@@ -828,15 +798,13 @@ function EntryPage() {
 
                 <div className="rm-body">
                   {loadingField === openField && (
-                    <p className="rm-msg">Loading roadmap...</p>
+                    <p className="rm-msg">{t("entry.loading_roadmap")}</p>
                   )}
                   {info?.error && (
-                    <p className="rm-msg">Could not load the roadmap.</p>
+                    <p className="rm-msg">{t("entry.could_not_load_the_roadmap")}</p>
                   )}
                   {info && !info.error && list.length === 0 && (
-                    <p className="rm-msg">
-                      No roadmap found for this field yet.
-                    </p>
+                    <p className="rm-msg">{t("entry.no_roadmap_found_for_this")}</p>
                   )}
 
                   {list.length > 1 && (
@@ -936,15 +904,11 @@ function EntryPage() {
             aria-labelledby="lo-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="lo-title">Log out?</h2>
-            <p>Are you sure you want to log out?</p>
+            <h2 id="lo-title">{t("entry.log_out_2")}</h2>
+            <p>{t("entry.are_you_sure_you_want")}</p>
             <div className="lo-actions">
-              <button type="button" onClick={() => setConfirmLogout(false)}>
-                Cancel
-              </button>
-              <button className="lo-yes" type="button" onClick={handleLogout}>
-                Yes, log out
-              </button>
+              <button type="button" onClick={() => setConfirmLogout(false)}>{t("entry.cancel")}</button>
+              <button className="lo-yes" type="button" onClick={handleLogout}>{t("entry.yes_log_out")}</button>
             </div>
           </div>
         </div>

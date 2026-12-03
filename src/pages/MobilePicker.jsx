@@ -1,5 +1,6 @@
 import "./MobilePicker.css";
 import { useEffect, useState } from "react";
+import { useT } from "../i18n/useT";
 
 const OPTIONS = [
   {
@@ -31,6 +32,7 @@ const OPTIONS = [
 ];
 
 export default function MobilePicker({ open, current, onPick, onClose }) {
+  const { t } = useT();
   const [selected, setSelected] = useState(current ?? null);
   const [prevOpen, setPrevOpen] = useState(open);
 
@@ -70,12 +72,12 @@ export default function MobilePicker({ open, current, onPick, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mp-bar">
-          <h2 id="mp-title">Choose Your Mobile Development Path</h2>
+          <h2 id="mp-title">{t("mobilepicker.choose_your_mobile_development_path")}</h2>
           <button
             className="mp-close"
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("mobilepicker.close")}
           >
             <svg
               viewBox="0 0 24 24"
@@ -93,9 +95,7 @@ export default function MobilePicker({ open, current, onPick, onClose }) {
         </div>
 
         <div className="mp-body">
-          <p className="mp-sub">
-            Two great frameworks, one mobile journey. Which fits you best?
-          </p>
+          <p className="mp-sub">{t("mobilepicker.two_great_frameworks_one_mobile")}</p>
 
           <div className="mp-grid">
             {OPTIONS.map((o) => {
@@ -122,7 +122,7 @@ export default function MobilePicker({ open, current, onPick, onClose }) {
                     ))}
                   </ul>
                   <p className="mp-best">
-                    <b>Best for:</b> {o.best}
+                    <b>{t("mobilepicker.best_for")}</b> {o.best}
                   </p>
                   <button
                     type="button"
@@ -140,10 +140,7 @@ export default function MobilePicker({ open, current, onPick, onClose }) {
             })}
           </div>
 
-          <p className="mp-foot">
-            🚀 Pick the technology that matches your goals and start building
-            your first mobile app!
-          </p>
+          <p className="mp-foot">{t("mobilepicker.pick_the_technology_that_matches")}</p>
         </div>
       </div>
     </div>

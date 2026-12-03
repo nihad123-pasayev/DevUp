@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import logo from "/photos/logo.png";
 import { supabase } from "../supabaseclient";
 import "./Forgotpassword.css";
+import { useT } from "../i18n/useT";
 
 const cameFromResetLink =
   window.location.hash.includes("type=recovery") ||
@@ -36,6 +37,7 @@ function BrandText() {
   );
 }
 export default function ForgotPassword() {
+  const { t } = useT();
   const navigate = useNavigate();
   const [mode, setMode] = useState("request"); // request | sent | reset | done
   const [email, setEmail] = useState("");
@@ -116,7 +118,7 @@ export default function ForgotPassword() {
           <h1>
             Forgot your password? <em>No problem.</em>
           </h1>
-          <p>We will help you get back to your roadmap in a minute.</p>
+          <p>{t("forgotpassword.we_will_help_you_get")}</p>
         </div>
 
         <small>© 2026 DevUp</small>
@@ -133,23 +135,19 @@ export default function ForgotPassword() {
 
           {mode === "sent" && (
             <div>
-              <h2>Check your email</h2>
+              <h2>{t("forgotpassword.check_your_email")}</h2>
               <p className="sub">
                 We sent a password reset link to <b>{email}</b>. Open it to
                 choose a new password.
               </p>
-              <Link className="btn" to="/login">
-                Back to log in
-              </Link>
+              <Link className="btn" to="/login">{t("forgotpassword.back_to_log_in")}</Link>
             </div>
           )}
 
           {mode === "done" && (
             <div>
-              <h2>All done</h2>
-              <p className="success">
-                Password changed! Taking you to log in...
-              </p>
+              <h2>{t("forgotpassword.all_done")}</h2>
+              <p className="success">{t("forgotpassword.password_changed_taking_you_to")}</p>
             </div>
           )}
 
@@ -166,12 +164,12 @@ export default function ForgotPassword() {
 
               <form onSubmit={mode === "reset" ? handleReset : handleRequest}>
                 <div className="field">
-                  <label htmlFor="email">Email</label>
+                  <label htmlFor="email">{t("forgotpassword.email")}</label>
                   <input
                     id="email"
                     type="email"
                     name="email"
-                    placeholder="you@example.com"
+                    placeholder={t("forgotpassword.you_example_com")}
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -183,12 +181,12 @@ export default function ForgotPassword() {
                 {mode === "reset" && (
                   <>
                     <div className="field">
-                      <label htmlFor="newPassword">New password</label>
+                      <label htmlFor="newPassword">{t("forgotpassword.new_password")}</label>
                       <input
                         id="newPassword"
                         type="password"
                         name="newPassword"
-                        placeholder="At least 8 characters"
+                        placeholder={t("forgotpassword.at_least_8_characters")}
                         autoComplete="new-password"
                         minLength={8}
                         value={password}
@@ -198,12 +196,12 @@ export default function ForgotPassword() {
                     </div>
 
                     <div className="field">
-                      <label htmlFor="confirmPassword">Repeat password</label>
+                      <label htmlFor="confirmPassword">{t("forgotpassword.repeat_password")}</label>
                       <input
                         id="confirmPassword"
                         type="password"
                         name="confirmPassword"
-                        placeholder="Repeat your new password"
+                        placeholder={t("forgotpassword.repeat_your_new_password")}
                         autoComplete="new-password"
                         value={confirm}
                         onChange={(e) => setConfirm(e.target.value)}

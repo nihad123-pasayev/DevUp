@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { supabase } from "/src/supabaseclient.js";
 import "./sidebarpages/Saved.css";
+import { useT } from "../i18n/useT";
 
 /*
   Bookmark button. Put it next to anything the user can save.
@@ -35,6 +36,7 @@ export default function SaveButton({
   initialSaved,
   onChange,
 }) {
+  const { t } = useT();
   const id = String(itemId);
   // saved (controlled): the parent owns the state and updates it in onChange
   // initialSaved: the parent only gives the starting value
@@ -218,10 +220,10 @@ export default function SaveButton({
             className="save-pop"
             ref={popRef}
             role="dialog"
-            aria-label="Add to collection"
+            aria-label={t("savebutton.add_to_collection")}
             style={{ top: pick.top, left: pick.left }}
           >
-            <p className="save-pop-title">Saved. Add to a collection?</p>
+            <p className="save-pop-title">{t("savebutton.saved_add_to_a_collection")}</p>
             <ul className="save-pop-list">
               {pick.list.map((c) => (
                 <li key={c.id}>
@@ -257,9 +259,7 @@ export default function SaveButton({
               type="button"
               className="save-pop-done"
               onClick={() => setPick(null)}
-            >
-              Done
-            </button>
+            >{t("savebutton.done")}</button>
           </div>,
           document.body,
         )}

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../supabaseclient";
 import "./MfaGate.css";
+import { useT } from "../i18n/useT";
 
 export default function MfaGate({ children }) {
+  const { t } = useT();
   const [state, setState] = useState("checking");
   const [factorId, setFactorId] = useState(null);
   const [code, setCode] = useState("");
@@ -73,9 +75,9 @@ export default function MfaGate({ children }) {
   return (
     <div className="mfa-page">
       <form className="mfa-card" onSubmit={verify}>
-        <h1>Two-factor authentication</h1>
-        <p>Enter the 6-digit code from your authenticator app to continue.</p>
-        <label htmlFor="mfa-gate-code">6-digit code</label>
+        <h1>{t("mfagate.two_factor_authentication")}</h1>
+        <p>{t("mfagate.enter_the_6_digit_code")}</p>
+        <label htmlFor="mfa-gate-code">{t("mfagate.6_digit_code")}</label>
         <input
           id="mfa-gate-code"
           type="text"
@@ -95,9 +97,7 @@ export default function MfaGate({ children }) {
         <button type="submit" className="mfa-primary" disabled={busy}>
           {busy ? "Checking..." : "Verify"}
         </button>
-        <button type="button" className="mfa-link" onClick={cancel}>
-          Sign out
-        </button>
+        <button type="button" className="mfa-link" onClick={cancel}>{t("mfagate.sign_out")}</button>
       </form>
     </div>
   );

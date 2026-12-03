@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import logo from "/photos/logo.png";
 import { supabase } from "../supabaseclient";
 import "./secondsignup.css";
+import { useT } from "../i18n/useT";
 
 const icons = {
   web: <path d="M8 7l-5 5 5 5M16 7l5 5-5 5" />,
@@ -90,6 +91,7 @@ const steps = [
 ];
 
 export default function Secondsignup() {
+  const { t } = useT();
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [step, setStep] = useState(0);
@@ -163,9 +165,7 @@ export default function Secondsignup() {
             type="button"
             onClick={finish}
             disabled={saving}
-          >
-            Skip for now
-          </button>
+          >{t("secondsignup.skip_for_now")}</button>
         )}
       </div>
 
@@ -177,12 +177,10 @@ export default function Secondsignup() {
                 <path d="M5 12l5 5 9-10" />
               </svg>
             </div>
-            <h1>You are all set!</h1>
-            <p className="sub">Your roadmap is ready. Time to level up.</p>
+            <h1>{t("secondsignup.you_are_all_set")}</h1>
+            <p className="sub">{t("secondsignup.your_roadmap_is_ready_time")}</p>
 
-            <Link className="btn primary" to="/">
-              Go to dashboard
-            </Link>
+            <Link className="btn primary" to="/">{t("secondsignup.go_to_dashboard")}</Link>
           </div>
         ) : (
           <>
@@ -227,9 +225,7 @@ export default function Secondsignup() {
                   className="btn"
                   type="button"
                   onClick={() => setStep(step - 1)}
-                >
-                  Back
-                </button>
+                >{t("secondsignup.back")}</button>
               )}
               <button
                 className="btn primary"

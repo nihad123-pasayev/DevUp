@@ -8,6 +8,7 @@ import "./SignupPage.css";
 import { supabase } from "../supabaseclient";
 import LegalModal from "./LegalModal";
 import { LEGAL_DOCS } from "./legalDocuments";
+import { useT } from "../i18n/useT";
 
 const strengthLabels = ["", "Weak", "Fair", "Good", "Strong"];
 
@@ -51,6 +52,7 @@ function BrandText() {
 }
 
 export default function Signup() {
+  const { t } = useT();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -116,26 +118,20 @@ export default function Signup() {
           <h1>
             Start your journey. <em>Level up from zero.</em>
           </h1>
-          <p>Create a free account and pick your first roadmap in minutes.</p>
+          <p>{t("signup.create_a_free_account_and")}</p>
           <ul className="perks">
             <li>
               <svg viewBox="0 0 24 24">
                 <path d="M5 12l5 5 9-10" />
-              </svg>
-              Free to get started
-            </li>
+              </svg>{t("signup.free_to_get_started")}</li>
             <li>
               <svg viewBox="0 0 24 24">
                 <path d="M5 12l5 5 9-10" />
-              </svg>
-              Roadmaps for every IT field
-            </li>
+              </svg>{t("signup.roadmaps_for_every_it_field")}</li>
             <li>
               <svg viewBox="0 0 24 24">
                 <path d="M5 12l5 5 9-10" />
-              </svg>
-              Learn at your own pace
-            </li>
+              </svg>{t("signup.learn_at_your_own_pace")}</li>
           </ul>
         </div>
 
@@ -153,28 +149,26 @@ export default function Signup() {
 
           {sent ? (
             <div className="sent">
-              <h2>Check your email</h2>
+              <h2>{t("signup.check_your_email")}</h2>
               <p className="sub">
                 We sent a confirmation link to <b>{email}</b>. Click it to
                 activate your account.
               </p>
-              <Link className="btn primary" to="/login">
-                Back to log in
-              </Link>
+              <Link className="btn primary" to="/login">{t("signup.back_to_log_in")}</Link>
             </div>
           ) : (
             <>
-              <h2>Create account</h2>
-              <p className="sub">Start learning IT from zero today.</p>
+              <h2>{t("signup.create_account")}</h2>
+              <p className="sub">{t("signup.start_learning_it_from_zero")}</p>
 
               <form onSubmit={handleSubmit}>
                 <div className="field">
-                  <label htmlFor="fullName">Full name</label>
+                  <label htmlFor="fullName">{t("signup.full_name")}</label>
                   <input
                     id="fullName"
                     type="text"
                     name="fullName"
-                    placeholder="Your full name"
+                    placeholder={t("signup.your_full_name")}
                     autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
@@ -183,12 +177,12 @@ export default function Signup() {
                 </div>
 
                 <div className="field">
-                  <label htmlFor="email">Email</label>
+                  <label htmlFor="email">{t("signup.email")}</label>
                   <input
                     id="email"
                     type="email"
                     name="email"
-                    placeholder="you@example.com"
+                    placeholder={t("signup.you_example_com")}
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -197,13 +191,13 @@ export default function Signup() {
                 </div>
 
                 <div className="field">
-                  <label htmlFor="password">Password</label>
+                  <label htmlFor="password">{t("signup.password")}</label>
                   <div className="pass-wrap">
                     <input
                       id="password"
                       type={showPassword ? "text" : "password"}
                       name="password"
-                      placeholder="At least 8 characters"
+                      placeholder={t("signup.at_least_8_characters")}
                       autoComplete="new-password"
                       minLength={8}
                       value={password}
@@ -280,7 +274,7 @@ export default function Signup() {
                 </button>
               </form>
 
-              <div className="or">or sign up with</div>
+              <div className="or">{t("signup.or_sign_up_with")}</div>
 
               <div className="social">
                 <button
@@ -288,15 +282,13 @@ export default function Signup() {
                   type="button"
                   onClick={() => handleOAuth("google")}
                 >
-                  <FcGoogle size={18} /> Google
-                </button>
+                  <FcGoogle size={18} />{t("signup.google")}</button>
                 <button
                   className="btn"
                   type="button"
                   onClick={() => handleOAuth("github")}
                 >
-                  <FaGithub size={18} /> GitHub
-                </button>
+                  <FaGithub size={18} />{t("signup.github")}</button>
               </div>
 
               <p className="switch">
