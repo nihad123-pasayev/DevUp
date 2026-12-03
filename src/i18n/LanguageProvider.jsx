@@ -1,3 +1,4 @@
+import { setContentLang } from "./contentTranslate";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabaseclient.js";
 import { LanguageContext } from "./LanguageContext";
@@ -29,6 +30,7 @@ export default function LanguageProvider({ children }) {
     // Dərs/quiz/lab mətni bazadan ingiliscə gəlir. html lang="az" olsa, Chrome səhifəni
     // artıq Azərbaycanca sayıb "Translate" təklif etmir. Ona görə həmişə "en" qalır.
     document.documentElement.lang = "en";
+    setContentLang(lang);
   }, [lang]);
 
   // After sign in, use the language saved on the profile (if the user chose one)

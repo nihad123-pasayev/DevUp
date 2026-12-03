@@ -1,6 +1,6 @@
 // Brauzer tərcüməsi (Google Translate/Chrome) kodu və texniki hissələri dəyişməsin deyə
 // həmin elementlərə translate="no" qoyur. Yeni render olunanlar üçün MutationObserver işləyir.
-const SELECTOR = [
+export const SELECTOR = [
   "pre", "code", "kbd", "samp", "textarea", "canvas",
   ".cm-editor", ".sp-wrapper", ".sp-layout", "[class*='sp-code']",
   ".ll-terminal", ".ll-editor", ".ll-code", ".lc-play-editor", ".pp-editor", ".pp-console", ".cp-editor",

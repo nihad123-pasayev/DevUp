@@ -5,7 +5,7 @@ import tr from "./tr";
 
 export const LANGS = ["en", "az", "ru", "tr"];
 
-const dictionaries = { en, az, ru, tr };
+export const dictionaries = { en, az, ru, tr };
 
 // translate("az", "greeting", { name: "Nihad" }) replaces {name} in the text
 export function translate(lang, key, vars) {
