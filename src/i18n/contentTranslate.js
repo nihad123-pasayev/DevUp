@@ -72,7 +72,7 @@ function applyTo(node, original, translated) {
 }
 
 function pump() {
-  while (active < 2 && queue.length && Date.now() >= pausedUntil) {
+  while (active < 1 && queue.length && Date.now() >= pausedUntil) {
     const jobs = [];
     let size = 0;
     while (queue.length && jobs.length < 30 && size < MAX_Q) {
@@ -89,7 +89,12 @@ function pump() {
         failures = 0;
         stats.ok += jobs.length;
         jobs.forEach((job, i) => {
-          if (!trs[i]) return;
+          if (!trs[i]) {
+            // Gemini limiti/yükü: bir az sonra yenidən cəhd et (3 dəfəyə qədər)
+            job.tries = (job.tries || 0) + 1;
+            if (job.tries <= 3) setTimeout(() => { if (l === lang) { queue.push(job); pump(); } }, 15000 * job.tries);
+            return;
+          }
           cache[job.text] = trs[i];
           cacheDirty = true;
           job.nodes.forEach((n) => applyTo(n, originals.get(n), trs[i]));
@@ -102,7 +107,7 @@ function pump() {
         queue.unshift(...jobs);
         if (++failures >= 3) { pausedUntil = Date.now() + 30000; failures = 0; setTimeout(pump, 31000); }
       })
-      .finally(() => { active--; setTimeout(pump, 150); if (!queue.length && !active) saveCache(); });
+      .finally(() => { active--; setTimeout(pump, 1500); if (!queue.length && !active) saveCache(); });
   }
 }
 
