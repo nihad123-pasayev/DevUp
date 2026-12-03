@@ -1394,6 +1394,8 @@ const az = {
   "Explanation.": "İzah.",
   "Switched to {name}": "{name} sahəsinə keçildi",
   "You can add up to {n} images.": "Ən çox {n} şəkil əlavə edə bilərsən.",
+  "hero.before": "",
+  "hero.after": "sıfırdan öyrən. Hər gün səviyyəni artır.",
 };
 
 export default az;

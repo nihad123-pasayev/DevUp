@@ -1391,6 +1391,8 @@ const ru = {
   "Explanation.": "Объяснение.",
   "Switched to {name}": "Переключено на {name}",
   "You can add up to {n} images.": "Можно добавить не более {n} изображений.",
+  "hero.before": "Изучай",
+  "hero.after": "с нуля. Расти каждый день.",
 };
 
 export default ru;

@@ -1391,6 +1391,8 @@ const tr = {
   "Explanation.": "Açıklama.",
   "Switched to {name}": "{name} alanına geçildi",
   "You can add up to {n} images.": "En fazla {n} görsel ekleyebilirsin.",
+  "hero.before": "",
+  "hero.after": "sıfırdan öğren. Her gün seviye atla.",
 };
 
 export default tr;
