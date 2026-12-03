@@ -22,6 +22,8 @@ const originals = new Map(); // textNode -> original English text
 const applied = new Map(); // textNode -> translated text we wrote
 const pending = new Set();
 const queue = [];
+const stats = { scanned: 0, skipped: 0, cached: 0, sent: 0, ok: 0, failed: 0, lastError: "" };
+if (typeof window !== "undefined") window.__devupTr = stats;
 
 function loadCache(l) {
   try { cache = JSON.parse(localStorage.getItem(CACHE_KEY + l) || "{}"); } catch { cache = {}; }
@@ -90,11 +92,13 @@ function pump() {
       size += j.text.length;
     }
     active++;
+    stats.sent += jobs.length;
     const l = lang;
     fetchBatch(jobs.map((j) => j.text))
       .then((trs) => {
         if (l !== lang) return;
         failures = 0;
+        stats.ok += jobs.length;
         jobs.forEach((job, i) => {
           cache[job.text] = trs[i];
           cacheDirty = true;
@@ -102,7 +106,9 @@ function pump() {
         });
       })
       .catch((e) => {
-        console.warn("[devup translate]", e && e.message);
+        stats.failed += jobs.length;
+        stats.lastError = String(e && e.message);
+        console.warn("[devup translate] xəta:", stats.lastError);
         queue.unshift(...jobs);
         if (++failures >= 3) { pausedUntil = Date.now() + 30000; failures = 0; setTimeout(pump, 31000); }
       })
@@ -112,13 +118,14 @@ function pump() {
 
 function enqueue(node) {
   const raw = node.nodeValue;
+  stats.scanned++;
   if (applied.get(node) === raw) return; // bizim yazdığımız tərcümədir
-  if (!wanted(raw)) return;
+  if (!wanted(raw)) { stats.skipped++; return; }
   const el = node.parentElement;
-  if (!el || !el.closest(ROOTS) || el.closest(PROTECTED) || el.closest("[translate='no']")) return;
+  if (!el || !el.closest(ROOTS) || el.closest(PROTECTED) || el.closest("[translate='no']")) { stats.skipped++; return; }
   const text = raw.trim().replace(/\s+/g, " ");
   originals.set(node, raw);
-  if (cache[text] !== undefined) { applyTo(node, raw, cache[text]); return; }
+  if (cache[text] !== undefined) { stats.cached++; applyTo(node, raw, cache[text]); return; }
   const job = queue.find((j) => j.text === text);
   if (job) job.nodes.push(node); else queue.push({ text, nodes: [node] });
 }
@@ -163,6 +170,7 @@ export function setContentLang(next) {
     observer = null;
     return;
   }
+  console.info("[devup translate] aktiv, dil:", lang);
   loadCache(lang);
   uiValues = new Set(Object.values(dictionaries[lang] || {}).filter((v) => typeof v === "string"));
   if (!observer) {
