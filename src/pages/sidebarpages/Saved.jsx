@@ -474,7 +474,7 @@ export default function Saved() {
                 className="saved-secondary"
                 onClick={startReview}
               >
-                Review mistakes ({mistakesTodo.length})
+                {t("saved.review_mistakes_n", { n: mistakesTodo.length })}
               </button>
             )}
             <button type="button" className="saved-primary" onClick={openAdd}>{t("saved.add_link")}</button>
@@ -967,7 +967,7 @@ export default function Saved() {
               {current ? (
                 <>
                   <p className="saved-review-count">
-                    Question {review.index + 1} of {review.queue.length}
+                    {t("common.question_of", { n: review.index + 1, total: review.queue.length })}
                   </p>
                   <p className="saved-review-q">{current.payload.q}</p>
                   <div className="saved-options">
@@ -1023,7 +1023,7 @@ export default function Saved() {
               ) : (
                 <>
                   <p className="saved-review-q">
-                    {review.correct} of {review.queue.length} correct.
+                    {t("saved.review_score", { a: review.correct, total: review.queue.length })}
                   </p>
                   <p className="saved-empty-text">{t("saved.questions_you_got_right_are")}</p>
                   <div className="saved-modal-actions">

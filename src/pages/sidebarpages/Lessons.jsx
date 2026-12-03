@@ -16,10 +16,10 @@ import {
 import { useT } from "../../i18n/useT";
 
 const STATUS_FILTERS = [
-  { id: "all", label: "All" },
-  { id: "not_started", label: "Not started" },
-  { id: "in_progress", label: "In progress" },
-  { id: "completed", label: "Completed" },
+  { id: "all", label: "lessons.f_all" },
+  { id: "not_started", label: "lessons.f_not_started" },
+  { id: "in_progress", label: "lessons.f_in_progress" },
+  { id: "completed", label: "lessons.f_completed" },
 ];
 const PARTS = [
   { id: "theory", label: null, tag: "Theory" }, // label = mövzunun adı
@@ -266,7 +266,7 @@ function LessonsPage() {
                   }
                   onClick={() => setStatus(f.id)}
                 >
-                  {f.label}
+                  {t(f.label)}
                   <span className="lessons-pill-count">{counts[f.id]}</span>
                 </button>
               ))}
@@ -330,9 +330,9 @@ function LessonsPage() {
                   <h3>{r.title}</h3>
                   <div className="lessons-hero-meta">
                     <span>
-                      {st.done} / {st.total} lessons
+                      {t("lessons.n_lessons", { done: st.done, total: st.total })}
                     </span>
-                    <span>{r.stages.length} stages</span>
+                    <span>{t("lessons.n_stages", { n: r.stages.length })}</span>
                   </div>
                   {/* YENİ: Mobile yolunu dəyişmək düyməsi */}
                   {r.field === "Mobile" && (

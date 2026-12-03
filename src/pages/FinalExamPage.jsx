@@ -250,7 +250,7 @@ export default function FinalExamPage() {
           <p className="fx-muted">{t("finalexam.this_exam_covers_all_units")}</p>
           <div className="fx-facts">
             <div><b>{questions.length}</b><span>{t("finalexam.multiple_choice_questions")}</span></div>
-            <div><b>{Math.round(limitSec / 60)} min</b><span>{t("finalexam.time_limit")}</span></div>
+            <div><b>{t("common.min", { n: Math.round(limitSec / 60) })}</b><span>{t("finalexam.time_limit")}</span></div>
             <div><b>{passMark}%</b><span>{t("finalexam.to_pass")}</span></div>
           </div>
           <ul className="fx-rules">
@@ -277,7 +277,7 @@ export default function FinalExamPage() {
         <header className="fx-top">
           <div className="fx-top-l">
             <b>{t("finalexam.final_exam")}</b>
-            <span className="fx-muted">{answered}/{questions.length} answered</span>
+            <span className="fx-muted">{t("common.answered_of", { a: answered, total: questions.length })}</span>
           </div>
           <div className={"fx-timer" + (low ? " is-low" : "")} role="timer" aria-label={t("finalexam.time_left")}>
             {fmt(left)}
@@ -289,7 +289,7 @@ export default function FinalExamPage() {
 
         <div className="fx-main">
           <section className="fx-card fx-q">
-            <div className="fx-qmeta">Question {cur + 1} of {questions.length}</div>
+            <div className="fx-qmeta">{t("common.question_of", { n: cur + 1, total: questions.length })}</div>
             <div className="fx-qtext">
               {q.q.split("```").map((seg, k) =>
                 k % 2 ? (
@@ -300,7 +300,7 @@ export default function FinalExamPage() {
               )}
             </div>
             {q.multi && (
-              <div className="fx-hint">Select all that apply ({q.answers.length} correct)</div>
+              <div className="fx-hint">{t("finalexam.select_all", { n: q.answers.length })}</div>
             )}
             <div className="fx-opts" role={q.multi ? "group" : "radiogroup"}>
               {q.options.map((o, i) => {
@@ -347,7 +347,7 @@ export default function FinalExamPage() {
                   type="button"
                   className={"fx-n" + (i === cur ? " is-cur" : "") + (hasAnswer(answers[i]) ? " is-done" : "")}
                   onClick={() => setCur(i)}
-                  aria-label={`Question ${i + 1}${hasAnswer(answers[i]) ? ", answered" : ""}`}
+                  aria-label={t("common.question_n", { n: i + 1 }) + (hasAnswer(answers[i]) ? t("common.answered_suffix") : "")}
                 >
                   {i + 1}
                 </button>
@@ -362,8 +362,8 @@ export default function FinalExamPage() {
               <h3>{t("finalexam.finish_the_exam")}</h3>
               <p className="fx-muted">
                 {questions.length - answered > 0
-                  ? `You have ${questions.length - answered} unanswered question(s). They count as wrong.`
-                  : "You answered every question."}
+                  ? t("finalexam.unanswered_warn", { n: questions.length - answered })
+                  : t("finalexam.answered_all")}
               </p>
               <div className="fx-actions">
                 <button className="fx-btn" onClick={() => setConfirm(false)}>{t("finalexam.keep_going")}</button>
@@ -408,7 +408,7 @@ export default function FinalExamPage() {
         <div className="fx-badge is-fail">{r.auto ? "Time is up" : "Not passed yet"}</div>
         <h1>{r.pct}%</h1>
         <p className="fx-muted">
-          You answered {r.correct} of {questions.length} correctly. You need {passMark}% to pass.
+          {t("finalexam.result_text", { a: r.correct, total: questions.length, pass: passMark })}
         </p>
         <div className="fx-units">
           {unitRows.map(([name, v]) => (

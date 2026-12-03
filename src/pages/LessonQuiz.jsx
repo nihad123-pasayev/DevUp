@@ -216,17 +216,14 @@ export default function LessonQuiz({
       <div className="lq">
         <h2>{t("lessonquiz.quiz")}</h2>
         <p>
-          You will get {Math.min(COUNT, bank.length)} random questions about
-          this lesson. You have {LIMIT_MIN} minutes. Answer all of them, then
-          press <strong>Check answers</strong> at the end. You need at least{" "}
-          {PASS}% to continue.
+          {t("lessonquiz.intro", { n: Math.min(COUNT, bank.length), min: LIMIT_MIN, pass: PASS })}
         </p>
         {passed && (
           <p className="lq-box is-pass">{t("lessonquiz.you_already_passed_this_quiz")}</p>
         )}
         <div className="lq-actions">
           <button type="button" className="lq-btn is-primary" onClick={start}>
-            {passed ? "Retry quiz" : "Start quiz"}
+            {passed ? t("lessonquiz.retry") : t("lessonquiz.start")}
           </button>
         </div>
       </div>
@@ -269,8 +266,8 @@ export default function LessonQuiz({
         </div>
         <p className={"lq-box " + (pass ? "is-pass" : "is-fail")}>
           {pass
-            ? "Great work! You passed, so you can continue to the next part."
-            : `You did not pass this time. You need at least ${PASS}% to continue. Review the lesson and try again. A different set of questions is waiting for you.`}
+            ? t("lessonquiz.passed")
+            : t("lessonquiz.failed", { pass: PASS })}
         </p>
 
         <div className="lq-missed">
@@ -361,7 +358,7 @@ export default function LessonQuiz({
       <div className="lq-top">
         <div className="lq-top-row">
           <span>
-            Question {index + 1} of {round.length} · {answered} answered
+            {t("lessonquiz.progress", { n: index + 1, total: round.length, a: answered })}
           </span>
           <span
             className={"lq-timer" + (left <= 300 ? " is-low" : "")}

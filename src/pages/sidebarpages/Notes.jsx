@@ -524,7 +524,7 @@ export default function Notes() {
         {lessonFilter && (
           <div className="notes-chip-row">
             <span className="notes-chip">
-              Lesson: {filterLesson?.title ?? "this lesson"}
+              {t("common.lesson_ref", { ref: filterLesson?.title ?? t("notes.this_lesson") })}
               <button
                 type="button"
                 aria-label={t("notes.clear_lesson_filter")}
@@ -612,7 +612,7 @@ export default function Notes() {
                 <p className="notes-preview">{previewText(n.content)}</p>
                 <div className="notes-card-foot">
                   <span className="notes-lesson">
-                    {n.lesson ? `Lesson: ${n.lesson.title}` : ""}
+                    {n.lesson ? t("common.lesson_ref", { ref: n.lesson.title }) : ""}
                   </span>
                   <span className="notes-date">{formatDate(n.updated_at)}</span>
                 </div>
@@ -659,9 +659,9 @@ export default function Notes() {
 
                   {draftRestored && (
                     <p className="notes-hint">
-                      Draft restored.{" "}
+                      {t("notes.draft_restored")}{" "}
                       <button type="button" onClick={discardDraft}>
-                        Discard draft
+                        {t("notes.discard_draft")}
                       </button>
                     </p>
                   )}
@@ -726,12 +726,10 @@ export default function Notes() {
   <summary>{t("notes.how_to_format")}</summary>
   <ul>
     <li>
-      Code block: put <code>```js</code> on its own line, your
-      code below it, then <code>```</code> on a new line.
+      {t("notes.help_codeblock")}
     </li>
     <li>
-      Inline code: wrap in single backticks, like{" "}
-      <code>`const x`</code>.
+      {t("notes.help_inline")} <code>`const x`</code>.
     </li>
     <li>
       <code>## Heading</code>, <code>**bold**</code>,{" "}
@@ -824,14 +822,14 @@ export default function Notes() {
                   </h2>
                   <div className="notes-meta">
                     <span className="notes-date">
-                      Edited {formatDate(modal.note.updated_at)}
+                      {t("notes.edited_on", { date: formatDate(modal.note.updated_at) })}
                     </span>
                     {modal.note.lesson && (
                       <Link
                         className="notes-lesson-link"
                         to={`/lessons/lesson/${modal.note.lesson.id}`}
                       >
-                        Go to lesson: {modal.note.lesson.title}
+                        {t("notes.go_to_lesson", { title: modal.note.lesson.title })}
                       </Link>
                     )}
                   </div>

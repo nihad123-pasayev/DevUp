@@ -632,7 +632,7 @@ export default function LessonPage() {
                 </span>
                 {stageName && idx >= 0 && (
                   <span className="lp-count">
-                    {stageName} · {idx + 1} of {list.length}
+                    {stageName} · {t("common.n_of", { n: idx + 1, total: list.length })}
                   </span>
                 )}
               </div>
@@ -817,7 +817,7 @@ export default function LessonPage() {
                   )}
                   {!direct && !isRes && (
                     <span className="lp-step">
-                      Part {partIdx + 1} of {PARTS.length} ·{" "}
+                      {t("unitquiz.part_of", { n: partIdx + 1, total: PARTS.length })} ·{" "}
                       {PARTS[partIdx].label}
                     </span>
                   )}
@@ -874,7 +874,7 @@ export default function LessonPage() {
               </svg>
             </span>
             <h2>{t("lesson.success")}</h2>
-            <p>You finished the lesson “{title}”.</p>
+            <p>{t("lesson.finished", { title })}</p>
             <Link
               className="lp-btn is-primary"
               to={nextLink.to}
@@ -913,8 +913,8 @@ export default function LessonPage() {
             <h2>{next ? "Quiz passed!" : "Unit completed!"}</h2>
             <p>
               {next
-                ? "You passed the unit quiz."
-                : `You completed ${stageName ? `“${stageName}”` : "this unit"}. Great work!`}
+                ? t("lesson.passed_unit_quiz")
+                : stageName ? t("lesson.unit_done_named", { name: stageName }) : t("lesson.unit_done")}
             </p>
             <Link
               className="lp-btn is-primary"

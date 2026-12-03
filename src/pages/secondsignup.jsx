@@ -190,7 +190,7 @@ export default function Secondsignup() {
               ))}
             </div>
             <p className="count">
-              Step {step + 1} of {steps.length}
+              {t("onboarding.step_of", { n: step + 1, total: steps.length })}
             </p>
             <h1>{current.q}</h1>
             <p className="sub">{current.s}</p>

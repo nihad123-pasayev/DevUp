@@ -206,14 +206,13 @@ export default function UnitQuiz({
           <h2 className="uq-start-title">{t("unitquiz.unit_quiz")}</h2>
           <ul className="uq-rules">
             <li>
-              <strong>{activeCount} questions</strong> in {partCount} parts
+              {t("unitquiz.rule_questions", { n: activeCount, parts: partCount })}
             </li>
             <li>
-              <strong>{timeLabel}</strong> in total. The timer starts when you press the button, and
-              your answers are checked automatically when time runs out
+              {t("unitquiz.rule_time", { time: timeLabel })}
             </li>
             <li>
-              Pass mark: <strong>{passPercent}%</strong> ({needed} of {activeCount} correct answers)
+              {t("unitquiz.rule_pass", { pass: passPercent, needed, total: activeCount })}
             </li>
             <li>{t("unitquiz.unanswered_questions_count_as_incorr")}</li>
             <li>{t("unitquiz.if_you_leave_this_page")}</li>
@@ -238,8 +237,8 @@ export default function UnitQuiz({
           )}
           <p className="uq-result-text">
             {result.passed
-              ? `You scored ${result.percent}%. The pass mark is ${passPercent}%, so the next unit is unlocked.`
-              : `You scored ${result.percent}%. You need at least ${passPercent}% (${needed} of ${total} correct answers) to continue. You can try again.`}
+              ? t("unitquiz.scored_pass", { pct: result.percent, pass: passPercent })
+              : t("unitquiz.scored_fail", { pct: result.percent, pass: passPercent, needed, total })}
           </p>
 
           <div className="uq-actions uq-actions--center">
@@ -305,11 +304,11 @@ export default function UnitQuiz({
       <div className="uq-head">
         <div className="uq-head-row">
           <h2 className="uq-part">
-            Part {partIndex + 1} of {partCount}
+            {t("unitquiz.part_of", { n: partIndex + 1, total: partCount })}
           </h2>
           <div className="uq-head-right">
             <span className="uq-count">
-              {answeredTotal} / {total} answered
+              {t("unitquiz.answered_total", { a: answeredTotal, total })}
             </span>
             <span
               className={"uq-timer" + (secondsLeft <= 300 ? " uq-timer--low" : "")}
@@ -363,8 +362,8 @@ export default function UnitQuiz({
         <p className="uq-hint">
           {isLastPart
             ? allDone
-              ? "All questions are answered. You can check your answers now."
-              : "Answer every question to check your answers."
+              ? t("unitquiz.all_answered")
+              : t("unitquiz.answer_every")
             : partDone
             ? "Part complete. Move on when you are ready."
             : "Answer every question in this part to continue."}

@@ -199,7 +199,7 @@ function Paper({ name, program, blurb, issued, code }) {
           />
         </div>
         <div className="cf-qr-label">{t("certificates.scan_to_verify")}</div>
-        <div className="cf-qr-id">ID: {code}</div>
+        <div className="cf-qr-id">{t("certificates.id_code", { code })}</div>
       </div>
 
       <div className="cf-kicker-row">
@@ -274,7 +274,7 @@ function EarnedCard({ cert, name }) {
       program={program}
       blurb={
         BLURB[rm?.field] ||
-        "Completed every unit, the certification project and the final exam."
+        t("certificates.default_blurb")
       }
       issued={issued}
       code={cert.code}
@@ -350,7 +350,7 @@ function EarnedCard({ cert, name }) {
       <Scaled>{paper}</Scaled>
       <div className="certs-row">
         <h3>{program}</h3>
-        <span className="certs-note">Issued {issued}</span>
+        <span className="certs-note">{t("certificates.issued_on", { date: issued })}</span>
       </div>
       <button
         type="button"
@@ -377,7 +377,7 @@ function EarnedCard({ cert, name }) {
             <div className="cf-row">
               <div>
                 <h2 className="cf-title">{program}</h2>
-                <p className="cf-meta">Issued {issued}</p>
+                <p className="cf-meta">{t("certificates.issued_on", { date: issued })}</p>
               </div>
               <div className="cf-actions">
                 <button
@@ -392,9 +392,9 @@ function EarnedCard({ cert, name }) {
               </div>
             </div>
             <p className="cf-hint">
-              Name is wrong?{" "}
+              {t("certificates.name_wrong")}{" "}
               <a href={supportLink} target="_blank" rel="noopener noreferrer">
-                Contact support
+                {t("certificates.contact_support")}
               </a>
               .
             </p>
@@ -686,11 +686,10 @@ export default function Certificates() {
                     />
                   </div>
                   <p className="certs-note">
-                    {p.done} / {p.total} lessons. Pass the Final Exam to earn
-                    this certificate.
+                    {t("certificates.progress_note", { done: p.done, total: p.total })}
                   </p>
                   <a className="certs-start" href="/lessons">
-                    {state === "progress" ? "Continue" : "Start roadmap"}
+                    {state === "progress" ? t("common.continue") : t("certificates.start_roadmap")}
                   </a>
                 </article>
               );

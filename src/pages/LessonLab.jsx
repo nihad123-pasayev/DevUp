@@ -785,7 +785,7 @@ export default function LessonLab({ data, done, onComplete }) {
         </ol>
 
         <p className="ll-count">
-          Step {index + 1} of {steps.length}
+          {t("lessonlab.step_of", { n: index + 1, total: steps.length })}
         </p>
         <h2>{step.title}</h2>
         <LessonContent key={"ll-text-" + index} text={step.text} />

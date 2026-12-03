@@ -1025,7 +1025,7 @@ export default function Resources() {
         ) : null}
 
         <p className="resources-credit">
-          Most resources come from the community-curated{" "}
+          {t("resources.credit_pre")}{" "}
           <a
             href="https://github.com/EbookFoundation/free-programming-books"
             target="_blank"
@@ -1033,7 +1033,7 @@ export default function Resources() {
           >
             free-programming-books
           </a>{" "}
-          list (CC BY 4.0).
+          {t("resources.credit_post")}
         </p>
       </div>
       {suggesting ? (

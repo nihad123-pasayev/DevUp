@@ -118,7 +118,7 @@ export default function LessonNotes({ lessonId, lessonTitle }) {
     <>
       <div className="lnotes-bar">
         <span className="lnotes-label">
-          Notes for this lesson
+          {t("lessonnotes.notes_for_lesson")}
           {count > 0 && <span className="lnotes-count">{count}</span>}
         </span>
         <div className="lnotes-actions">

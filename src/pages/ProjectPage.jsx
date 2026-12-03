@@ -332,7 +332,7 @@ export default function ProjectPage() {
     if (!current) return;
     const items = runChecks(current.checks, code, canRun);
     const ok = items.every((i) => i.ok);
-    setResults({ title: `Milestone ${current.id}`, items, ok });
+    setResults({ title: t("project.milestone_n", { n: current.id }), items, ok });
     if (ok) {
       const next = { ...passed, [current.id]: true };
       setPassed(next);
@@ -348,7 +348,7 @@ export default function ProjectPage() {
       const r = runChecks(m.checks, code, canRun);
       nextPassed[m.id] = r.every((i) => i.ok);
       r.filter((i) => !i.ok).forEach((i) =>
-        items.push({ ok: false, fail: `Milestone ${m.id}: ${i.fail}` }),
+        items.push({ ok: false, fail: `${t("project.milestone_n", { n: m.id })}: ${i.fail}` }),
       );
     });
     runChecks(data.final_checks, code, canRun)
@@ -637,9 +637,7 @@ export default function ProjectPage() {
             {phoneKind && <PhonePreview kind={phoneKind} code={preview} />}
             {!isHtml && !canRun && !phoneKind && (
               <div className="pp-console pp-note">
-                This project is server-side code, so there is no live preview.
-                Write your code in the editor and press{" "}
-                <strong>Check milestone</strong> to verify it.
+                {t("project.no_preview")}
               </div>
             )}
           </div>
@@ -680,7 +678,7 @@ export default function ProjectPage() {
             {current && (
               <>
                 <p className="pp-ms-name">
-                  Milestone {current.id}: {current.title}
+                  {t("project.milestone_n", { n: current.id })}: {current.title}
                 </p>
                 <Guide text={current.text} />
               </>
@@ -692,8 +690,8 @@ export default function ProjectPage() {
                 <ul className="pp-status">
                   {milestones.map((m) => (
                     <li key={m.id} className={passed[m.id] ? "ok" : ""}>
-                      <span>{passed[m.id] ? "Passed" : "Not passed"}</span>
-                      Milestone {m.id}: {m.title}
+                      <span>{passed[m.id] ? t("project.passed") : t("project.not_passed")}</span>
+                      {t("project.milestone_n", { n: m.id })}: {m.title}
                     </li>
                   ))}
                 </ul>
@@ -721,9 +719,9 @@ export default function ProjectPage() {
               <div className="pp-results good">
                 <strong>{t("project.project_complete")}</strong>
                 <p>
-                  Great work.{" "}
-                  {data.done_text || "You built a full web page with HTML."}{" "}
-                  This lesson is marked as completed.
+                  {t("project.great_work")}{" "}
+                  {data.done_text || t("project.built_page")}{" "}
+                  {t("project.marked_completed")}
                 </p>
               </div>
             )}
@@ -736,7 +734,7 @@ export default function ProjectPage() {
                 className="pp-primary"
                 onClick={checkMilestone}
               >
-                Check milestone {current.id}
+                {t("project.check_milestone", { n: current.id })}
               </button>
             )}
             {tab === "finish" && (
@@ -747,9 +745,9 @@ export default function ProjectPage() {
                 disabled={finishing || finished}
               >
                 {finished
-                  ? "Completed"
+                  ? t("project.completed")
                   : finishing
-                    ? "Checking..."
+                    ? t("project.checking")
                     : "Finish project"}
               </button>
             )}

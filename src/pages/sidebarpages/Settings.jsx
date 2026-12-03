@@ -570,7 +570,7 @@ export default function Settings() {
     }
     if (!check.data) {
       setBusy("");
-      say("password", "error", "Your current password is incorrect.");
+      say("password", "error", t("settings.pw_incorrect"));
       return;
     }
     const { error } = await supabase.auth.updateUser({ password: pwNew });
@@ -643,7 +643,7 @@ export default function Settings() {
     });
     if (error) {
       setBusy("");
-      say("mfa", "error", "That code is not correct. Please try again.");
+      say("mfa", "error", t("settings.code_wrong"));
       return;
     }
     const list = await supabase.auth.mfa.listFactors();

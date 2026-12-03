@@ -699,7 +699,7 @@ export default function Projects() {
                   >
                     <div className="projects-card-top">
                       <span className="projects-badge">
-                        Completed
+                        {t("project.completed")}
                         {p.completedAt ? " · " + timeAgo(p.completedAt) : ""}
                       </span>
                       <span
@@ -847,7 +847,7 @@ export default function Projects() {
                     </p>
                     <div className="projects-tech">
                       {p.features.length > 0 && (
-                        <span>{p.features.length} things to build</span>
+                        <span>{t("projects.things_to_build", { n: p.features.length })}</span>
                       )}
                       {p.bonus.length > 0 && (
                         <span>{p.bonus.length} bonus</span>

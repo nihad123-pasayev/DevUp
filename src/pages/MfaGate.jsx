@@ -57,7 +57,7 @@ export default function MfaGate({ children }) {
     const { error: err } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: clean });
     setBusy(false);
     if (err) {
-      setError("That code is not correct. Please try again.");
+      setError(t("settings.code_wrong"));
       return;
     }
     setCode("");

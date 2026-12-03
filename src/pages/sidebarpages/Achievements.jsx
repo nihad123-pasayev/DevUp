@@ -206,7 +206,7 @@ function Achievements() {
             </div>
             <div className="ach-bar"><div className="ach-bar-fill" style={{ width: levelPct + "%" }} /></div>
             <span className="ach-note">
-              {s.xp_per_level - s.xp_into_level} XP to Level {s.level + 1}
+              {t("achievements.xp_to_level", { xp: s.xp_per_level - s.xp_into_level, level: s.level + 1 })}
             </span>
           </div>
 
@@ -226,7 +226,7 @@ function Achievements() {
               <Icon d={BOLT} size={30} className="ach-bolt" />
               <span className="ach-big">{fmt(s.total_xp)}</span>
             </div>
-            <span className="ach-note">{fmt(s.week_xp)} XP earned this week</span>
+            <span className="ach-note">{t("achievements.week_xp", { xp: fmt(s.week_xp) })}</span>
           </div>
 
           <div className="ach-card">
@@ -365,7 +365,7 @@ function Achievements() {
             <div className="ach-panel">
               <div className="ach-goal-head">
                 <h2 className="ach-h2">{t("achievements.daily_goal")}</h2>
-                <span className="ach-goal-text">{Math.min(s.today_xp, 50)} / 50 XP today</span>
+                <span className="ach-goal-text">{t("achievements.today_xp", { xp: Math.min(s.today_xp, 50) })}</span>
               </div>
               <div className="ach-bar thick">
                 <div className="ach-bar-fill" style={{ width: Math.min(100, (s.today_xp / 50) * 100) + "%" }} />

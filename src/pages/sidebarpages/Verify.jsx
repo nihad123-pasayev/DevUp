@@ -80,8 +80,7 @@ export function VerifyResult({ status, row, code }) {
         <div className="vf-mark is-bad" aria-hidden="true">!</div>
         <h2>{t("verify.certificate_not_found")}</h2>
         <p>
-          No certificate matches <b className="vf-code">{code}</b>. Check the
-          code and try again.
+          {t("verify.no_match_pre")} <b className="vf-code">{code}</b>. {t("verify.no_match_post")}
         </p>
       </div>
     );

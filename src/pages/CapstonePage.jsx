@@ -461,7 +461,7 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
           <div className="cp-card">
             <div className="cp-card-h">
               <span className="cp-label">{t("capstone.project_parts")}</span>
-              <span className="cp-muted">{store.done.length} of {parts.length} done</span>
+              <span className="cp-muted">{t("capstone.parts_done", { done: store.done.length, total: parts.length })}</span>
             </div>
             <div className="cp-steps">
               {parts.map((p, i) => {
@@ -479,7 +479,7 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
 
           <div className="cp-card cp-part">
             <div>
-              <span className="cp-chip">Part {partIdx + 1} · Unit: {part.unit}</span>
+              <span className="cp-chip">{t("capstone.part_unit", { n: partIdx + 1, unit: part.unit })}</span>
               <h2>{part.title}</h2>
               <p>{rich(part.intro)}</p>
             </div>
@@ -526,7 +526,7 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
                               <div>
                                 {task.hint && <p>{rich(task.hint)}</p>}
                                 {task.example && <pre><code>{task.example}</code></pre>}
-                                {task.ref && <p className="cp-ref">Lesson: {task.ref}</p>}
+                                {task.ref && <p className="cp-ref">{t("common.lesson_ref", { ref: task.ref })}</p>}
                               </div>
                             </details>
                           )}
@@ -563,9 +563,9 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
 
             {results && (
               <div className={"cp-result" + (firstFail ? " is-bad" : " is-good")} role="status">
-                <strong>{passedCount} of {part.tasks.length} tasks done.</strong>
+                <strong>{t("capstone.tasks_done", { done: passedCount, total: part.tasks.length })}</strong>
                 <br />
-                {firstFail ? "Fix the tasks marked in red. Each one tells you what is missing." : "Great work. You can move to the next part."}
+                {firstFail ? t("capstone.fix_red") : t("capstone.move_next")}
               </div>
             )}
 

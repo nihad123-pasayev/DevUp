@@ -5,12 +5,12 @@ import "./Community.css";
 import { useT } from "../../i18n/useT";
 
 const TABS = [
-  { id: "question", label: "Questions" },
-  { id: "experience", label: "Experiences" },
+  { id: "question", label: "community.tab_questions" },
+  { id: "experience", label: "community.tab_experiences" },
 ];
 const TAB_HINTS = {
-  question: "Stuck on something? Ask a question, or create a poll when you can't choose between options.",
-  experience: "Share your experience and your success. Your story can help other learners.",
+  question: "community.hint_question",
+  experience: "community.hint_experience",
 };
 const FIELDS = [
   "All fields",
@@ -24,24 +24,24 @@ const FIELDS = [
 ];
 const POST_FIELDS = FIELDS.slice(1);
 const SORTS = [
-  { id: "newest", label: "Newest" },
-  { id: "likes", label: "Most liked" },
-  { id: "answers", label: "Most answered" },
-  { id: "views", label: "Most viewed" },
+  { id: "newest", label: "community.sort_newest" },
+  { id: "likes", label: "community.sort_likes" },
+  { id: "answers", label: "community.sort_answers" },
+  { id: "views", label: "community.sort_views" },
 ];
 const STATUSES = [
   { id: "all", label: "All" },
-  { id: "unanswered", label: "Unanswered" },
-  { id: "solved", label: "Solved" },
-  { id: "polls", label: "Polls" },
+  { id: "unanswered", label: "community.st_unanswered" },
+  { id: "solved", label: "community.solved" },
+  { id: "polls", label: "community.st_polls" },
 ];
 const TYPE_HINTS = {
-  question: "Describe your problem and other learners will answer.",
-  poll: "Can't decide between options? Let the community vote.",
+  question: "community.type_question",
+  poll: "community.type_poll",
 };
 const ADD_LABELS = {
-  question: "+ Ask a question",
-  experience: "+ Share an experience",
+  question: "community.add_question",
+  experience: "community.add_experience",
 };
 const MAX_OPTIONS = 6;
 const EMPTY_FORM = { field: "Web", title: "", body: "", tags: "", options: ["", ""] };
@@ -224,7 +224,7 @@ function ImageField({ picker, id }) {
           onClick={() => inputRef.current && inputRef.current.click()}
         >{t("community.add_image")}</button>
         <span className="community-image-hint">
-          PNG, JPG or WebP, up to {MAX_IMAGES} images. You can also paste a screenshot with Ctrl+V.
+          {t("community.image_hint", { n: MAX_IMAGES })}
         </span>
       </div>
       <input
@@ -1154,7 +1154,7 @@ export default function Community() {
                   <span className="community-avatar">{initials(selected.author_name)}</span>
                   <span>
                     {selected.author_name} · {timeAgo(selected.created_at)}
-                    {selected.edited_at ? " · edited" : ""} · {selected.views} views
+                    {selected.edited_at ? " · " + t("community.edited") : ""} · {t("community.views_n", { n: selected.views })}
                   </span>
                 </div>
                 {selected.body.trim() && <Body text={selected.body} />}
@@ -1382,24 +1382,24 @@ export default function Community() {
             <p>{t("community.ask_questions_share_experiences_and")}</p>
           </div>
           <button className="community-primary" onClick={() => (askOpen ? closeForm() : setAskOpen(true))}>
-            {ADD_LABELS[tab]}
+            {t(ADD_LABELS[tab])}
           </button>
         </header>
 
         <div className="community-tabs" role="tablist">
-          {TABS.map((t) => (
+          {TABS.map((tb) => (
             <button
-              key={t.id}
+              key={tb.id}
               role="tab"
-              aria-selected={tab === t.id}
-              className={"community-tab" + (tab === t.id ? " is-active" : "")}
-              onClick={() => changeTab(t.id)}
+              aria-selected={tab === tb.id}
+              className={"community-tab" + (tab === tb.id ? " is-active" : "")}
+              onClick={() => changeTab(tb.id)}
             >
-              {t.label}
+              {t(tb.label)}
             </button>
           ))}
         </div>
-        <p className="community-hint">{TAB_HINTS[tab]}</p>
+        <p className="community-hint">{t(TAB_HINTS[tab])}</p>
 
         {notices}
 
@@ -1426,7 +1426,7 @@ export default function Community() {
                     </button>
                   ))}
                 </div>
-                <p className="community-type-hint">{TYPE_HINTS[postType]}</p>
+                <p className="community-type-hint">{t(TYPE_HINTS[postType])}</p>
               </>
             )}
             <label htmlFor="post-field">{t("community.field")}</label>
@@ -1484,7 +1484,7 @@ export default function Community() {
 
             {formPoll && (
               <>
-                <span className="community-label">Options (2 to {MAX_OPTIONS})</span>
+                <span className="community-label">{t("community.options_range", { n: MAX_OPTIONS })}</span>
                 <div className="community-option-inputs">
                   {form.options.map((o, i) => (
                     <div key={i} className="community-option-input">
@@ -1577,7 +1577,7 @@ export default function Community() {
           >
             {SORTS.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.label}
+                {t(s.label)}
               </option>
             ))}
           </select>
@@ -1593,7 +1593,7 @@ export default function Community() {
                 className={"community-status" + (status === s.id ? " is-active" : "")}
                 onClick={() => setStatus(s.id)}
               >
-                {s.label}
+                {t(s.label)}
               </button>
             ))}
           </div>
@@ -1658,7 +1658,7 @@ export default function Community() {
                       <span>{sideWord}</span>
                     </div>
                     <div className="community-views">
-                      {p.views} {p.views === 1 ? "view" : "views"}
+                      {t("community.views_n", { n: p.views })}
                     </div>
                   </div>
                   <div className="community-card-main">
