@@ -51,15 +51,28 @@ function wanted(text) {
   return true;
 }
 
-async function fetchRaw(text) {
-  const res = await fetch(ENDPOINT + lang, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ q: text }).toString(),
-  });
+const MAX_Q = 1500; // GET URL çox uzun olmasın deyə
+
+async function fetchOne(text) {
+  const res = await fetch(ENDPOINT + lang + "&q=" + encodeURIComponent(text));
   if (!res.ok) throw new Error("tr " + res.status);
   const data = await res.json();
   return (data[0] || []).map((p) => p[0]).join("");
+}
+
+async function fetchRaw(text) {
+  if (text.length <= MAX_Q) return fetchOne(text);
+  // Uzun mətni cümlə sərhədlərində hissələrə böl
+  const parts = [];
+  let cur = "";
+  for (const piece of text.split(/(?<=[.!?])\s+/)) {
+    if ((cur + " " + piece).length > MAX_Q && cur) { parts.push(cur); cur = piece; }
+    else cur = cur ? cur + " " + piece : piece;
+  }
+  if (cur) parts.push(cur);
+  const out = [];
+  for (const part of parts) out.push(await fetchOne(part.slice(0, MAX_Q)));
+  return out.join(" ");
 }
 
 // Bir sorğuda bir neçə mətn: sətir sonu ilə ayrılır, nəticə eyni sayda hissəyə bölünməlidir.
@@ -86,7 +99,7 @@ function pump() {
   while (active < 2 && queue.length && Date.now() >= pausedUntil) {
     const jobs = [];
     let size = 0;
-    while (queue.length && jobs.length < 30 && size < 3500) {
+    while (queue.length && jobs.length < 30 && size < MAX_Q) {
       const j = queue.shift();
       jobs.push(j);
       size += j.text.length;
