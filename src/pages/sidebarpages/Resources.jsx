@@ -1032,7 +1032,7 @@ export default function Resources() {
             target="_blank"
             rel="noreferrer"
           >
-            free-programming-books
+            {t("free-programming-books")}
           </a>{" "}
           {t("resources.credit_post")}
         </p>

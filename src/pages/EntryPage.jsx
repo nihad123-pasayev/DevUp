@@ -600,12 +600,12 @@ function EntryPage() {
             <div>
               <h1>
                 <span className="h1-top">
-                  Learn{" "}
+                  {t("Learn")}{" "}
                   <span className="h1-word" key={heroWord.word}>
                     {t(heroWord.word)}
                   </span>
                 </span>{" "}
-                from zero. Level up every day.
+                {t("from zero. Level up every day.")}
               </h1>
               <p>{t("entry.devup_gives_you_a_clear")}</p>
               <div className="actions">

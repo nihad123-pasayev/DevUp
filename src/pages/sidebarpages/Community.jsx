@@ -1272,7 +1272,7 @@ export default function Community() {
             })}
             {answers.length === 0 && (
               <p className="community-empty-text">
-                No {t(manyWord)} yet. Be the first to write one.
+                No {t(manyWord)} {t("yet. Be the first to write one.")}
               </p>
             )}
           </div>

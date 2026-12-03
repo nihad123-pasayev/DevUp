@@ -430,14 +430,14 @@ export default function DashboardPage() {
   return (
     <Sidebar>
       <div className="dpage">
-        <h1>Welcome back, {t(firstName)}</h1>
+        <h1>{t("Welcome back,")} {t(firstName)}</h1>
         <NotificationBell />
         <div className="chips">
           <span className="chip">
-            Daily goal: <b>{profile?.daily_time ?? t("Not set")}</b>
+            {t("Daily goal:")} <b>{profile?.daily_time ?? t("Not set")}</b>
           </span>
           <span className="chip">
-            Goal: <b>{profile?.goal ?? t("Not set")}</b>
+            {t("Goal:")} <b>{profile?.goal ?? t("Not set")}</b>
           </span>
         </div>
 
@@ -491,7 +491,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <div className="row">
-                    Progress<em>{t(pct)}%</em>
+                    {t("Progress")}<em>{t(pct)}%</em>
                   </div>
                   <div className="bar">
                     <i style={{ width: `${pct}%` }} />
@@ -549,8 +549,7 @@ export default function DashboardPage() {
             >
               <h2 id="del-title">{t("dashboard.remove_roadmap")}</h2>
               <p>
-                Are you sure you want to remove <b>{t(toDelete)}</b> from your
-                roadmaps? You can add it again later.
+                {t("Are you sure you want to remove")} <b>{t(toDelete)}</b> {t("from your roadmaps? You can add it again later.")}
               </p>
               <div className="actions">
                 <button

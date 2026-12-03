@@ -358,7 +358,7 @@ function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
             lineHeight: 1.5,
           }}
         >
-          Idea from the open source{" "}
+          {t("Idea from the open source")}{" "}
           {idea.source_url ? (
             <a
               href={idea.source_url}
@@ -366,12 +366,12 @@ function IdeaPanel({ idea, onClose, saved, onSavedChange }) {
               rel="noreferrer"
               style={{ color: "#2563eb" }}
             >
-              app-ideas collection ↗
+              {t("app-ideas collection ↗")}
             </a>
           ) : (
             t("app-ideas collection")
           )}{" "}
-          by Florin Pop and contributors (MIT license).
+          {t("by Florin Pop and contributors (MIT license).")}
         </p>
       </aside>
     </div>
@@ -924,7 +924,7 @@ export default function Projects() {
                             }}
                           >
                             <li>
-                              <strong>Practice the flow.</strong> On{" "}
+                              <strong>{t("Practice the flow.")}</strong> On{" "}
                               <a
                                 href="https://github.com/firstcontributions/first-contributions"
                                 target="_blank"
@@ -932,28 +932,21 @@ export default function Projects() {
                               >
                                 first-contributions
                               </a>{" "}
-                              you make your own copy of a project (a fork),
-                              change one file and send your change back (a pull
-                              request). It is a safe practice project, so you
-                              cannot break anything.
+                              {t("you make your own copy of a project (a fork), change one file and send your change back (a pull request). It is a safe practice project, so you cannot break anything.")}
                             </li>
                             <li>
-                              <strong>Find an easy task.</strong>{" "}
+                              <strong>{t("Find an easy task.")}</strong>{" "}
                               <a
                                 href="https://goodfirstissue.dev"
                                 target="_blank"
                                 rel="noreferrer"
                               >
-                                Good First Issue
+                                {t("Good First Issue")}
                               </a>{" "}
-                              lists beginner friendly tasks from real projects.
-                              Choose a programming language you know.
+                              {t("lists beginner friendly tasks from real projects. Choose a programming language you know.")}
                             </li>
                             <li>
-                              <strong>Fix it and send a pull request.</strong> A
-                              pull request is a message to the project owner
-                              that says "please add my change". If they accept
-                              it, your code becomes part of the project.
+                              <strong>{t("Fix it and send a pull request.")}</strong> {t("A pull request is a message to the project owner that says \"please add my change\". If they accept it, your code becomes part of the project.")}
                             </li>
                           </ol>
                         </div>

@@ -255,7 +255,7 @@ function ConfirmModal({
         {phrase && (
           <div className="settings-field">
             <label htmlFor="confirm-phrase">
-              Type <b>{t(phrase)}</b> to confirm
+              {t("Type")} <b>{t(phrase)}</b> {t("to confirm")}
             </label>
             <input
               id="confirm-phrase"
@@ -997,7 +997,7 @@ export default function Settings() {
                               <span className="settings-chip">{t("settings.completed")}</span>
                             ) : (
                               <span className="settings-skill-count">
-                                {s.done} / {s.total} lessons
+                                {s.done} / {s.total} {t("lessons")}
                               </span>
                             )}
                           </div>
@@ -1145,9 +1145,8 @@ export default function Settings() {
                 {panel === "password" && !hasPassword && (
                   <div className="settings-inline">
                     <p className="settings-hint">
-                      You sign in with Google or GitHub, so this account has no
-                      password yet. To create one, use{" "}
-                      <a href="/forgot-password">Forgot password</a>.
+                      {t("You sign in with Google or GitHub, so this account has no password yet. To create one, use")}{" "}
+                      <a href="/forgot-password">{t("Forgot password")}</a>.
                     </p>
                   </div>
                 )}
@@ -1194,7 +1193,7 @@ export default function Settings() {
                 <div className="settings-row">
                   <div className="settings-row-text">
                     <h4>
-                      Two-factor authentication{" "}
+                      {t("Two-factor authentication")}{" "}
                       {mfaFactor && <span className="settings-chip">On</span>}
                     </h4>
                     <p>{t("settings.ask_for_a_code_from")}</p>
@@ -1341,8 +1340,8 @@ export default function Settings() {
                 <div className="settings-field settings-narrow">
                   <label htmlFor="language-select">{t("settings.display_language")}</label>
                   <select id="language-select" value={lang} onChange={(e) => setLang(e.target.value)}>
-                    <option value="en">English</option>
-                    <option value="az">Azərbaycanca</option>
+                    <option value="en">{t("English")}</option>
+                    <option value="az">{t("Azərbaycanca")}</option>
                     <option value="ru">Русский</option>
                     <option value="tr">Türkçe</option>
                   </select>
@@ -1441,7 +1440,7 @@ export default function Settings() {
         <div className="settings-row-text">
           <h4>{t(d.name)}</h4>
           <p>
-            Version {t(d.version)} · Updated {t(d.updated)}
+            {t("Version")} {t(d.version)} {t("· Updated")} {t(d.updated)}
           </p>
         </div>
         <button

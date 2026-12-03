@@ -116,7 +116,7 @@ export default function ForgotPassword() {
 
         <div>
           <h1>
-            Forgot your password? <em>No problem.</em>
+            {t("Forgot your password?")} <em>{t("No problem.")}</em>
           </h1>
           <p>{t("forgotpassword.we_will_help_you_get")}</p>
         </div>
@@ -137,8 +137,7 @@ export default function ForgotPassword() {
             <div>
               <h2>{t("forgotpassword.check_your_email")}</h2>
               <p className="sub">
-                We sent a password reset link to <b>{t(email)}</b>. Open it to
-                choose a new password.
+                {t("We sent a password reset link to")} <b>{t(email)}</b>{t(". Open it to choose a new password.")}
               </p>
               <Link className="btn" to="/login">{t("forgotpassword.back_to_log_in")}</Link>
             </div>
@@ -228,7 +227,7 @@ export default function ForgotPassword() {
               </form>
 
               <p className="switch">
-                Remembered it? <Link to="/login">Log in</Link>
+                {t("Remembered it?")} <Link to="/login">{t("Log in")}</Link>
               </p>
             </>
           )}

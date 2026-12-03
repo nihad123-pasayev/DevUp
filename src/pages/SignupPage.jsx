@@ -116,7 +116,7 @@ export default function Signup() {
 
         <div>
           <h1>
-            Start your journey. <em>Level up from zero.</em>
+            {t("Start your journey.")} <em>{t("Level up from zero.")}</em>
           </h1>
           <p>{t("signup.create_a_free_account_and")}</p>
           <ul className="perks">
@@ -151,8 +151,7 @@ export default function Signup() {
             <div className="sent">
               <h2>{t("signup.check_your_email")}</h2>
               <p className="sub">
-                We sent a confirmation link to <b>{t(email)}</b>. Click it to
-                activate your account.
+                {t("We sent a confirmation link to")} <b>{t(email)}</b>{t(". Click it to activate your account.")}
               </p>
               <Link className="btn primary" to="/login">{t("signup.back_to_log_in")}</Link>
             </div>
@@ -240,21 +239,21 @@ export default function Signup() {
                     required
                   />
                   <span>
-                    I agree to the{" "}
+                    {t("I agree to the")}{" "}
                     <button
                       type="button"
                       className="legal-link"
                       onClick={() => openDoc("terms")}
                     >
-                      Terms of Service
+                      {t("Terms of Service")}
                     </button>{" "}
-                    and{" "}
+                    {t("and")}{" "}
                     <button
                       type="button"
                       className="legal-link"
                       onClick={() => openDoc("privacy")}
                     >
-                      Privacy Policy
+                      {t("Privacy Policy")}
                     </button>
                   </span>
                 </label>
@@ -292,7 +291,7 @@ export default function Signup() {
               </div>
 
               <p className="switch">
-                Already have an account? <Link to="/login">Log in</Link>
+                {t("Already have an account?")} <Link to="/login">{t("Log in")}</Link>
               </p>
             </>
           )}

@@ -89,7 +89,7 @@ export default function Login() {
 
         <div>
           <h1>
-            Welcome back. <em>Keep leveling up.</em>
+            {t("Welcome back.")} <em>{t("Keep leveling up.")}</em>
           </h1>
           <p>{t("login.pick_up_right_where_you")}</p>
           <ul className="perks">
@@ -207,7 +207,7 @@ export default function Login() {
           </div>
 
           <p className="switch">
-            New to DevUp? <Link to="/signup">Create an account</Link>
+            {t("New to DevUp?")} <Link to="/signup">{t("Create an account")}</Link>
           </p>
         </div>
       </main>

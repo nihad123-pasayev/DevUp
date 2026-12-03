@@ -34,7 +34,7 @@ export default function LegalModal({ doc, onClose }) {
           <div>
             <h2 id="legal-title">{t(doc.name)}</h2>
             <p className="legal-meta">
-              Version {t(doc.version)} · Updated {t(doc.updated)}
+              {t("Version")} {t(doc.version)} {t("· Updated")} {t(doc.updated)}
             </p>
           </div>
           <button
