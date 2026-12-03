@@ -3,10 +3,13 @@ import './index.css'
 import App from './App.jsx'
 import MfaGate from "./pages/MfaGate";
 import LanguageProvider from "./i18n/LanguageProvider";
+import ThemeProvider from "./theme/ThemeProvider";
 createRoot(document.getElementById('root')).render(
-  <LanguageProvider>
-    <MfaGate>
-      <App />
-    </MfaGate>
-  </LanguageProvider>
+  <ThemeProvider>
+    <LanguageProvider>
+      <MfaGate>
+        <App />
+      </MfaGate>
+    </LanguageProvider>
+  </ThemeProvider>
 )

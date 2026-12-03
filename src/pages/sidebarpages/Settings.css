@@ -4,7 +4,7 @@
   flex-direction: column;
   gap: 28px;
   font-family: "Manrope", system-ui, sans-serif;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   box-sizing: border-box;
 }
 
@@ -18,7 +18,7 @@
 .settings-header p {
   margin: 0;
   font-size: 17px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .settings-body {
@@ -43,7 +43,7 @@
   min-height: 44px;
   padding: 0 16px;
   border-radius: 12px;
-  color: #2a3650;
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   font-weight: 700;
   font-size: 15px;
   text-decoration: none;
@@ -52,12 +52,12 @@
 
 .settings-nav-link:hover {
   background: rgba(11, 114, 245, 0.08);
-  color: #0b5fd0;
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
 }
 
 .settings-nav-link.is-active {
   background: rgba(11, 114, 245, 0.14);
-  color: #0b5fd0;
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   font-weight: 800;
 }
 
@@ -87,12 +87,12 @@
 .settings-section-text {
   margin: 0 0 8px;
   font-size: 15px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .settings-card {
-  background: #fff;
-  border: 1px solid #e3e9f3;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
   border-radius: 20px;
   padding: 8px 24px;
 }
@@ -115,7 +115,7 @@
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 50%;
-  background: #162136;
+  background: light-dark(#162136, hsl(219.4 42.1% 19%));
   color: #fff;
   font-size: 28px;
   font-weight: 800;
@@ -167,19 +167,19 @@
 .settings-field label {
   font-size: 14px;
   font-weight: 700;
-  color: #2a3650;
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
 }
 
 .settings-field input,
 .settings-field textarea,
 .settings-field select {
-  border: 1px solid #d5deec;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
   border-radius: 12px;
   padding: 12px 14px;
   font-family: inherit;
   font-size: 15px;
-  color: #162136;
-  background: #fff;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
+  background: light-dark(#fff, hsl(222 28% 13%));
   outline: 0;
   box-sizing: border-box;
   width: 100%;
@@ -194,23 +194,23 @@
 .settings-field input:focus,
 .settings-field textarea:focus,
 .settings-field select:focus {
-  border-color: #0b72f5;
+  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
 }
 
 .settings-field input[readonly] {
-  background: #f3f6fc;
-  color: #5b6678;
+  background: light-dark(#f3f6fc, hsl(220 39% 11.8%));
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .settings-field-hint {
   font-size: 13px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .settings-subtitle {
   margin: 0 0 14px;
   padding-top: 20px;
-  border-top: 1px solid #e3e9f3;
+  border-top: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
   font-size: 17px;
   font-weight: 800;
 }
@@ -232,7 +232,7 @@
   margin: 0;
   padding: 12px 0 20px;
   font-size: 14px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 /* ---------- buttons ---------- */
@@ -253,10 +253,10 @@
   flex-shrink: 0;
   padding: 0 18px;
   min-height: 44px;
-  border: 1px solid #d5deec;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
   border-radius: 12px;
-  background: #fff;
-  color: #2a3650;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   font-family: inherit;
   font-weight: 700;
   font-size: 14px;
@@ -264,8 +264,8 @@
 }
 
 .settings-btn:hover {
-  border-color: #0b72f5;
-  color: #0b5fd0;
+  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
 }
 
 .settings-btn-text {
@@ -273,7 +273,7 @@
   padding: 0 8px;
   border: 0;
   background: transparent;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
   font-family: inherit;
   font-weight: 700;
   font-size: 14px;
@@ -283,14 +283,14 @@
 .settings-btn.settings-btn-done,
 .settings-btn.settings-btn-done:hover:not(:disabled) {
   background: #16a34a;
-  border-color: #16a34a;
+  border-color: light-dark(#16a34a, hsl(142.1 76.2% 60%));
   color: #fff;
 }
 
 .settings-btn.settings-btn-fail,
 .settings-btn.settings-btn-fail:hover:not(:disabled) {
   background: #dc2626;
-  border-color: #dc2626;
+  border-color: light-dark(#dc2626, hsl(0 72.2% 60%));
   color: #fff;
 }
 
@@ -307,9 +307,9 @@
 }
 
 .settings-btn-danger {
-  border: 1px solid #e8b4ae;
-  background: #fff;
-  color: #c0392b;
+  border: 1px solid light-dark(#e8b4ae, hsl(6.2 30.7% 22.9%));
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#c0392b, hsl(5.6 63.4% 64%));
 }
 
 .settings-btn-danger-solid {
@@ -332,7 +332,7 @@
 .settings-primary:focus-visible,
 .settings-btn-danger:focus-visible,
 .settings-btn-danger-solid:focus-visible {
-  outline: 2px solid #0b72f5;
+  outline: 2px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   outline-offset: 2px;
 }
 
@@ -343,7 +343,7 @@
   justify-content: space-between;
   gap: 20px;
   padding: 18px 0;
-  border-top: 1px solid #e3e9f3;
+  border-top: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
 }
 
 .settings-row:first-child {
@@ -360,7 +360,7 @@
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .settings-link {
@@ -368,7 +368,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: #0b5fd0;
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   font-weight: 800;
   font-size: 15px;
   text-decoration: none;
@@ -384,7 +384,7 @@
   min-height: 44px;
   font-size: 14px;
   font-weight: 700;
-  color: #0b5fd0;
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   text-decoration: none;
 }
 
@@ -403,13 +403,13 @@
 }
 
 .settings-notice.is-ok {
-  background: #e8f6ee;
-  color: #17613a;
+  background: light-dark(#e8f6ee, hsl(145.7 28.4% 10.5%));
+  color: light-dark(#17613a, hsl(148.4 33.9% 76.5%));
 }
 
 .settings-notice.is-error {
-  background: #fdecea;
-  color: #a12a1f;
+  background: light-dark(#fdecea, hsl(6.3 39% 11.2%));
+  color: light-dark(#a12a1f, hsl(5.1 67.7% 64%));
 }
 
 .settings-card > .settings-notice {
@@ -449,12 +449,12 @@
   gap: 6px;
   font-size: 14px;
   line-height: 1.5;
-  color: #3c4a66;
+  color: light-dark(#3c4a66, hsl(220 14.3% 68.2%));
 }
 
 .settings-qr {
-  background: #fff;
-  border: 1px solid #e3e9f3;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
   border-radius: 12px;
   padding: 8px;
 }
@@ -465,25 +465,25 @@
   align-items: center;
   gap: 10px;
   font-size: 14px;
-  color: #3c4a66;
+  color: light-dark(#3c4a66, hsl(220 14.3% 68.2%));
 }
 
 .settings-secret code {
   padding: 6px 10px;
   border-radius: 8px;
-  background: #f3f6fc;
+  background: light-dark(#f3f6fc, hsl(220 39% 11.8%));
   font-size: 14px;
   font-weight: 700;
   word-break: break-all;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 
 .settings-warn {
   margin: 0;
   padding: 10px 14px;
   border-radius: 10px;
-  background: #fff4e0;
-  color: #7a4b00;
+  background: light-dark(#fff4e0, hsl(38.7 39% 10.6%));
+  color: light-dark(#7a4b00, hsl(36.9 55% 76.1%));
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
@@ -495,8 +495,8 @@
   margin-left: 6px;
   padding: 3px 10px;
   border-radius: 99px;
-  background: #e3eeff;
-  color: #0b5fd0;
+  background: light-dark(#e3eeff, hsl(216.4 39% 10.8%));
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   font-size: 12px;
   font-weight: 800;
   vertical-align: middle;
@@ -521,25 +521,25 @@
 .settings-skills-count {
   font-size: 14px;
   font-weight: 700;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .settings-skills-text {
   margin: 4px 0 8px;
   font-size: 14px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .settings-skill-group {
   padding: 12px 0 8px;
-  border-top: 1px solid #e3e9f3;
+  border-top: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
 }
 
 .settings-skill-group h4 {
   margin: 0 0 12px;
   font-size: 14px;
   font-weight: 800;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .settings-skill {
@@ -562,12 +562,12 @@
 .settings-skill-count {
   font-size: 13px;
   font-weight: 700;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .settings-skill-bar {
   height: 8px;
-  background: #e6ecf7;
+  background: light-dark(#e6ecf7, hsl(218.8 33.5% 10.4%));
   border-radius: 99px;
   overflow: hidden;
 }
@@ -580,7 +580,7 @@
 
 /* ---------- danger zone ---------- */
 .settings-danger {
-  border-color: #f0c9c4;
+  border-color: light-dark(#f0c9c4, hsl(6.8 32.7% 24.1%));
 }
 
 .settings-danger-title {
@@ -588,7 +588,7 @@
   padding: 18px 0 0;
   font-size: 17px;
   font-weight: 800;
-  color: #c0392b;
+  color: light-dark(#c0392b, hsl(5.6 63.4% 64%));
 }
 
 /* ---------- theme picker ---------- */
@@ -660,11 +660,11 @@
 }
 
 .settings-theme input:checked ~ .settings-theme-preview {
-  border-color: #0b72f5;
+  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
 }
 
 .settings-theme input:focus-visible ~ .settings-theme-preview {
-  outline: 2px solid #0b72f5;
+  outline: 2px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   outline-offset: 2px;
 }
 
@@ -676,7 +676,7 @@
 
 .settings-theme-soon {
   font-weight: 600;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 /* ---------- switch ---------- */
@@ -702,7 +702,7 @@
   position: absolute;
   inset: 0;
   border-radius: 99px;
-  background: #c9d3e4;
+  background: light-dark(#c9d3e4, hsl(217.8 21.7% 6.6%));
   transition: background 0.15s;
   pointer-events: none;
 }
@@ -715,7 +715,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #fff;
+  background: light-dark(#fff, hsl(222 28% 13%));
   transition: transform 0.15s;
 }
 
@@ -728,7 +728,7 @@
 }
 
 .settings-switch input:focus-visible + .settings-slider {
-  outline: 2px solid #0b72f5;
+  outline: 2px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   outline-offset: 2px;
 }
 
@@ -737,7 +737,7 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(22, 33, 54, 0.5);
+  background: light-dark(rgba(22, 33, 54, 0.5), hsla(219.4 42.1% 19% / 0.5));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -747,7 +747,7 @@
 .settings-modal {
   width: 100%;
   max-width: 440px;
-  background: #fff;
+  background: light-dark(#fff, hsl(222 28% 13%));
   border-radius: 20px;
   padding: 24px;
   display: flex;
@@ -766,7 +766,7 @@
   margin: 0;
   font-size: 15px;
   line-height: 1.5;
-  color: #3c4a66;
+  color: light-dark(#3c4a66, hsl(220 14.3% 68.2%));
 }
 
 .settings-modal-actions {

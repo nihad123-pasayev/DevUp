@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 18px;
   min-width: 0;
-  color: #2b364a;
+  color: light-dark(#2b364a, hsl(218.7 14.6% 77.1%));
   font-size: 17px;
   line-height: 1.6;
 }
@@ -17,7 +17,7 @@
 .lq h3 {
   font-size: 19px;
   font-weight: 800;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 
 .lq-top {
@@ -26,13 +26,13 @@
   gap: 8px;
   font-size: 14px;
   font-weight: 700;
-  color: #5b6679;
+  color: light-dark(#5b6679, hsl(218 7.8% 64%));
 }
 
 .lq-bar {
   height: 8px;
   border-radius: 999px;
-  background: #e3e8ef;
+  background: light-dark(#e3e8ef, hsl(215 17.7% 9.5%));
   overflow: hidden;
 }
 
@@ -58,7 +58,7 @@
   font-size: 20px;
   font-weight: 800;
   line-height: 1.4;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 
 .lq-opt {
@@ -68,15 +68,15 @@
   min-height: 44px;
   padding: 12px 14px;
   box-sizing: border-box;
-  border: 2px solid #e3e8ef;
+  border: 2px solid light-dark(#e3e8ef, hsl(215 15% 25.3%));
   border-radius: 10px;
-  background: #fff;
+  background: light-dark(#fff, hsl(222 28% 13%));
   cursor: pointer;
   overflow-wrap: anywhere;
 }
 
 .lq-opt:hover {
-  background: #f6f8fb;
+  background: light-dark(#f6f8fb, hsl(216 25% 12%));
 }
 
 .lq-opt input {
@@ -88,23 +88,23 @@
 }
 
 .lq-opt:has(input:focus-visible) {
-  outline: 2px solid #0b72f5;
+  outline: 2px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   outline-offset: 2px;
 }
 
 .lq-opt.is-picked {
-  border-color: #0b6be8;
-  background: #eef4fd;
+  border-color: light-dark(#0b6be8, hsl(213.9 90.9% 60%));
+  background: light-dark(#eef4fd, hsl(216 39% 11.5%));
 }
 
 .lq-opt.is-correct {
-  border-color: #1a7f4b;
-  background: #e8f6ee;
+  border-color: light-dark(#1a7f4b, hsl(149.1 36.3% 70%));
+  background: light-dark(#e8f6ee, hsl(145.7 28.4% 10.5%));
 }
 
 .lq-opt.is-wrong {
-  border-color: #c0392b;
-  background: #fdecea;
+  border-color: light-dark(#c0392b, hsl(5.6 63.4% 60%));
+  background: light-dark(#fdecea, hsl(6.3 39% 11.2%));
 }
 
 .lq-feedback {
@@ -115,13 +115,13 @@
 }
 
 .lq-feedback.is-ok {
-  background: #e8f6ee;
-  color: #14532d;
+  background: light-dark(#e8f6ee, hsl(145.7 28.4% 10.5%));
+  color: light-dark(#14532d, hsl(143.8 33.6% 79.8%));
 }
 
 .lq-feedback.is-no {
-  background: #fdecea;
-  color: #7a1d14;
+  background: light-dark(#fdecea, hsl(6.3 39% 11.2%));
+  color: light-dark(#7a1d14, hsl(5.3 39.5% 72.2%));
 }
 
 .lq-actions {
@@ -132,7 +132,7 @@
 .lq-btn {
   min-height: 44px;
   padding: 0 24px;
-  border: 1px solid #0b6be8;
+  border: 1px solid light-dark(#0b6be8, hsl(213.9 90.9% 60%));
   border-radius: 8px;
   background: #0b6be8;
   color: #fff;
@@ -147,14 +147,14 @@
 }
 
 .lq-btn:disabled {
-  border-color: #cbd3df;
-  background: #e3e8ef;
-  color: #7a8599;
+  border-color: light-dark(#cbd3df, hsl(216 13.1% 23.7%));
+  background: light-dark(#e3e8ef, hsl(215 17.7% 9.5%));
+  color: light-dark(#7a8599, hsl(218.7 7.3% 64%));
   cursor: not-allowed;
 }
 
 .lq-btn:focus-visible {
-  outline: 2px solid #0b72f5;
+  outline: 2px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   outline-offset: 2px;
 }
 
@@ -164,27 +164,27 @@
   gap: 12px;
   padding: 20px;
   border-radius: 12px;
-  background: #eef4fd;
+  background: light-dark(#eef4fd, hsl(216 39% 11.5%));
 }
 
 .lq-score strong {
   font-size: 40px;
   font-weight: 800;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 
 .lq-score span {
   font-size: 20px;
   font-weight: 700;
-  color: #5b6679;
+  color: light-dark(#5b6679, hsl(218 7.8% 64%));
 }
 
 .lq-score.is-pass {
-  background: #e8f6ee;
+  background: light-dark(#e8f6ee, hsl(145.7 28.4% 10.5%));
 }
 
 .lq-score.is-low {
-  background: #fff4e0;
+  background: light-dark(#fff4e0, hsl(38.7 39% 10.6%));
 }
 
 .lq-missed ul {
@@ -201,7 +201,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 14px 16px;
-  border: 1px solid #e3e8ef;
+  border: 1px solid light-dark(#e3e8ef, hsl(215 15% 25.3%));
   border-radius: 10px;
   font-size: 15.5px;
   overflow-wrap: anywhere;
@@ -209,11 +209,11 @@
 
 .lq-missed-q {
   font-weight: 800;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 
 .lq-why {
-  color: #5b6679;
+  color: light-dark(#5b6679, hsl(218 7.8% 64%));
 }
 
 .lq-tag {
@@ -228,13 +228,13 @@
 }
 
 .lq-tag.is-wrong {
-  background: #fdecea;
-  color: #7a1d14;
+  background: light-dark(#fdecea, hsl(6.3 39% 11.2%));
+  color: light-dark(#7a1d14, hsl(5.3 39.5% 72.2%));
 }
 
 .lq-tag.is-right {
-  background: #e8f6ee;
-  color: #14532d;
+  background: light-dark(#e8f6ee, hsl(145.7 28.4% 10.5%));
+  color: light-dark(#14532d, hsl(143.8 33.6% 79.8%));
 }
 
 @media (max-width: 600px) {
@@ -259,34 +259,34 @@
 }
 
 .lq-btn.is-ghost {
-  border-color: #cbd3df;
-  background: #fff;
-  color: #162136;
+  border-color: light-dark(#cbd3df, hsl(216 13.1% 23.7%));
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 
 .lq-btn.is-ghost:hover {
-  background: #f1f4f9;
+  background: light-dark(#f1f4f9, hsl(217.5 26% 11.4%));
 }
 
 .lq-note,
 .lq-passed {
   font-size: 15px;
   font-weight: 600;
-  color: #5b6679;
+  color: light-dark(#5b6679, hsl(218 7.8% 64%));
 }
 
 .lq-passed {
-  color: #14532d;
+  color: light-dark(#14532d, hsl(143.8 33.6% 79.8%));
 }
 
 .lq-missed li.is-ok {
-  border-color: #cfe9da;
-  background: #f3faf6;
+  border-color: light-dark(#cfe9da, hsl(145.4 20.4% 24.3%));
+  background: light-dark(#f3faf6, hsl(145.7 26.8% 11.7%));
 }
 
 .lq-missed li.is-no {
-  border-color: #f3d0cc;
-  background: #fff6f5;
+  border-color: light-dark(#f3d0cc, hsl(6.2 34% 24.5%));
+  background: light-dark(#fff6f5, hsl(6 39% 12.2%));
 }
 .lq-top-row {
   display: flex;
@@ -298,16 +298,16 @@
 .lq-timer {
   padding: 4px 10px;
   border-radius: 6px;
-  background: #eef2f7;
+  background: light-dark(#eef2f7, hsl(213.3 23.4% 11%));
   font-variant-numeric: tabular-nums;
   font-size: 15px;
   font-weight: 800;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 
 .lq-timer.is-low {
-  background: #fdecea;
-  color: #7a1d14;
+  background: light-dark(#fdecea, hsl(6.3 39% 11.2%));
+  color: light-dark(#7a1d14, hsl(5.3 39.5% 72.2%));
 }
 .lq-box {
   margin: 0;
@@ -320,15 +320,15 @@
 }
 
 .lq-box.is-pass {
-  background: rgba(26, 127, 75, 0.12);
-  border-color: rgba(26, 127, 75, 0.5);
-  color: #14532d;
+  background: light-dark(rgba(26, 127, 75, 0.12), hsla(149.1 66% 30% / 0.12));
+  border-color: light-dark(rgba(26, 127, 75, 0.5), hsla(149.1 36.3% 70% / 0.5));
+  color: light-dark(#14532d, hsl(143.8 33.6% 79.8%));
 }
 
 .lq-box.is-fail {
   background: rgba(192, 57, 43, 0.1);
-  border-color: rgba(192, 57, 43, 0.5);
-  color: #7a1d14;
+  border-color: light-dark(rgba(192, 57, 43, 0.5), hsla(5.6 63.4% 60% / 0.5));
+  color: light-dark(#7a1d14, hsl(5.3 39.5% 72.2%));
 }
 .uq-q-text {
   display: flex;
@@ -342,7 +342,7 @@
   width: 100%;
   margin: 8px 0 4px;
   padding: 12px 14px;
-  background: #0f172a;
+  background: light-dark(#0f172a, hsl(222.2 47.4% 19%));
   color: #e2e8f0;
   border-radius: 8px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -366,7 +366,7 @@
 }
 .lq-saveall-msg {
   font-size: 13px;
-  color: #64748b;
+  color: light-dark(#64748b, hsl(215.4 9% 64%));
 }
 .lq-q-row {
   display: flex;

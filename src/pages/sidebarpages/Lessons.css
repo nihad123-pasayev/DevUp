@@ -7,7 +7,7 @@
   flex-direction: column;
   gap: 28px;
   font-family: "Manrope", system-ui, sans-serif;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   box-sizing: border-box;
 }
 
@@ -31,7 +31,7 @@
 .lessons-header p {
   margin: 0;
   font-size: 17px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 /* ===== Yapışqan panel: axtarış, filtrlər, tablar ===== */
@@ -41,7 +41,7 @@
   z-index: 20;
   margin: 0 -48px;
   padding: 12px 48px 0;
-  background: var(--lz-bg);
+  background: light-dark(#f2f5fe, hsl(225 39% 11.9%));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -58,15 +58,15 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #fff;
-  border: 1px solid #d5deec;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
   border-radius: 14px;
   padding: 0 16px;
   min-height: 48px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 .lessons-search:focus-within {
-  border-color: #0b72f5;
+  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
 }
 .lessons-search input {
   flex: 1;
@@ -75,7 +75,7 @@
   background: transparent;
   font-family: inherit;
   font-size: 15px;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   min-height: 44px;
 }
 .lessons-statuses {
@@ -90,9 +90,9 @@
   padding: 0 14px 0 18px;
   min-height: 44px;
   border-radius: 99px;
-  border: 1px solid #d5deec;
-  background: #fff;
-  color: #2a3650;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   font-family: inherit;
   font-weight: 700;
   font-size: 14px;
@@ -103,20 +103,20 @@
   min-width: 24px;
   padding: 2px 8px;
   border-radius: 99px;
-  background: #eef2fa;
-  color: #5b6678;
+  background: light-dark(#eef2fa, hsl(220 35.5% 11.3%));
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
   font-size: 12px;
   font-weight: 800;
   text-align: center;
   transition: background-color 0.2s, color 0.2s;
 }
 .lessons-pill.is-active {
-  background: #162136;
-  border-color: #162136;
+  background: light-dark(#162136, hsl(219.4 42.1% 19%));
+  border-color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   color: #fff;
 }
 .lessons-pill.is-active .lessons-pill-count {
-  background: rgba(255, 255, 255, 0.18);
+  background: light-dark(rgba(255, 255, 255, 0.18), hsla(222 28% 13% / 0.18));
   color: #fff;
 }
 
@@ -128,7 +128,7 @@
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
-  border-bottom: 1px solid #e3e9f3;
+  border-bottom: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
 }
 .lessons-tabs::-webkit-scrollbar {
   display: none;
@@ -143,7 +143,7 @@
   border: 0;
   border-radius: 12px 12px 0 0;
   background: transparent;
-  color: #2a3650;
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   font-family: inherit;
   font-weight: 700;
   font-size: 15px;
@@ -151,11 +151,11 @@
   transition: background-color 0.2s, color 0.2s;
 }
 .lessons-tab:hover {
-  background: #e9f0fd;
+  background: light-dark(#e9f0fd, hsl(219 39% 11.1%));
 }
 .lessons-tab.is-active {
-  background: #eaf2ff;
-  color: #0b5fd0;
+  background: light-dark(#eaf2ff, hsl(217.1 39% 11.4%));
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   font-weight: 800;
 }
 .lessons-tab-ic {
@@ -181,8 +181,8 @@
 
 /* ===== Boş vəziyyət ===== */
 .lessons-empty {
-  background: #fff;
-  border: 2px dashed #b9c7e0;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 2px dashed light-dark(#b9c7e0, hsl(218.5 21.2% 23%));
   border-radius: 20px;
   padding: 56px 24px;
   text-align: center;
@@ -195,16 +195,16 @@
 .lessons-empty-text {
   margin: 0;
   font-size: 16px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 .lessons-card-btn {
   display: inline-block;
   margin-top: 18px;
   padding: 12px 24px;
   border-radius: 12px;
-  border: 1px solid #0b72f5;
+  border: 1px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   background: transparent;
-  color: #0b5fd0;
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   font-family: inherit;
   font-weight: 800;
   font-size: 15px;
@@ -214,8 +214,8 @@
 
 /* ===== Roadmap kartı ===== */
 .lessons-roadmap {
-  background: #fff;
-  border: 1px solid #e3e9f3;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
   border-radius: 20px;
   overflow: hidden;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -236,7 +236,7 @@
   justify-content: space-between;
   gap: 20px;
   padding: 26px 28px;
-  background: #162136;
+  background: light-dark(#162136, hsl(219.4 42.1% 19%));
   color: #fff;
   overflow: hidden;
 }
@@ -259,7 +259,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #8fa6c7;
+  color: light-dark(#8fa6c7, hsl(215.4 18.3% 64%));
 }
 .lessons-hero h3 {
   margin: 0 0 12px;
@@ -276,7 +276,7 @@
 .lessons-hero-meta span {
   padding: 4px 12px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.1);
+  background: light-dark(rgba(255, 255, 255, 0.1), hsla(222 28% 13% / 0.1));
   font-size: 13px;
   font-weight: 700;
   color: #d6e2f5;
@@ -302,7 +302,7 @@
   stroke: rgba(255, 255, 255, 0.15);
 }
 .lessons-ring .ring-fg {
-  stroke: #4da3ff;
+  stroke: light-dark(#4da3ff, hsl(211 100% 65.1%));
   stroke-linecap: round;
   stroke-dasharray: 163.36;
   transition: stroke-dashoffset 0.8s ease;
@@ -337,7 +337,7 @@
   left: calc(var(--tl-x) - 1px);
   width: 2px;
   border-radius: 2px;
-  background: #dfe6f2;
+  background: light-dark(#dfe6f2, hsl(217.9 27.4% 9.5%));
   transition: background-color 0.4s ease;
 }
 .lessons-stage::before { top: 28px; bottom: 0; }   /* dairədən aşağı */
@@ -364,7 +364,7 @@
   border-radius: 12px;
   font-family: inherit;
   font-size: 16px;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   text-align: left;
   cursor: pointer;
 }
@@ -387,7 +387,7 @@
   .lessons-stage-head:hover::before { opacity: 1; }
 }
 .lessons-stage-head:focus-visible {
-  outline: 3px solid #0b72f5;
+  outline: 3px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   outline-offset: 2px;
 }
 
@@ -409,7 +409,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #162136;
+  background: light-dark(#162136, hsl(219.4 42.1% 19%));
   color: #fff;
   font-size: 14px;
   font-weight: 800;
@@ -443,8 +443,8 @@
 .lessons-current {
   padding: 2px 10px;
   border-radius: 99px;
-  background: #e7f0fe;
-  color: #0b5fd0;
+  background: light-dark(#e7f0fe, hsl(216.5 39% 11%));
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   font-size: 12px;
   font-weight: 800;
 }
@@ -454,7 +454,7 @@
   width: 96px;
   height: 6px;
   border-radius: 99px;
-  background: #e8edf6;
+  background: light-dark(#e8edf6, hsl(218.6 28.4% 10.5%));
   overflow: hidden;
 }
 .lessons-stage-meter i {
@@ -471,7 +471,7 @@
   text-align: right;
   font-size: 13px;
   font-weight: 700;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 /* ===== Dərslər ===== */
@@ -505,17 +505,17 @@
   padding: 0 12px 0 8px;
   border-radius: 10px;
   font-size: 15px;
-  color: #2a3650;
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   text-decoration: none;
   transition: transform 0.2s ease, background-color 0.2s ease;
 }
-.lessons-item.is-current { background: #f2f7ff; }
-.lessons-item.is-completed .lessons-item-title { color: #8a96ad; }
+.lessons-item.is-current { background: light-dark(#f2f7ff, hsl(216.9 39% 12%)); }
+.lessons-item.is-completed .lessons-item-title { color: light-dark(#8a96ad, hsl(219.4 9.7% 64%)); }
 .lessons-item-title { flex: 1; }
 @media (hover: hover) {
   .lessons-item:hover {
     transform: translateX(4px);
-    background: #e7f0fe;
+    background: light-dark(#e7f0fe, hsl(216.5 39% 11%));
   }
   .lessons-item:hover .lessons-go {
     opacity: 1;
@@ -527,7 +527,7 @@
   width: 16px;
   height: 16px;
   fill: none;
-  stroke: #0b72f5;
+  stroke: light-dark(#0b72f5, hsl(213.6 92.1% 64%));
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -549,15 +549,15 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 2px solid #b9c7e0;
+  border: 2px solid light-dark(#b9c7e0, hsl(218.5 21.2% 23%));
   box-sizing: border-box;
 }
 .lessons-dot.in_progress {
-  border-color: #0b72f5;
+  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   background: linear-gradient(90deg, #0b72f5 50%, transparent 50%);
 }
 .lessons-dot.completed {
-  border-color: #16a34a;
+  border-color: light-dark(#16a34a, hsl(142.1 76.2% 60%));
   background: #16a34a
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E")
     center / 12px no-repeat;
@@ -570,13 +570,13 @@
   padding: 1px 8px;
   border: 1px solid #8a93a5;
   border-radius: 4px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
   text-transform: capitalize;
 }
-.tag-lesson { color: #0a6b2d; border-color: #0a6b2d; }
-.tag-quiz { color: #7a5b00; border-color: #7a5b00; }
-.tag-project, .tag-unit-project { color: #003ea8; border-color: #003ea8; }
-.tag-exam, .tag-final-exam { color: #a10000; border-color: #a10000; }
+.tag-lesson { color: light-dark(#0a6b2d, hsl(141.6 45.6% 77.1%)); border-color: light-dark(#0a6b2d, hsl(141.6 45.6% 77.1%)); }
+.tag-quiz { color: light-dark(#7a5b00, hsl(44.8 55% 76.1%)); border-color: light-dark(#7a5b00, hsl(44.8 55% 76.1%)); }
+.tag-project, .tag-unit-project { color: light-dark(#003ea8, hsl(217.9 100% 64%)); border-color: light-dark(#003ea8, hsl(217.9 55% 67.1%)); }
+.tag-exam, .tag-final-exam { color: light-dark(#a10000, hsl(0 100% 64%)); border-color: light-dark(#a10000, hsl(0 55% 68.4%)); }
 
 /* ===== Yüklənmə skeleti ===== */
 .lessons-skel {
@@ -584,7 +584,7 @@
 }
 .skel-hero,
 .skel-row {
-  background: linear-gradient(90deg, #eef2fa 25%, #f8faff 37%, #eef2fa 63%);
+  background: linear-gradient(90deg, light-dark(#eef2fa, hsl(220 35.5% 11.3%)) 25%, light-dark(#f8faff, hsl(222.9 39% 12.5%)) 37%, light-dark(#eef2fa, hsl(220 35.5% 11.3%)) 63%);
   background-size: 400% 100%;
   animation: lzShimmer 1.4s ease infinite;
 }
@@ -638,14 +638,14 @@ button.lessons-item {
   width: 16px;
   height: 16px;
   fill: none;
-  stroke: #5b6678;
+  stroke: light-dark(#5b6678, hsl(217.2 7.6% 64%));
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
   transition: transform 0.25s;
 }
 .lessons-item.is-open .lessons-drop { transform: rotate(90deg); }
-.lessons-item.is-open { background: #f2f7ff; }
+.lessons-item.is-open { background: light-dark(#f2f7ff, hsl(216.9 39% 12%)); }
 
 .lessons-parts {
   display: grid;
@@ -672,7 +672,7 @@ button.lessons-item {
   border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
-  color: #2a3650;
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   text-decoration: none;
   transition: background-color 0.2s, transform 0.2s;
 }
@@ -682,7 +682,7 @@ button.lessons-item {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #b9c7e0;
+  background: light-dark(#b9c7e0, hsl(218.5 25.1% 5.1%));
 }
 .lessons-part > span { flex: 1; }
 .lessons-part-tag {
@@ -690,14 +690,14 @@ button.lessons-item {
   padding: 2px 10px;
   border-radius: 99px;
   background: rgba(11, 114, 245, 0.12);
-  color: #0b5fd0;
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   font-size: 12px;
   font-weight: 800;
 }
 @media (hover: hover) {
-  .lessons-part:hover { background: #eef4ff; transform: translateX(4px); }
+  .lessons-part:hover { background: light-dark(#eef4ff, hsl(218.8 39% 11.7%)); transform: translateX(4px); }
 }
-.lessons-part:focus-visible { outline: 3px solid #0b72f5; outline-offset: -2px; }
+.lessons-part:focus-visible { outline: 3px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%)); outline-offset: -2px; }
 
 @media (prefers-reduced-motion: reduce) {
   .lessons-parts, .lessons-drop, .lessons-part { transition: none; }
@@ -724,11 +724,11 @@ button.lessons-item {
   max-width: calc(100vw - 32px);
   padding: 12px 18px;
   border-radius: 8px;
-  background: #162136;
+  background: light-dark(#162136, hsl(219.4 42.1% 19%));
   color: #fff;
   font-size: 14.5px;
   font-weight: 600;
   box-shadow: 0 8px 24px rgba(22, 33, 54, 0.25);
 }
 .lessons-switch { margin-top: 10px; padding: 6px 12px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
-.lessons-switch:hover { background: rgba(255, 255, 255, 0.12); }
+.lessons-switch:hover { background: light-dark(rgba(255, 255, 255, 0.12), hsla(222 28% 13% / 0.12)); }

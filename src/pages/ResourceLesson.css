@@ -16,7 +16,7 @@
   margin: 0;
   font-size: 24px;
   font-weight: 800;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   letter-spacing: -0.01em;
 }
 
@@ -32,37 +32,37 @@
   flex-direction: column;
   gap: 6px;
   padding: 16px;
-  border: 1px solid #e3e8ef;
+  border: 1px solid light-dark(#e3e8ef, hsl(215 15% 25.3%));
   border-radius: 10px;
-  background: #fff;
-  color: #2b364a;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#2b364a, hsl(218.7 14.6% 77.1%));
   text-decoration: none;
 }
 
 .rl-link:hover {
-  border-color: #0b6be8;
+  border-color: light-dark(#0b6be8, hsl(213.9 90.9% 60%));
 }
 
 .rl-link b {
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   font-size: 16px;
 }
 
 .rl-link span {
   font-size: 14px;
   line-height: 1.5;
-  color: #4b5a73;
+  color: light-dark(#4b5a73, hsl(217.5 11.6% 64%));
 }
 
 .rl-link em {
   margin-top: 4px;
   font-size: 13px;
   font-style: normal;
-  color: #0a5fcc;
+  color: light-dark(#0a5fcc, hsl(213.7 90.7% 64%));
 }
 
 .rl-link:focus-visible {
-  outline: 2px solid #7fb4ff;
+  outline: 2px solid light-dark(#7fb4ff, hsl(215.2 100% 74.9%));
   outline-offset: 2px;
 }
 
@@ -77,9 +77,9 @@
   position: relative;
   min-height: 48px;
   padding: 14px 18px 14px 62px;
-  border: 1px solid #e3e8ef;
+  border: 1px solid light-dark(#e3e8ef, hsl(215 15% 25.3%));
   border-radius: 10px;
-  background: #fff;
+  background: light-dark(#fff, hsl(222 28% 13%));
 }
 
 .rl-steps .lc ol > li::before {
@@ -106,13 +106,13 @@
 }
 
 .rl-warn .lc {
-  background: #fff8ec;
-  border: 1px solid #f3dcae;
+  background: light-dark(#fff8ec, hsl(37.9 39% 11.5%));
+  border: 1px solid light-dark(#f3dcae, hsl(40 40.8% 23.4%));
 }
 
 .rl-recap .lc {
-  background: #eef4fd;
-  border: 1px solid #c9dcfb;
+  background: light-dark(#eef4fd, hsl(216 39% 11.5%));
+  border: 1px solid light-dark(#c9dcfb, hsl(217.2 47.4% 24.7%));
 }
 
 @media (max-width: 600px) {

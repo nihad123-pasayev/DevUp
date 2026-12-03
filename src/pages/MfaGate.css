@@ -5,15 +5,15 @@
   justify-content: center;
   padding: 24px 16px;
   box-sizing: border-box;
-  background: #f3f6fc;
+  background: light-dark(#f3f6fc, hsl(220 39% 11.8%));
   font-family: "Manrope", system-ui, sans-serif;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 .mfa-card {
   width: 100%;
   max-width: 400px;
-  background: #fff;
-  border: 1px solid #e3e9f3;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
   border-radius: 20px;
   padding: 32px 28px;
   display: flex;
@@ -22,24 +22,24 @@
   box-sizing: border-box;
 }
 .mfa-card h1 { margin: 0; font-size: 24px; font-weight: 800; }
-.mfa-card p { margin: 0; font-size: 15px; line-height: 1.5; color: #5b6678; }
-.mfa-card label { margin-top: 8px; font-size: 14px; font-weight: 700; color: #2a3650; }
+.mfa-card p { margin: 0; font-size: 15px; line-height: 1.5; color: light-dark(#5b6678, hsl(217.2 7.6% 64%)); }
+.mfa-card label { margin-top: 8px; font-size: 14px; font-weight: 700; color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%)); }
 .mfa-card input {
   min-height: 52px;
   padding: 0 14px;
-  border: 1px solid #d5deec;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
   border-radius: 12px;
   font-family: inherit;
   font-size: 22px;
   letter-spacing: 6px;
   text-align: center;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   outline: 0;
   box-sizing: border-box;
 }
-.mfa-card input:focus { border-color: #0b72f5; }
-.mfa-card input.invalid { border-color: #c0392b; }
-.mfa-card .mfa-error { color: #a52a1f; font-weight: 600; font-size: 14px; }
+.mfa-card input:focus { border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%)); }
+.mfa-card input.invalid { border-color: light-dark(#c0392b, hsl(5.6 63.4% 60%)); }
+.mfa-card .mfa-error { color: light-dark(#a52a1f, hsl(4.9 68.4% 64%)); font-weight: 600; font-size: 14px; }
 .mfa-primary {
   min-height: 48px;
   border: 0;
@@ -56,7 +56,7 @@
   min-height: 44px;
   border: 0;
   background: transparent;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
   font-family: inherit;
   font-weight: 700;
   font-size: 14px;

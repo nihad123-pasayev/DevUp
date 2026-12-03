@@ -27,7 +27,7 @@
   height: 560px;
   border: 0;
   border-radius: 28px;
-  background: #fff;
+  background: light-dark(#fff, hsl(222 28% 13%));
 }
 .pv-loading {
   position: absolute;
@@ -36,13 +36,13 @@
   align-items: center;
   justify-content: center;
   border-radius: 28px;
-  background: #fff;
-  color: #5b6475;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#5b6475, hsl(219.2 6.9% 64%));
   font-size: 14px;
   text-align: center;
   padding: 16px;
 }
-.pv-error { color: #c0392b; }
+.pv-error { color: light-dark(#c0392b, hsl(5.6 63.4% 64%)); }
 .pv-dart-bar {
   display: flex;
   justify-content: space-between;
@@ -54,12 +54,12 @@
 .pv-dart {
   width: 100%;
   height: 520px;
-  border: 1px solid #d0d5dd;
+  border: 1px solid light-dark(#d0d5dd, hsl(216.9 8.8% 23.8%));
   border-radius: 12px;
-  background: #fff;
+  background: light-dark(#fff, hsl(222 28% 13%));
 }
-.pv-note { margin: 8px 0 0; font-size: 12px; color: #5b6475; }
+.pv-note { margin: 8px 0 0; font-size: 12px; color: light-dark(#5b6475, hsl(219.2 6.9% 64%)); }
 
-.pv-sp { height: 560px; border-radius: 28px; overflow: hidden; background: #fff; }
+.pv-sp { height: 560px; border-radius: 28px; overflow: hidden; background: light-dark(#fff, hsl(222 28% 13%)); }
 .pv-root { height: 100%; display: flex; flex-direction: column; overflow: auto; }
-.pv-err { margin: 0; padding: 14px; color: #c0392b; font: 12px/1.4 monospace; white-space: pre-wrap; }
+.pv-err { margin: 0; padding: 14px; color: light-dark(#c0392b, hsl(5.6 63.4% 64%)); font: 12px/1.4 monospace; white-space: pre-wrap; }

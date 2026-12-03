@@ -1,9 +1,9 @@
 .dash {
   display: flex;
   min-height: 100vh;
-  background: #f3f6fc;
+  background: light-dark(#f3f6fc, hsl(220 39% 11.8%));
   font-family: "Manrope", system-ui, sans-serif;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 
 .dash .main {
@@ -24,8 +24,8 @@
   flex-direction: column;
   box-sizing: border-box;
   padding: 24px 14px 16px;
-  background: #fff;
-  border-right: 1px solid #e3e9f3;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border-right: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
 }
 
 .dash .brand {
@@ -34,7 +34,7 @@
   gap: 12px;
   padding: 0 12px 22px;
   text-decoration: none;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 
 .dash .brand img {
@@ -50,7 +50,7 @@
 }
 
 .dash .brand b {
-  color: #0b72f5;
+  color: light-dark(#0b72f5, hsl(213.6 92.1% 64%));
   font-weight: 800;
 }
 
@@ -65,7 +65,7 @@
   padding: 18px 14px 6px;
   font-size: 12px;
   font-weight: 700;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .dash .mi {
@@ -76,7 +76,7 @@
   padding: 0 14px;
   margin-bottom: 2px;
   border-radius: 12px;
-  color: #2a3650;
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
@@ -84,12 +84,12 @@
 
 .dash .mi:hover {
   background: rgba(11, 114, 245, 0.08);
-  color: #0b5fd0;
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
 }
 
 .dash .mi.on {
   background: rgba(11, 114, 245, 0.12);
-  color: #0b5fd0;
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   font-weight: 800;
 }
 
@@ -106,7 +106,7 @@
 }
 
 .dash .me {
-  border-top: 1px solid #e3e9f3;
+  border-top: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
   padding-top: 14px;
 }
 
@@ -121,7 +121,7 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: #162136;
+  background: light-dark(#162136, hsl(219.4 42.1% 19%));
   color: #fff;
   font-size: 18px;
   font-weight: 800;
@@ -139,7 +139,7 @@
 
 .dash .user span {
   font-size: 13px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .dash .out {
@@ -152,7 +152,7 @@
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: #2a3650;
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   font-family: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -162,7 +162,7 @@
 
 .dash .out:hover {
   background: rgba(11, 114, 245, 0.08);
-  color: #0b5fd0;
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
 }
 
 .dash .topbar,
@@ -176,7 +176,7 @@
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -197,7 +197,7 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(22, 33, 54, 0.45);
+  background: light-dark(rgba(22, 33, 54, 0.45), hsla(219.4 42.1% 19% / 0.45));
 }
 
 .dash .out-box {
@@ -206,7 +206,7 @@
   box-sizing: border-box;
   padding: 28px 24px 24px;
   border-radius: 20px;
-  background: #fff;
+  background: light-dark(#fff, hsl(222 28% 13%));
 }
 
 .dash .out-box h2 {
@@ -218,7 +218,7 @@
 .dash .out-box p {
   margin: 0 0 24px;
   font-size: 15px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .dash .out-actions {
@@ -230,10 +230,10 @@
 .dash .out-actions button {
   min-height: 48px;
   padding: 0 22px;
-  border: 1px solid #d5deec;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
   border-radius: 12px;
-  background: #fff;
-  color: #2a3650;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   font-family: inherit;
   font-size: 15px;
   font-weight: 800;
@@ -241,7 +241,7 @@
 }
 
 .dash .out-actions .out-yes {
-  border-color: #c0392b;
+  border-color: light-dark(#c0392b, hsl(5.6 63.4% 60%));
   background: #c0392b;
   color: #fff;
 }
@@ -262,8 +262,8 @@
     height: 60px;
     padding: 0 8px 0 4px;
     box-sizing: border-box;
-    background: #fff;
-    border-bottom: 1px solid #e3e9f3;
+    background: light-dark(#fff, hsl(222 28% 13%));
+    border-bottom: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
   }
 
   .dash .topbar .brand {
@@ -292,7 +292,7 @@
     position: fixed;
     inset: 0;
     z-index: 950;
-    background: rgba(22, 33, 54, 0.45);
+    background: light-dark(rgba(22, 33, 54, 0.45), hsla(219.4 42.1% 19% / 0.45));
   }
 
   .dash.open .side {

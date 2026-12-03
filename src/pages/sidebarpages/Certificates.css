@@ -2,7 +2,7 @@
   max-width: 980px;
   margin: 0 auto;
   padding: 32px 20px 56px;
-  color: #132039;
+  color: light-dark(#132039, hsl(219.5 27.5% 85.1%));
 }
 
 .cf-head h1 {
@@ -14,7 +14,7 @@
 .cf-head p,
 .cf-muted {
   margin: 0;
-  color: #5b6577;
+  color: light-dark(#5b6577, hsl(218.6 7.3% 64%));
   font-size: 15px;
 }
 
@@ -26,8 +26,8 @@
 }
 
 .cf-card {
-  background: #ffffff;
-  border: 1px solid #e3e8f0;
+  background: light-dark(#ffffff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#e3e8f0, hsl(216.9 16.6% 25.3%));
   border-radius: 16px;
   padding: 16px;
   box-shadow: 0 1px 2px rgba(19, 32, 57, 0.04);
@@ -51,7 +51,7 @@
 .cf-meta {
   margin: 2px 0 0;
   font-size: 14px;
-  color: #5b6577;
+  color: light-dark(#5b6577, hsl(218.6 7.3% 64%));
 }
 
 .cf-actions {
@@ -66,9 +66,9 @@
   justify-content: center;
   padding: 10px 18px;
   border-radius: 10px;
-  border: 1px solid #cfd7e4;
-  background: #ffffff;
-  color: #132039;
+  border: 1px solid light-dark(#cfd7e4, hsl(217.1 15.4% 24.1%));
+  background: light-dark(#ffffff, hsl(222 28% 13%));
+  color: light-dark(#132039, hsl(219.5 27.5% 85.1%));
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -78,7 +78,7 @@
 }
 
 .cf-btn:hover:not(:disabled) {
-  background: #f3f6fb;
+  background: light-dark(#f3f6fb, hsl(217.5 32.5% 11.7%));
 }
 
 .cf-btn:disabled {
@@ -88,7 +88,7 @@
 
 .cf-btn.is-primary {
   background: #0b72f5;
-  border-color: #0b72f5;
+  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   color: #ffffff;
 }
 
@@ -98,7 +98,7 @@
 
 .cf-error {
   margin: 12px 0 0;
-  color: #c0262b;
+  color: light-dark(#c0262b, hsl(358.1 67% 64%));
   font-size: 14px;
 }
 
@@ -106,8 +106,8 @@
   margin-top: 24px;
   padding: 40px 24px;
   text-align: center;
-  background: #f6f9fe;
-  border: 1px dashed #c9d6ea;
+  background: light-dark(#f6f9fe, hsl(217.5 39% 12.2%));
+  border: 1px dashed light-dark(#c9d6ea, hsl(216.4 24.2% 24.1%));
   border-radius: 16px;
 }
 
@@ -119,7 +119,7 @@
 .cf-empty p {
   margin: 0 auto 18px;
   max-width: 440px;
-  color: #5b6577;
+  color: light-dark(#5b6577, hsl(218.6 7.3% 64%));
   font-size: 15px;
 }
 
@@ -144,8 +144,8 @@
   position: relative;
   width: 1000px;
   height: 707px;
-  background: #ffffff;
-  color: #0f1b4a;
+  background: light-dark(#ffffff, hsl(222 28% 13%));
+  color: light-dark(#0f1b4a, hsl(227.8 36.5% 82.5%));
   font-family: "Inter", "Segoe UI", Arial, sans-serif;
   overflow: hidden;
   box-sizing: border-box;
@@ -162,13 +162,13 @@
 .cf-border {
   position: absolute;
   inset: 14px;
-  border: 3px solid #1a4fd6;
+  border: 3px solid light-dark(#1a4fd6, hsl(223.1 78.3% 60%));
   pointer-events: none;
 }
 
 .cf-border-inner {
   inset: 23px;
-  border: 1px solid #5d8df0;
+  border: 1px solid light-dark(#5d8df0, hsl(220.4 83.1% 65.3%));
 }
 
 /* brend: ikon + xətt + DevUp */
@@ -213,8 +213,8 @@
   margin: 0 auto;
   padding: 6px;
   box-sizing: border-box;
-  border: 1px solid #1a56db;
-  background: #ffffff;
+  border: 1px solid light-dark(#1a56db, hsl(221.3 78.8% 60%));
+  background: light-dark(#ffffff, hsl(222 28% 13%));
 }
 
 .cf-qr-box svg {
@@ -228,7 +228,7 @@
   font-size: 8.5px;
   font-weight: 500;
   letter-spacing: 0.2em;
-  color: #1a63e8;
+  color: light-dark(#1a63e8, hsl(218.7 81.7% 64%));
 }
 
 .cf-qr-id {
@@ -236,7 +236,7 @@
   font-size: 9.5px;
   font-weight: 600;
   white-space: nowrap;
-  color: #0f1b4a;
+  color: light-dark(#0f1b4a, hsl(227.8 36.5% 82.5%));
 }
 
 /* başlıq */
@@ -263,7 +263,7 @@
   font-size: 19.5px;
   font-weight: 500;
   letter-spacing: 0.34em;
-  color: #1a63e8;
+  color: light-dark(#1a63e8, hsl(218.7 81.7% 64%));
 }
 
 /* mərkəz mətnləri */
@@ -280,7 +280,7 @@
 .cf-small,
 .cf-for {
   font-size: 19.5px;
-  color: #4a5878;
+  color: light-dark(#4a5878, hsl(221.7 13% 64%));
 }
 
 .cf-small { top: 214px; }
@@ -291,7 +291,7 @@
   font-weight: 500;
   font-size: 73px;
   line-height: 1.15;
-  color: #0f1b4a;
+  color: light-dark(#0f1b4a, hsl(227.8 36.5% 82.5%));
 }
 
 .cf-for { top: 346px; }
@@ -302,7 +302,7 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
-  color: #0f1b4a;
+  color: light-dark(#0f1b4a, hsl(227.8 36.5% 82.5%));
 }
 
 .cf-blurb {
@@ -311,7 +311,7 @@
   margin: 0 auto;
   font-size: 19px;
   line-height: 1.5;
-  color: #3d4b72;
+  color: light-dark(#3d4b72, hsl(224.2 16.7% 65.7%));
 }
 
 /* aşağı */
@@ -331,14 +331,14 @@
   font-weight: 500;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #1a63e8;
+  color: light-dark(#1a63e8, hsl(218.7 81.7% 64%));
 }
 
 .cf-date {
   margin-top: 5px;
   font-size: 22px;
   font-weight: 600;
-  color: #0f1b4a;
+  color: light-dark(#0f1b4a, hsl(227.8 36.5% 82.5%));
 }
 
 .cf-sign {
@@ -352,13 +352,13 @@
   font-weight: 400;
   font-size: 35px;
   line-height: 1;
-  color: #1a3a8f;
+  color: light-dark(#1a3a8f, hsl(223.6 69.2% 64%));
 }
 
 .cf-sign-line {
   height: 1.5px;
   margin: 7px 0 9px;
-  background: #1a3a8f;
+  background: light-dark(#1a3a8f, hsl(223.6 69.2% 33.1%));
 }
 
 @media (max-width: 520px) {
@@ -383,8 +383,8 @@
   margin-top: 14px;
   padding: 14px;
   border-radius: 12px;
-  background: #f6f9fe;
-  border: 1px solid #e3e8f0;
+  background: light-dark(#f6f9fe, hsl(217.5 39% 12.2%));
+  border: 1px solid light-dark(#e3e8f0, hsl(216.9 16.6% 25.3%));
 }
 
 .cf-edit label {
@@ -404,23 +404,23 @@
   flex: 1;
   min-width: 200px;
   padding: 10px 12px;
-  border: 1px solid #cfd7e4;
+  border: 1px solid light-dark(#cfd7e4, hsl(217.1 15.4% 24.1%));
   border-radius: 10px;
   font: inherit;
   font-size: 15px;
-  color: #132039;
-  background: #ffffff;
+  color: light-dark(#132039, hsl(219.5 27.5% 85.1%));
+  background: light-dark(#ffffff, hsl(222 28% 13%));
 }
 
 .cf-input:focus {
-  outline: 2px solid #0b72f5;
+  outline: 2px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   outline-offset: 1px;
 }
 
 .cf-hint {
   margin: 8px 0 0;
   font-size: 13px;
-  color: #5b6577;
+  color: light-dark(#5b6577, hsl(218.6 7.3% 64%));
 }
 
 /* ---------- Tablar, filtr, kartlar ---------- */
@@ -428,7 +428,7 @@
   display: flex;
   gap: 6px;
   margin-top: 22px;
-  border-bottom: 1px solid #e3e8f0;
+  border-bottom: 1px solid light-dark(#e3e8f0, hsl(216.9 16.6% 25.3%));
   overflow-x: auto;
 }
 
@@ -440,21 +440,21 @@
   font: inherit;
   font-size: 15px;
   font-weight: 600;
-  color: #5b6577;
+  color: light-dark(#5b6577, hsl(218.6 7.3% 64%));
   cursor: pointer;
   white-space: nowrap;
 }
 
 .certs-tab.is-active {
-  color: #0b72f5;
-  border-bottom-color: #0b72f5;
+  color: light-dark(#0b72f5, hsl(213.6 92.1% 64%));
+  border-bottom-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
 }
 
 .certs-count {
   margin-left: 4px;
   padding: 1px 8px;
   border-radius: 999px;
-  background: #eef2f8;
+  background: light-dark(#eef2f8, hsl(216 27.1% 11.1%));
   font-size: 12px;
 }
 
@@ -468,18 +468,18 @@
 .certs-field {
   padding: 6px 14px;
   border-radius: 999px;
-  border: 1px solid #d6deeb;
-  background: #ffffff;
+  border: 1px solid light-dark(#d6deeb, hsl(217.1 18.9% 24.6%));
+  background: light-dark(#ffffff, hsl(222 28% 13%));
   font: inherit;
   font-size: 13px;
   font-weight: 600;
-  color: #33425c;
+  color: light-dark(#33425c, hsl(218 15.8% 72%));
   cursor: pointer;
 }
 
 .certs-field.is-active {
-  background: #132039;
-  border-color: #132039;
+  background: light-dark(#132039, hsl(219.5 50% 19%));
+  border-color: light-dark(#132039, hsl(219.5 27.5% 85.1%));
   color: #ffffff;
 }
 
@@ -499,8 +499,8 @@
   flex-direction: column;
   gap: 10px;
   padding: 18px;
-  background: #ffffff;
-  border: 1px solid #e3e8f0;
+  background: light-dark(#ffffff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#e3e8f0, hsl(216.9 16.6% 25.3%));
   border-radius: 16px;
 }
 
@@ -519,8 +519,8 @@
 .certs-badge {
   padding: 3px 10px;
   border-radius: 999px;
-  background: #e3eefc;
-  color: #0b4fb0;
+  background: light-dark(#e3eefc, hsl(213.6 39% 10.6%));
+  color: light-dark(#0b4fb0, hsl(215.3 88.2% 64%));
   font-size: 12px;
   font-weight: 600;
 }
@@ -528,17 +528,17 @@
 .certs-status {
   font-size: 12px;
   font-weight: 600;
-  color: #8b95a7;
+  color: light-dark(#8b95a7, hsl(218.6 7.5% 64%));
 }
 
 .certs-status.is-progress {
-  color: #0b72f5;
+  color: light-dark(#0b72f5, hsl(213.6 92.1% 64%));
 }
 
 .certs-bar {
   height: 8px;
   border-radius: 999px;
-  background: #eef2f8;
+  background: light-dark(#eef2f8, hsl(216 27.1% 11.1%));
   overflow: hidden;
 }
 
@@ -551,7 +551,7 @@
 .certs-note {
   margin: 0;
   font-size: 14px;
-  color: #5b6577;
+  color: light-dark(#5b6577, hsl(218.6 7.3% 64%));
 }
 
 .certs-start {
@@ -570,8 +570,8 @@
   margin-top: 24px;
   padding: 40px 24px;
   text-align: center;
-  background: #f6f9fe;
-  border: 1px dashed #c9d6ea;
+  background: light-dark(#f6f9fe, hsl(217.5 39% 12.2%));
+  border: 1px dashed light-dark(#c9d6ea, hsl(216.4 24.2% 24.1%));
   border-radius: 16px;
 }
 
@@ -582,7 +582,7 @@
 
 .certs-empty-text {
   margin: 0;
-  color: #5b6577;
+  color: light-dark(#5b6577, hsl(218.6 7.3% 64%));
   font-size: 15px;
 }
 
@@ -603,7 +603,7 @@
 .certs-card h3 { font-size: 22px; }
 .certs-badge { font-size: 14px; padding: 4px 12px; }
 .certs-status { font-size: 14px; }
-.certs-status.is-earned { color: #0f8a4f; }
+.certs-status.is-earned { color: light-dark(#0f8a4f, hsl(151.2 80.4% 64%)); }
 .certs-note { font-size: 16px; }
 .certs-bar { height: 10px; }
 .certs-start { font-size: 16px; padding: 12px 20px; border: 0; font-family: inherit; cursor: pointer; }
@@ -620,7 +620,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(19, 32, 57, 0.6);
+  background: light-dark(rgba(19, 32, 57, 0.6), hsla(219.5 50% 19% / 0.6));
   overflow-y: auto;
 }
 
@@ -630,7 +630,7 @@
   max-height: 100%;
   overflow-y: auto;
   padding: 20px;
-  background: #ffffff;
+  background: light-dark(#ffffff, hsl(222 28% 13%));
   border-radius: 16px;
 }
 
@@ -643,7 +643,7 @@
   height: 36px;
   border: 0;
   border-radius: 50%;
-  background: rgba(19, 32, 57, 0.08);
+  background: light-dark(rgba(19, 32, 57, 0.08), hsla(219.5 50% 19% / 0.08));
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
@@ -655,8 +655,8 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #fff6e5;
-  color: #8a5a00;
+  background: light-dark(#fff6e5, hsl(39.2 39% 11%));
+  color: light-dark(#8a5a00, hsl(39.1 55% 72.9%));
   font-size: 14px;
   line-height: 1.5;
 }

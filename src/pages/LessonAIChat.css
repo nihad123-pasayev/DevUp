@@ -4,7 +4,7 @@
   height: calc(100vh - 32px);
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #162136 0%, #0d2f6e 60%, #0a5fd0 100%);
+  background: linear-gradient(180deg, light-dark(#162136, hsl(219.4 42.1% 19%)) 0%, light-dark(#0d2f6e, hsl(219 78.9% 24.1%)) 60%, #0a5fd0 100%);
   border-radius: 16px;
   font-family: "Manrope", sans-serif;
   color: #ffffff;
@@ -16,7 +16,7 @@
   align-items: center;
   gap: 10px;
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid light-dark(rgba(255, 255, 255, 0.12), hsla(222 18% 27% / 0.12));
 }
 
 .ai-header-text { flex: 1; min-width: 0; }
@@ -48,7 +48,7 @@
   border-radius: 50%;
   object-fit: cover;
   object-position: center top;
-  background: #e9edf5;
+  background: light-dark(#e9edf5, hsl(220 24.4% 10.5%));
 }
 
 .ai-messages {
@@ -78,15 +78,15 @@
 }
 
 .ai-msg-user {
-  background: #ffffff;
-  color: #101a3a;
+  background: light-dark(#ffffff, hsl(222 28% 13%));
+  color: light-dark(#101a3a, hsl(225.7 31.2% 85.5%));
   border-radius: 18px 18px 4px 18px;
   white-space: pre-wrap;
 }
 
 .ai-msg-bot {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: light-dark(rgba(255, 255, 255, 0.12), hsla(222 28% 13% / 0.12));
+  border: 1px solid light-dark(rgba(255, 255, 255, 0.14), hsla(222 18% 27% / 0.14));
   color: #ffffff;
   border-radius: 4px 18px 18px 18px;
 }
@@ -96,7 +96,7 @@
 .ai-heading { font-weight: 700; margin-top: 4px !important; }
 
 .ai-inline-code {
-  background: rgba(255, 255, 255, 0.16);
+  background: light-dark(rgba(255, 255, 255, 0.16), hsla(222 28% 13% / 0.16));
   padding: 1px 5px;
   border-radius: 4px;
   font-family: Consolas, monospace;
@@ -135,11 +135,11 @@
   color: transparent;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.35) 0%,
-    rgba(255, 255, 255, 0.35) 35%,
-    #ffffff 50%,
-    rgba(255, 255, 255, 0.35) 65%,
-    rgba(255, 255, 255, 0.35) 100%
+    light-dark(rgba(255, 255, 255, 0.35), hsla(222 28% 13% / 0.35)) 0%,
+    light-dark(rgba(255, 255, 255, 0.35), hsla(222 28% 13% / 0.35)) 35%,
+    light-dark(#ffffff, hsl(222 28% 13%)) 50%,
+    light-dark(rgba(255, 255, 255, 0.35), hsla(222 28% 13% / 0.35)) 65%,
+    light-dark(rgba(255, 255, 255, 0.35), hsla(222 28% 13% / 0.35)) 100%
   );
   background-size: 250% 100%;
   -webkit-background-clip: text;
@@ -162,8 +162,8 @@
   align-self: flex-start;
   margin: 0 14px 10px;
   padding: 7px 14px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: light-dark(rgba(255, 255, 255, 0.1), hsla(222 28% 13% / 0.1));
+  border: 1px solid light-dark(rgba(255, 255, 255, 0.3), hsla(222 18% 27% / 0.3));
   color: #ffffff;
   border-radius: 999px;
   font-family: inherit;
@@ -172,7 +172,7 @@
   cursor: pointer;
 }
 
-.ai-summary-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
+.ai-summary-btn:hover:not(:disabled) { background: light-dark(rgba(255, 255, 255, 0.2), hsla(222 28% 13% / 0.2)); }
 
 .ai-form {
   display: flex;
@@ -180,8 +180,8 @@
   gap: 8px;
   margin: 0 14px 14px;
   padding: 6px 6px 6px 16px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: light-dark(rgba(255, 255, 255, 0.12), hsla(222 28% 13% / 0.12));
+  border: 1px solid light-dark(rgba(255, 255, 255, 0.14), hsla(222 18% 27% / 0.14));
   border-radius: 999px;
 }
 
@@ -208,8 +208,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
-  color: #101a3a;
+  background: light-dark(#ffffff, hsl(222 28% 13%));
+  color: light-dark(#101a3a, hsl(225.7 31.2% 85.5%));
   border: none;
   border-radius: 50%;
   cursor: pointer;
@@ -255,7 +255,7 @@
 }
 
 .ai-panel .ai-msg-user {
-  color: #101a3a !important;
+  color: light-dark(#101a3a, hsl(225.7 31.2% 85.5%)) !important;
 }
 
 .ai-panel .ai-code-block,
@@ -275,5 +275,5 @@
 }
 
 .ai-panel .ai-copy.is-copied {
-  color: #7be0a3 !important;
+  color: light-dark(#7be0a3, hsl(143.8 62% 68%)) !important;
 }

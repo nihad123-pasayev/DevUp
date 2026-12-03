@@ -1,7 +1,7 @@
 .notes-layout {
   display: flex;
   min-height: 100vh;
-  background: #f3f6fc;
+  background: light-dark(#f3f6fc, hsl(220 39% 11.8%));
 }
 
 .notes-main {
@@ -15,7 +15,7 @@
   flex-direction: column;
   gap: 28px;
   font-family: "Manrope", system-ui, sans-serif;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   box-sizing: border-box;
 }
 
@@ -37,7 +37,7 @@
 .notes-header p {
   margin: 0;
   font-size: 17px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .notes-primary {
@@ -56,10 +56,10 @@
 .notes-secondary {
   padding: 0 24px;
   min-height: 48px;
-  border: 1px solid #d5deec;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
   border-radius: 12px;
-  background: #fff;
-  color: #2a3650;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   font-family: inherit;
   font-weight: 700;
   font-size: 15px;
@@ -67,8 +67,8 @@
 }
 
 .notes-form {
-  background: #fff;
-  border: 1px solid #e3e9f3;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
   border-radius: 20px;
   padding: 24px;
   display: flex;
@@ -81,19 +81,19 @@
   margin-top: 8px;
   font-size: 14px;
   font-weight: 700;
-  color: #2a3650;
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
 }
 
 .notes-form input,
 .notes-form select,
 .notes-form textarea {
-  border: 1px solid #d5deec;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
   border-radius: 12px;
   padding: 12px 14px;
   font-family: inherit;
   font-size: 15px;
-  color: #162136;
-  background: #fff;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
+  background: light-dark(#fff, hsl(222 28% 13%));
   outline: 0;
   box-sizing: border-box;
   width: 100%;
@@ -107,7 +107,7 @@
 .notes-form input:focus,
 
 .notes-form textarea:focus {
-  border-color: #0b72f5;
+  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
 }
 
 .notes-form-actions {
@@ -119,24 +119,24 @@
 .notes-error {
   margin: 4px 0 0;
   font-size: 14px;
-  color: #c0392b;
+  color: light-dark(#c0392b, hsl(5.6 63.4% 64%));
 }
 
 .notes-search {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #fff;
-  border: 1px solid #d5deec;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
   border-radius: 14px;
   padding: 0 16px;
   min-height: 48px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
   max-width: 520px;
 }
 
 .notes-search:focus-within {
-  border-color: #0b72f5;
+  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
 }
 
 .notes-search input {
@@ -146,13 +146,13 @@
   background: transparent;
   font-family: inherit;
   font-size: 15px;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   min-height: 44px;
 }
 
 .notes-empty {
-  background: #fff;
-  border: 2px dashed #b9c7e0;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 2px dashed light-dark(#b9c7e0, hsl(218.5 21.2% 23%));
   border-radius: 20px;
   padding: 56px 24px;
   text-align: center;
@@ -167,14 +167,14 @@
 .notes-empty-text {
   margin: 0;
   font-size: 16px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .notes-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  border-bottom: 1px solid #e3e9f3;
+  border-bottom: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
   padding-bottom: 16px;
 }
 
@@ -184,7 +184,7 @@
   border-radius: 12px;
   border: 0;
   background: transparent;
-  color: #2a3650;
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   font-family: inherit;
   font-weight: 700;
   font-size: 15px;
@@ -192,8 +192,8 @@
 }
 
 .notes-tab.is-active {
-  background: #e7f0fe;
-  color: #0b5fd0;
+  background: light-dark(#e7f0fe, hsl(216.5 39% 11%));
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   font-weight: 800;
 }
 
@@ -201,8 +201,8 @@
   align-self: flex-start;
   padding: 4px 12px;
   border-radius: 99px;
-  background: #e7f0fe;
-  color: #0b5fd0;
+  background: light-dark(#e7f0fe, hsl(216.5 39% 11%));
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   font-size: 13px;
   font-weight: 800;
 }
@@ -217,8 +217,8 @@
   flex: 1 1 280px;
   max-width: 100%;
   box-sizing: border-box;
-  background: #fff;
-  border: 1px solid #e3e9f3;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
   border-radius: 20px;
   padding: 22px 24px;
   display: flex;
@@ -236,7 +236,7 @@
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -247,7 +247,7 @@
 .notes-date {
   margin-top: auto;
   font-size: 12px;
-  color: #8a94a6;
+  color: light-dark(#8a94a6, hsl(218.6 7.5% 64%));
 }
 
 @media (max-width: 700px) {
@@ -269,10 +269,10 @@
 .notes-sort {
   height: 56px;
   padding: 0 14px;
-  border: 1px solid #dbe3f0;
+  border: 1px solid light-dark(#dbe3f0, hsl(217.1 22.6% 25%));
   border-radius: 14px;
-  background: #fff;
-  color: #162136;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -283,9 +283,9 @@
   display: flex;
   gap: 2px;
   padding: 4px;
-  border: 1px solid #dbe3f0;
+  border: 1px solid light-dark(#dbe3f0, hsl(217.1 22.6% 25%));
   border-radius: 12px;
-  background: #fff;
+  background: light-dark(#fff, hsl(222 28% 13%));
 }
 .notes-view button {
   width: 44px;
@@ -296,15 +296,15 @@
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #5b6b84;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
   cursor: pointer;
 }
 .notes-view button.is-active {
-  background: #e8f1fe;
-  color: #0a5fcc;
+  background: light-dark(#e8f1fe, hsl(215.5 39% 11.1%));
+  color: light-dark(#0a5fcc, hsl(213.7 90.7% 64%));
 }
 .notes-view button:focus-visible {
-  outline: 2px solid #0b72f5;
+  outline: 2px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   outline-offset: 2px;
 }
 
@@ -313,10 +313,10 @@
   margin-left: 8px;
   font-size: 12px;
   font-weight: 700;
-  color: #6b7a93;
+  color: light-dark(#6b7a93, hsl(217.5 8.7% 64%));
 }
 .notes-tab.is-active .notes-count {
-  color: #0b72f5;
+  color: light-dark(#0b72f5, hsl(213.6 92.1% 64%));
 }
 
 /* Field label: small dot + text (color comes from --field) */
@@ -329,7 +329,7 @@
   background: none;
   font-size: 12.5px;
   font-weight: 700;
-  color: #5b6b84;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
 }
 .notes-field::before {
   content: "";
@@ -346,18 +346,18 @@
   flex-direction: column;
   gap: 8px;
   padding: 18px 20px;
-  border: 1px solid #dbe3f0;
+  border: 1px solid light-dark(#dbe3f0, hsl(217.1 22.6% 25%));
   border-radius: 12px;
-  background: #fff;
+  background: light-dark(#fff, hsl(222 28% 13%));
   cursor: pointer;
 }
 .notes-card:hover {
   transform: none;
   box-shadow: none;
-  border-color: #b8c5db;
+  border-color: light-dark(#b8c5db, hsl(217.7 18% 22.8%));
 }
 .notes-card:focus-visible {
-  outline: 2px solid #0b72f5;
+  outline: 2px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   outline-offset: 2px;
 }
 .notes-card h3 {
@@ -365,7 +365,7 @@
   font-size: 17px;
   font-weight: 800;
   line-height: 1.3;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 .notes-card-top {
   display: flex;
@@ -374,13 +374,13 @@
   min-height: 16px;
 }
 .notes-pin {
-  color: #5b6b84;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
 }
 .notes-preview {
   margin: 0;
   font-size: 14px;
   line-height: 1.55;
-  color: #3d4a61;
+  color: light-dark(#3d4a61, hsl(218.3 12.5% 69%));
   display: -webkit-box;
   -webkit-line-clamp: 3;
   line-clamp: 3;
@@ -390,13 +390,13 @@
 .notes-card-foot {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid #eef2f9;
+  border-top: 1px solid light-dark(#eef2f9, hsl(218.2 26.3% 26.1%));
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   font-size: 12.5px;
-  color: #5b6b84;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
 }
 .notes-lesson {
   min-width: 0;
@@ -404,21 +404,21 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12.5px;
-  color: #5b6b84;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
 }
 .notes-date {
   flex: none;
   font-size: 12.5px;
-  color: #5b6b84;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
 }
 
 /* List view: one note per row */
 .notes-grid.is-list {
   display: block;
   overflow: hidden;
-  border: 1px solid #dbe3f0;
+  border: 1px solid light-dark(#dbe3f0, hsl(217.1 22.6% 25%));
   border-radius: 12px;
-  background: #fff;
+  background: light-dark(#fff, hsl(222 28% 13%));
 }
 .notes-grid.is-list .notes-card {
   display: grid;
@@ -427,14 +427,14 @@
   gap: 16px;
   padding: 14px 20px;
   border: 0;
-  border-bottom: 1px solid #eef2f9;
+  border-bottom: 1px solid light-dark(#eef2f9, hsl(218.2 26.3% 26.1%));
   border-radius: 0;
 }
 .notes-grid.is-list .notes-card:last-child {
   border-bottom: 0;
 }
 .notes-grid.is-list .notes-card:hover {
-  background: #f7f9fd;
+  background: light-dark(#f7f9fd, hsl(220 39% 12.2%));
 }
 .notes-grid.is-list .notes-card h3 {
   overflow: hidden;
@@ -462,7 +462,7 @@
   height: 12px;
   margin-bottom: 12px;
   border-radius: 6px;
-  background: #e6ecf5;
+  background: light-dark(#e6ecf5, hsl(216 27.9% 10.3%));
   animation: notes-skel 1.6s ease-in-out infinite;
 }
 .notes-skel-line.is-title {
@@ -489,9 +489,9 @@
   cursor: pointer;
 }
 .notes-empty .notes-secondary {
-  background: #fff;
-  border: 1px solid #cdd7e8;
-  color: #162136;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#cdd7e8, hsl(217.8 20.3% 24.1%));
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 
 /* Lesson filter chip and links */
@@ -503,10 +503,10 @@
   align-items: center;
   gap: 6px;
   padding: 5px 6px 5px 12px;
-  border: 1px solid #cdd7e8;
+  border: 1px solid light-dark(#cdd7e8, hsl(217.8 20.3% 24.1%));
   border-radius: 999px;
-  background: #fff;
-  color: #162136;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   font-size: 13px;
   font-weight: 600;
 }
@@ -516,18 +516,18 @@
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: #5b6b84;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
 }
 .notes-chip button:hover {
-  background: #eef2f9;
+  background: light-dark(#eef2f9, hsl(218.2 31.1% 11.2%));
 }
 .notes-lesson-link {
   font-size: 13.5px;
   font-weight: 600;
-  color: #0b72f5;
+  color: light-dark(#0b72f5, hsl(213.6 92.1% 64%));
   text-decoration: none;
 }
 .notes-lesson-link:hover {
@@ -543,7 +543,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(22, 33, 54, 0.45);
+  background: light-dark(rgba(22, 33, 54, 0.45), hsla(219.4 42.1% 19% / 0.45));
 }
 .notes-overlay.is-drawer {
   align-items: stretch;
@@ -555,8 +555,8 @@
   max-height: 90vh;
   overflow-y: auto;
   padding: 26px 28px;
-  background: #fff;
-  border: 1px solid #dbe3f0;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#dbe3f0, hsl(217.1 22.6% 25%));
   border-radius: 16px;
 }
 .notes-modal.is-drawer {
@@ -578,7 +578,7 @@
   margin: 0;
   font-size: 22px;
   line-height: 1.25;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   overflow-wrap: anywhere;
 }
 .notes-close {
@@ -588,13 +588,13 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #5b6b84;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
   font-size: 26px;
   line-height: 1;
   cursor: pointer;
 }
 .notes-close:hover {
-  background: #eef2f9;
+  background: light-dark(#eef2f9, hsl(218.2 31.1% 11.2%));
 }
 
 /* Drawer header */
@@ -615,35 +615,35 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #dbe3f0;
+  border: 1px solid light-dark(#dbe3f0, hsl(217.1 22.6% 25%));
   border-radius: 8px;
-  background: #fff;
-  color: #162136;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   cursor: pointer;
 }
 .notes-icon-btn:hover {
-  background: #f3f6fb;
+  background: light-dark(#f3f6fb, hsl(217.5 32.5% 11.7%));
 }
 .notes-icon-btn.is-on {
-  border-color: #bcd7fb;
-  background: #e8f1fe;
-  color: #0a5fcc;
+  border-color: light-dark(#bcd7fb, hsl(214.3 48.8% 24.2%));
+  background: light-dark(#e8f1fe, hsl(215.5 39% 11.1%));
+  color: light-dark(#0a5fcc, hsl(213.7 90.7% 64%));
 }
 .notes-icon-btn.is-danger {
-  color: #d92d20;
+  color: light-dark(#d92d20, hsl(4.2 74.3% 64%));
 }
 .notes-icon-btn.is-plain {
   border-color: transparent;
 }
 .notes-icon-btn:focus-visible {
-  outline: 2px solid #0b72f5;
+  outline: 2px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   outline-offset: 2px;
 }
 .notes-drawer-title {
   margin: 0 0 6px;
   font-size: 26px;
   line-height: 1.25;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   overflow-wrap: anywhere;
 }
 .notes-meta {
@@ -659,7 +659,7 @@
   margin-bottom: 22px;
   font-size: 15px;
   line-height: 1.7;
-  color: #28354d;
+  color: light-dark(#28354d, hsl(218.9 17.4% 77.1%));
   overflow-wrap: anywhere;
 }
 .notes-body > :first-child {
@@ -673,7 +673,7 @@
 .notes-body h3 {
   margin: 22px 0 10px;
   line-height: 1.3;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 .notes-body h1 {
   font-size: 21px;
@@ -695,11 +695,11 @@
 .notes-body blockquote {
   margin: 0 0 14px;
   padding: 2px 0 2px 14px;
-  border-left: 3px solid #cdd7e8;
-  color: #5b6b84;
+  border-left: 3px solid light-dark(#cdd7e8, hsl(217.8 20.3% 24.1%));
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
 }
 .notes-body a {
-  color: #0b72f5;
+  color: light-dark(#0b72f5, hsl(213.6 92.1% 64%));
 }
 .notes-body code {
   font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
@@ -707,7 +707,7 @@
 .notes-body :not(pre) > code {
   padding: 2px 6px;
   border-radius: 6px;
-  background: #eef2f9;
+  background: light-dark(#eef2f9, hsl(218.2 31.1% 11.2%));
   font-size: 0.9em;
 }
 .notes-body table {
@@ -719,11 +719,11 @@
 .notes-body th,
 .notes-body td {
   padding: 8px 12px;
-  border: 1px solid #dbe3f0;
+  border: 1px solid light-dark(#dbe3f0, hsl(217.1 22.6% 25%));
   text-align: left;
 }
 .notes-body th {
-  background: #f3f6fb;
+  background: light-dark(#f3f6fb, hsl(217.5 32.5% 11.7%));
 }
 
 /* Code block */
@@ -731,20 +731,20 @@
   margin: 0 0 14px;
   overflow: hidden;
   border-radius: 10px;
-  background: #162136;
+  background: light-dark(#162136, hsl(219.4 42.1% 19%));
 }
 .notes-code-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 6px 8px 6px 16px;
-  border-bottom: 1px solid #263550;
+  border-bottom: 1px solid light-dark(#263550, hsl(218.6 19.6% 76.9%));
   font-size: 12px;
-  color: #8fa0bc;
+  color: light-dark(#8fa0bc, hsl(217.3 13.8% 64%));
 }
 .notes-code-bar button {
   padding: 4px 10px;
-  border: 1px solid #34466a;
+  border: 1px solid light-dark(#34466a, hsl(220 18.8% 69%));
   border-radius: 6px;
   background: transparent;
   color: #c9d5ea;
@@ -753,7 +753,7 @@
   cursor: pointer;
 }
 .notes-code-bar button:hover {
-  background: #1f2f4a;
+  background: light-dark(#1f2f4a, hsl(217.7 41% 20.6%));
 }
 .notes-code {
   margin: 0;
@@ -771,25 +771,25 @@
 .notes-code .hljs-keyword,
 .notes-code .hljs-selector-tag,
 .notes-code .hljs-literal {
-  color: #8fb8ff;
+  color: light-dark(#8fb8ff, hsl(218 100% 78%));
 }
 .notes-code .hljs-string,
 .notes-code .hljs-regexp {
-  color: #a5d6a7;
+  color: light-dark(#a5d6a7, hsl(122.4 37.4% 74.3%));
 }
 .notes-code .hljs-number,
 .notes-code .hljs-attr,
 .notes-code .hljs-attribute {
-  color: #f2c98a;
+  color: light-dark(#f2c98a, hsl(36.3 80% 74.5%));
 }
 .notes-code .hljs-title,
 .notes-code .hljs-built_in,
 .notes-code .hljs-name {
-  color: #7dd3c0;
+  color: light-dark(#7dd3c0, hsl(166.7 49.4% 65.9%));
 }
 .notes-code .hljs-comment,
 .notes-code .hljs-quote {
-  color: #7f8ea8;
+  color: light-dark(#7f8ea8, hsl(218 10.5% 64%));
   font-style: italic;
 }
 
@@ -797,13 +797,13 @@
 .notes-hint {
   margin: -6px 0 12px;
   font-size: 13px;
-  color: #5b6b84;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
 }
 .notes-hint button {
   padding: 0;
   border: none;
   background: none;
-  color: #0b72f5;
+  color: light-dark(#0b72f5, hsl(213.6 92.1% 64%));
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -817,17 +817,17 @@
   margin-top: 6px;
   font-size: 14px;
   font-weight: 700;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 .notes-modal-fields input,
 .notes-modal-fields select,
 .notes-modal-fields textarea {
   width: 100%;
   padding: 11px 14px;
-  border: 1px solid #cdd7e8;
+  border: 1px solid light-dark(#cdd7e8, hsl(217.8 20.3% 24.1%));
   border-radius: 10px;
-  background: #fff;
-  color: #162136;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   font: inherit;
   font-size: 15px;
   box-sizing: border-box;
@@ -841,13 +841,13 @@
 .notes-modal-fields select:focus,
 .notes-modal-fields textarea:focus {
   outline: none;
-  border-color: #0b72f5;
+  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
 }
 .notes-etabs {
   display: flex;
   gap: 4px;
   margin-top: 8px;
-  border-bottom: 1px solid #dbe3f0;
+  border-bottom: 1px solid light-dark(#dbe3f0, hsl(217.1 22.6% 25%));
 }
 .notes-etabs button {
   padding: 8px 14px;
@@ -855,31 +855,31 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  color: #5b6b84;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
   font: inherit;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
 .notes-etabs button.is-active {
-  border-bottom-color: #0b72f5;
-  color: #0a5fcc;
+  border-bottom-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
+  color: light-dark(#0a5fcc, hsl(213.7 90.7% 64%));
 }
 .notes-preview-box {
   min-height: 236px;
   box-sizing: border-box;
   margin-bottom: 0;
   padding: 11px 14px;
-  border: 1px solid #cdd7e8;
+  border: 1px solid light-dark(#cdd7e8, hsl(217.8 20.3% 24.1%));
   border-radius: 10px;
 }
 .notes-muted {
-  color: #5b6b84;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
 }
 .notes-tip {
   margin: 0;
   font-size: 12.5px;
-  color: #5b6b84;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
 }
 .notes-modal .notes-error {
   margin: 12px 0 0;
@@ -903,16 +903,16 @@
   cursor: pointer;
 }
 .notes-modal .notes-secondary {
-  background: #fff;
-  border: 1px solid #cdd7e8;
-  color: #162136;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#cdd7e8, hsl(217.8 20.3% 24.1%));
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 .notes-modal .notes-secondary:hover {
-  background: #f3f6fb;
+  background: light-dark(#f3f6fb, hsl(217.5 32.5% 11.7%));
 }
 .notes-danger {
   background: #d92d20;
-  border: 1px solid #d92d20;
+  border: 1px solid light-dark(#d92d20, hsl(4.2 74.3% 60%));
   color: #fff;
 }
 .notes-modal button:disabled {
@@ -922,15 +922,15 @@
 .notes-confirm {
   margin-bottom: 18px;
   padding: 14px 16px;
-  border: 1px solid #f3c4c0;
+  border: 1px solid light-dark(#f3c4c0, hsl(4.7 37.4% 24.1%));
   border-radius: 10px;
-  background: #fef3f2;
+  background: light-dark(#fef3f2, hsl(5 39% 11.9%));
 }
 .notes-confirm p {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 .notes-confirm .notes-modal-actions {
   margin-top: 12px;
@@ -948,22 +948,22 @@
   gap: 10px;
   margin-bottom: 16px;
   padding: 10px 14px;
-  border: 1px solid #dbe3f0;
+  border: 1px solid light-dark(#dbe3f0, hsl(217.1 22.6% 25%));
   border-radius: 12px;
-  background: #fff;
+  background: light-dark(#fff, hsl(222 28% 13%));
 }
 .lnotes-label {
   font-size: 14px;
   font-weight: 700;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 .lnotes-count {
   margin-left: 8px;
   padding: 1px 8px;
   border-radius: 999px;
-  background: #eef2f9;
+  background: light-dark(#eef2f9, hsl(218.2 31.1% 11.2%));
   font-size: 12px;
-  color: #5b6b84;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
 }
 .lnotes-actions {
   display: flex;
@@ -973,12 +973,12 @@
 .lnotes-saved {
   font-size: 13px;
   font-weight: 600;
-  color: #15803d;
+  color: light-dark(#15803d, hsl(142.4 39.5% 70.8%));
 }
 .lnotes-link {
   font-size: 13.5px;
   font-weight: 600;
-  color: #0b72f5;
+  color: light-dark(#0b72f5, hsl(213.6 92.1% 64%));
   text-decoration: none;
 }
 .lnotes-link:hover {
@@ -986,7 +986,7 @@
 }
 .lnotes-add {
   padding: 7px 14px;
-  border: 1px solid #0b72f5;
+  border: 1px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   border-radius: 9px;
   background: #0b72f5;
   color: #fff;
@@ -1040,13 +1040,13 @@
 /* Formatting help in the editor */
 .notes-help {
   font-size: 13px;
-  color: #3d4a61;
+  color: light-dark(#3d4a61, hsl(218.3 12.5% 69%));
 }
 .notes-help summary {
   width: fit-content;
   cursor: pointer;
   font-weight: 700;
-  color: #0a5fcc;
+  color: light-dark(#0a5fcc, hsl(213.7 90.7% 64%));
 }
 .notes-help ul {
   margin: 8px 0 0;
@@ -1056,7 +1056,7 @@
 .notes-help code {
   padding: 1px 5px;
   border-radius: 5px;
-  background: #eef2f9;
+  background: light-dark(#eef2f9, hsl(218.2 31.1% 11.2%));
   font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
   font-size: 12.5px;
 }

@@ -4,7 +4,7 @@
   flex-direction: column;
   gap: 18px;
   min-width: 0;
-  color: #2b364a;
+  color: light-dark(#2b364a, hsl(218.7 14.6% 77.1%));
   font-size: 17px;
   line-height: 1.7;
 }
@@ -13,7 +13,7 @@
 .lc h2,
 .lc h3 {
   margin: 0;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   line-height: 1.3;
   letter-spacing: -0.01em;
 }
@@ -48,18 +48,18 @@
 }
 
 .lc a {
-  color: #0a5fcc;
+  color: light-dark(#0a5fcc, hsl(213.7 90.7% 64%));
   text-decoration: underline;
 }
 
 .lc strong {
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
 
 .lc hr {
   width: 100%;
   border: 0;
-  border-top: 1px solid #e3e8ef;
+  border-top: 1px solid light-dark(#e3e8ef, hsl(215 15% 25.3%));
 }
 
 /* Qeyd qutusu (blockquote) */
@@ -67,8 +67,8 @@
   margin: 0;
   padding: 16px 20px;
   border-radius: 10px;
-  background: #eef4fd;
-  color: #2b364a;
+  background: light-dark(#eef4fd, hsl(216 39% 11.5%));
+  color: light-dark(#2b364a, hsl(218.7 14.6% 77.1%));
   font-size: 16px;
   line-height: 1.6;
 }
@@ -80,7 +80,7 @@
 /* Cədvəllər */
 .lc-table {
   overflow-x: auto;
-  border: 1px solid #e3e8ef;
+  border: 1px solid light-dark(#e3e8ef, hsl(215 15% 25.3%));
   border-radius: 10px;
 }
 
@@ -96,12 +96,12 @@
   padding: 10px 14px;
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid #e3e8ef;
+  border-bottom: 1px solid light-dark(#e3e8ef, hsl(215 15% 25.3%));
 }
 
 .lc-table th {
-  background: #f1f4f9;
-  color: #162136;
+  background: light-dark(#f1f4f9, hsl(217.5 26% 11.4%));
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   font-weight: 800;
   white-space: nowrap;
 }
@@ -114,8 +114,8 @@
 .lc-inline {
   padding: 2px 6px;
   border-radius: 4px;
-  background: #eef2f7;
-  color: #162136;
+  background: light-dark(#eef2f7, hsl(213.3 23.4% 11%));
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   font-size: 0.9em;
   overflow-wrap: anywhere;
@@ -125,7 +125,7 @@
 .lc-static pre,
 .lc-play-editor {
   margin: 0;
-  background: #0f1a2e;
+  background: light-dark(#0f1a2e, hsl(218.7 50.8% 19%));
   color: #e6edf7;
   font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   font-size: 14px;
@@ -146,8 +146,8 @@
 .lc-play {
   border-radius: 10px;
   overflow: hidden;
-  background: #0f1a2e;
-  border: 1px solid #0f1a2e;
+  background: light-dark(#0f1a2e, hsl(218.7 50.8% 19%));
+  border: 1px solid light-dark(#0f1a2e, hsl(218.7 28% 88%));
 }
 
 .lc-play-bar {
@@ -156,7 +156,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 8px 12px 8px 16px;
-  background: #162136;
+  background: light-dark(#162136, hsl(219.4 42.1% 19%));
 }
 
 .lc-play-lang {
@@ -164,7 +164,7 @@
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #b8c4d9;
+  color: light-dark(#b8c4d9, hsl(218.2 16.7% 64%));
 }
 
 .lc-play-actions {
@@ -178,7 +178,7 @@
   gap: 6px;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid #3a4a66;
+  border: 1px solid light-dark(#3a4a66, hsl(218.2 15.1% 68.6%));
   border-radius: 8px;
   background: transparent;
   color: #e6edf7;
@@ -189,24 +189,24 @@
 }
 
 .lc-btn:hover {
-  background: #22314d;
+  background: light-dark(#22314d, hsl(219.1 38.7% 21.8%));
 }
 
 .lc-btn.is-run {
-  border-color: #0b6be8;
+  border-color: light-dark(#0b6be8, hsl(213.9 90.9% 60%));
   background: #0b6be8;
   color: #fff;
 }
 
 .lc-btn.is-run:hover {
   background: #0a5fcc;
-  border-color: #0a5fcc;
+  border-color: light-dark(#0a5fcc, hsl(213.7 90.7% 60%));
 }
 
 .lc-btn:focus-visible,
 .lc-out:focus-visible,
 .lc-static pre:focus-visible {
-  outline: 2px solid #7fb4ff;
+  outline: 2px solid light-dark(#7fb4ff, hsl(215.2 100% 74.9%));
   outline-offset: 2px;
 }
 
@@ -227,8 +227,8 @@
 
 .lc-out {
   padding: 12px 16px 16px;
-  border-top: 1px solid #22314d;
-  background: #0b1424;
+  border-top: 1px solid light-dark(#22314d, hsl(219.1 21.3% 78.2%));
+  background: light-dark(#0b1424, hsl(218.4 53.2% 19%));
   max-height: 320px;
   overflow: auto;
 }
@@ -240,13 +240,13 @@
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #9fb0cb;
+  color: light-dark(#9fb0cb, hsl(216.8 16.4% 64%));
 }
 
 .lc-out-empty {
   margin: 0;
   font-size: 14px;
-  color: #9fb0cb;
+  color: light-dark(#9fb0cb, hsl(216.8 16.4% 64%));
 }
 
 .lc-line {
@@ -260,11 +260,11 @@
 }
 
 .lc-line.is-warn {
-  color: #f2c98a;
+  color: light-dark(#f2c98a, hsl(36.3 80% 74.5%));
 }
 
 .lc-line.is-error {
-  color: #ff9a8f;
+  color: light-dark(#ff9a8f, hsl(5.9 100% 78%));
 }
 
 .lc-preview {
@@ -272,8 +272,8 @@
   width: 100%;
   height: 300px;
   border: 0;
-  border-top: 1px solid #22314d;
-  background: #fff;
+  border-top: 1px solid light-dark(#22314d, hsl(219.1 21.3% 78.2%));
+  background: light-dark(#fff, hsl(222 28% 13%));
 }
 
 .lc-sr {
@@ -293,7 +293,7 @@
 .lc .token.prolog,
 .lc .token.doctype,
 .lc .token.cdata {
-  color: #7f95b3;
+  color: light-dark(#7f95b3, hsl(214.6 14% 64%));
   font-style: italic;
 }
 
@@ -307,29 +307,29 @@
 .lc .token.atrule,
 .lc .token.tag .token.tag,
 .lc .token.tag {
-  color: #6cb2ff;
+  color: light-dark(#6cb2ff, hsl(211.4 100% 71.2%));
 }
 
 .lc .token.string,
 .lc .token.attr-value,
 .lc .token.template-string,
 .lc .token.char {
-  color: #f0a77e;
+  color: light-dark(#f0a77e, hsl(21.6 79.2% 71.8%));
 }
 
 .lc .token.attr-value .token.punctuation {
-  color: #f0a77e;
+  color: light-dark(#f0a77e, hsl(21.6 79.2% 71.8%));
 }
 
 .lc .token.number,
 .lc .token.constant,
 .lc .token.symbol {
-  color: #b5e0a0;
+  color: light-dark(#b5e0a0, hsl(100.3 50.8% 75.3%));
 }
 
 .lc .token.function,
 .lc .token.method {
-  color: #e8dc9b;
+  color: light-dark(#e8dc9b, hsl(50.6 62.6% 75.9%));
 }
 
 .lc .token.attr-name,
@@ -341,12 +341,12 @@
 
 .lc .token.class-name,
 .lc .token.builtin {
-  color: #5fe0cf;
+  color: light-dark(#5fe0cf, hsl(172.1 67.5% 64%));
 }
 
 .lc .token.interpolation-punctuation,
 .lc .token.template-punctuation {
-  color: #6cb2ff;
+  color: light-dark(#6cb2ff, hsl(211.4 100% 71.2%));
 }
 
 @media (max-width: 600px) {
@@ -388,7 +388,7 @@
   aspect-ratio: 16 / 9; /* Və ya vertikal videodursa: 9 / 16 */
   border-radius: 12px;
   overflow: hidden;
-  background-color: #0f1a2e;
+  background-color: light-dark(#0f1a2e, hsl(218.7 50.8% 19%));
 }
 
 /* İçəridəki video / preview kartı */

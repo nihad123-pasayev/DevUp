@@ -5,6 +5,7 @@ import "./Settings.css";
 import LegalModal from "../LegalModal";
 import { LEGAL_DOCS } from "../legalDocuments";
 import { useT } from "../../i18n/useT";
+import { useTheme } from "../../theme/useTheme";
 
 const NAV = [
   { id: "profile", label: "Profile" },
@@ -289,6 +290,7 @@ function ConfirmModal({
 
 export default function Settings() {
   const { t, lang, setLang } = useT();
+  const { theme, setTheme } = useTheme();
   const [active, setActive] = useState(NAV[0].id);
   const [user, setUser] = useState(null);
   const [loaded, setLoaded] = useState(false);
@@ -1324,19 +1326,13 @@ export default function Settings() {
                   aria-label={t("settings.theme")}
                 >
                   {THEMES.map((th) => (
-                    <label
-                      className={
-                        "settings-theme" +
-                        (th.id !== "light" ? " is-disabled" : "")
-                      }
-                      key={th.id}
-                    >
+                    <label className="settings-theme" key={th.id}>
                       <input
                         type="radio"
                         name="theme"
                         value={th.id}
-                        defaultChecked={th.id === "light"}
-                        disabled={th.id !== "light"}
+                        checked={theme === th.id}
+                        onChange={() => setTheme(th.id)}
                       />
                       <span className={"settings-theme-preview is-" + th.id}>
                         <span className="settings-theme-bar" />
@@ -1345,10 +1341,6 @@ export default function Settings() {
                       </span>
                       <span className="settings-theme-name">
                         {t("theme." + th.id)}
-                        {th.id !== "light" && (
-                          <span className="settings-theme-soon">
-                            {" "}{t("settings.coming_soon")}</span>
-                        )}
                       </span>
                     </label>
                   ))}

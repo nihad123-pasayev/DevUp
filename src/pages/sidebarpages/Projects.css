@@ -4,7 +4,7 @@
   flex-direction: column;
   gap: 28px;
   font-family: "Manrope", system-ui, sans-serif;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   box-sizing: border-box;
 }
 
@@ -26,7 +26,7 @@
 .projects-header p {
   margin: 0;
   font-size: 17px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .projects-add-btn {
@@ -46,7 +46,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  border-bottom: 1px solid #e3e9f3;
+  border-bottom: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
   padding-bottom: 16px;
 }
 
@@ -56,7 +56,7 @@
   border-radius: 12px;
   border: 0;
   background: transparent;
-  color: #2a3650;
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   font-family: inherit;
   font-weight: 700;
   font-size: 15px;
@@ -64,8 +64,8 @@
 }
 
 .projects-tab.is-active {
-  background: #e7f0fe;
-  color: #0b5fd0;
+  background: light-dark(#e7f0fe, hsl(216.5 39% 11%));
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   font-weight: 800;
 }
 
@@ -81,16 +81,16 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #fff;
-  border: 1px solid #d5deec;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
   border-radius: 14px;
   padding: 0 16px;
   min-height: 48px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .projects-search:focus-within {
-  border-color: #0b72f5;
+  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
 }
 
 .projects-search input {
@@ -100,7 +100,7 @@
   background: transparent;
   font-family: inherit;
   font-size: 15px;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   min-height: 44px;
 }
 
@@ -114,9 +114,9 @@
   padding: 0 18px;
   min-height: 44px;
   border-radius: 99px;
-  border: 1px solid #d5deec;
-  background: #fff;
-  color: #2a3650;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   font-family: inherit;
   font-weight: 700;
   font-size: 14px;
@@ -124,14 +124,14 @@
 }
 
 .projects-field.is-active {
-  background: #162136;
-  border-color: #162136;
+  background: light-dark(#162136, hsl(219.4 42.1% 19%));
+  border-color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   color: #fff;
 }
 
 .projects-empty {
-  background: #fff;
-  border: 2px dashed #b9c7e0;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 2px dashed light-dark(#b9c7e0, hsl(218.5 21.2% 23%));
   border-radius: 20px;
   padding: 56px 24px;
   text-align: center;
@@ -146,7 +146,7 @@
 .projects-empty-text {
   margin: 0;
   font-size: 16px;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .projects-grid {
@@ -159,8 +159,8 @@
   flex: 1 1 300px;
   max-width: 100%;
   box-sizing: border-box;
-  background: #fff;
-  border: 1px solid #e3e9f3;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
   border-radius: 20px;
   padding: 24px;
   display: flex;
@@ -168,14 +168,14 @@
   gap: 12px;
   text-align: left;
   font-family: inherit;
-  color: #162136;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   text-decoration: none;
   cursor: pointer;
   transition: border-color 0.15s, transform 0.15s;
 }
 
 .projects-card:hover {
-  border-color: #0b72f5;
+  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   transform: translateY(-2px);
 }
 
@@ -189,21 +189,21 @@
 .projects-badge {
   padding: 4px 12px;
   border-radius: 99px;
-  background: #e7f0fe;
-  color: #0b5fd0;
+  background: light-dark(#e7f0fe, hsl(216.5 39% 11%));
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   font-size: 13px;
   font-weight: 800;
 }
 
 .projects-badge.is-level {
-  background: #eef1f6;
-  color: #4a5568;
+  background: light-dark(#eef1f6, hsl(217.5 20% 11%));
+  color: light-dark(#4a5568, hsl(218 9.3% 65.1%));
 }
 
 .projects-card-field {
   font-size: 13px;
   font-weight: 600;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .projects-card h3 {
@@ -216,7 +216,7 @@
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #5b6678;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
 .projects-tech {
@@ -229,15 +229,15 @@
 .projects-tech span {
   padding: 4px 10px;
   border-radius: 8px;
-  background: #f3f6fc;
-  color: #2a3650;
+  background: light-dark(#f3f6fc, hsl(220 39% 11.8%));
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
   font-size: 13px;
   font-weight: 700;
 }
 
 .projects-visit {
   margin-top: auto;
-  color: #0b5fd0;
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
   font-weight: 800;
   font-size: 15px;
 }
