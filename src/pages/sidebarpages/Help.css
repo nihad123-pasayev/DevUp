@@ -91,9 +91,23 @@
 .help-votes {
   list-style: none;
   margin: 4px 0 0;
-  padding: 0;
+  padding: 0 6px 0 0;
   display: flex;
   flex-direction: column;
+  max-height: 440px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: light-dark(#c9d3e3, hsl(217.5 22% 30%)) transparent;
+}
+
+.help-votes::-webkit-scrollbar {
+  width: 6px;
+}
+
+.help-votes::-webkit-scrollbar-thumb {
+  background: light-dark(#c9d3e3, hsl(217.5 22% 30%));
+  border-radius: 99px;
 }
 
 .help-vote {
@@ -185,6 +199,10 @@
 .help-vote-status.is-done {
   background: light-dark(#e8f6ee, hsl(150 30% 14%));
   color: light-dark(#1b6b3d, hsl(145 55% 70%));
+}
+.help-vote-status.is-pending {
+  background: light-dark(#f1f3f7, hsl(217 20% 20%));
+  color: light-dark(#5b6678, hsl(217.2 7.6% 70%));
 }
 
 .help-vote-empty {

@@ -164,6 +164,7 @@ const FAQ = [
     k: "contact email support team bug problem",
   },
 ];
+
 const PROMPTS = ["How do I earn a certificate?", "Why is the next unit locked?", "How does the Final Exam work?"];
 
 const CONTACTS = [
@@ -209,7 +210,18 @@ const RATINGS = [
   { label: "Great", face: "😍" },
 ];
 
-const STATUS_LABELS = { open: "Open", planned: "Planned", in_progress: "In progress", done: "Done" };
+const STATUS_LABELS = {
+  pending: "Waiting for review",
+  open: "Open",
+  planned: "Planned",
+  in_progress: "In progress",
+  done: "Done",
+};
+
+// feature ideas come from the "Suggest a feature" field in Feedback (added by a database trigger)
+function fetchFeatures() {
+  return supabase.rpc("get_feature_requests").then(({ data }) => data || []);
+}
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -359,17 +371,16 @@ export default function Help() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-    // Feature voting
+  // Feature voting
   const [features, setFeatures] = useState([]);
   const [featuresLoading, setFeaturesLoading] = useState(true);
-  const [showAllFeatures, setShowAllFeatures] = useState(false);
   const [votingId, setVotingId] = useState(null);
 
   useEffect(() => {
     let alive = true;
-    supabase.rpc("get_feature_requests").then(({ data }) => {
+    fetchFeatures().then((list) => {
       if (!alive) return;
-      setFeatures(data || []);
+      setFeatures(list);
       setFeaturesLoading(false);
     });
     return () => {
@@ -384,7 +395,7 @@ export default function Help() {
   }
 
   async function toggleVote(f) {
-    if (votingId || f.status === "done") return;
+    if (votingId || f.status === "done" || f.status === "pending") return;
     const voted = !f.voted;
     setVotingId(f.id);
     applyVote(f.id, voted); // update the screen first, undo if the request fails
@@ -398,8 +409,6 @@ export default function Help() {
     if (error) applyVote(f.id, !voted);
     setVotingId(null);
   }
-
-  const shownFeatures = showAllFeatures ? features : features.slice(0, 5);
 
   // Contact
   const [copied, setCopied] = useState("");
@@ -418,6 +427,7 @@ export default function Help() {
   const [feature, setFeature] = useState("");
   const [fbStatus, setFbStatus] = useState("idle"); // idle | sending | sent | error
   const [fbError, setFbError] = useState("");
+  const [sentIdea, setSentIdea] = useState(false); // the last feedback had a feature idea
   const [nextAllowed, setNextAllowed] = useState(null); // date when the user can send again
 
   useEffect(() => {
@@ -466,6 +476,9 @@ export default function Help() {
     }
     setNextAllowed(new Date(Date.now() + DAY_MS).toISOString());
     setFbStatus("sent");
+    const hasIdea = feature.trim().length > 0;
+    setSentIdea(hasIdea);
+    if (hasIdea) fetchFeatures().then(setFeatures); // show the user's own idea (waiting for review)
     setRating(0);
     setLiked("");
     setImprove("");
@@ -663,6 +676,9 @@ export default function Help() {
                     <div className="help-success" role="status">
                       <strong>{t("Thank you for your feedback!")}</strong>
                       <span>{t("It helps us make DevUp better.")}</span>
+                      {sentIdea && (
+                        <span>{t("Your feature idea will appear in the vote list after our team reviews it.")}</span>
+                      )}
                     </div>
                   ) : nextAllowed ? (
                     <div className="help-notice" role="status">
@@ -748,8 +764,7 @@ export default function Help() {
             </div>
           </div>
 
-          
-                    {/* ---------- right column: feature voting ---------- */}
+          {/* ---------- right column: feature voting ---------- */}
           <aside className="help-aside">
             <div className="help-side-card">
               <h3>{t("Vote on new features")}</h3>
@@ -758,16 +773,16 @@ export default function Help() {
               {featuresLoading ? (
                 <p className="help-vote-empty">{t("Loading...")}</p>
               ) : features.length === 0 ? (
-                <p className="help-vote-empty">{t("No features to vote on yet.")}</p>
+                <p className="help-vote-empty">{t("No ideas yet. Be the first to suggest one!")}</p>
               ) : (
                 <ul className="help-votes">
-                  {shownFeatures.map((f) => (
+                  {features.map((f) => (
                     <li key={f.id} className="help-vote">
                       <button
                         type="button"
                         className={"help-vote-btn" + (f.voted ? " is-voted" : "")}
                         onClick={() => toggleVote(f)}
-                        disabled={f.status === "done" || votingId === f.id}
+                        disabled={f.status === "done" || f.status === "pending" || votingId === f.id}
                         aria-pressed={f.voted}
                         aria-label={(f.voted ? "Remove vote for " : "Vote for ") + f.title}
                       >
@@ -788,13 +803,8 @@ export default function Help() {
                 </ul>
               )}
 
-              {features.length > 5 && (
-                <button type="button" className="help-link-btn" onClick={() => setShowAllFeatures((v) => !v)}>
-                  {showAllFeatures ? t("Show less") : t("Show all") + " (" + features.length + ")"}
-                </button>
-              )}
               <button type="button" className="help-link-btn" onClick={() => openTab("feedback")}>
-                {t("Have another idea? Suggest it")} →
+                {t("Suggest a feature")} →
               </button>
             </div>
           </aside>
