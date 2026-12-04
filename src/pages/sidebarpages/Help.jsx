@@ -209,10 +209,32 @@ const WELCOME = [
 
 const RATING_LABELS = ["Poor", "Fair", "Good", "Very good", "Great"];
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-function formatDay(value) {
-  return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+function formatWhen(value) {
+  return new Date(value).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+// wraps every match of the search text in <mark>
+function highlight(text, query) {
+  const q = query.trim();
+  if (!q) return text;
+  const safe = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = text.split(new RegExp("(" + safe + ")", "gi"));
+  return parts.map((part, i) =>
+    i % 2 === 1 ? (
+      <mark className="help-mark" key={i}>
+        {part}
+      </mark>
+    ) : (
+      part
+    )
+  );
 }
 
 /* ---------- assistant: simple FAQ matching ---------- */
@@ -388,9 +410,9 @@ export default function Help() {
     });
     if (error) {
       if (error.code === "42501") {
-        // blocked by the once-a-week rule in the database
+        // blocked by the once-a-day rule in the database
         const { data: next } = await supabase.rpc("feedback_next_allowed");
-        setNextAllowed(next || new Date(Date.now() + WEEK_MS).toISOString());
+        setNextAllowed(next || new Date(Date.now() + DAY_MS).toISOString());
         setFbStatus("idle");
         return;
       }
@@ -398,7 +420,7 @@ export default function Help() {
       setFbError("Something went wrong. Please try again.");
       return;
     }
-    setNextAllowed(new Date(Date.now() + WEEK_MS).toISOString());
+    setNextAllowed(new Date(Date.now() + DAY_MS).toISOString());
     setFbStatus("sent");
     setRating(0);
     setLiked("");
@@ -455,9 +477,9 @@ export default function Help() {
                 {shownFaq.map((f) => (
                   <details className="help-faq-item" key={f.q}>
                     <summary>
-                      <span className="help-faq-q">{t(f.q)}</span>
+                      <span className="help-faq-q">{highlight(t(f.q), query)}</span>
                     </summary>
-                    <p>{t(f.a)}</p>
+                    <p>{highlight(t(f.a), query)}</p>
                   </details>
                 ))}
                 {shownFaq.length === 0 && (
@@ -599,9 +621,9 @@ export default function Help() {
                   </div>
                 ) : nextAllowed ? (
                   <div className="help-notice" role="status">
-                    <strong>{t("You've already sent feedback this week.")}</strong>
+                    <strong>{t("You've already sent feedback today.")}</strong>
                     <span>
-                      {t("You can send new feedback on")} {formatDay(nextAllowed)}.{" "}
+                      {t("You can send new feedback on")} {formatWhen(nextAllowed)}.{" "}
                       {t("Found a problem? Write to support in the Contact us tab.")}
                     </span>
                   </div>

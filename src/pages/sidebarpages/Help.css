@@ -684,6 +684,12 @@ a.help-primary {
   border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
   background: light-dark(#f8fafd, hsl(216 36.1% 12.3%));
 }
+.help-mark {
+  background: light-dark(#fff3b0, hsl(48 70% 30%));
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
 
 .help-notice strong {
   font-size: 16px;
