@@ -164,11 +164,7 @@ const FAQ = [
     k: "contact email support team bug problem",
   },
 ];
-const PROMPTS = [
-  "How do I earn a certificate?",
-  "Why is the next unit locked?",
-  "How does the Final Exam work?",
-];
+const PROMPTS = ["How do I earn a certificate?", "Why is the next unit locked?", "How does the Final Exam work?"];
 
 const CONTACTS = [
   {
@@ -203,11 +199,17 @@ const CONTACTS = [
   },
 ];
 
-const WELCOME = [
-  { id: 0, from: "bot", text: "Hi, I'm the DevUp assistant. Ask me anything about using DevUp." },
+const WELCOME = [{ id: 0, from: "bot", text: "Hi, I'm the DevUp assistant. Ask me anything about using DevUp." }];
+
+const RATINGS = [
+  { label: "Poor", face: "😞" },
+  { label: "Fair", face: "😐" },
+  { label: "Good", face: "🙂" },
+  { label: "Very good", face: "😊" },
+  { label: "Great", face: "😍" },
 ];
 
-const RATING_LABELS = ["Poor", "Fair", "Good", "Very good", "Great"];
+const TOPICS = ["Certificate", "Unit Quiz", "Final Exam", "Password", "GitHub", "Dark mode", "Leaderboard"];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -233,13 +235,13 @@ function highlight(text, query) {
       </mark>
     ) : (
       part
-    )
+    ),
   );
 }
 
 /* ---------- assistant: simple FAQ matching ---------- */
 const STOP = new Set(
-  "a an the i me my to do does did how can could is are was it its of in on for what where when why which who and or you your be with this that there get use will should would have has from at by about".split(" ")
+  "a an the i me my to do does did how can could is are was it its of in on for what where when why which who and or you your be with this that there get use will should would have has from at by about".split(" "),
 );
 
 function stems(text) {
@@ -348,13 +350,18 @@ export default function Help() {
     setMessages(WELCOME);
   }
 
-  function openContact() {
-    const tab = document.getElementById("help-tab-contact");
+  function openTab(id) {
+    const tab = document.getElementById("help-tab-" + id);
     if (tab) {
       tab.checked = true;
       tab.focus({ preventScroll: true });
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function searchTopic(topic) {
+    setQuery(topic);
+    openTab("faq");
   }
 
   // Contact
@@ -436,246 +443,308 @@ export default function Help() {
           <p>{t("help.find_answers_chat_with_the")}</p>
         </header>
 
-        <div className="help-tabset">
-          {TABS.map((tab) => (
-            <input
-              key={tab.id}
-              className="help-tab-input"
-              type="radio"
-              name="help-tab"
-              id={"help-tab-" + tab.id}
-              defaultChecked={tab.id === "faq"}
-            />
-          ))}
-
-          <div className="help-tabs">
+        <div className="help-layout-grid">
+          <div className="help-tabset">
             {TABS.map((tab) => (
-              <label key={tab.id} className="help-tab" htmlFor={"help-tab-" + tab.id}>
-                {t(tab.label)}
-              </label>
+              <input
+                key={tab.id}
+                className="help-tab-input"
+                type="radio"
+                name="help-tab"
+                id={"help-tab-" + tab.id}
+                defaultChecked={tab.id === "faq"}
+              />
             ))}
-          </div>
 
-          <div className="help-panels">
-            {/* ---------- FAQ ---------- */}
-            <section id="help-panel-faq" className="help-panel">
-              <div className="help-search">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.5-3.5" />
-                </svg>
-                <input
-                  type="search"
-                  aria-label={t("help.search_for_help")}
-                  placeholder={t("help.search_for_help")}
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </div>
+            <div className="help-tabs">
+              {TABS.map((tab) => (
+                <label key={tab.id} className="help-tab" htmlFor={"help-tab-" + tab.id}>
+                  {t(tab.label)}
+                </label>
+              ))}
+            </div>
 
-              <div className="help-faq">
-                {shownFaq.map((f) => (
-                  <details className="help-faq-item" key={f.q}>
-                    <summary>
-                      <span className="help-faq-q">{highlight(t(f.q), query)}</span>
-                    </summary>
-                    <p>{highlight(t(f.a), query)}</p>
-                  </details>
-                ))}
-                {shownFaq.length === 0 && (
-                  <p className="help-empty">
-                    {t("No results. Try other words or ask the Assistant.")}
-                  </p>
-                )}
-              </div>
-            </section>
-
-            {/* ---------- Assistant ---------- */}
-            <section id="help-panel-assistant" className="help-panel">
-              <div className="help-chat">
-                <div className="help-chat-head">
-                  <span className="help-bot" aria-hidden="true">💬</span>
-                  <div className="help-chat-title">
-                    <h2>{t("help.devup_assistant")}</h2>
-                    <p>{t("help.ask_anything_about_using_devup")}</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="help-clear"
-                    onClick={clearChat}
-                    disabled={messages.length <= 1 && !typing}
-                  >
-                    {t("Clear chat")}
-                  </button>
+            <div className="help-panels">
+              {/* ---------- FAQ ---------- */}
+              <section id="help-panel-faq" className="help-panel">
+                <div className="help-search">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                  <input
+                    type="search"
+                    aria-label={t("help.search_for_help")}
+                    placeholder={t("help.search_for_help")}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
                 </div>
 
-                <div className="help-chat-body" ref={bodyRef} aria-live="polite">
-                  {messages.map((m) => (
-                    <div key={m.id} className={"help-msg" + (m.from === "user" ? " is-user" : "")}>
-                      {m.from === "bot" && (
-                        <span className="help-bot is-small" aria-hidden="true">💬</span>
-                      )}
-                      <div className="help-bubble">
-                        {t(m.text)}
-                        {m.related && m.related.length > 0 && (
-                          <div className="help-related">
-                            <span>{t("Related:")}</span>
-                            {m.related.map((r) => (
-                              <button key={r} type="button" onClick={() => ask(r)}>
-                                {t(r)}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                        {m.contact && (
-                          <button type="button" className="help-contact-link" onClick={openContact}>
-                            {t("Contact support")}
-                          </button>
-                        )}
-                      </div>
-                    </div>
+                <div className="help-faq">
+                  {shownFaq.map((f) => (
+                    <details className="help-faq-item" key={f.q}>
+                      <summary>
+                        <span className="help-faq-q">{highlight(t(f.q), query)}</span>
+                      </summary>
+                      <p>{highlight(t(f.a), query)}</p>
+                    </details>
                   ))}
-                  {typing && (
-                    <div className="help-msg">
-                      <span className="help-bot is-small" aria-hidden="true">💬</span>
-                      <div className="help-bubble help-typing" aria-label="Assistant is typing">
-                        <i /><i /><i />
-                      </div>
-                    </div>
+                  {shownFaq.length === 0 && (
+                    <p className="help-empty">{t("No results. Try other words or ask the Assistant.")}</p>
                   )}
                 </div>
+              </section>
 
-                <div className="help-prompts">
-                  {PROMPTS.map((p) => (
-                    <button key={p} type="button" className="help-prompt" onClick={() => ask(p)} disabled={typing}>
-                      {t(p)}
+              {/* ---------- Assistant ---------- */}
+              <section id="help-panel-assistant" className="help-panel">
+                <div className="help-chat">
+                  <div className="help-chat-head">
+                    <span className="help-bot" aria-hidden="true">💬</span>
+                    <div className="help-chat-title">
+                      <h2>{t("help.devup_assistant")}</h2>
+                      <p>{t("help.ask_anything_about_using_devup")}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="help-clear"
+                      onClick={clearChat}
+                      disabled={messages.length <= 1 && !typing}
+                    >
+                      {t("Clear chat")}
                     </button>
-                  ))}
+                  </div>
+
+                  <div className="help-chat-body" ref={bodyRef} aria-live="polite">
+                    {messages.map((m) => (
+                      <div key={m.id} className={"help-msg" + (m.from === "user" ? " is-user" : "")}>
+                        {m.from === "bot" && (
+                          <span className="help-bot is-small" aria-hidden="true">💬</span>
+                        )}
+                        <div className="help-bubble">
+                          {t(m.text)}
+                          {m.related && m.related.length > 0 && (
+                            <div className="help-related">
+                              <span>{t("Related:")}</span>
+                              {m.related.map((r) => (
+                                <button key={r} type="button" onClick={() => ask(r)}>
+                                  {t(r)}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                          {m.contact && (
+                            <button type="button" className="help-contact-link" onClick={() => openTab("contact")}>
+                              {t("Contact support")}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                    {typing && (
+                      <div className="help-msg">
+                        <span className="help-bot is-small" aria-hidden="true">💬</span>
+                        <div className="help-bubble help-typing" aria-label="Assistant is typing">
+                          <i />
+                          <i />
+                          <i />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="help-prompts">
+                    {PROMPTS.map((p) => (
+                      <button key={p} type="button" className="help-prompt" onClick={() => ask(p)} disabled={typing}>
+                        {t(p)}
+                      </button>
+                    ))}
+                  </div>
+
+                  <form
+                    className="help-chat-input"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      ask(draft);
+                    }}
+                  >
+                    <input
+                      type="text"
+                      aria-label={t("help.message_the_assistant")}
+                      placeholder={t("help.type_your_question")}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      maxLength={300}
+                    />
+                    <button type="submit" className="help-primary" disabled={typing || !draft.trim()}>
+                      {t("help.send")}
+                    </button>
+                  </form>
                 </div>
+              </section>
 
-                <form
-                  className="help-chat-input"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    ask(draft);
-                  }}
-                >
-                  <input
-                    type="text"
-                    aria-label={t("help.message_the_assistant")}
-                    placeholder={t("help.type_your_question")}
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    maxLength={300}
-                  />
-                  <button type="submit" className="help-primary" disabled={typing || !draft.trim()}>
-                    {t("help.send")}
-                  </button>
-                </form>
-              </div>
-            </section>
+              {/* ---------- Contact ---------- */}
+              <section id="help-panel-contact" className="help-panel">
+                <div className="help-card">
+                  <h2>{t("help.contact_us")}</h2>
+                  <p className="help-card-text">
+                    {t("Choose the right address and your mail app will open with a new message.")}
+                  </p>
 
-            {/* ---------- Contact ---------- */}
-            <section id="help-panel-contact" className="help-panel">
-              <div className="help-card">
-                <h2>{t("help.contact_us")}</h2>
-                <p className="help-card-text">
-                  {t("Choose the right address and your mail app will open with a new message.")}
-                </p>
+                  <div className="help-contacts">
+                    {CONTACTS.map((c) => (
+                      <div className="help-contact" key={c.id}>
+                        <span className="help-contact-icon">{c.icon}</span>
+                        <h3>{t(c.title)}</h3>
+                        <p>{t(c.text)}</p>
+                        <span className="help-contact-email">{c.email}</span>
+                        <span className="help-contact-reply">{t(c.reply)}</span>
+                        <div className="help-contact-actions">
+                          <a
+                            className="help-primary"
+                            href={"mailto:" + c.email + "?subject=" + encodeURIComponent(c.subject)}
+                          >
+                            {t("Write an email")}
+                          </a>
+                          <button type="button" className="help-secondary" onClick={() => copyEmail(c.email)}>
+                            {copied === c.email ? t("Copied") : t("Copy")}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
 
-                <div className="help-contacts">
-                  {CONTACTS.map((c) => (
-                    <div className="help-contact" key={c.id}>
-                      <span className="help-contact-icon">{c.icon}</span>
-                      <h3>{t(c.title)}</h3>
-                      <p>{t(c.text)}</p>
-                      <span className="help-contact-email">{c.email}</span>
-                      <span className="help-contact-reply">{t(c.reply)}</span>
-                      <div className="help-contact-actions">
-                        <a
-                          className="help-primary"
-                          href={"mailto:" + c.email + "?subject=" + encodeURIComponent(c.subject)}
-                        >
-                          {t("Write an email")}
-                        </a>
-                        <button type="button" className="help-secondary" onClick={() => copyEmail(c.email)}>
-                          {copied === c.email ? t("Copied") : t("Copy")}
+              {/* ---------- Feedback ---------- */}
+              <section id="help-panel-feedback" className="help-panel">
+                <form className="help-card" onSubmit={sendFeedback}>
+                  <h2>{t("help.feedback")}</h2>
+                  <p className="help-card-text">{t("help.tell_us_what_s_working")}</p>
+
+                  {fbStatus === "sent" ? (
+                    <div className="help-success" role="status">
+                      <strong>{t("Thank you for your feedback!")}</strong>
+                      <span>{t("It helps us make DevUp better.")}</span>
+                    </div>
+                  ) : nextAllowed ? (
+                    <div className="help-notice" role="status">
+                      <strong>{t("You've already sent feedback today.")}</strong>
+                      <span>
+                        {t("You can send new feedback on")} {formatWhen(nextAllowed)}.{" "}
+                        {t("Found a problem? Write to support in the Contact us tab.")}
+                      </span>
+                    </div>
+                  ) : (
+                    <>
+                      <fieldset className="help-rating">
+                        <legend>{t("help.how_s_your_experience_with")}</legend>
+                        <div className="help-rating-row">
+                          {RATINGS.map((r, i) => (
+                            <label className="help-rate" key={r.label}>
+                              <input
+                                type="radio"
+                                name="rating"
+                                value={i + 1}
+                                checked={rating === i + 1}
+                                onChange={() => {
+                                  setRating(i + 1);
+                                  setFbError("");
+                                }}
+                              />
+                              <span className="help-rate-box" aria-hidden="true">{r.face}</span>
+                              <span className="help-rate-label">{t(r.label)}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+
+                      <div className="help-field">
+                        <label htmlFor="feedback-like">{t("help.what_do_you_like")}</label>
+                        <textarea
+                          id="feedback-like"
+                          rows={3}
+                          maxLength={2000}
+                          value={liked}
+                          onChange={(e) => setLiked(e.target.value)}
+                          placeholder={t("help.tell_us_what_works_well")}
+                        />
+                      </div>
+                      <div className="help-field">
+                        <label htmlFor="feedback-improve">{t("help.what_should_we_improve")}</label>
+                        <textarea
+                          id="feedback-improve"
+                          rows={3}
+                          maxLength={2000}
+                          value={improve}
+                          onChange={(e) => setImprove(e.target.value)}
+                          placeholder={t("help.tell_us_what_to_fix")}
+                        />
+                      </div>
+                      <div className="help-field">
+                        <label htmlFor="feedback-feature">{t("help.suggest_a_feature_optional")}</label>
+                        <textarea
+                          id="feedback-feature"
+                          rows={3}
+                          maxLength={2000}
+                          value={feature}
+                          onChange={(e) => setFeature(e.target.value)}
+                          placeholder={t("help.what_would_you_like_to")}
+                        />
+                      </div>
+
+                      {fbError && (
+                        <p className="help-error" role="alert">
+                          {t(fbError)}
+                        </p>
+                      )}
+
+                      <div className="help-footer">
+                        <button type="submit" className="help-primary" disabled={fbStatus === "sending"}>
+                          {fbStatus === "sending" ? t("Sending...") : t("help.send_feedback")}
                         </button>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* ---------- Feedback ---------- */}
-            <section id="help-panel-feedback" className="help-panel">
-              <form className="help-card" onSubmit={sendFeedback}>
-                <h2>{t("help.feedback")}</h2>
-                <p className="help-card-text">{t("help.tell_us_what_s_working")}</p>
-
-                {fbStatus === "sent" ? (
-                  <div className="help-success" role="status">
-                    <strong>{t("Thank you for your feedback!")}</strong>
-                    <span>{t("It helps us make DevUp better.")}</span>
-                  </div>
-                ) : nextAllowed ? (
-                  <div className="help-notice" role="status">
-                    <strong>{t("You've already sent feedback today.")}</strong>
-                    <span>
-                      {t("You can send new feedback on")} {formatWhen(nextAllowed)}.{" "}
-                      {t("Found a problem? Write to support in the Contact us tab.")}
-                    </span>
-                  </div>
-                ) : (
-                  <>
-                    <fieldset className="help-rating">
-                      <legend>{t("help.how_s_your_experience_with")}</legend>
-                      <div className="help-rating-row">
-                        {RATING_LABELS.map((label, i) => (
-                          <label className="help-rate" key={label}>
-                            <input
-                              type="radio"
-                              name="rating"
-                              value={i + 1}
-                              checked={rating === i + 1}
-                              onChange={() => {
-                                setRating(i + 1);
-                                setFbError("");
-                              }}
-                            />
-                            <span className="help-rate-box">{i + 1}</span>
-                            <span className="help-rate-label">{t(label)}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-
-                    <div className="help-field">
-                      <label htmlFor="feedback-like">{t("help.what_do_you_like")}</label>
-                      <textarea id="feedback-like" rows={3} maxLength={2000} value={liked} onChange={(e) => setLiked(e.target.value)} placeholder={t("help.tell_us_what_works_well")} />
-                    </div>
-                    <div className="help-field">
-                      <label htmlFor="feedback-improve">{t("help.what_should_we_improve")}</label>
-                      <textarea id="feedback-improve" rows={3} maxLength={2000} value={improve} onChange={(e) => setImprove(e.target.value)} placeholder={t("help.tell_us_what_to_fix")} />
-                    </div>
-                    <div className="help-field">
-                      <label htmlFor="feedback-feature">{t("help.suggest_a_feature_optional")}</label>
-                      <textarea id="feedback-feature" rows={3} maxLength={2000} value={feature} onChange={(e) => setFeature(e.target.value)} placeholder={t("help.what_would_you_like_to")} />
-                    </div>
-
-                    {fbError && <p className="help-error" role="alert">{t(fbError)}</p>}
-
-                    <div className="help-footer">
-                      <button type="submit" className="help-primary" disabled={fbStatus === "sending"}>
-                        {fbStatus === "sending" ? t("Sending...") : t("help.send_feedback")}
-                      </button>
-                    </div>
-                  </>
-                )}
-              </form>
-            </section>
+                    </>
+                  )}
+                </form>
+              </section>
+            </div>
           </div>
+
+          {/* ---------- right column ---------- */}
+          <aside className="help-aside">
+            <div className="help-side-card">
+              <h3>{t("Popular topics")}</h3>
+              <div className="help-topics">
+                {TOPICS.map((topic) => (
+                  <button key={topic} type="button" className="help-topic" onClick={() => searchTopic(topic)}>
+                    {t(topic)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="help-side-card">
+              <h3>{t("Still need help?")}</h3>
+              <p>{t("Ask the assistant for a quick answer, or write to our support team.")}</p>
+              <div className="help-side-actions">
+                <button type="button" className="help-primary" onClick={() => openTab("assistant")}>
+                  {t("Ask the assistant")}
+                </button>
+                <button type="button" className="help-secondary" onClick={() => openTab("contact")}>
+                  {t("Contact support")}
+                </button>
+              </div>
+            </div>
+
+            <div className="help-side-card">
+              <h3>{t("Help us improve")}</h3>
+              <p>{t("Tell us what works well and what we should fix. It takes a minute.")}</p>
+              <button type="button" className="help-link-btn" onClick={() => openTab("feedback")}>
+                {t("Share feedback")} →
+              </button>
+            </div>
+          </aside>
         </div>
       </div>
     </Sidebar>
