@@ -629,7 +629,71 @@ a.help-primary {
   font-size: 15px;
   cursor: pointer;
 }
+/* ---------- new: clear chat, contact link, reply note, weekly notice ---------- */
+.help-chat-title {
+  flex: 1;
+  min-width: 0;
+}
 
+.help-clear {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
+  border-radius: 10px;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.help-clear:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.help-contact-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 10px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
+  border-radius: 10px;
+  background: light-dark(#e7f0fe, hsl(216.5 39% 18%));
+  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.help-contact-reply {
+  font-size: 13px;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
+}
+
+.help-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
+  background: light-dark(#f8fafd, hsl(216 36.1% 12.3%));
+}
+
+.help-notice strong {
+  font-size: 16px;
+}
+
+.help-notice span {
+  font-size: 14px;
+  line-height: 1.5;
+  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
+}
 /* ---------- mobile ---------- */
 @media (max-width: 700px) {
   .help-page {

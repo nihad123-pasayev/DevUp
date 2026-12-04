@@ -164,7 +164,6 @@ const FAQ = [
     k: "contact email support team bug problem",
   },
 ];
-
 const PROMPTS = [
   "How do I earn a certificate?",
   "Why is the next unit locked?",
@@ -178,6 +177,7 @@ const CONTACTS = [
     text: "Have an idea for DevUp or a suggestion to make it better? Write to the team.",
     email: "devup.team.az@gmail.com",
     subject: "Idea for DevUp",
+    reply: "Usually replies within 2–3 days",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M9 18h6" />
@@ -192,6 +192,7 @@ const CONTACTS = [
     text: "Found a bug, can't sign in, or something isn't working? Write to support.",
     email: "devup.support.az@gmail.com",
     subject: "Problem on DevUp",
+    reply: "Usually replies within 1–2 days",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9" />
@@ -202,7 +203,17 @@ const CONTACTS = [
   },
 ];
 
+const WELCOME = [
+  { id: 0, from: "bot", text: "Hi, I'm the DevUp assistant. Ask me anything about using DevUp." },
+];
+
 const RATING_LABELS = ["Poor", "Fair", "Good", "Very good", "Great"];
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+function formatDay(value) {
+  return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+}
 
 /* ---------- assistant: simple FAQ matching ---------- */
 const STOP = new Set(
@@ -256,7 +267,8 @@ function botReply(text) {
   const found = findAnswers(text);
   if (found.length === 0) {
     return {
-      text: "Sorry, I couldn't find an answer to that. Try other words, or open the Contact us tab and write to devup.support.az@gmail.com.",
+      text: "Sorry, I couldn't find an answer to that. Try other words, or contact our support team.",
+      contact: true,
     };
   }
   return {
@@ -277,9 +289,7 @@ export default function Help() {
   }, [query]);
 
   // Assistant
-  const [messages, setMessages] = useState([
-    { id: 0, from: "bot", text: "Hi, I'm the DevUp assistant. Ask me anything about using DevUp." },
-  ]);
+  const [messages, setMessages] = useState(WELCOME);
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
   const nextId = useRef(1);
@@ -309,6 +319,22 @@ export default function Help() {
     }, 600);
   }
 
+  function clearChat() {
+    clearTimeout(timer.current);
+    setTyping(false);
+    setDraft("");
+    setMessages(WELCOME);
+  }
+
+  function openContact() {
+    const tab = document.getElementById("help-tab-contact");
+    if (tab) {
+      tab.checked = true;
+      tab.focus({ preventScroll: true });
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   // Contact
   const [copied, setCopied] = useState("");
   function copyEmail(email) {
@@ -326,6 +352,17 @@ export default function Help() {
   const [feature, setFeature] = useState("");
   const [fbStatus, setFbStatus] = useState("idle"); // idle | sending | sent | error
   const [fbError, setFbError] = useState("");
+  const [nextAllowed, setNextAllowed] = useState(null); // date when the user can send again
+
+  useEffect(() => {
+    let alive = true;
+    supabase.rpc("feedback_next_allowed").then(({ data }) => {
+      if (alive && data) setNextAllowed(data);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   async function sendFeedback(e) {
     e.preventDefault();
@@ -350,10 +387,18 @@ export default function Help() {
       feature: feature.trim() || null,
     });
     if (error) {
+      if (error.code === "42501") {
+        // blocked by the once-a-week rule in the database
+        const { data: next } = await supabase.rpc("feedback_next_allowed");
+        setNextAllowed(next || new Date(Date.now() + WEEK_MS).toISOString());
+        setFbStatus("idle");
+        return;
+      }
       setFbStatus("error");
       setFbError("Something went wrong. Please try again.");
       return;
     }
+    setNextAllowed(new Date(Date.now() + WEEK_MS).toISOString());
     setFbStatus("sent");
     setRating(0);
     setLiked("");
@@ -428,10 +473,18 @@ export default function Help() {
               <div className="help-chat">
                 <div className="help-chat-head">
                   <span className="help-bot" aria-hidden="true">💬</span>
-                  <div>
+                  <div className="help-chat-title">
                     <h2>{t("help.devup_assistant")}</h2>
                     <p>{t("help.ask_anything_about_using_devup")}</p>
                   </div>
+                  <button
+                    type="button"
+                    className="help-clear"
+                    onClick={clearChat}
+                    disabled={messages.length <= 1 && !typing}
+                  >
+                    {t("Clear chat")}
+                  </button>
                 </div>
 
                 <div className="help-chat-body" ref={bodyRef} aria-live="polite">
@@ -451,6 +504,11 @@ export default function Help() {
                               </button>
                             ))}
                           </div>
+                        )}
+                        {m.contact && (
+                          <button type="button" className="help-contact-link" onClick={openContact}>
+                            {t("Contact support")}
+                          </button>
                         )}
                       </div>
                     </div>
@@ -510,6 +568,7 @@ export default function Help() {
                       <h3>{t(c.title)}</h3>
                       <p>{t(c.text)}</p>
                       <span className="help-contact-email">{c.email}</span>
+                      <span className="help-contact-reply">{t(c.reply)}</span>
                       <div className="help-contact-actions">
                         <a
                           className="help-primary"
@@ -537,9 +596,14 @@ export default function Help() {
                   <div className="help-success" role="status">
                     <strong>{t("Thank you for your feedback!")}</strong>
                     <span>{t("It helps us make DevUp better.")}</span>
-                    <button type="button" className="help-secondary" onClick={() => setFbStatus("idle")}>
-                      {t("Send another")}
-                    </button>
+                  </div>
+                ) : nextAllowed ? (
+                  <div className="help-notice" role="status">
+                    <strong>{t("You've already sent feedback this week.")}</strong>
+                    <span>
+                      {t("You can send new feedback on")} {formatDay(nextAllowed)}.{" "}
+                      {t("Found a problem? Write to support in the Contact us tab.")}
+                    </span>
                   </div>
                 ) : (
                   <>
