@@ -209,7 +209,7 @@ const RATINGS = [
   { label: "Great", face: "😍" },
 ];
 
-const TOPICS = ["Certificate", "Unit Quiz", "Final Exam", "Password", "GitHub", "Dark mode", "Leaderboard"];
+const STATUS_LABELS = { open: "Open", planned: "Planned", in_progress: "In progress", done: "Done" };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -359,10 +359,47 @@ export default function Help() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function searchTopic(topic) {
-    setQuery(topic);
-    openTab("faq");
+    // Feature voting
+  const [features, setFeatures] = useState([]);
+  const [featuresLoading, setFeaturesLoading] = useState(true);
+  const [showAllFeatures, setShowAllFeatures] = useState(false);
+  const [votingId, setVotingId] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    supabase.rpc("get_feature_requests").then(({ data }) => {
+      if (!alive) return;
+      setFeatures(data || []);
+      setFeaturesLoading(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  function applyVote(id, voted) {
+    setFeatures((list) =>
+      list.map((x) => (x.id === id ? { ...x, voted, votes: Number(x.votes) + (voted ? 1 : -1) } : x)),
+    );
   }
+
+  async function toggleVote(f) {
+    if (votingId || f.status === "done") return;
+    const voted = !f.voted;
+    setVotingId(f.id);
+    applyVote(f.id, voted); // update the screen first, undo if the request fails
+    const { data } = await supabase.auth.getUser();
+    const uid = data?.user?.id;
+    const { error } = !uid
+      ? { error: true }
+      : voted
+        ? await supabase.from("feature_votes").insert({ feature_id: f.id, user_id: uid })
+        : await supabase.from("feature_votes").delete().eq("feature_id", f.id).eq("user_id", uid);
+    if (error) applyVote(f.id, !voted);
+    setVotingId(null);
+  }
+
+  const shownFeatures = showAllFeatures ? features : features.slice(0, 5);
 
   // Contact
   const [copied, setCopied] = useState("");
@@ -711,37 +748,53 @@ export default function Help() {
             </div>
           </div>
 
-          {/* ---------- right column ---------- */}
+          
+                    {/* ---------- right column: feature voting ---------- */}
           <aside className="help-aside">
             <div className="help-side-card">
-              <h3>{t("Popular topics")}</h3>
-              <div className="help-topics">
-                {TOPICS.map((topic) => (
-                  <button key={topic} type="button" className="help-topic" onClick={() => searchTopic(topic)}>
-                    {t(topic)}
-                  </button>
-                ))}
-              </div>
-            </div>
+              <h3>{t("Vote on new features")}</h3>
+              <p>{t("Help us choose what to build next. Vote for as many as you like.")}</p>
 
-            <div className="help-side-card">
-              <h3>{t("Still need help?")}</h3>
-              <p>{t("Ask the assistant for a quick answer, or write to our support team.")}</p>
-              <div className="help-side-actions">
-                <button type="button" className="help-primary" onClick={() => openTab("assistant")}>
-                  {t("Ask the assistant")}
-                </button>
-                <button type="button" className="help-secondary" onClick={() => openTab("contact")}>
-                  {t("Contact support")}
-                </button>
-              </div>
-            </div>
+              {featuresLoading ? (
+                <p className="help-vote-empty">{t("Loading...")}</p>
+              ) : features.length === 0 ? (
+                <p className="help-vote-empty">{t("No features to vote on yet.")}</p>
+              ) : (
+                <ul className="help-votes">
+                  {shownFeatures.map((f) => (
+                    <li key={f.id} className="help-vote">
+                      <button
+                        type="button"
+                        className={"help-vote-btn" + (f.voted ? " is-voted" : "")}
+                        onClick={() => toggleVote(f)}
+                        disabled={f.status === "done" || votingId === f.id}
+                        aria-pressed={f.voted}
+                        aria-label={(f.voted ? "Remove vote for " : "Vote for ") + f.title}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m6 15 6-6 6 6" />
+                        </svg>
+                        <span>{Number(f.votes)}</span>
+                      </button>
+                      <div className="help-vote-text">
+                        <strong>{t(f.title)}</strong>
+                        {f.description && <span>{t(f.description)}</span>}
+                        {f.status !== "open" && (
+                          <em className={"help-vote-status is-" + f.status}>{t(STATUS_LABELS[f.status])}</em>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
-            <div className="help-side-card">
-              <h3>{t("Help us improve")}</h3>
-              <p>{t("Tell us what works well and what we should fix. It takes a minute.")}</p>
+              {features.length > 5 && (
+                <button type="button" className="help-link-btn" onClick={() => setShowAllFeatures((v) => !v)}>
+                  {showAllFeatures ? t("Show less") : t("Show all") + " (" + features.length + ")"}
+                </button>
+              )}
               <button type="button" className="help-link-btn" onClick={() => openTab("feedback")}>
-                {t("Share feedback")} →
+                {t("Have another idea? Suggest it")} →
               </button>
             </div>
           </aside>
