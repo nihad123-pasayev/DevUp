@@ -264,7 +264,7 @@ function EarnedCard({ cert, name }) {
     new URLSearchParams({
       view: "cm",
       fs: "1",
-      to: "devup.team.az@gmail.com",
+      to: "devup.support.az@gmail.com",
       su: `Certificate name correction - ${program}`,
       body: `Hello DevUp team,\n\nThe name on my "${program}" certificate is wrong.\n\nCurrent name: ${shownName}\nCorrect name: \n\nThank you.`,
     }).toString();
