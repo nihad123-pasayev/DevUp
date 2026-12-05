@@ -4,6 +4,10 @@ import EditorImport from "react-simple-code-editor";
 import Prism from "prismjs";
 import LessonContent from "./LessonContent.jsx";
 import PhonePreview from "./PhonePreview.jsx";
+import PCBuilder from "./sims/PCBuilder.jsx";
+import { evaluatePC } from "./sims/pcEngine.js";
+import NetLab from "./sims/NetLab.jsx";
+import { evaluateNet } from "./sims/netEngine.js";
 import { useT } from "../i18n/useT";
 
 const Editor = EditorImport.default ?? EditorImport;
@@ -227,6 +231,7 @@ export default function LessonLab({ data, done, onComplete }) {
   const [htmlPreview, setHtmlPreview] = useState("");
   const [msg, setMsg] = useState(null);
   const [hint, setHint] = useState(false);
+  const [sims, setSims] = useState({});
   const [busy, setBusy] = useState(false);
   const [htmlLogs, setHtmlLogs] = useState([]);
   const [htmlVisual, setHtmlVisual] = useState(true);
@@ -262,6 +267,7 @@ export default function LessonLab({ data, done, onComplete }) {
   const step = steps[index];
   const isForm = step.type === "form";
   const isTerminal = step.type === "terminal";
+  const isSim = step.type === "sim";
   const stepLang = (step.language || "javascript").toLowerCase();
   const isHtml = stepLang === "html";
   const isStatic = STATIC_LANGS.includes(stepLang) || !!step.preview;
@@ -418,7 +424,10 @@ export default function LessonLab({ data, done, onComplete }) {
     clearTimeout(timerRef.current);
     const problems = [];
 
-    if (isForm) {
+    if (isSim) {
+      const ev = step.sim === "netlab" ? evaluateNet : evaluatePC;
+      problems.push(...ev(step, sims[index]));
+    } else if (isForm) {
       for (const f of step.fields || []) {
         const v = String(answers[index + ":" + f.id] ?? "").trim();
         let ok;
@@ -496,7 +505,13 @@ export default function LessonLab({ data, done, onComplete }) {
   return (
     <div className="ll">
       <div className="ll-left">
-        {isForm ? (
+        {isSim ? (
+          step.sim === "netlab" ? (
+            <NetLab key={"sim-" + index} step={step} value={sims[index]} onChange={(v) => setSims((p) => ({ ...p, [index]: v }))} />
+          ) : (
+            <PCBuilder key={"sim-" + index} step={step} value={sims[index]} onChange={(v) => setSims((p) => ({ ...p, [index]: v }))} />
+          )
+        ) : isForm ? (
           <div className="ll-form">
             <h3>{t("lessonlab.your_answers")}</h3>
             {(step.fields || []).map((f) => {
@@ -848,6 +863,7 @@ export default function LessonLab({ data, done, onComplete }) {
           )}
           {!isForm &&
             !isTerminal &&
+            !isSim &&
             step.solution &&
             fails[index] >= SOLUTION_AFTER && (
               <button type="button" className="ll-act" onClick={showSolution}>{t("lessonlab.show_solution")}</button>
