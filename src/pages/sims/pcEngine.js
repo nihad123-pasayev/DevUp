@@ -149,12 +149,12 @@ export function evaluatePC(step, state) {
   const b = resolve(catalog, build);
   const { price } = pcTotals(catalog, build);
   if (g.budget && price > g.budget) problems.push(`The build costs $${price}. The budget is $${g.budget}.`);
-  if (g.minCores && b.cpu.cores < g.minCores) problems.push("The CPU is too weak for this client's work.");
-  if (g.minRam && b.ram.gb < g.minRam) problems.push("Not enough RAM for what the client described.");
+  if (g.minCores && b.cpu.cores < g.minCores) problems.push(`CPU: ${b.cpu.cores} cores is too weak for this client's work.`);
+  if (g.minRam && b.ram.gb < g.minRam) problems.push(`RAM: ${b.ram.gb} GB is not enough for what the client described.`);
   if (g.needGpu && !b.gpu) problems.push("This client needs a dedicated graphics card.");
-  if (g.minVram && (!b.gpu || b.gpu.vram < g.minVram)) problems.push("The graphics card does not have enough video memory for this work.");
-  if (g.storageKind && b.storage.kind !== g.storageKind) problems.push("The storage type does not match what the client asked for.");
-  if (g.minStorage && b.storage.gb < g.minStorage) problems.push("The drive is too small.");
+  if (g.minVram && (!b.gpu || b.gpu.vram < g.minVram)) problems.push(b.gpu ? `Graphics card: ${b.gpu.vram} GB of video memory is not enough for this work.` : "Graphics card: this work needs a dedicated card with enough video memory.");
+  if (g.storageKind && b.storage.kind !== g.storageKind) problems.push(`Storage: a ${b.storage.kind} drive is too slow for this kind of work.`);
+  if (g.minStorage && b.storage.gb < g.minStorage) problems.push(`Storage: ${b.storage.gb >= 1000 ? b.storage.gb / 1000 + " TB" : b.storage.gb + " GB"} is too small for this client.`);
   if (g.form && b.motherboard.form !== g.form) problems.push("The size of the PC does not match the client's request.");
   if (g.socket && b.cpu.socket !== g.socket) problems.push("The client wants a different platform.");
   if (g.ramType && b.ram.type !== g.ramType) problems.push("The memory generation does not match the client's request.");
