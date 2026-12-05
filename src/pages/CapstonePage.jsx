@@ -171,6 +171,12 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
 
   // React Native hissələri telefon preview-unda göstərilir
   const isPhone = !!part.deps?.["react-native-web"];
+  // Flutter hissələri DartPad-da göstərilir
+  const isDart = data.preview === "dartpad";
+  const dartCode = useMemo(() => {
+    const f = sandpack.files["/main.dart"] || Object.entries(sandpack.files).find(([p]) => p.endsWith(".dart"))?.[1];
+    return f ? (typeof f === "string" ? f : f.code) : "";
+  }, [sandpack.files]);
   const phoneFiles = useMemo(() => {
     const out = {};
     Object.entries(sandpack.files).forEach(([p, f]) => {
@@ -443,7 +449,11 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
               </button>
             </div>
             <div className="cp-out-body" style={{ display: tab === "preview" ? "block" : "none" }}>
-              {isPhone ? (
+              {isDart ? (
+                <div style={{ height: "100%", overflow: "auto" }}>
+                  <PhonePreview kind="dartpad" code={dartCode} />
+                </div>
+              ) : isPhone ? (
                 <div style={{ height: "100%", overflow: "auto" }}>
                   <PhonePreview kind="snack" files={phoneFiles} />
                 </div>
