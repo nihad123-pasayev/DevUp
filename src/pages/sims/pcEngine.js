@@ -98,8 +98,48 @@ export function pcTotals(catalog, build) {
   return { price, watts };
 }
 
+// ---- Cables ----
+export const PLUGS = [
+  { id: "atx24", name: "24-pin ATX (PSU)", shape: "atx24" },
+  { id: "eps8", name: "8-pin EPS / CPU (PSU)", shape: "pin8" },
+  { id: "pcie8", name: "8-pin PCIe (PSU)", shape: "pin8" },
+  { id: "sata_pwr", name: "SATA power (PSU)", shape: "satap" },
+  { id: "sata_data", name: "SATA data cable", shape: "satad" },
+  { id: "front_panel", name: "Front panel (case buttons)", shape: "fp" },
+  { id: "cpu_fan", name: "CPU cooler fan (4-pin)", shape: "fan" },
+];
+export function sockets(catalog, build) {
+  const b = resolve(catalog, build);
+  const out = [
+    { id: "mb24", name: "Motherboard: 24-pin ATX", shape: "atx24" },
+    { id: "cpu_pwr", name: "Motherboard: CPU power (top left)", shape: "pin8" },
+    { id: "f_panel", name: "Motherboard: F_PANEL header", shape: "fp" },
+    { id: "usb_hdr", name: "Motherboard: USB 2.0 header", shape: "usb" },
+    { id: "cpu_fan", name: "Motherboard: CPU_FAN header", shape: "fan" },
+    { id: "sys_fan", name: "Motherboard: SYS_FAN header", shape: "fan" },
+  ];
+  if (b.gpu && b.gpu.tdp > 75) out.push({ id: "gpu_pwr", name: "Graphics card: power socket", shape: "pin8" });
+  if (b.storage && b.storage.kind !== "NVMe") {
+    out.push({ id: "drv_pwr", name: "Drive: power socket", shape: "satap" });
+    out.push({ id: "drv_data", name: "Drive: data socket", shape: "satad" });
+  }
+  return out;
+}
+export function plugFits(plugId, socket) {
+  const p = PLUGS.find((x) => x.id === plugId);
+  return !!p && !!socket && p.shape === socket.shape;
+}
+function cableFault(b, c) {
+  const has = (plug, sock) => c[plug] === sock;
+  if (!has("front_panel", "f_panel")) return ["You press the power button.", "Nothing happens. The case button is not connected to the board."];
+  if (!has("atx24", "mb24")) return ["You press the power button.", "Nothing happens. The motherboard gets no main power."];
+  if (has("eps8", "gpu_pwr") || has("pcie8", "cpu_pwr")) return ["Click! The PC switches off at once.", "An 8-pin cable is in the wrong socket. CPU (EPS) and PCIe cables look alike but are wired differently."];
+  if (!has("eps8", "cpu_pwr")) return ["Fans spin up...", "The CPU debug LED stays red. No picture, no beeps.", "The CPU itself gets no power."];
+  return null;
+}
+
 // Simulates pressing the power button. Returns { ok, lines, fault }.
-export function powerOn(catalog, build) {
+export function powerOn(catalog, build, cables) {
   const b = resolve(catalog, build);
   const { watts } = pcTotals(catalog, build);
   const L = [];
@@ -113,6 +153,10 @@ export function powerOn(catalog, build) {
   if (!b.cpu) return { ok: false, fault: "cpu", lines: ["Fans spin. The CPU debug LED stays red. No CPU installed."] };
   if (b.cpu.socket !== b.motherboard.socket)
     return { ok: false, fault: "cpu", lines: [`The ${b.cpu.socket} CPU does not fit the ${b.motherboard.socket} socket.`, "You can't close the socket lever."] };
+  if (cables) {
+    const f = cableFault(b, cables);
+    if (f) return { ok: false, fault: "cable", lines: f };
+  }
   L.push("Fans spin up...");
   if (watts > b.psu.watts * 0.9)
     return { ok: false, fault: "psu", lines: [...L, `Under load the PC switches off. It needs about ${watts} W.`, "The power supply protection tripped."] };
@@ -127,10 +171,16 @@ export function powerOn(catalog, build) {
   const cap = cooler ? cooler.cap : 95;
   if (b.cpu.tdp > cap)
     return { ok: false, fault: "cooler", lines: [...L, `Under load the CPU hits 100 °C and throttles. The cooler handles ${cap} W, the CPU pulls ${b.cpu.tdp} W.`] };
+  if (cables && b.gpu && b.gpu.tdp > 75 && cables.pcie8 !== "gpu_pwr")
+    return { ok: false, fault: "cable", lines: [...L, "No display. The power LED on the graphics card is red: the card needs its own power cable."] };
+  if (cables && cables.cpu_fan !== "cpu_fan")
+    return { ok: false, fault: "cable", lines: [...L, cables.cpu_fan === "sys_fan" ? "CPU Fan Error! Press F1 to continue." : "CPU Fan Error! The CPU fan is not spinning.", "The board watches only the CPU_FAN header for the cooler fan."] };
   if (!b.gpu && !b.cpu.igpu)
     return { ok: false, fault: "gpu", lines: [...L, "1 long beep, 3 short beeps.", "No display. This CPU has no integrated graphics, so it needs a graphics card."] };
   L.push("POST OK. Memory: " + b.ram.gb + " GB " + b.ram.type, "Display: " + (b.gpu ? b.gpu.name : "integrated graphics"));
   if (!b.storage) return { ok: false, fault: "storage", lines: [...L, "Reboot and select proper boot device", "or insert boot media."] };
+  if (cables && b.storage.kind !== "NVMe" && (cables.sata_pwr !== "drv_pwr" || cables.sata_data !== "drv_data"))
+    return { ok: false, fault: "cable", lines: [...L, "Reboot and select proper boot device", "or insert boot media.", "(The BIOS does not see the drive.)"] };
   L.push("Boot drive: " + b.storage.name, "Windows setup is starting. The PC works.");
   return { ok: true, lines: L };
 }
@@ -139,7 +189,7 @@ export function evaluatePC(step, state) {
   const catalog = step.catalog || PC_CATALOG;
   const build = state?.build || {};
   const problems = [];
-  const r = powerOn(catalog, build);
+  const r = powerOn(catalog, build, step.cables ? state?.cables || step.startCables || {} : null);
   if (!state?.tested) problems.push("Press Power on to test the build first.");
   if (!r.ok) {
     problems.push("The PC does not boot yet. Read the power-on screen and fix the cause.");

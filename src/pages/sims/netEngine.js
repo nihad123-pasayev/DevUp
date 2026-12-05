@@ -105,7 +105,7 @@ export function initNet(step) {
   }
   const logs = {};
   for (const name in devs) logs[name] = [];
-  return { devs, logs, cmds: {}, path: null, cur: (step.devices || [])[0]?.name || null };
+  return { devs, logs, cmds: {}, path: null, links: (step.links || []).map((l) => [...l]), cur: (step.devices || [])[0]?.name || null };
 }
 
 // ---------- L2 / L3 model ----------
@@ -117,8 +117,17 @@ function portUp(devs, key) {
   if (d.type === "switch") return !!d.ports[p]?.up;
   return true;
 }
+const devClass = (devs, key) => (devs[key.split(":")[0]]?.type === "switch" ? "switch" : "host");
+// Classic rule: different kinds of device (PC/router <-> switch) use straight-through,
+// the same kind (PC-PC, PC-router, switch-switch, router-router) uses crossover.
+export function rightCable(devs, link) {
+  return devClass(devs, link[0]) === devClass(devs, link[1]) ? "crossover" : "straight";
+}
+export function cableOk(devs, link) {
+  return !link[2] || link[2] === rightCable(devs, link);
+}
 export function linkUp(devs, link) {
-  return portUp(devs, link[0]) && portUp(devs, link[1]);
+  return cableOk(devs, link) && portUp(devs, link[0]) && portUp(devs, link[1]);
 }
 function peerUp(devs, links, key) {
   const l = links.find((x) => x[0] === key || x[1] === key);
@@ -624,7 +633,7 @@ export function runPC(state, links, dn, line) {
 // ---------- goals ----------
 export function evaluateNet(step, state) {
   const st = state || initNet(step);
-  const links = step.links || [];
+  const links = step.wiring ? st.links || [] : step.links || [];
   const problems = [];
   for (const g of step.goals || []) {
     let ok = true;
@@ -634,6 +643,9 @@ export function evaluateNet(step, state) {
       ok = new RegExp(g.test, "i").test(runningConfig(st.devs, g.device));
     } else if (g.type === "cmd") {
       ok = (st.cmds?.[g.device] || []).some((c) => new RegExp(g.test, "i").test(c));
+    } else if (g.type === "cable") {
+      const l = links.find((x) => [x[0], x[1]].map((k) => k.split(":")[0]).sort().join() === [g.a, g.b].sort().join());
+      ok = !!l && cableOk(st.devs, l) && (!g.kind || l[2] === g.kind);
     } else if (g.type === "pc") {
       const d = st.devs[g.device];
       ok = !!d && (!g.gw || d.gw === g.gw) && (!g.ip || new RegExp(g.ip).test(d.ip));

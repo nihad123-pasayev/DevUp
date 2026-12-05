@@ -155,3 +155,17 @@
   .pc-pwr { width: 100%; height: 44px; }
   .net-pcform { grid-template-columns: 1fr; }
 }
+
+.pc-slot-cab { border-color: var(--sim-accent); }
+.pc-cables { padding: 0 12px 12px; }
+.pc-cab-tip { margin: 0 0 8px; }
+.pc-cab-svg { width: 100%; height: auto; display: block; }
+.pc-cab-item { cursor: pointer; }
+.pc-cab-t { fill: var(--sim-ink); font: 12.5px system-ui, sans-serif; pointer-events: none; }
+.pc-cab-note { margin: 6px 0 0; color: #fca5a5; font-size: 13px; }
+.net-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.net-tools .sim-btn.is-on { background: var(--sim-accent); border-color: var(--sim-accent); color: #fff; }
+.net-ports { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; align-items: center; }
+.net-cablelist { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
+.net-chip { font: 12px ui-monospace, monospace; background: var(--sim-card); border-radius: 6px; padding: 3px 4px 3px 8px; display: inline-flex; gap: 6px; align-items: center; }
+.net-chip button { background: none; border: none; color: #fca5a5; cursor: pointer; font-size: 14px; }

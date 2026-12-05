@@ -2,6 +2,11 @@ import "./Sims.css";
 import { useEffect, useRef, useState } from "react";
 import { initNet, linkUp, prompt, runIOS, runPC } from "./netEngine.js";
 
+const CABLES = [
+  ["straight", "Straight-through"],
+  ["crossover", "Crossover"],
+];
+
 const W = 640;
 const H = 300;
 
@@ -32,7 +37,7 @@ function Icon({ type, on }) {
 
 export default function NetLab({ step, value, onChange }) {
   const state = value || initNet(step);
-  const links = step.links || [];
+  const links = step.wiring ? state.links || [] : step.links || [];
   const devices = step.devices || [];
   const pos = Object.fromEntries(devices.map((d) => [d.name, { x: (d.x / 100) * W, y: (d.y / 100) * H }]));
   const [input, setInput] = useState("");
@@ -42,6 +47,31 @@ export default function NetLab({ step, value, onChange }) {
   const cur = state.cur;
   const d = state.devs[cur];
   const locked = (step.locked || []).includes(cur);
+  const [cable, setCable] = useState(null); // cable type while connecting
+  const [pend, setPend] = useState(null); // first end "PC1:eth0"
+  const [pickDev, setPickDev] = useState(null);
+  const usedPorts = new Set(links.flatMap((l) => [l[0], l[1]]));
+
+  function clickDev(name) {
+    if (cable) setPickDev(name);
+    onChange({ ...state, cur: name });
+  }
+  function pickPort(port) {
+    const key = pickDev + ":" + port;
+    if (!pend) {
+      setPend(key);
+      setPickDev(null);
+      return;
+    }
+    if (pend.split(":")[0] === pickDev) return;
+    onChange({ ...state, cur: pickDev, links: [...links, [pend, key, cable]], path: null });
+    setPend(null);
+    setPickDev(null);
+    setCable(null);
+  }
+  function removeLink(i) {
+    onChange({ ...state, links: links.filter((_, j) => j !== i), path: null });
+  }
 
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
@@ -122,6 +152,53 @@ export default function NetLab({ step, value, onChange }) {
         </button>
       </div>
 
+      {step.wiring && (
+        <>
+          <div className="net-tools">
+            <span className="sim-dim">Cable:</span>
+            {CABLES.map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                className={"sim-btn" + (cable === k ? " is-on" : "")}
+                onClick={() => {
+                  setCable(cable === k ? null : k);
+                  setPend(null);
+                  setPickDev(null);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+            {cable && <span className="sim-dim">{pend ? `From ${pend}. Now click the second device.` : "Click the first device."}</span>}
+          </div>
+          {cable && pickDev && (
+            <div className="net-ports">
+              <span className="sim-dim">Port on {pickDev}:</span>
+              {(state.devs[pickDev]?.type === "router" ? state.devs[pickDev].ports : state.devs[pickDev]?.type === "switch" ? state.devs[pickDev].portList : state.devs[pickDev]?.ports || [])
+                .filter((p) => !usedPorts.has(pickDev + ":" + p))
+                .map((p) => (
+                  <button key={p} type="button" className="sim-btn" onClick={() => pickPort(p)}>
+                    {p}
+                  </button>
+                ))}
+            </div>
+          )}
+          {links.length > 0 && (
+            <div className="net-cablelist">
+              {links.map((l, i) => (
+                <span key={i} className="net-chip">
+                  {l[0]} ↔ {l[1]} {l[2] ? `(${l[2] === "straight" ? "straight" : "cross"})` : ""}
+                  <button type="button" aria-label="Remove cable" onClick={() => removeLink(i)}>
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
       <svg className="net-map" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Network topology">
         {links.map((l, i) => {
           const a = l[0].split(":");
@@ -136,7 +213,7 @@ export default function NetLab({ step, value, onChange }) {
           const lb = t(0.78);
           return (
             <g key={i}>
-              <line x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} stroke={hot ? "var(--sim-accent)" : "var(--sim-line)"} strokeWidth={hot ? 4 : 2} />
+              <line x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} stroke={hot ? "var(--sim-accent)" : "var(--sim-line)"} strokeWidth={hot ? 4 : 2} strokeDasharray={l[2] === "crossover" ? "7 5" : undefined} />
               <circle cx={la.x} cy={la.y} r="5" fill={up ? "var(--sim-ok)" : "var(--sim-bad)"} />
               <circle cx={lb.x} cy={lb.y} r="5" fill={up ? "var(--sim-ok)" : "var(--sim-bad)"} />
               <text x={la.x} y={la.y - 9} className="net-port">{a[1]}</text>
@@ -149,7 +226,7 @@ export default function NetLab({ step, value, onChange }) {
           const ds = state.devs[dv.name];
           const sub = ds && (ds.type === "pc" || ds.type === "server") ? ds.ip || "no IP" : ds?.hostname !== dv.name ? ds?.hostname : "";
           return (
-            <g key={dv.name} transform={`translate(${p.x},${p.y})`} className="net-dev" onClick={() => onChange({ ...state, cur: dv.name })} tabIndex={0} role="button" aria-label={"Open " + dv.name} onKeyDown={(e) => e.key === "Enter" && onChange({ ...state, cur: dv.name })}>
+            <g key={dv.name} transform={`translate(${p.x},${p.y})`} className="net-dev" onClick={() => clickDev(dv.name)} tabIndex={0} role="button" aria-label={"Open " + dv.name} onKeyDown={(e) => e.key === "Enter" && clickDev(dv.name)}>
               <Icon type={dv.type} on={cur === dv.name} />
               <text y="36" className="net-name">{dv.name}</text>
               {sub && <text y="50" className="net-sub">{sub}</text>}
