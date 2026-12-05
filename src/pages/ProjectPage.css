@@ -281,3 +281,6 @@
   width: 100%;
   height: 560px;
 }
+/* sim projects: one simulator per milestone */
+.pp-left.pp-sim { display: block; overflow-y: auto; min-height: 0; }
+.pp-left.pp-sim .pp-note { border-radius: 10px; min-height: 200px; }

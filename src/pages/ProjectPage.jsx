@@ -3,6 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { supabase } from "../supabaseclient.js";
+import SimView from "./sims/SimView.jsx";
+import { evaluateSim } from "./sims/registry.js";
 import { markLessonComplete } from "../progress.js";
 import "./ProjectPage.css";
 import PhonePreview from "../pages/PhonePreview.jsx";
@@ -205,6 +207,7 @@ export default function ProjectPage() {
   const codeKey = `dp-code-${lessonId}`;
   const passKey = `dp-passed-${lessonId}`;
   const doneKey = `dp-done-${lessonId}`;
+  const simKey = `dp-sim-${lessonId}`;
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -228,6 +231,8 @@ export default function ProjectPage() {
   const guideRef = useRef(null);
   const frameRef = useRef(null);
   const [logState, setLogState] = useState({ key: "", items: [] });
+  const [simStates, setSimStates] = useState({});
+  const [simAnswers, setSimAnswers] = useState({});
 
   /* load project */
   useEffect(() => {
@@ -247,6 +252,8 @@ export default function ProjectPage() {
         setCode(localStorage.getItem(codeKey) ?? row.lab_data.starter);
         setPassed(readJson(passKey, {}));
         setFinished(localStorage.getItem(doneKey) === "1");
+        setSimStates(readJson(simKey, {}));
+        setSimAnswers(readJson(simKey + ":a", {}));
       }
       setLoading(false);
     })();
@@ -329,9 +336,34 @@ export default function ProjectPage() {
     }
   }
 
+  const isSim = data?.mode === "sim";
+  const envOf = (m) => m.env || "m" + m.id;
+  function saveSim(env, v) {
+    setSimStates((p) => {
+      const next = { ...p, [env]: v };
+      try {
+        localStorage.setItem(simKey, JSON.stringify(next));
+      } catch {
+        /* storage full: keep in memory */
+      }
+      return next;
+    });
+  }
+  function saveAnswers(id, v) {
+    setSimAnswers((p) => {
+      const next = { ...p, [id]: v };
+      localStorage.setItem(simKey + ":a", JSON.stringify(next));
+      return next;
+    });
+  }
+  function milestoneItems(m) {
+    if (isSim) return evaluateSim(m.step, simStates[envOf(m)], simAnswers[m.id]).map((fail) => ({ ok: false, fail }));
+    return runChecks(m.checks, code, canRun);
+  }
+
   function checkMilestone() {
     if (!current) return;
-    const items = runChecks(current.checks, code, canRun);
+    const items = milestoneItems(current);
     const ok = items.every((i) => i.ok);
     setResults({ title: t("project.milestone_n", { n: current.id }), items, ok });
     if (ok) {
@@ -346,13 +378,13 @@ export default function ProjectPage() {
     const items = [];
     const nextPassed = {};
     milestones.forEach((m) => {
-      const r = runChecks(m.checks, code, canRun);
+      const r = milestoneItems(m);
       nextPassed[m.id] = r.every((i) => i.ok);
       r.filter((i) => !i.ok).forEach((i) =>
         items.push({ ok: false, fail: `${t("project.milestone_n", { n: m.id })}: ${i.fail}` }),
       );
     });
-    runChecks(data.final_checks, code, canRun)
+    runChecks(isSim ? [] : data.final_checks, code, canRun)
       .filter((i) => !i.ok)
       .forEach((i) =>
         items.push({ ok: false, fail: `Final check: ${i.fail}` }),
@@ -544,6 +576,22 @@ export default function ProjectPage() {
 
       <div className={`pp-body view-${view}`}>
         {/* LEFT: code + preview */}
+        {isSim ? (
+          <section className="pp-left pp-sim">
+            {current?.step ? (
+              <SimView
+                step={current.step}
+                simKey={envOf(current)}
+                value={simStates[envOf(current)]}
+                onChange={(v) => saveSim(envOf(current), v)}
+                answers={simAnswers[current.id]}
+                onAnswers={(v) => saveAnswers(current.id, v)}
+              />
+            ) : (
+              <div className="pp-console pp-note">{t("Open a milestone on the right to start working.")}</div>
+            )}
+          </section>
+        ) : (
         <section className="pp-left">
           <div className="pp-pane pp-editor">
             <div className="pp-bar-top">
@@ -643,6 +691,7 @@ export default function ProjectPage() {
             )}
           </div>
         </section>
+        )}
 
         {/* RIGHT: guide */}
         <aside className="pp-right">
