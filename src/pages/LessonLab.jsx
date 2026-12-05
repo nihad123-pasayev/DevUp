@@ -8,6 +8,23 @@ import PCBuilder from "./sims/PCBuilder.jsx";
 import { evaluatePC } from "./sims/pcEngine.js";
 import NetLab from "./sims/NetLab.jsx";
 import { evaluateNet } from "./sims/netEngine.js";
+import Shell from "./sims/Shell.jsx";
+import { evaluateShell } from "./sims/shellEngine.js";
+import LogView from "./sims/LogView.jsx";
+import Inbox from "./sims/Inbox.jsx";
+import Board from "./sims/Board.jsx";
+import Questions from "./sims/Questions.jsx";
+import { evaluateQuestions } from "./sims/questions.js";
+import { evaluateBoard, evaluateInbox, evaluateLogs } from "./sims/simEval.js";
+
+const SIMS = {
+  pcbuilder: [PCBuilder, evaluatePC],
+  netlab: [NetLab, evaluateNet],
+  shell: [Shell, evaluateShell],
+  logs: [LogView, evaluateLogs],
+  inbox: [Inbox, evaluateInbox],
+  board: [Board, evaluateBoard],
+};
 import { useT } from "../i18n/useT";
 
 const Editor = EditorImport.default ?? EditorImport;
@@ -200,6 +217,11 @@ function runInWorker(code, tests) {
   });
 }
 
+function SimView({ step, index, value, onChange }) {
+  const Comp = (SIMS[step.sim] || SIMS.pcbuilder)[0];
+  return <Comp key={"sim-" + index} step={step} value={value} onChange={onChange} />;
+}
+
 function Tick() {
   return (
     <svg
@@ -232,6 +254,7 @@ export default function LessonLab({ data, done, onComplete }) {
   const [msg, setMsg] = useState(null);
   const [hint, setHint] = useState(false);
   const [sims, setSims] = useState({});
+  const [simAns, setSimAns] = useState({});
   const [busy, setBusy] = useState(false);
   const [htmlLogs, setHtmlLogs] = useState([]);
   const [htmlVisual, setHtmlVisual] = useState(true);
@@ -425,8 +448,8 @@ export default function LessonLab({ data, done, onComplete }) {
     const problems = [];
 
     if (isSim) {
-      const ev = step.sim === "netlab" ? evaluateNet : evaluatePC;
-      problems.push(...ev(step, sims[index]));
+      const ev = (SIMS[step.sim] || SIMS.pcbuilder)[1];
+      problems.push(...ev(step, sims[index]), ...evaluateQuestions(step, simAns[index]));
     } else if (isForm) {
       for (const f of step.fields || []) {
         const v = String(answers[index + ":" + f.id] ?? "").trim();
@@ -506,11 +529,10 @@ export default function LessonLab({ data, done, onComplete }) {
     <div className="ll">
       <div className="ll-left">
         {isSim ? (
-          step.sim === "netlab" ? (
-            <NetLab key={"sim-" + index} step={step} value={sims[index]} onChange={(v) => setSims((p) => ({ ...p, [index]: v }))} />
-          ) : (
-            <PCBuilder key={"sim-" + index} step={step} value={sims[index]} onChange={(v) => setSims((p) => ({ ...p, [index]: v }))} />
-          )
+          <>
+            <SimView step={step} index={index} value={sims[index]} onChange={(v) => setSims((p) => ({ ...p, [index]: v }))} />
+            <Questions step={step} value={simAns[index]} onChange={(v) => setSimAns((p) => ({ ...p, [index]: v }))} />
+          </>
         ) : isForm ? (
           <div className="ll-form">
             <h3>{t("lessonlab.your_answers")}</h3>
