@@ -11,6 +11,8 @@ import PyLab from "./PyLab.jsx";
 import { evaluatePy } from "./evaluatePy.js";
 import { evaluateQuestions } from "./questions.js";
 import { evaluateBoard, evaluateInbox, evaluateLogs } from "./simEval.js";
+import SqlLab from "./SqlLab.jsx";
+import { evaluateSql } from "./sqlEngine.js";
 
 export const SIMS = {
   pcbuilder: [PCBuilder, evaluatePC],
@@ -20,6 +22,7 @@ export const SIMS = {
   inbox: [Inbox, evaluateInbox],
   board: [Board, evaluateBoard],
   python: [PyLab, evaluatePy],
+   sql: [SqlLab, evaluateSql],
 };
 
 // All problems for a sim step: its goals plus the typed findings.

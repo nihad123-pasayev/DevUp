@@ -1,0 +1,24 @@
+.sim-sql .sql-tables { background: var(--sim-bg); border-bottom: 1px solid #22304d; padding: 8px 14px; }
+.sim-sql .sql-tables summary { cursor: pointer; font-weight: 700; font-size: 13px; }
+.sim-sql .sql-tlist { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; max-height: 220px; overflow: auto; }
+.sim-sql .sql-t { background: var(--sim-card); border: 1px solid #22304d; border-radius: 8px; padding: 8px 10px; min-width: 170px; font-size: 12px; }
+.sim-sql .sql-tn { border: 0; background: transparent; color: var(--sim-accent); font: 700 13px "JetBrains Mono", ui-monospace, monospace; cursor: pointer; padding: 0 8px 4px 0; }
+.sim-sql .sql-tn:hover { text-decoration: underline; }
+.sim-sql .sql-c { display: flex; gap: 6px; align-items: baseline; font: 12px/1.6 "JetBrains Mono", ui-monospace, monospace; }
+.sim-sql .sql-c b { font-weight: 600; color: #e6ecf7; }
+.sim-sql .sql-c i { color: var(--sim-dim); font-style: normal; }
+.sim-sql .sql-c em { font-style: normal; font-size: 10px; font-weight: 800; color: #fbbf24; }
+.sim-sql .sql-editor { display: block; width: 100%; min-height: 190px; box-sizing: border-box; padding: 12px 14px; border: 0; outline: none; resize: vertical; background: #0b1220; color: #e6ecf7; font: 13px/1.55 "JetBrains Mono", ui-monospace, Menlo, monospace; tab-size: 2; }
+.sim-sql .sql-out { background: #0f1a2e; border-top: 1px solid #22304d; padding: 8px 14px 12px; }
+.sim-sql .sql-out-h { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sim-dim); margin-bottom: 6px; }
+.sim-sql .sql-out pre { margin: 0; white-space: pre-wrap; color: #cbd5e1; font: 13px/1.5 "JetBrains Mono", ui-monospace, Menlo, monospace; }
+.sim-sql .sql-out pre.sql-err { color: #fca5a5; }
+.sim-sql .sql-out pre.sql-dim { color: var(--sim-dim); margin-top: 6px; }
+.sim-sql .sql-grid { max-height: 300px; overflow: auto; border: 1px solid #22304d; border-radius: 6px; }
+.sim-sql .sql-grid table { border-collapse: collapse; width: max-content; min-width: 100%; font: 12.5px/1.4 "JetBrains Mono", ui-monospace, monospace; }
+.sim-sql .sql-grid th { position: sticky; top: 0; background: #1f2d48; text-align: left; padding: 6px 12px; font-weight: 700; color: #e6ecf7; white-space: nowrap; }
+.sim-sql .sql-grid td { padding: 5px 12px; border-top: 1px solid #1c2a45; color: #cbd5e1; white-space: nowrap; }
+.sim-sql .sql-grid td.is-num { text-align: right; }
+.sim-sql .sql-grid td.is-null { color: #64748b; font-style: italic; }
+.sim-sql .sql-foot { margin-top: 6px; font-size: 12px; color: var(--sim-dim); }
+.sim-sql .sim-btn:disabled { opacity: 0.6; cursor: wait; }
