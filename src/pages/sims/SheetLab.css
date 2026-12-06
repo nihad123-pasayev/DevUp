@@ -1,0 +1,40 @@
+.sim-sheet .sh-bar { flex-wrap: wrap; gap: 6px; }
+.sim-sheet .sh-sel, .sim-sheet .sh-panel select, .sim-sheet .sh-panel input {
+  background: #0b1220; color: #e6ecf7; border: 1px solid #2b3b5c; border-radius: 6px; padding: 5px 8px; font: 12.5px "JetBrains Mono", ui-monospace, monospace;
+}
+.sim-sheet .sh-b { font-weight: 900; min-width: 30px; }
+.sim-sheet .sim-btn.is-on { outline: 2px solid var(--sim-accent); }
+.sim-sheet .sh-sw { width: 22px; height: 22px; border-radius: 5px; border: 1px solid #0f172a; cursor: pointer; padding: 0; display: inline-block; vertical-align: middle; }
+.sim-sheet .sh-sw.is-on { outline: 2px solid #fff; }
+.sim-sheet .sh-panel { background: var(--sim-bg); border-bottom: 1px solid #22304d; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.sim-sheet .sh-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.sim-sheet .sh-row label, .sim-sheet .sh-fgrid label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--sim-dim); }
+.sim-sheet .sh-fgrid { display: flex; flex-wrap: wrap; gap: 8px; }
+.sim-sheet .sh-s { width: 84px; }
+.sim-sheet .sh-rule { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.sim-sheet .sh-fbar { display: flex; align-items: center; gap: 8px; background: #111c33; padding: 6px 10px; border-bottom: 1px solid #22304d; }
+.sim-sheet .sh-name { min-width: 64px; text-align: center; background: #0b1220; border: 1px solid #2b3b5c; border-radius: 5px; padding: 4px 8px; font: 700 12.5px "JetBrains Mono", ui-monospace, monospace; color: #e6ecf7; }
+.sim-sheet .sh-fx { color: var(--sim-accent); font: italic 700 14px serif; }
+.sim-sheet .sh-input { flex: 1; min-width: 0; background: #0b1220; color: #e6ecf7; border: 1px solid #2b3b5c; border-radius: 5px; padding: 5px 8px; font: 13px "JetBrains Mono", ui-monospace, monospace; }
+.sim-sheet .sh-wrap { background: #fff; max-height: 420px; overflow: auto; outline: none; border-bottom: 1px solid #22304d; }
+.sim-sheet .sh-t { border-collapse: separate; border-spacing: 0; font: 13px/1.2 "Segoe UI", system-ui, sans-serif; color: #0f172a; user-select: none; }
+.sim-sheet .sh-t th { position: sticky; top: 0; z-index: 2; background: #eef2f7; color: #475569; font-weight: 600; font-size: 12px; padding: 4px 6px; border-right: 1px solid #d5dce6; border-bottom: 1px solid #d5dce6; text-align: center; }
+.sim-sheet .sh-t tbody th { position: sticky; left: 0; z-index: 1; top: auto; min-width: 34px; }
+.sim-sheet .sh-t th.sh-corner { left: 0; z-index: 3; }
+.sim-sheet .sh-t th.is-sel { background: #cfe3ff; color: #0b3b8f; }
+.sim-sheet .sh-c { height: 26px; padding: 0 7px; border-right: 1px solid #e3e8ef; border-bottom: 1px solid #e3e8ef; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; background: #fff; cursor: cell; }
+.sim-sheet .sh-c.in-sel { box-shadow: inset 0 0 0 9999px rgba(37, 99, 235, 0.1); }
+.sim-sheet .sh-c.is-active { outline: 2px solid #2563eb; outline-offset: -2px; z-index: 1; }
+.sim-sheet .sh-c.is-num { text-align: right; }
+.sim-sheet .sh-c.is-bool { text-align: center; }
+.sim-sheet .sh-c.is-err { color: #dc2626; font-weight: 700; }
+.sim-sheet .sh-cell-in { width: 100%; box-sizing: border-box; border: 0; outline: none; background: #fff; color: #0f172a; font: 13px "Segoe UI", system-ui, sans-serif; padding: 0; height: 24px; }
+.sim-sheet .sh-hint { padding: 6px 14px; font-size: 12px; }
+.sim-sheet .sh-msg { color: #fbbf24; }
+.sim-sheet .sh-note { padding: 10px 14px; color: var(--sim-dim); font-size: 13px; }
+.sim-sheet .sh-piv { padding: 8px 14px 12px; overflow: auto; background: #0f1a2e; }
+.sim-sheet .sh-piv table { border-collapse: collapse; font: 13px "Segoe UI", system-ui, sans-serif; color: #e2e8f0; }
+.sim-sheet .sh-piv th, .sim-sheet .sh-piv td { border: 1px solid #2b3b5c; padding: 5px 12px; text-align: right; }
+.sim-sheet .sh-piv th { background: #1f2d48; text-align: left; }
+.sim-sheet .sh-piv .sh-tot, .sim-sheet .sh-piv tr.sh-tot td, .sim-sheet .sh-piv tr.sh-tot th { font-weight: 800; background: #162239; }
+.sim-sheet .sh-chart { display: block; width: 100%; max-width: 620px; background: #0f1a2e; padding: 8px 14px 12px; box-sizing: border-box; }
