@@ -239,6 +239,7 @@ export default function NetLab({ step, value, onChange }) {
           type="button"
           className="sim-btn"
           onClick={() => {
+            if (!window.confirm("Reset this lab? Everything you did in this step since your last save will be lost.")) return;
             onChange(initNet(step));
             setHist([]);
           }}

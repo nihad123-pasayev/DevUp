@@ -431,3 +431,8 @@
     flex: 1 1 100%;
   }
 }
+.ll-leave { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgba(0, 0, 0, 0.55); padding: 16px; }
+.ll-leave-card { background: var(--color-surface, #fff); color: var(--color-text, #111); border-radius: 12px; padding: 20px 22px; max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); }
+.ll-leave-card h3 { margin: 0 0 8px; font-size: 18px; }
+.ll-leave-card p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; }
+.ll-leave-actions { display: flex; flex-wrap: wrap; gap: 8px; }

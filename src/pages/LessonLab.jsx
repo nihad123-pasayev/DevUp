@@ -1,5 +1,6 @@
 import "./LessonLab.css";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import EditorImport from "react-simple-code-editor";
 import Prism from "prismjs";
 import LessonContent from "./LessonContent.jsx";
@@ -216,21 +217,33 @@ function Tick() {
   );
 }
 
-export default function LessonLab({ data, done, onComplete }) {
+function readSaved(key) {
+  if (!key) return null;
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || "null");
+    return v && typeof v === "object" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export default function LessonLab({ data, done, onComplete, saveKey }) {
   const { t } = useT();
+  const navigate = useNavigate();
   const steps = data?.steps || [];
   const editorId = useId();
-  const [index, setIndex] = useState(0);
-  const [codes, setCodes] = useState(() => steps.map((s) => s.starter || ""));
-  const [answers, setAnswers] = useState({});
-  const [passed, setPassed] = useState(() => steps.map(() => !!done));
+  const [saved0] = useState(() => readSaved(saveKey));
+  const [index, setIndex] = useState(() => (saved0 && saved0.index < steps.length ? saved0.index : 0));
+  const [codes, setCodes] = useState(() => (saved0?.codes?.length === steps.length ? saved0.codes : steps.map((s) => s.starter || "")));
+  const [answers, setAnswers] = useState(() => saved0?.answers || {});
+  const [passed, setPassed] = useState(() => (saved0?.passed?.length === steps.length ? saved0.passed : steps.map(() => !!done)));
   const [fails, setFails] = useState(() => steps.map(() => 0));
   const [out, setOut] = useState({ lines: [], error: "" });
   const [htmlPreview, setHtmlPreview] = useState("");
   const [msg, setMsg] = useState(null);
   const [hint, setHint] = useState(false);
-  const [sims, setSims] = useState({});
-  const [simAns, setSimAns] = useState({});
+  const [sims, setSims] = useState(() => saved0?.sims || {});
+  const [simAns, setSimAns] = useState(() => saved0?.simAns || {});
   const [busy, setBusy] = useState(false);
   const [htmlLogs, setHtmlLogs] = useState([]);
   const [htmlVisual, setHtmlVisual] = useState(true);
@@ -261,6 +274,85 @@ export default function LessonLab({ data, done, onComplete }) {
     window.addEventListener("message", onMsg);
     return () => window.removeEventListener("message", onMsg);
   }, []);
+
+  // === SAVE / LEAVE GUARD ===
+  const snapshot = useMemo(() => {
+    try {
+      return JSON.stringify({ index, codes, answers, passed, sims, simAns });
+    } catch {
+      return "";
+    }
+  }, [index, codes, answers, passed, sims, simAns]);
+  const [savedSnap, setSavedSnap] = useState(() => (saved0 ? JSON.stringify(saved0) : null));
+  const [baseSnap] = useState(snapshot);
+  const dirty = !!saveKey && snapshot !== (savedSnap ?? baseSnap);
+  const [leave, setLeave] = useState(null); // {to: string|number}
+  const dirtyRef = useRef(false);
+  useEffect(() => {
+    dirtyRef.current = dirty;
+  }, [dirty]);
+
+  function saveNow() {
+    if (!saveKey) return;
+    try {
+      localStorage.setItem(saveKey, snapshot);
+      setSavedSnap(snapshot);
+    } catch {
+      /* storage full or blocked */
+    }
+  }
+
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const onUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    function onClick(e) {
+      if (!dirtyRef.current) return;
+      const a = e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a || a.target === "_blank" || e.defaultPrevented) return;
+      const href = a.getAttribute("href") || "";
+      if (!href || href.startsWith("#") || /^(https?:)?\/\//.test(href)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setLeave({ to: href });
+    }
+    window.addEventListener("beforeunload", onUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [dirty]);
+
+  // Browser "back" button: one guard entry is pushed when the lab opens
+  useEffect(() => {
+    if (!saveKey) return undefined;
+    window.history.pushState({ labGuard: true }, "");
+    const onPop = () => {
+      if (dirtyRef.current) {
+        window.history.pushState({ labGuard: true }, "");
+        setLeave({ to: -1 });
+      } else {
+        window.removeEventListener("popstate", onPop);
+        navigate(-1);
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [saveKey, navigate]);
+
+  function doLeave(save) {
+    if (save) saveNow();
+    const to = leave.to;
+    dirtyRef.current = false;
+    setLeave(null);
+    // let the guard listeners go before navigating
+    setTimeout(() => navigate(to === -1 ? -2 : to), 0);
+  }
+  // ==========================
+
   if (steps.length === 0) return null;
 
   const step = steps[index];
@@ -870,6 +962,12 @@ export default function LessonLab({ data, done, onComplete }) {
               <button type="button" className="ll-act" onClick={showSolution}>{t("lessonlab.show_solution")}</button>
             )}
 
+          {saveKey && (
+            <button type="button" className="ll-act" onClick={saveNow} disabled={!dirty}>
+              {dirty ? "Save progress" : "Saved ✓"}
+            </button>
+          )}
+
           {!isTerminal && (
             <button
               type="button"
@@ -904,6 +1002,19 @@ export default function LessonLab({ data, done, onComplete }) {
           </div>
         )}
       </div>
+      {leave && (
+        <div className="ll-leave" role="dialog" aria-modal="true" aria-label="Unsaved progress">
+          <div className="ll-leave-card">
+            <h3>You have unsaved progress</h3>
+            <p>If you leave now, what you did in this lab since the last save will be lost.</p>
+            <div className="ll-leave-actions">
+              <button type="button" className="ll-act is-primary" onClick={() => doLeave(true)}>Save and leave</button>
+              <button type="button" className="ll-act" onClick={() => doLeave(false)}>Leave without saving</button>
+              <button type="button" className="ll-act" onClick={() => setLeave(null)}>Stay</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
