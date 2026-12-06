@@ -1,6 +1,6 @@
 import "./LessonLab.css";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import EditorImport from "react-simple-code-editor";
 import Prism from "prismjs";
 import LessonContent from "./LessonContent.jsx";
@@ -227,10 +227,19 @@ function readSaved(key) {
   }
 }
 
-export default function LessonLab({ data, done, onComplete, saveKey }) {
+function hashStr(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+
+export default function LessonLab({ data, done, onComplete, saveKey: saveKeyProp }) {
   const { t } = useT();
   const navigate = useNavigate();
+  const location = useLocation();
   const steps = data?.steps || [];
+  // Every lab gets its own save slot automatically (page address + its step titles)
+  const saveKey = saveKeyProp || "dp-lab:" + location.pathname + ":" + hashStr(steps.map((x) => x.title || "").join("|"));
   const editorId = useId();
   const [saved0] = useState(() => readSaved(saveKey));
   const [index, setIndex] = useState(() => (saved0 && saved0.index < steps.length ? saved0.index : 0));
@@ -870,7 +879,7 @@ export default function LessonLab({ data, done, onComplete, saveKey }) {
       <div className="ll-right">
         <ol className="ll-steps" aria-label={t("lessonlab.lab_steps")}>
           {steps.map((s, i) => {
-            const open = i === 0 || passed[i - 1];
+            const open = true;
             return (
               <li key={i}>
                 <button
