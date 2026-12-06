@@ -242,3 +242,12 @@
   .ib-list { max-height: 170px; border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
   .bd-zones { grid-template-columns: 1fr !important; }
 }
+
+
+/* NetLab drag and drop */
+.net-map { touch-action: none; user-select: none; }
+.net-dev.is-wiring { cursor: grab; touch-action: none; }
+.net-empty { fill: var(--sim-dim); font: 14px system-ui, sans-serif; text-anchor: middle; }
+.net-tray { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 12px; min-height: 58px; background: var(--sim-bar); border-top: 1px solid rgba(255, 255, 255, 0.08); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.net-tray-item { display: grid; justify-items: center; gap: 2px; padding: 4px 8px; border-radius: 8px; background: var(--sim-card); cursor: grab; touch-action: none; user-select: none; font: 700 11px system-ui, sans-serif; color: var(--sim-ink); }
+.net-ports select { background: var(--sim-card); color: var(--sim-ink); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; padding: 4px 6px; font: 12px ui-monospace, monospace; }
