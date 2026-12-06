@@ -1,0 +1,20 @@
+.sim-py .py-editor {
+  display: block;
+  width: 100%;
+  min-height: 260px;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  background: #0b1220;
+  color: #e6ecf7;
+  font: 13px/1.55 "JetBrains Mono", ui-monospace, Menlo, monospace;
+  tab-size: 4;
+}
+.sim-py .py-out { background: #0f1a2e; border-top: 1px solid #22304d; padding: 8px 14px 12px; }
+.sim-py .py-out-h { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sim-dim); margin-bottom: 4px; }
+.sim-py .py-out pre { margin: 0; white-space: pre-wrap; color: #cbd5e1; font: 13px/1.5 "JetBrains Mono", ui-monospace, Menlo, monospace; max-height: 240px; overflow: auto; }
+.sim-py .py-out pre.py-err { color: #fca5a5; }
+.sim-py .py-out pre.py-dim { color: var(--sim-dim); }
+.sim-py .sim-btn:disabled { opacity: 0.6; cursor: wait; }

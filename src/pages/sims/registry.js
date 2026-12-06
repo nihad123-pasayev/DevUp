@@ -7,6 +7,8 @@ import { evaluateShell } from "./shellEngine.js";
 import LogView from "./LogView.jsx";
 import Inbox from "./Inbox.jsx";
 import Board from "./Board.jsx";
+import PyLab from "./PyLab.jsx";
+import { evaluatePy } from "./evaluatePy.js";
 import { evaluateQuestions } from "./questions.js";
 import { evaluateBoard, evaluateInbox, evaluateLogs } from "./simEval.js";
 
@@ -17,6 +19,7 @@ export const SIMS = {
   logs: [LogView, evaluateLogs],
   inbox: [Inbox, evaluateInbox],
   board: [Board, evaluateBoard],
+  python: [PyLab, evaluatePy],
 };
 
 // All problems for a sim step: its goals plus the typed findings.
