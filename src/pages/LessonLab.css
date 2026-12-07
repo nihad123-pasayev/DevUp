@@ -436,3 +436,10 @@
 .ll-leave-card h3 { margin: 0 0 8px; font-size: 18px; }
 .ll-leave-card p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; }
 .ll-leave-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lc-fig {
+  display: block;
+  max-width: 100%;
+  margin-top: 10px;
+  border-radius: 8px;
+  background: #fff;
+}

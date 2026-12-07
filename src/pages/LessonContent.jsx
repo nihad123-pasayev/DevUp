@@ -1,12 +1,14 @@
 import "./LessonContent.css";
-import { useEffect, useId, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import EditorImport from "react-simple-code-editor";
 import Prism from "prismjs";
+import "prismjs/components/prism-python";
 import LessonAIChat from "./LessonAIChat";
 import LessonNotes from "./LessonNotes";
 import { useT } from "../i18n/useT";
+import { runPy, warmupPy } from "./sims/pyClient.js";
 
 // Bu paket köhnə (CommonJS) formatdadır; bəzi Vite versiyalarında komponent .default içində gəlir
 const Editor = EditorImport.default ?? EditorImport;
@@ -61,7 +63,37 @@ document.addEventListener("click", function (e) {
 });
 </script>`;
 
-const LANG_LABEL = { javascript: "JavaScript", html: "HTML" };
+// Theory-dəki bütün python blokları (sıra ilə). Bir blok run olanda ondan əvvəlki bloklar
+// səssizcə işə salınır ki, yuxarıda yaradılan dəyişənlər (df, pd və s.) mövcud olsun.
+const PyBlocksContext = createContext([]);
+
+function collectPyBlocks(text) {
+  const out = [];
+  const re = /```python[^\n]*\n([\s\S]*?)```/g;
+  let m;
+  while ((m = re.exec(text))) out.push(m[1].replace(/\n$/, ""));
+  return out;
+}
+
+function withPrelude(code, before) {
+  const user = "exec(compile(" + JSON.stringify(code) + ', "<code>", "exec"), globals())';
+  if (!before.length) return user;
+  return [
+    "import contextlib as _c, io as _io, sys as _s",
+    "for _src in [" + before.map((b) => JSON.stringify(b)).join(", ") + "]:",
+    "    try:",
+    "        with _c.redirect_stdout(_io.StringIO()), _c.redirect_stderr(_io.StringIO()):",
+    "            exec(_src, globals())",
+    "    except BaseException:",
+    "        pass",
+    "if 'matplotlib.pyplot' in _s.modules:",
+    "    _s.modules['matplotlib.pyplot'].close('all')",
+    "del _c, _io, _s, _src",
+    user,
+  ].join("\n");
+}
+
+const LANG_LABEL = { javascript: "JavaScript", html: "HTML", python: "Python" };
 
 function escapeHtml(text) {
   return text
@@ -90,7 +122,11 @@ function StaticCode({ lang, code }) {
 function Playground({ lang, initial }) {
   const { t } = useT();
   const isHtml = lang === "html";
+  const isPy = lang === "python";
   const [code, setCode] = useState(initial);
+  const [figs, setFigs] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const pyBlocks = useContext(PyBlocksContext);
   const [lines, setLines] = useState([]);
   const [preview, setPreview] = useState(initial);
   const id = useId();
@@ -112,6 +148,10 @@ function Playground({ lang, initial }) {
   }
 
   useEffect(() => () => stop(), []);
+
+  useEffect(() => {
+    if (isPy) warmupPy();
+  }, [isPy]);
 
   function addLine(line) {
     setLines((prev) => [...prev, line]);
@@ -168,8 +208,25 @@ function Playground({ lang, initial }) {
     timersRef.current.push(setTimeout(stop, MAX_LIFETIME_MS));
   }
 
+  async function runPython() {
+    if (busy) return;
+    setBusy(true);
+    setLines([{ kind: "log", text: t("Running...") }]);
+    setFigs([]);
+    const at = pyBlocks.indexOf(initial);
+    const before = at > 0 ? pyBlocks.slice(0, at) : [];
+    const r = await runPy({ code: withPrelude(code, before), files: {}, checks: [] });
+    const next = [];
+    if (r.stdout) next.push({ kind: "log", text: r.stdout });
+    if (r.error) next.push({ kind: "error", text: r.error });
+    setLines(next);
+    setFigs(r.images || []);
+    setBusy(false);
+  }
+
   function run() {
     if (isHtml) setPreview(code);
+    else if (isPy) runPython();
     else runJs();
   }
 
@@ -178,6 +235,7 @@ function Playground({ lang, initial }) {
     setCode(initial);
     setPreview("");
     setLines([]);
+    setFigs([]);
   }
 
   return (
@@ -186,7 +244,7 @@ function Playground({ lang, initial }) {
         <span className="lc-play-lang">{LANG_LABEL[lang] || lang}</span>
         <div className="lc-play-actions">
           <button type="button" className="lc-btn" onClick={reset}>{t("lessoncontent.reset")}</button>
-          <button type="button" className="lc-btn is-run" onClick={run}>
+          <button type="button" className="lc-btn is-run" onClick={run} disabled={busy}>
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
               <path d="M8 5v14l11-7z" fill="currentColor" />
             </svg>{t("lessoncontent.run")}</button>
@@ -201,7 +259,7 @@ function Playground({ lang, initial }) {
           onValueChange={setCode}
           highlight={(c) => highlight(c, lang)}
           padding={16}
-          tabSize={2}
+          tabSize={isPy ? 4 : 2}
           textareaClassName="lc-textarea"
           style={{
             fontFamily:
@@ -222,7 +280,7 @@ function Playground({ lang, initial }) {
       ) : (
         <div className="lc-out" tabIndex={0} role="log" aria-label={t("lessoncontent.output")}>
           <span className="lc-out-label">{t("lessoncontent.output")}</span>
-          {lines.length === 0 ? (
+          {lines.length === 0 && figs.length === 0 ? (
             <p className="lc-out-empty">{t("lessoncontent.press_run_to_see_the")}</p>
           ) : (
             lines.map((l, i) => (
@@ -231,6 +289,14 @@ function Playground({ lang, initial }) {
               </pre>
             ))
           )}
+          {figs.map((b64, i) => (
+            <img
+              key={"fig" + i}
+              className="lc-fig"
+              src={"data:image/png;base64," + b64}
+              alt={t("Chart output")}
+            />
+          ))}
         </div>
       )}
     </div>
@@ -251,7 +317,7 @@ const components = {
     const code = text.replace(/\n$/, "");
     const playable =
       node?.data?.meta === "playground" &&
-      (lang === "javascript" || lang === "html");
+      (lang === "javascript" || lang === "html" || lang === "python");
 
     if (playable) return <Playground lang={lang} initial={code} />;
     return <StaticCode lang={lang} code={code} />;
@@ -277,12 +343,15 @@ export default function LessonContent({
 }) {
   const { t } = useT();
   const raw = text ?? content ?? "";
+  const pyBlocks = useMemo(() => collectPyBlocks(raw), [raw]);
 
   const body = (
     <div className="lc">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-        {prepare(raw)}
-      </ReactMarkdown>
+      <PyBlocksContext.Provider value={pyBlocks}>
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+          {prepare(raw)}
+        </ReactMarkdown>
+      </PyBlocksContext.Provider>
     </div>
   );
 
