@@ -10,7 +10,7 @@ export async function pyRun(pyodide, p) {
   const mk = (d) => {
     try {
       FS.mkdir(d);
-    } catch (e) {
+    } catch {
       /* exists */
     }
   };
@@ -22,13 +22,13 @@ export async function pyRun(pyodide, p) {
         wipe(f);
         try {
           FS.rmdir(f);
-        } catch (e) {
+        } catch {
           /* ignore */
         }
       } else {
         try {
           FS.unlink(f);
-        } catch (e) {
+        } catch {
           /* ignore */
         }
       }
@@ -46,10 +46,16 @@ export async function pyRun(pyodide, p) {
     FS.writeFile(d + "/" + parts[parts.length - 1], content);
   }
   pyodide.runPython("import os, sys\nos.chdir('/work')\nif '/work' not in sys.path:\n    sys.path.insert(0, '/work')\nfor _m in [m for m in sys.modules if getattr(sys.modules[m], '__file__', None) and str(sys.modules[m].__file__).startswith('/work/')]:\n    del sys.modules[_m]");
-  try {
-    await pyodide.loadPackagesFromImports(p.code + "\n" + Object.values(p.files || {}).join("\n"));
-  } catch {
-    /* the import error is shown by the run itself */
+  let loadErr = "";
+  const srcAll = p.code + "\n" + Object.values(p.files || {}).join("\n");
+  const need = ["numpy", "pandas", "matplotlib"].filter((n) => new RegExp("\\b" + n + "\\b").test(srcAll));
+  if (/\bpandas\b/.test(srcAll) && !need.includes("numpy")) need.push("numpy");
+  if (need.length) {
+    try {
+      await pyodide.loadPackage(need);
+    } catch (e) {
+      loadErr = "Could not load " + need.join(", ") + ": " + String((e && e.message) || e).trim().split("\n").pop();
+    }
   }
   pyodide.runPython("import os, sys\nos.environ['MPLBACKEND'] = 'Agg'\nif 'matplotlib.pyplot' in sys.modules:\n    sys.modules['matplotlib.pyplot'].close('all')");
   const g = pyodide.globals.get("dict")();
@@ -58,6 +64,7 @@ export async function pyRun(pyodide, p) {
     await pyodide.runPythonAsync(p.code, { globals: g });
   } catch (e) {
     error = String((e && e.message) || e).trim().split("\n").slice(-6).join("\n");
+    if (loadErr && /ModuleNotFoundError|No module named/.test(error)) error = loadErr + "\n" + error;
   }
   let images = [];
   try {
@@ -67,7 +74,7 @@ export async function pyRun(pyodide, p) {
       )
     );
   } catch {
-    images = [];
+    /* no figures to show */
   }
   const stdout = out.join("\n");
   const failed = [];
@@ -82,7 +89,7 @@ export async function pyRun(pyodide, p) {
           let txt = "";
           try {
             txt = FS.readFile("/work/" + c.path, { encoding: "utf8" });
-          } catch (e) {
+          } catch {
             txt = null;
           }
           if (txt === null) failed.push(c.fail);
