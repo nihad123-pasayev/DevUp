@@ -18,3 +18,4 @@
 .sim-py .py-out pre.py-err { color: #fca5a5; }
 .sim-py .py-out pre.py-dim { color: var(--sim-dim); }
 .sim-py .sim-btn:disabled { opacity: 0.6; cursor: wait; }
+.sim-py .py-fig { display: block; max-width: 100%; margin-top: 8px; background: #fff; border-radius: 6px; }

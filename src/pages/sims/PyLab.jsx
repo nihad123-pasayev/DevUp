@@ -27,6 +27,7 @@ export default function PyLab({ step, value, onChange }) {
       stdout: r.stdout,
       error: r.error,
       failed: r.failed,
+      images: r.images || [],
     });
   }
   function key(e) {
@@ -105,7 +106,10 @@ export default function PyLab({ step, value, onChange }) {
         {st.ran && st.stdout && <pre>{st.stdout}</pre>}
         {st.ran && st.error && <pre className="py-err">{st.error}</pre>}
         {st.ran && !st.stdout && !st.error && (
-          <pre className="py-dim">(no output)</pre>
+          <pre className="py-dim">        {st.ran && (st.images || []).map((b, i) => (
+          <img key={i} className="py-fig" src={"data:image/png;base64," + b} alt={"Figure " + (i + 1)} />
+        ))}
+        {st.ran && !st.stdout && !st.error && !(st.images || []).length && <pre className="py-dim">(no output)</pre>}</pre>
         )}
       </div>
     </div>

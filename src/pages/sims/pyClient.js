@@ -10,13 +10,14 @@ onmessage = async (e) => {
     if (!p) return postMessage({ id, ready: true });
     postMessage({ id, ...(await pyRun(py, p)) });
   } catch (err) {
-    postMessage({ id, stdout: "", error: String(err), failed: [] });
+    postMessage({ id, stdout: "", error: String(err), failed: [], images: [] });
   }
 };`;
 
 let worker = null;
 let seq = 0;
 let loaded = false;
+let pkgReady = false;
 
 function getWorker() {
   if (!worker) worker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: "text/javascript" })));
@@ -31,13 +32,15 @@ function call(p, ms) {
       w.terminate();
       worker = null;
       loaded = false;
-      resolve({ stdout: "", error: "Time limit exceeded. Your code ran too long (maybe an endless loop). Fix it and run again.", failed: [] });
+      pkgReady = false;
+      resolve({ stdout: "", error: "Time limit exceeded. Your code ran too long (maybe an endless loop). Fix it and run again.", failed: [], images: [] });
     }, ms);
     const h = (e) => {
       if (e.data.id !== id) return;
       clearTimeout(timer);
       w.removeEventListener("message", h);
       loaded = true;
+      if (p) pkgReady = true;
       resolve(e.data);
     };
     w.addEventListener("message", h);
@@ -49,5 +52,6 @@ export function warmupPy() {
   if (!loaded) call(null, 120000);
 }
 export function runPy(p) {
-  return call(p, loaded ? 15000 : 120000);
+  const heavy = /pandas|numpy|matplotlib/.test(p.code + Object.values(p.files || {}).join("\n"));
+  return call(p, heavy && !pkgReady ? 180000 : loaded ? 15000 : 120000);
 }

@@ -10,7 +10,7 @@ export async function pyRun(pyodide, p) {
   const mk = (d) => {
     try {
       FS.mkdir(d);
-    } catch {
+    } catch (e) {
       /* exists */
     }
   };
@@ -22,13 +22,13 @@ export async function pyRun(pyodide, p) {
         wipe(f);
         try {
           FS.rmdir(f);
-        } catch {
+        } catch (e) {
           /* ignore */
         }
       } else {
         try {
           FS.unlink(f);
-        } catch {
+        } catch (e) {
           /* ignore */
         }
       }
@@ -45,22 +45,29 @@ export async function pyRun(pyodide, p) {
     }
     FS.writeFile(d + "/" + parts[parts.length - 1], content);
   }
-  pyodide.runPython(
-    "import os, sys\nos.chdir('/work')\nif '/work' not in sys.path:\n    sys.path.insert(0, '/work')\nfor _m in [m for m in sys.modules if getattr(sys.modules[m], '__file__', None) and str(sys.modules[m].__file__).startswith('/work/')]:\n    del sys.modules[_m]"
-  );
+  pyodide.runPython("import os, sys\nos.chdir('/work')\nif '/work' not in sys.path:\n    sys.path.insert(0, '/work')\nfor _m in [m for m in sys.modules if getattr(sys.modules[m], '__file__', None) and str(sys.modules[m].__file__).startswith('/work/')]:\n    del sys.modules[_m]");
   try {
-    await pyodide.loadPackagesFromImports(
-      p.code + "\n" + Object.values(p.files || {}).join("\n")
-    );
-  } catch (e) {
-    out.push("Package load failed: " + String((e && e.message) || e));
+    await pyodide.loadPackagesFromImports(p.code + "\n" + Object.values(p.files || {}).join("\n"));
+  } catch {
+    /* the import error is shown by the run itself */
   }
+  pyodide.runPython("import os, sys\nos.environ['MPLBACKEND'] = 'Agg'\nif 'matplotlib.pyplot' in sys.modules:\n    sys.modules['matplotlib.pyplot'].close('all')");
   const g = pyodide.globals.get("dict")();
   let error = null;
   try {
     await pyodide.runPythonAsync(p.code, { globals: g });
   } catch (e) {
     error = String((e && e.message) || e).trim().split("\n").slice(-6).join("\n");
+  }
+  let images = [];
+  try {
+    images = JSON.parse(
+      pyodide.runPython(
+        "import sys, io, base64, json\n_imgs = []\nif 'matplotlib.pyplot' in sys.modules:\n    _plt = sys.modules['matplotlib.pyplot']\n    for _n in _plt.get_fignums():\n        _b = io.BytesIO()\n        _plt.figure(_n).savefig(_b, format='png', dpi=100, bbox_inches='tight')\n        _imgs.append(base64.b64encode(_b.getvalue()).decode())\njson.dumps(_imgs)"
+      )
+    );
+  } catch {
+    images = [];
   }
   const stdout = out.join("\n");
   const failed = [];
@@ -75,7 +82,7 @@ export async function pyRun(pyodide, p) {
           let txt = "";
           try {
             txt = FS.readFile("/work/" + c.path, { encoding: "utf8" });
-          } catch {
+          } catch (e) {
             txt = null;
           }
           if (txt === null) failed.push(c.fail);
@@ -88,14 +95,9 @@ export async function pyRun(pyodide, p) {
           if (!ok) failed.push(c.fail);
         }
       } catch (e) {
-        failed.push(
-          c.fail +
-            " (your code raised an error in this test: " +
-            String((e && e.message) || e).trim().split("\n").pop() +
-            ")"
-        );
+        failed.push(c.fail + " (your code raised an error in this test: " + String((e && e.message) || e).trim().split("\n").pop() + ")");
       }
     }
   }
-  return { stdout, error, failed };
+  return { stdout, error, failed, images };
 }
