@@ -10,7 +10,7 @@ export async function pyRun(pyodide, p) {
   const mk = (d) => {
     try {
       FS.mkdir(d);
-    } catch (e) {
+    } catch {
       /* exists */
     }
   };
@@ -22,13 +22,13 @@ export async function pyRun(pyodide, p) {
         wipe(f);
         try {
           FS.rmdir(f);
-        } catch (e) {
+        } catch {
           /* ignore */
         }
       } else {
         try {
           FS.unlink(f);
-        } catch (e) {
+        } catch {
           /* ignore */
         }
       }
@@ -45,7 +45,16 @@ export async function pyRun(pyodide, p) {
     }
     FS.writeFile(d + "/" + parts[parts.length - 1], content);
   }
-  pyodide.runPython("import os, sys\nos.chdir('/work')\nif '/work' not in sys.path:\n    sys.path.insert(0, '/work')\nfor _m in [m for m in sys.modules if getattr(sys.modules[m], '__file__', None) and str(sys.modules[m].__file__).startswith('/work/')]:\n    del sys.modules[_m]");
+  pyodide.runPython(
+    "import os, sys\nos.chdir('/work')\nif '/work' not in sys.path:\n    sys.path.insert(0, '/work')\nfor _m in [m for m in sys.modules if getattr(sys.modules[m], '__file__', None) and str(sys.modules[m].__file__).startswith('/work/')]:\n    del sys.modules[_m]"
+  );
+  try {
+    await pyodide.loadPackagesFromImports(
+      p.code + "\n" + Object.values(p.files || {}).join("\n")
+    );
+  } catch (e) {
+    out.push("Package load failed: " + String((e && e.message) || e));
+  }
   const g = pyodide.globals.get("dict")();
   let error = null;
   try {
@@ -66,7 +75,7 @@ export async function pyRun(pyodide, p) {
           let txt = "";
           try {
             txt = FS.readFile("/work/" + c.path, { encoding: "utf8" });
-          } catch (e) {
+          } catch {
             txt = null;
           }
           if (txt === null) failed.push(c.fail);
@@ -79,7 +88,12 @@ export async function pyRun(pyodide, p) {
           if (!ok) failed.push(c.fail);
         }
       } catch (e) {
-        failed.push(c.fail + " (your code raised an error in this test: " + String((e && e.message) || e).trim().split("\n").pop() + ")");
+        failed.push(
+          c.fail +
+            " (your code raised an error in this test: " +
+            String((e && e.message) || e).trim().split("\n").pop() +
+            ")"
+        );
       }
     }
   }
