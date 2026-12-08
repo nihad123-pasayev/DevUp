@@ -190,19 +190,30 @@
 .cr-switch.is-on { background: #0b72f5; }
 .cr-switch.is-on span { transform: translateX(20px); }
 
-/* preparation */
-.cr-prep-sec { margin-bottom: 32px; }
-.cr-prep-sec h2 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
-.cr-prep-text { margin: 0 0 14px; font-size: 15px; color: var(--cr-muted); }
-.cr-prep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.cr-prep-card {
-  display: flex; flex-direction: column; gap: 6px; padding: 18px; background: var(--cr-surface);
-  border: 1px solid var(--cr-line); border-radius: 12px; text-decoration: none; color: inherit;
+/* job-ready checklist */
+.cr-ready-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.cr-ready-head h3 { margin: 0; }
+.cr-ready-head b { font-size: 14px; color: var(--cr-muted); }
+.cr-ready .cr-bar i { background: var(--cr-green); }
+.cr-ready-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.cr-ready-list li { display: flex; gap: 10px; align-items: flex-start; }
+.cr-check-box {
+  flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; padding: 0;
+  border: 1.5px solid var(--cr-line2); border-radius: 6px; background: var(--cr-surface);
+  font-size: 12px; font-weight: 800; line-height: 1; color: #fff; cursor: pointer;
 }
-.cr-prep-card:hover { border-color: var(--cr-blue); }
-.cr-prep-card strong { font-size: 16px; }
-.cr-prep-card span { font-size: 14px; line-height: 1.5; color: var(--cr-muted); }
-.cr-prep-card em { margin-top: auto; font-size: 13px; font-style: normal; color: var(--cr-blue); }
+.cr-check-box:hover:not(:disabled) { border-color: var(--cr-green); }
+.cr-check-box:disabled { cursor: default; }
+.cr-ready-list li.is-done .cr-check-box { background: var(--cr-green); border-color: var(--cr-green); color: light-dark(#fff, #10241a); }
+.cr-ready-title { display: block; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.cr-ready-list li.is-done .cr-ready-title { color: var(--cr-muted); text-decoration: line-through; }
+.cr-ready-title em {
+  margin-left: 6px; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-style: normal; font-weight: 700;
+  vertical-align: 1px; background: var(--cr-soft); color: var(--cr-faint); text-decoration: none; display: inline-block;
+}
+.cr-ready-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 3px; }
+.cr-ready-links a { font-size: 13px; font-weight: 600; color: var(--cr-blue); text-decoration: none; }
+.cr-ready-links a:hover { text-decoration: underline; }
 
 @media (max-width: 1180px) {
   .cr-layout { grid-template-columns: 1fr; }
