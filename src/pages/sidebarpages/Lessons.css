@@ -205,15 +205,6 @@
   background: var(--navy);
   color: #fff;
   overflow: hidden;
-  isolation: isolate;
-}
-.lessons-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(260px circle at var(--mx, 80%) var(--my, 20%), rgba(11, 114, 245, 0.45), transparent 70%);
-  transition: opacity 0.3s;
 }
 .lessons-hero-text {
   display: flex;
@@ -399,7 +390,7 @@
 .lp-node.is-current .lp-core {
   background: var(--navy);
   color: #fff;
-  box-shadow: 0 0 0 4px light-dark(#bfd8fb, #1f4a85), 0 8px 18px rgba(11, 114, 245, 0.3);
+  box-shadow: 0 0 0 4px light-dark(#bfd8fb, #1f4a85);
 }
 .lp-node.is-open .lp-core {
   background: var(--card);
@@ -410,7 +401,7 @@
   cursor: not-allowed;
 }
 .lp-node.is-selected .lp-core {
-  box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px var(--blue), 0 8px 18px rgba(11, 114, 245, 0.3);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px var(--blue);
 }
 .lp-ic {
   width: 24px;
@@ -614,7 +605,7 @@
   border-radius: 50%;
   background: var(--card);
   color: var(--blue);
-  box-shadow: 0 8px 18px rgba(11, 114, 245, 0.35);
+  box-shadow: 0 3px 8px var(--shadow);
   opacity: 0;
   pointer-events: none;
   will-change: transform;
@@ -1009,4 +1000,11 @@
   .lp-card {
     animation: none;
   }
+}
+
+/* saytın ümumi section padding-i panelə təsir etməsin */
+.lessons-page .lp-panel {
+  padding: 0;
+  margin: 8px 0 0;
+  min-height: 0;
 }
