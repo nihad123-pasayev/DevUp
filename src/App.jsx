@@ -20,6 +20,7 @@ import ProjectPage from "./pages/ProjectPage.jsx";
 import CapstonePage from "./pages/CapstonePage.jsx";
 import FinalExamPage from "./pages/FinalExamPage.jsx";
 import Verify from "./pages/sidebarpages/Verify.jsx"
+import Careers from "./pages/sidebarpages/Careers.jsx";
 export default function App() {
   return (
     <BrowserRouter>
@@ -47,6 +48,7 @@ export default function App() {
         <Route path="/exam/:id" element={<FinalExamPage />} />
         <Route path="/verify" element={<Verify />} />
         <Route path="/verify/:code" element={<Verify />} />
+        <Route path="/careers" element={<Careers />} />
       </Routes>
     </BrowserRouter>
   );

@@ -50,6 +50,16 @@ const MENU = [
         ),
       },
       {
+        label: "Careers",
+        to: "/careers",
+        icon: (
+          <>
+            <rect x="3" y="7" width="18" height="13" rx="2" />
+            <path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18" />
+          </>
+        ),
+      },
+      {
         label: "Community",
         to: "/community",
         icon: (
@@ -299,8 +309,12 @@ export default function DashboardLayout({ children }) {
                 type="button"
                 autoFocus
                 onClick={() => setConfirmLogout(false)}
-              >{t("sidebar.cancel")}</button>
-              <button className="out-yes" type="button" onClick={handleLogout}>{t("sidebar.yes_log_out")}</button>
+              >
+                {t("sidebar.cancel")}
+              </button>
+              <button className="out-yes" type="button" onClick={handleLogout}>
+                {t("sidebar.yes_log_out")}
+              </button>
             </div>
           </div>
         </div>
