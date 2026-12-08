@@ -21,6 +21,17 @@ body { margin: 0; }
   flex: none;
 }
 .dash .dpage h1 { font-size: clamp(26px, 4vw, 36px); letter-spacing: -.02em; margin: 0 0 10px; line-height: 1.15; }
+/* Welcome back — əl yazısı animasiyası */
+.dash .dpage h1.hello { margin: 0 0 12px; line-height: 1; }
+.dash .dpage .hello svg { display: block; height: 58px; width: auto; max-width: 100%; overflow: visible; }
+.hello-ink,
+.hello-blue { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hello-ink { stroke: currentColor; }
+.hello-blue { stroke: #0B72F5; stroke-width: 1.9; opacity: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 900px) {
+  .dash .dpage .hello svg { height: 44px; }
+}
 .dash .dpage .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
 .dash .dpage .chip {
   background: light-dark(#fff, hsl(222 28% 13%));
