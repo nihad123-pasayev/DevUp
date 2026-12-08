@@ -97,9 +97,14 @@ const STEPS = [
     text: "Want to see this again? Press How it works whenever you like.",
   },
   {
+    target: nav("help", "/help"),
+    title: "Help",
+    text: "Stuck on something? Ask the chatbot, browse the FAQ or write to support.",
+  },
+  {
     target: null,
     title: "You're ready",
-    text: "Pick a roadmap, open the first stage and start your first lesson. Good luck!",
+    text: "Pick a roadmap and start your first lesson. If anything is unclear, open the Help page: ask the chatbot, check the FAQ or write to support.",
     last: true,
   },
 ];
