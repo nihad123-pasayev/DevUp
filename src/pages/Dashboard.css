@@ -21,7 +21,7 @@ body { margin: 0; }
   flex: none;
 }
 
-.dash .dpage h1 { font-size: clamp(33px, 4vw, 36px); letter-spacing: -.02em; margin: 0 0 10px; line-height: 1.15; }
+.dash .dpage h1 { font-size: clamp(33px, 5vw, 44px); letter-spacing: -.02em; margin: 0 0 10px; line-height: 1.15; }
 /* Welcome back — çəkilmə + mavi dalğa */
 .dash .dpage .hello svg { display: block; height: 1.3em; width: auto; max-width: 100%; overflow: visible; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
