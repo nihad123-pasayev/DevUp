@@ -1,6 +1,6 @@
 // NetLab engine: device state, a Cisco-IOS-like CLI and a ping/route simulator.
 // Pure functions only, so the lab page can check goals without rendering.
-
+import { unknownCommandMessage } from "../commandInfo";
 // ---------- IP helpers ----------
 export function ip2n(s) {
   const p = String(s || "").trim().split(".");
@@ -626,7 +626,7 @@ export function runPC(state, links, dn, line) {
       }
     }
   } else if (c === "help") out = "Commands: ipconfig, ping <ip>, tracert <ip>, cls";
-  else out = `'${tok[0]}' is not recognized as an internal or external command.`;
+    else out = unknownCommandMessage(tok[0], { style: "windows", available: ["ipconfig", "ping", "tracert", "cls", "help"] });
   return { devs, out, path };
 }
 

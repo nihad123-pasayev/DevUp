@@ -1,6 +1,6 @@
 // Shell sim: a small Linux shell over a virtual file system.
 // Pure functions: runShell(state, step, line) -> { state, out }.
-
+import { unknownCommandMessage } from "../commandInfo";
 // ---------- sha256 (sync, for sha256sum) ----------
 const K = [
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
@@ -690,7 +690,9 @@ export function runShell(prev, step, line) {
     let r;
     if (fn) r = fn(rest, stdin, ctx);
     else if (step.programs && step.programs[cmd + " *"] !== undefined) r = { out: step.programs[cmd + " *"] };
-    else r = { err: `${cmd}: command not found` };
+        else if (step.programs && Object.keys(step.programs).some((k) => k === cmd || k.startsWith(cmd + " ")))
+      r = { err: `${cmd}: this tool is available in this lab, but not with these options. Check the task for the exact command.` };
+    else r = { err: unknownCommandMessage(cmd, { available: Object.keys(CMDS) }) };
     if (r.clear) clear = true;
     if (r.err) errs.push(r.err);
     stdin = r.out ?? "";

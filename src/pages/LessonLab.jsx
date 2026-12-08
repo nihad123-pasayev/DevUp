@@ -8,6 +8,7 @@ import PhonePreview from "./PhonePreview.jsx";
 import SimView from "./sims/SimView.jsx";
 import { evaluateSim } from "./sims/registry.js";
 import { useT } from "../i18n/useT";
+import { unknownCommandMessage } from "./commandInfo";
 
 const Editor = EditorImport.default ?? EditorImport;
 
@@ -498,14 +499,15 @@ export default function LessonLab({ data, done, onComplete, saveKey: saveKeyProp
       ) {
         finishTerminalTask(currentTask, cmd);
       } else {
-        const baseCmd = cmd.split(/\s+/)[0];
-        const knownCommands = data?.known_commands || {};
+                const baseCmd = cmd.split(/\s+/)[0];
+        const knownCommands = { ...(data?.known_commands || {}), ...(step?.known_commands || {}) };
+        const expectedBase = (currentTask?.expected_commands || []).map((c) => c.split(/\s+/)[0]);
         let errorOutput = "";
 
-        if (knownCommands[baseCmd]) {
-          errorOutput = `Incorrect command for this task.\nInfo: '${baseCmd}' is a real command used to ${knownCommands[baseCmd]}. Check the instructions and try again.`;
+        if (expectedBase.includes(baseCmd)) {
+          errorOutput = `Almost: '${baseCmd}' is the right command, but the options or arguments are not what this task asks for. Read the task again and try again.`;
         } else {
-          errorOutput = `bash: ${baseCmd}: command not found`;
+          errorOutput = unknownCommandMessage(baseCmd, { extra: knownCommands, available: expectedBase });
         }
 
         setTermHistory((prev) => [
