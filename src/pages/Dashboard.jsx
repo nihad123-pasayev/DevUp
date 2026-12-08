@@ -125,7 +125,8 @@ const loadHelloFont = () =>
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null));
 
-const easeInOut = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+const easeInOut = (k) =>
+  k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 
 function HelloTitle({ text }) {
   const svgRef = useRef(null);
@@ -137,12 +138,16 @@ function HelloTitle({ text }) {
     let interval = 0;
     let hold = 0;
     const svg = svgRef.current;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     loadHelloFont().then((chars) => {
       if (!alive || !svg) return;
       const letters = [...text];
-      const missing = !chars || letters.some((ch) => ch !== " " && !chars[ch.charCodeAt(0) - 33]);
+      const missing =
+        !chars ||
+        letters.some((ch) => ch !== " " && !chars[ch.charCodeAt(0) - 33]);
       if (missing) {
         setFallback(true);
         return;
@@ -180,7 +185,10 @@ function HelloTitle({ text }) {
         s.blue.style.strokeDashoffset = s.len;
       });
       const bb = g.getBBox();
-      svg.setAttribute("viewBox", `${bb.x - 2} ${bb.y - 2} ${bb.width + 4} ${bb.height + 4}`);
+      svg.setAttribute(
+        "viewBox",
+        `${bb.x - 2} ${bb.y - 2} ${bb.width + 4} ${bb.height + 4}`,
+      );
       if (reduce) return;
 
       const draw = (key, head) =>
@@ -201,6 +209,8 @@ function HelloTitle({ text }) {
         raf = requestAnimationFrame(step);
       };
 
+      const sweepDur = Math.min(7000, 2500 + total * 9);
+
       const sweep = () => {
         clearTimeout(hold);
         segs.forEach((s) => {
@@ -208,25 +218,26 @@ function HelloTitle({ text }) {
           s.blue.style.opacity = 1;
           s.blue.style.strokeDashoffset = s.len;
         });
-        run(3000, "blue", () => {
+        run(sweepDur, "blue", () => {
           hold = setTimeout(() => {
             segs.forEach((s) => {
               s.blue.style.transition = "opacity .6s ease";
               s.blue.style.opacity = 0;
             });
+            interval = setTimeout(sweep, 5600);
           }, 800);
         });
       };
 
       run(Math.min(8000, 3000 + total * 12), "ink", () => {
-        interval = setInterval(sweep, 5000);
+        interval = setTimeout(sweep, 5000);
       });
     });
 
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
-      clearInterval(interval);
+      clearTimeout(interval);
       clearTimeout(hold);
     };
   }, [text]);
@@ -492,7 +503,10 @@ export default function DashboardPage() {
         return {
           key: f.name,
           name: f.name,
-          title: t(pct > 0 ? "dashboard.continue_field" : "dashboard.start_field", { name: f.name }),
+          title: t(
+            pct > 0 ? "dashboard.continue_field" : "dashboard.start_field",
+            { name: f.name },
+          ),
           sub: `${f.name} · ${
             nxt
               ? nxt.title || nxt.name
@@ -615,7 +629,8 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <div className="row">
-                    {t("Progress")}<em>{t(pct)}%</em>
+                    {t("Progress")}
+                    <em>{t(pct)}%</em>
                   </div>
                   <div className="bar">
                     <i style={{ width: `${pct}%` }} />
@@ -652,7 +667,9 @@ export default function DashboardPage() {
                         ? setMobilePick(true)
                         : addField(f.name)
                     }
-                  >{t("dashboard.add_roadmap")}</button>
+                  >
+                    {t("dashboard.add_roadmap")}
+                  </button>
                 </div>
               ))}
             </div>
@@ -673,7 +690,8 @@ export default function DashboardPage() {
             >
               <h2 id="del-title">{t("dashboard.remove_roadmap")}</h2>
               <p>
-                {t("Are you sure you want to remove")} <b>{t(toDelete)}</b> {t("from your roadmaps? You can add it again later.")}
+                {t("Are you sure you want to remove")} <b>{t(toDelete)}</b>{" "}
+                {t("from your roadmaps? You can add it again later.")}
               </p>
               <div className="actions">
                 <button
@@ -681,7 +699,9 @@ export default function DashboardPage() {
                   type="button"
                   onClick={() => setToDelete(null)}
                   disabled={saving}
-                >{t("dashboard.cancel")}</button>
+                >
+                  {t("dashboard.cancel")}
+                </button>
                 <button
                   className="btn danger"
                   type="button"
