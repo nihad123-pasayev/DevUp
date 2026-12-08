@@ -118,141 +118,6 @@ function Icon({ children }) {
     </svg>
   );
 }
-const NS = "http://www.w3.org/2000/svg";
-let fontPromise = null;
-const loadHelloFont = () =>
-  (fontPromise ??= fetch("/fonts/hershey-cursive.json")
-    .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null));
-
-const easeInOut = (k) =>
-  k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-
-function HelloTitle({ text }) {
-  const svgRef = useRef(null);
-  const [fallback, setFallback] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    let raf = 0;
-    let interval = 0;
-    let hold = 0;
-    const svg = svgRef.current;
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    loadHelloFont().then((chars) => {
-      if (!alive || !svg) return;
-      const letters = [...text];
-      const missing =
-        !chars ||
-        letters.some((ch) => ch !== " " && !chars[ch.charCodeAt(0) - 33]);
-      if (missing) {
-        setFallback(true);
-        return;
-      }
-
-      const g = svg.querySelector("g");
-      g.replaceChildren();
-      const segs = [];
-      let x = 0;
-      letters.forEach((ch) => {
-        if (ch === " ") {
-          x += 10;
-          return;
-        }
-        const [d, w] = chars[ch.charCodeAt(0) - 33];
-        const ink = document.createElementNS(NS, "path");
-        ink.setAttribute("d", d);
-        ink.setAttribute("transform", `translate(${x} 0)`);
-        ink.setAttribute("class", "hello-ink");
-        const blue = ink.cloneNode();
-        blue.setAttribute("class", "hello-blue");
-        g.append(ink, blue);
-        segs.push({ ink, blue, len: ink.getTotalLength() });
-        x += w + (/[,.!?]/.test(ch) ? 4 : 0);
-      });
-
-      let total = 0;
-      segs.forEach((s) => {
-        s.start = total;
-        total += s.len;
-        for (const p of [s.ink, s.blue]) {
-          p.style.strokeDasharray = `${s.len} ${s.len}`;
-          p.style.strokeDashoffset = reduce ? 0 : s.len;
-        }
-        s.blue.style.strokeDashoffset = s.len;
-      });
-      const bb = g.getBBox();
-      svg.setAttribute(
-        "viewBox",
-        `${bb.x - 2} ${bb.y - 2} ${bb.width + 4} ${bb.height + 4}`,
-      );
-      if (reduce) return;
-
-      const draw = (key, head) =>
-        segs.forEach((s) => {
-          const done = Math.max(0, Math.min(s.len, head - s.start));
-          s[key].style.strokeDashoffset = s.len - done;
-        });
-
-      const run = (dur, key, onEnd) => {
-        cancelAnimationFrame(raf);
-        const t0 = performance.now();
-        const step = (t) => {
-          const k = Math.min(1, (t - t0) / dur);
-          draw(key, easeInOut(k) * total);
-          if (k < 1) raf = requestAnimationFrame(step);
-          else onEnd?.();
-        };
-        raf = requestAnimationFrame(step);
-      };
-
-      const sweepDur = Math.min(7000, 2500 + total * 9);
-
-      const sweep = () => {
-        clearTimeout(hold);
-        segs.forEach((s) => {
-          s.blue.style.transition = "none";
-          s.blue.style.opacity = 1;
-          s.blue.style.strokeDashoffset = s.len;
-        });
-        run(sweepDur, "blue", () => {
-          hold = setTimeout(() => {
-            segs.forEach((s) => {
-              s.blue.style.transition = "opacity .6s ease";
-              s.blue.style.opacity = 0;
-            });
-            interval = setTimeout(sweep, 5600);
-          }, 800);
-        });
-      };
-
-      run(Math.min(8000, 3000 + total * 12), "ink", () => {
-        interval = setTimeout(sweep, 5000);
-      });
-    });
-
-    return () => {
-      alive = false;
-      cancelAnimationFrame(raf);
-      clearTimeout(interval);
-      clearTimeout(hold);
-    };
-  }, [text]);
-
-  if (fallback) return <h1>{text}</h1>;
-
-  return (
-    <h1 className="hello">
-      <span className="sr-only">{text}</span>
-      <svg ref={svgRef} aria-hidden="true">
-        <g />
-      </svg>
-    </h1>
-  );
-}
 function ContinueCarousel({ slides }) {
   const { t } = useT();
   const [index, setIndex] = useState(0);
@@ -503,10 +368,7 @@ export default function DashboardPage() {
         return {
           key: f.name,
           name: f.name,
-          title: t(
-            pct > 0 ? "dashboard.continue_field" : "dashboard.start_field",
-            { name: f.name },
-          ),
+          title: t(pct > 0 ? "dashboard.continue_field" : "dashboard.start_field", { name: f.name }),
           sub: `${f.name} · ${
             nxt
               ? nxt.title || nxt.name
@@ -568,7 +430,7 @@ export default function DashboardPage() {
   return (
     <Sidebar>
       <div className="dpage">
-        <HelloTitle text={`${t("Welcome back,")} ${firstName}`} />
+        <h1>{t("Welcome back,")} {t(firstName)}</h1>
         <NotificationBell />
         <div className="chips">
           <span className="chip">
@@ -629,8 +491,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <div className="row">
-                    {t("Progress")}
-                    <em>{t(pct)}%</em>
+                    {t("Progress")}<em>{t(pct)}%</em>
                   </div>
                   <div className="bar">
                     <i style={{ width: `${pct}%` }} />
@@ -667,9 +528,7 @@ export default function DashboardPage() {
                         ? setMobilePick(true)
                         : addField(f.name)
                     }
-                  >
-                    {t("dashboard.add_roadmap")}
-                  </button>
+                  >{t("dashboard.add_roadmap")}</button>
                 </div>
               ))}
             </div>
@@ -690,8 +549,7 @@ export default function DashboardPage() {
             >
               <h2 id="del-title">{t("dashboard.remove_roadmap")}</h2>
               <p>
-                {t("Are you sure you want to remove")} <b>{t(toDelete)}</b>{" "}
-                {t("from your roadmaps? You can add it again later.")}
+                {t("Are you sure you want to remove")} <b>{t(toDelete)}</b> {t("from your roadmaps? You can add it again later.")}
               </p>
               <div className="actions">
                 <button
@@ -699,9 +557,7 @@ export default function DashboardPage() {
                   type="button"
                   onClick={() => setToDelete(null)}
                   disabled={saving}
-                >
-                  {t("dashboard.cancel")}
-                </button>
+                >{t("dashboard.cancel")}</button>
                 <button
                   className="btn danger"
                   type="button"
