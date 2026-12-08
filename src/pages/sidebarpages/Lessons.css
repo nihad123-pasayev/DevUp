@@ -13,10 +13,11 @@
   --fill: light-dark(#162136, #2b3c5e);
   --muted-bg: light-dark(#e9edf4, #22304a);
   --muted-ic: light-dark(#9aa6ba, #6d7b95);
-  --road-side: light-dark(#d5dce7, #070c16);
-  --road-edge: light-dark(#ffffff, #33415d);
-  --road: light-dark(#2b3245, #2b3245);
-  --road-done: light-dark(#162136, #0b3d80);
+  --road-side: light-dark(#d5dce7, #000000);
+  --road-edge: light-dark(#ffffff, #262f42);
+  --road: light-dark(#2b3245, #05080f);
+  --dash: light-dark(#ffffff, #5c6780);
+  --road-done: light-dark(#162136, #05080f);
   --glass: light-dark(rgba(255, 255, 255, 0.92), rgba(14, 22, 37, 0.9));
   --label-bg: light-dark(rgba(255, 255, 255, 0.85), rgba(14, 22, 37, 0.8));
   --current-bg: light-dark(#eef5ff, #13294a);
@@ -311,7 +312,7 @@
   stroke: var(--road-done);
 }
 .lp-road-line {
-  stroke: #fff;
+  stroke: var(--dash);
   stroke-dasharray: 10 10;
   stroke-linecap: butt !important;
 }
