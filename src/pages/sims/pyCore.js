@@ -34,51 +34,62 @@ export async function pyRun(pyodide, p) {
       }
     }
   };
-  mk("/work");
-  wipe("/work");
-  for (const [name, content] of Object.entries(p.files || {})) {
-    const parts = name.replace(/^\/?(work\/)?/, "").split("/");
-    let d = "/work";
-    for (let i = 0; i < parts.length - 1; i++) {
-      d += "/" + parts[i];
-      mk(d);
+    const setup = () => {
+    mk("/work");
+    wipe("/work");
+    for (const [name, content] of Object.entries(p.files || {})) {
+      const parts = name.replace(/^\/?(work\/)?/, "").split("/");
+      let d = "/work";
+      for (let i = 0; i < parts.length - 1; i++) {
+        d += "/" + parts[i];
+        mk(d);
+      }
+      FS.writeFile(d + "/" + parts[parts.length - 1], content);
     }
-    FS.writeFile(d + "/" + parts[parts.length - 1], content);
-  }
-  pyodide.runPython("import os, sys\nos.chdir('/work')\nif '/work' not in sys.path:\n    sys.path.insert(0, '/work')\nfor _m in [m for m in sys.modules if getattr(sys.modules[m], '__file__', None) and str(sys.modules[m].__file__).startswith('/work/')]:\n    del sys.modules[_m]");
-    // Load every package the code imports (sklearn, scipy, seaborn, ...) without a fixed list.
+    pyodide.runPython("import os, sys, warnings\nos.chdir('/work')\nif '/work' not in sys.path:\n    sys.path.insert(0, '/work')\nfor _m in [m for m in sys.modules if getattr(sys.modules[m], '__file__', None) and str(sys.modules[m].__file__).startswith('/work/')]:\n    del sys.modules[_m]\nos.environ['MPLBACKEND'] = 'Agg'\nwarnings.filterwarnings('ignore', message='.*non-GUI backend.*')\nif 'matplotlib.pyplot' in sys.modules:\n    sys.modules['matplotlib.pyplot'].close('all')");
+  };
   let loadErr = "";
   const short = (e) => String((e && e.message) || e).trim().split("\n").pop();
-  const pySrcs = [p.code].concat(
+  const srcs = [p.code].concat(
     Object.entries(p.files || {})
       .filter(([n]) => n.endsWith(".py"))
       .map(([, c]) => c)
   );
-  for (const s of pySrcs) {
+  // Module names from any text, also code kept inside strings ("...\nimport numpy as np").
+  const textMods = new Set();
+  const re = /(?:^|\\n|[\n;"'`])[ \t]*(?:from[ \t]+([A-Za-z_]\w*)|import[ \t]+([A-Za-z_][\w \t,.]*))/g;
+  for (const s of srcs) {
+    for (const m of String(s || "").matchAll(re)) {
+      if (m[1]) textMods.add(m[1]);
+      else m[2].split(",").forEach((part) => {
+        const n = part.trim().split(/[.\s]/)[0];
+        if (n) textMods.add(n);
+      });
+    }
+  }
+  const notFound = (mods) => {
+    pyodide.globals.set("__mods", JSON.stringify([...mods]));
+    return JSON.parse(pyodide.runPython("import importlib.util, json\n_r = []\nfor _m in json.loads(__mods):\n    try:\n        if importlib.util.find_spec(_m) is None:\n            _r.append(_m)\n    except Exception:\n        _r.append(_m)\njson.dumps(_r)"));
+  };
+  // Pyodide packages first (numpy, pandas, sklearn, ...); PyPI (micropip) only for real imports.
+  const ensure = async (mods, pypi) => {
+    if (!mods.size) return;
     try {
-      await pyodide.loadPackagesFromImports(s);
+      await pyodide.loadPackagesFromImports([...mods].map((m) => "import " + m).join("\n"));
     } catch (e) {
       loadErr = "Could not load a package: " + short(e);
     }
-  }
-  let missing = [];
-  try {
-    const pySrcList = pyodide.toPy(pySrcs);
-    pyodide.globals.set("__srcs", pySrcList);
-    pySrcList.destroy();
-    missing = JSON.parse(
-      pyodide.runPython(
-        "import importlib.util, json\nfrom pyodide.code import find_imports\n_mods = set()\nfor _s in __srcs:\n    try:\n        _mods.update(find_imports(_s))\n    except Exception:\n        pass\njson.dumps(sorted(m for m in _mods if importlib.util.find_spec(m) is None))"
-      )
-    );
-  } catch {
-    /* import scan failed: the run still shows the normal error */
-  }
-  if (missing.length) {
+    let left = [];
+    try {
+      left = notFound(mods).filter((m) => pypi.has(m));
+    } catch {
+      /* scan failed: the run still shows the normal error */
+    }
+    if (!left.length) return;
     try {
       await pyodide.loadPackage("micropip");
       const micropip = pyodide.pyimport("micropip");
-      for (const m of missing) {
+      for (const m of left) {
         try {
           await micropip.install(m);
         } catch (e) {
@@ -89,16 +100,46 @@ export async function pyRun(pyodide, p) {
     } catch (e) {
       loadErr = "Could not load micropip: " + short(e);
     }
-  }
-  pyodide.runPython("import os, sys, warnings\nos.environ['MPLBACKEND'] = 'Agg'\nwarnings.filterwarnings('ignore', message='.*non-GUI backend.*')\nif 'matplotlib.pyplot' in sys.modules:\n    sys.modules['matplotlib.pyplot'].close('all')");
-  const g = pyodide.globals.get("dict")();
-  let error = null;
+  };
+  const astMods = new Set();
   try {
-    await pyodide.runPythonAsync(p.code, { globals: g });
-  } catch (e) {
-    error = String((e && e.message) || e).trim().split("\n").slice(-6).join("\n");
-    if (loadErr && /ModuleNotFoundError|No module named/.test(error)) error = loadErr + "\n" + error;
+    pyodide.globals.set("__srcs", JSON.stringify(srcs.map((s) => String(s || ""))));
+    JSON.parse(pyodide.runPython("import json\nfrom pyodide.code import find_imports\n_s = set()\nfor _c in json.loads(__srcs):\n    try:\n        _s.update(find_imports(_c))\n    except Exception:\n        pass\njson.dumps(sorted(_s))")).forEach((m) => astMods.add(m));
+  } catch {
+    /* scan failed */
   }
+  await ensure(new Set([...textMods, ...astMods]), astMods);
+
+  let g = null;
+  let error = null;
+  const tried = new Set();
+  // If a module is still missing (dynamic import, unusual wrapper), load it and run once more.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    out.length = 0;
+    setup();
+    if (g) g.destroy();
+    g = pyodide.globals.get("dict")();
+    error = null;
+    try {
+      await pyodide.runPythonAsync(p.code, { globals: g });
+    } catch (e) {
+      error = String((e && e.message) || e).trim().split("\n").slice(-6).join("\n");
+    }
+    const miss = error && /No module named '([\w.]+)'/.exec(error);
+    if (!miss) break;
+    const top = miss[1].split(".")[0];
+    if (tried.has(top)) break;
+    tried.add(top);
+    await ensure(new Set([top]), new Set([top]));
+    let still = [top];
+    try {
+      still = notFound([top]);
+    } catch {
+      /* keep the error */
+    }
+    if (still.length) break;
+  }
+  if (error && loadErr && /ModuleNotFoundError|No module named/.test(error)) error = loadErr + "\n" + error;
   let images = [];
   try {
     images = JSON.parse(

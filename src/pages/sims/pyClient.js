@@ -23,7 +23,7 @@ let seenMods = new Set();
 // Top-level modules imported by the code (import x / from x import y).
 function importsOf(src) {
   const mods = new Set();
-  const re = /^\s*(?:from\s+([A-Za-z_]\w*)|import\s+([A-Za-z_][\w\s,.]*))/gm;
+    const re = /(?:^|\\n|[\n;"'`])[ \t]*(?:from[ \t]+([A-Za-z_]\w*)|import[ \t]+([A-Za-z_][\w \t,.]*))/g;
   let m;
   while ((m = re.exec(src))) {
     if (m[1]) mods.add(m[1]);
