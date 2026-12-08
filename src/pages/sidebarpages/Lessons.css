@@ -2,10 +2,10 @@
 .lessons-page {
   --lz-bg: #f2f5fe;
   min-width: 0;
-  padding: 48px;
+  padding: 36px 40px 48px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 22px;
   font-family: "Manrope", system-ui, sans-serif;
   color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
   box-sizing: border-box;
@@ -23,35 +23,34 @@
 }
 
 .lessons-header h1 {
-  margin: 0 0 8px;
-  font-size: 42px;
+  margin: 0 0 6px;
+  font-size: 40px;
   font-weight: 800;
   letter-spacing: -1px;
 }
 .lessons-header p {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
   color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
-/* ===== Yapışqan panel: axtarış, filtrlər, tablar ===== */
+/* ===== Yapışqan panel ===== */
 .lessons-sticky {
   position: sticky;
   top: 0;
   z-index: 20;
-  margin: 0 -48px;
-  padding: 12px 48px 0;
+  margin: 0 -40px;
+  padding: 10px 40px 0;
   background: light-dark(#f2f5fe, hsl(225 39% 11.9%));
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
-
 .lessons-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 .lessons-search {
   flex: 1 1 320px;
@@ -62,12 +61,10 @@
   border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
   border-radius: 14px;
   padding: 0 16px;
-  min-height: 48px;
+  min-height: 46px;
   color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
-.lessons-search:focus-within {
-  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
-}
+.lessons-search:focus-within { border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%)); }
 .lessons-search input {
   flex: 1;
   border: 0;
@@ -76,19 +73,15 @@
   font-family: inherit;
   font-size: 15px;
   color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
-  min-height: 44px;
+  min-height: 42px;
 }
-.lessons-statuses {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
+.lessons-statuses { display: flex; flex-wrap: wrap; gap: 8px; }
 .lessons-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 0 14px 0 18px;
-  min-height: 44px;
+  min-height: 42px;
   border-radius: 99px;
   border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
   background: light-dark(#fff, hsl(222 28% 13%));
@@ -120,7 +113,7 @@
   color: #fff;
 }
 
-/* Tablar + sürüşən alt xətt */
+/* Tablar */
 .lessons-tabs {
   position: relative;
   display: flex;
@@ -130,16 +123,14 @@
   scrollbar-width: none;
   border-bottom: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
 }
-.lessons-tabs::-webkit-scrollbar {
-  display: none;
-}
+.lessons-tabs::-webkit-scrollbar { display: none; }
 .lessons-tab {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   flex: none;
   padding: 0 18px;
-  min-height: 46px;
+  min-height: 44px;
   border: 0;
   border-radius: 12px 12px 0 0;
   background: transparent;
@@ -150,9 +141,7 @@
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
 }
-.lessons-tab:hover {
-  background: light-dark(#e9f0fd, hsl(219 39% 11.1%));
-}
+.lessons-tab:hover { background: light-dark(#e9f0fd, hsl(219 39% 11.1%)); }
 .lessons-tab.is-active {
   background: light-dark(#eaf2ff, hsl(217.1 39% 11.4%));
   color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
@@ -175,8 +164,7 @@
   width: 0;
   border-radius: 3px 3px 0 0;
   background: #0b72f5;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ===== Boş vəziyyət ===== */
@@ -184,19 +172,11 @@
   background: light-dark(#fff, hsl(222 28% 13%));
   border: 2px dashed light-dark(#b9c7e0, hsl(218.5 21.2% 23%));
   border-radius: 20px;
-  padding: 56px 24px;
+  padding: 48px 24px;
   text-align: center;
 }
-.lessons-empty h2 {
-  margin: 0 0 8px;
-  font-size: 22px;
-  font-weight: 800;
-}
-.lessons-empty-text {
-  margin: 0;
-  font-size: 16px;
-  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
-}
+.lessons-empty h2 { margin: 0 0 8px; font-size: 22px; font-weight: 800; }
+.lessons-empty-text { margin: 0; font-size: 16px; color: light-dark(#5b6678, hsl(217.2 7.6% 64%)); }
 .lessons-card-btn {
   display: inline-block;
   margin-top: 18px;
@@ -218,13 +198,6 @@
   border: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
   border-radius: 20px;
   overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-@media (hover: hover) {
-  .lessons-roadmap:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 16px 40px rgba(22, 33, 54, 0.08);
-  }
 }
 
 /* Başlıq zolağı */
@@ -235,7 +208,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 26px 28px;
+  padding: 22px 26px;
   background: light-dark(#162136, hsl(219.4 42.1% 19%));
   color: #fff;
   overflow: hidden;
@@ -246,15 +219,11 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(
-    circle 260px at var(--mx, 85%) var(--my, 0%),
-    rgba(77, 163, 255, 0.32),
-    transparent 70%
-  );
+  background: radial-gradient(circle 260px at var(--mx, 85%) var(--my, 0%), rgba(77, 163, 255, 0.32), transparent 70%);
 }
 .lessons-card-field {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -262,17 +231,13 @@
   color: light-dark(#8fa6c7, hsl(215.4 18.3% 64%));
 }
 .lessons-hero h3 {
-  margin: 0 0 12px;
-  font-size: 26px;
+  margin: 0 0 10px;
+  font-size: 25px;
   font-weight: 800;
   letter-spacing: -0.5px;
   color: #fff;
 }
-.lessons-hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
+.lessons-hero-meta { display: flex; flex-wrap: wrap; gap: 8px; }
 .lessons-hero-meta span {
   padding: 4px 12px;
   border-radius: 99px;
@@ -283,24 +248,10 @@
 }
 
 /* Faiz halqası */
-.lessons-ring {
-  position: relative;
-  flex: none;
-  width: 76px;
-  height: 76px;
-}
-.lessons-ring svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-.lessons-ring circle {
-  fill: none;
-  stroke-width: 6;
-}
-.lessons-ring .ring-bg {
-  stroke: rgba(255, 255, 255, 0.15);
-}
+.lessons-ring { position: relative; flex: none; width: 72px; height: 72px; }
+.lessons-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.lessons-ring circle { fill: none; stroke-width: 6; }
+.lessons-ring .ring-bg { stroke: rgba(255, 255, 255, 0.15); }
 .lessons-ring .ring-fg {
   stroke: light-dark(#4da3ff, hsl(211 100% 65.1%));
   stroke-linecap: round;
@@ -308,9 +259,7 @@
   transition: stroke-dashoffset 0.8s ease;
   animation: ringFill 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards;
 }
-@keyframes ringFill {
-  from { stroke-dashoffset: 163.36; }
-}
+@keyframes ringFill { from { stroke-dashoffset: 163.36; } }
 .lessons-ring b {
   position: absolute;
   inset: 0;
@@ -320,183 +269,228 @@
   font-weight: 800;
 }
 
-/* ===== Mərhələlər + zaman xətti ===== */
-.lessons-stages {
-  --tl-x: 60px; /* xəttin sol mövqeyi (nömrə dairəsinin mərkəzi) */
-  list-style: none;
-  margin: 0;
-  padding: 10px 20px 16px;
-}
-.lessons-stage {
+/* ===== Stage yolu ===== */
+.lp-path {
   position: relative;
+  margin: 4px 20px 0;
 }
-.lessons-stage::before,
-.lessons-stage::after {
-  content: "";
+.lp-lines {
   position: absolute;
-  left: calc(var(--tl-x) - 1px);
-  width: 2px;
-  border-radius: 2px;
-  background: light-dark(#dfe6f2, hsl(217.9 27.4% 9.5%));
-  transition: background-color 0.4s ease;
-}
-.lessons-stage::before { top: 28px; bottom: 0; }   /* dairədən aşağı */
-.lessons-stage::after { top: 0; height: 28px; }    /* dairədən yuxarı */
-.lessons-stage.is-first::after,
-.lessons-stage.is-last::before { display: none; }
-.lessons-stage.is-done::before,
-.lessons-stage.prev-done::after { background: #0b72f5; }
-.lessons-stages.is-filtering .lessons-stage::before,
-.lessons-stages.is-filtering .lessons-stage::after { display: none; }
-
-.lessons-stage-head {
-  position: relative;
-  z-index: 1;
-  isolation: isolate;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 56px;
-  padding: 0 12px;
-  background: none;
-  border: 0;
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: 16px;
-  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
-  text-align: left;
-  cursor: pointer;
-}
-.lessons-stage-head::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
+  left: 0;
+  top: 0;
+  overflow: visible;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  background: radial-gradient(
-    circle 150px at var(--mx, 50%) var(--my, 50%),
-    rgba(11, 114, 245, 0.1),
-    transparent 70%
-  );
 }
-@media (hover: hover) {
-  .lessons-stage-head:hover::before { opacity: 1; }
-}
-.lessons-stage-head:focus-visible {
-  outline: 3px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
-  outline-offset: 2px;
-}
-
-.lessons-chev {
-  width: 18px;
-  height: 18px;
-  flex: none;
+.lp-line {
   fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 0.25s;
-}
-.lessons-stage.is-open .lessons-chev { transform: rotate(90deg); }
-
-.lessons-stage-no {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: light-dark(#162136, hsl(219.4 42.1% 19%));
-  color: #fff;
-  font-size: 14px;
-  font-weight: 800;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 0 0 4px #fff;
-  transition: background-color 0.3s;
-}
-.lessons-stage-no svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: #fff;
+  stroke: light-dark(#c4d2e8, hsl(217 22% 30%));
   stroke-width: 3;
   stroke-linecap: round;
+  stroke-dasharray: 1 9;
+}
+.lp-line.is-done { stroke: #0b72f5; stroke-dasharray: none; }
+
+.lp-node {
+  position: absolute;
+  z-index: 1;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+@media (hover: hover) {
+  .lp-node:hover { transform: scale(1.07); }
+}
+.lp-node:focus-visible { outline: 3px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%)); outline-offset: 3px; }
+.lp-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.lp-ring circle { fill: none; stroke-width: 3.5; }
+.lp-ring-bg { stroke: light-dark(#e1e7f0, hsl(216 18.3% 25.2%)); }
+.lp-ring-fg { stroke: #0b72f5; stroke-linecap: round; transition: stroke-dasharray 0.6s ease; }
+.lp-core {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 800;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
+  box-sizing: border-box;
+}
+.lp-core svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
   stroke-linejoin: round;
 }
-.lessons-stage.is-done .lessons-stage-no { background: #16a34a; }
-.lessons-stage.is-current .lessons-stage-no {
-  background: #0b72f5;
-  animation: lzPulse 2.2s ease-out infinite;
+.lp-node.is-done .lp-core { background: #0b72f5; border-color: #0b72f5; color: #fff; }
+.lp-node.is-current .lp-core { background: light-dark(#162136, hsl(213.6 92.1% 50%)); border-color: transparent; color: #fff; }
+.lp-node.is-locked .lp-core {
+  background: light-dark(#f4f6fa, hsl(220 30% 11%));
+  color: light-dark(#9aa6ba, hsl(218 10% 50%));
 }
-@keyframes lzPulse {
-  0% { box-shadow: 0 0 0 4px #fff, 0 0 0 4px rgba(11, 114, 245, 0.45); }
-  70%, 100% { box-shadow: 0 0 0 4px #fff, 0 0 0 14px rgba(11, 114, 245, 0); }
-}
+.lp-node.is-selected .lp-core { outline: 2px solid #0b72f5; outline-offset: 1px; }
 
-.lessons-stage-title {
-  font-weight: 800;
+.lp-label {
+  position: absolute;
+  transform: translateY(-50%);
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  line-height: 1.25;
+  cursor: pointer;
 }
-.lessons-current {
-  padding: 2px 10px;
-  border-radius: 99px;
-  background: light-dark(#e7f0fe, hsl(216.5 39% 11%));
+.lp-label.is-left { text-align: right; }
+.lp-label small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: light-dark(#8a95a8, hsl(218 9% 58%));
+}
+.lp-label b {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lp-label span { font-size: 12px; font-weight: 700; color: light-dark(#5b6678, hsl(217.2 7.6% 64%)); }
+.lp-label.is-locked b { color: light-dark(#8a95a8, hsl(218 9% 58%)); }
+.lp-label.is-done span { color: light-dark(#0b5fd0, hsl(214.4 90% 64%)); }
+.lp-label.is-selected b { color: light-dark(#0b5fd0, hsl(214.4 90% 64%)); }
+
+.lp-card {
+  position: absolute;
+  z-index: 3;
+  transform: translateY(-50%);
+  width: 232px;
+  padding: 14px 16px;
+  border: 1px solid light-dark(#e1e7f0, hsl(216 18.3% 25.2%));
+  border-radius: 14px;
+  background: light-dark(#fff, hsl(222 28% 15%));
+  box-shadow: 0 12px 30px rgba(22, 33, 54, 0.1);
+  animation: lpCard 0.18s ease;
+}
+@keyframes lpCard { from { opacity: 0; } }
+.lp-card small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: light-dark(#8a95a8, hsl(218 9% 58%));
+}
+.lp-card b { display: block; font-size: 16px; font-weight: 800; margin: 2px 0 6px; }
+.lp-pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: light-dark(#e8f1fe, hsl(216.5 39% 15%));
   color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
-  font-size: 12px;
-  font-weight: 800;
 }
-.lessons-stage-meter {
-  margin-left: auto;
+.lp-pill.is-locked { background: light-dark(#f1f3f7, hsl(220 20% 18%)); color: light-dark(#8a95a8, hsl(218 9% 58%)); }
+.lp-card p { margin: 6px 0 0; font-size: 13px; font-weight: 600; color: light-dark(#5b6678, hsl(217.2 7.6% 64%)); }
+.lp-card .lp-next strong { color: light-dark(#162136, hsl(219.4 23.2% 85.1%)); font-weight: 700; }
+.lp-go {
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #0b72f5;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.lp-go.is-locked { background: light-dark(#e1e7f0, hsl(216 18.3% 25.2%)); color: light-dark(#5b6678, hsl(217.2 7.6% 64%)); }
+
+/* ===== Seçilmiş stage-in dərsləri ===== */
+.lp-panel {
+  margin: 8px 16px 16px;
+  border: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
+  border-radius: 16px;
+  background: light-dark(#f8faff, hsl(222 28% 12%));
+  scroll-margin-top: 140px;
+}
+.lp-results .lp-panel:first-child { margin-top: 16px; }
+.lp-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
+}
+.lp-panel-no {
   flex: none;
-  width: 96px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  background: light-dark(#162136, hsl(219.4 42.1% 19%));
+  color: #fff;
+}
+.lp-panel-no.is-done { background: #0b72f5; }
+.lp-panel-no svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.lp-panel-title { flex: 1; min-width: 0; }
+.lp-panel-title small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: light-dark(#8a95a8, hsl(218 9% 58%));
+}
+.lp-panel-title h4 { margin: 0; font-size: 17px; font-weight: 800; }
+.lp-meter {
+  flex: none;
+  width: 110px;
   height: 6px;
   border-radius: 99px;
-  background: light-dark(#e8edf6, hsl(218.6 28.4% 10.5%));
+  background: light-dark(#e1e7f0, hsl(218.6 28.4% 10.5%));
   overflow: hidden;
 }
-.lessons-stage-meter i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #0b72f5;
-  transition: width 0.6s ease;
-}
-.lessons-stage.is-done .lessons-stage-meter i { background: #16a34a; }
-.lessons-stage-count {
-  flex: none;
-  min-width: 44px;
-  text-align: right;
-  font-size: 13px;
-  font-weight: 700;
-  color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
-}
-
-/* ===== Dərslər ===== */
-.lessons-stage-body {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.3s ease;
-}
-.lessons-stage.is-open .lessons-stage-body { grid-template-rows: 1fr; }
-.lessons-stage-body > ul {
-  min-height: 0;
-  overflow: hidden;
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 72px;
-}
-.lessons-stage.is-open .lessons-stage-body > ul { padding-bottom: 10px; }
-.lessons-stage.is-open .lessons-stage-body li {
+.lp-meter i { display: block; height: 100%; border-radius: inherit; background: #0b72f5; transition: width 0.6s ease; }
+.lp-panel-pct { flex: none; min-width: 40px; text-align: right; font-size: 14px; font-weight: 800; }
+.lp-lessons { list-style: none; margin: 0; padding: 6px 8px 8px; }
+.lp-lessons li {
   animation: lzItem 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: calc(var(--i, 0) * 20ms);
 }
-@keyframes lzItem {
-  from { opacity: 0; transform: translateY(8px); }
-}
+@keyframes lzItem { from { opacity: 0; transform: translateY(8px); } }
 
+/* ===== Dərslər ===== */
 .lessons-item {
   display: flex;
   align-items: center;
@@ -509,18 +503,12 @@
   text-decoration: none;
   transition: transform 0.2s ease, background-color 0.2s ease;
 }
-.lessons-item.is-current { background: light-dark(#f2f7ff, hsl(216.9 39% 12%)); }
+.lessons-item.is-current { background: light-dark(#eaf2ff, hsl(216.9 39% 14%)); }
 .lessons-item.is-completed .lessons-item-title { color: light-dark(#8a96ad, hsl(219.4 9.7% 64%)); }
 .lessons-item-title { flex: 1; }
 @media (hover: hover) {
-  .lessons-item:hover {
-    transform: translateX(4px);
-    background: light-dark(#e7f0fe, hsl(216.5 39% 11%));
-  }
-  .lessons-item:hover .lessons-go {
-    opacity: 1;
-    transform: none;
-  }
+  .lessons-item:hover { transform: translateX(4px); background: light-dark(#e7f0fe, hsl(216.5 39% 14%)); }
+  .lessons-item:hover .lessons-go { opacity: 1; transform: none; }
 }
 .lessons-go {
   flex: none;
@@ -543,7 +531,6 @@
   font-size: 12px;
   font-weight: 800;
 }
-
 .lessons-dot {
   flex: none;
   width: 18px;
@@ -562,7 +549,6 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E")
     center / 12px no-repeat;
 }
-
 .lessons-tag {
   font-style: normal;
   font-size: 12px;
@@ -578,53 +564,7 @@
 .tag-project, .tag-unit-project { color: light-dark(#003ea8, hsl(217.9 100% 64%)); border-color: light-dark(#003ea8, hsl(217.9 55% 67.1%)); }
 .tag-exam, .tag-final-exam { color: light-dark(#a10000, hsl(0 100% 64%)); border-color: light-dark(#a10000, hsl(0 55% 68.4%)); }
 
-/* ===== Yüklənmə skeleti ===== */
-.lessons-skel {
-  padding-bottom: 12px;
-}
-.skel-hero,
-.skel-row {
-  background: linear-gradient(90deg, light-dark(#eef2fa, hsl(220 35.5% 11.3%)) 25%, light-dark(#f8faff, hsl(222.9 39% 12.5%)) 37%, light-dark(#eef2fa, hsl(220 35.5% 11.3%)) 63%);
-  background-size: 400% 100%;
-  animation: lzShimmer 1.4s ease infinite;
-}
-.skel-hero { height: 128px; }
-.skel-row {
-  height: 22px;
-  margin: 22px 28px 0;
-  border-radius: 8px;
-}
-@keyframes lzShimmer {
-  0% { background-position: 100% 50%; }
-  100% { background-position: 0 50%; }
-}
-
-/* ===== Telefon ===== */
-@media (max-width: 700px) {
-  .lessons-page { padding: 24px 16px; }
-  .lessons-header h1 { font-size: 34px; }
-  .lessons-sticky { margin: 0 -16px; padding: 10px 16px 0; }
-  .lessons-hero { padding: 20px; }
-  .lessons-hero h3 { font-size: 21px; }
-  .lessons-stages { padding: 8px 8px 12px; --tl-x: 48px; }
-  .lessons-stage-head { padding: 0 6px; gap: 10px; }
-  .lessons-stage-meter { display: none; }
-  .lessons-stage-count { margin-left: auto; }
-  .lessons-stage-body > ul { padding-left: 56px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lessons-page > *,
-  .lessons-stage.is-open .lessons-stage-body li,
-  .lessons-ring .ring-fg,
-  .lessons-stage.is-current .lessons-stage-no,
-  .skel-hero,
-  .skel-row { animation: none; }
-  .lessons-roadmap,
-  .lessons-item,
-  .lessons-tab-ind { transition: none; }
-}
-/* ===== Dərs: düymə + açılan 3 hissə ===== */
+/* Dərs: düymə + açılan 3 hissə */
 button.lessons-item {
   width: 100%;
   border: 0;
@@ -645,13 +585,8 @@ button.lessons-item {
   transition: transform 0.25s;
 }
 .lessons-item.is-open .lessons-drop { transform: rotate(90deg); }
-.lessons-item.is-open { background: light-dark(#f2f7ff, hsl(216.9 39% 12%)); }
-
-.lessons-parts {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.25s ease;
-}
+.lessons-item.is-open { background: light-dark(#eaf2ff, hsl(216.9 39% 14%)); }
+.lessons-parts { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.25s ease; }
 .lessons-parts.is-open { grid-template-rows: 1fr; }
 .lessons-parts > div {
   min-height: 0;
@@ -661,13 +596,12 @@ button.lessons-item {
   gap: 2px;
   padding-left: 32px;
 }
-.lessons-parts.is-open > div { padding-bottom: 8px; }
-
+.lessons-parts.is-open > div { padding-bottom: 6px; }
 .lessons-part {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 42px;
+  min-height: 40px;
   padding: 0 12px;
   border-radius: 10px;
   font-size: 14px;
@@ -682,7 +616,7 @@ button.lessons-item {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: light-dark(#b9c7e0, hsl(218.5 25.1% 5.1%));
+  background: light-dark(#b9c7e0, hsl(218.5 25.1% 35%));
 }
 .lessons-part > span { flex: 1; }
 .lessons-part-tag {
@@ -695,26 +629,28 @@ button.lessons-item {
   font-weight: 800;
 }
 @media (hover: hover) {
-  .lessons-part:hover { background: light-dark(#eef4ff, hsl(218.8 39% 11.7%)); transform: translateX(4px); }
+  .lessons-part:hover { background: light-dark(#eef4ff, hsl(218.8 39% 14%)); transform: translateX(4px); }
 }
 .lessons-part:focus-visible { outline: 3px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%)); outline-offset: -2px; }
+.lessons-item.is-locked { opacity: 0.55; cursor: not-allowed; }
+.lessons-item.is-locked:hover { background: transparent; }
 
-@media (prefers-reduced-motion: reduce) {
-  .lessons-parts, .lessons-drop, .lessons-part { transition: none; }
+/* ===== Yüklənmə skeleti ===== */
+.lessons-skel { padding-bottom: 12px; }
+.skel-hero,
+.skel-row {
+  background: linear-gradient(90deg, light-dark(#eef2fa, hsl(220 35.5% 11.3%)) 25%, light-dark(#f8faff, hsl(222.9 39% 12.5%)) 37%, light-dark(#eef2fa, hsl(220 35.5% 11.3%)) 63%);
+  background-size: 400% 100%;
+  animation: lzShimmer 1.4s ease infinite;
 }
-.lessons-item.is-locked {
-  opacity: 0.55;
-  cursor: not-allowed;
+.skel-hero { height: 118px; }
+.skel-row { height: 22px; margin: 20px 26px 0; border-radius: 8px; }
+@keyframes lzShimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
 }
 
-.lessons-item.is-locked:hover {
-  background: transparent;
-}
-
-.lessons-stage.is-locked .lessons-stage-title {
-  opacity: 0.7;
-}
-
+/* ===== Bildiriş və Mobile düyməsi ===== */
 .lessons-toast {
   position: fixed;
   left: 50%;
@@ -730,5 +666,46 @@ button.lessons-item {
   font-weight: 600;
   box-shadow: 0 8px 24px rgba(22, 33, 54, 0.25);
 }
-.lessons-switch { margin-top: 10px; padding: 6px 12px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.lessons-switch {
+  margin-top: 10px;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
 .lessons-switch:hover { background: light-dark(rgba(255, 255, 255, 0.12), hsla(222 28% 13% / 0.12)); }
+
+/* ===== Telefon ===== */
+@media (max-width: 700px) {
+  .lessons-page { padding: 22px 16px 40px; gap: 18px; }
+  .lessons-header h1 { font-size: 32px; }
+  .lessons-sticky { margin: 0 -16px; padding: 10px 16px 0; }
+  .lessons-hero { padding: 18px; }
+  .lessons-hero h3 { font-size: 21px; }
+  .lessons-ring { width: 62px; height: 62px; }
+  .lp-path { margin: 0 8px; }
+  .lp-panel { margin: 8px 8px 12px; }
+  .lp-panel-head { padding: 10px 12px; }
+  .lp-meter { display: none; }
+  .lessons-parts > div { padding-left: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lessons-page > *,
+  .lp-lessons li,
+  .lp-card,
+  .lessons-ring .ring-fg,
+  .skel-hero,
+  .skel-row { animation: none; }
+  .lp-node,
+  .lp-ring-fg,
+  .lessons-item,
+  .lessons-parts,
+  .lessons-drop,
+  .lessons-part,
+  .lessons-tab-ind { transition: none; }
+}

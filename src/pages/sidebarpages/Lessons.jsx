@@ -1,13 +1,13 @@
 import "./Lessons.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Sidebar from "../Sidebar";
-import MobilePicker from "../MobilePicker"; // YENİ
+import MobilePicker from "../MobilePicker";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   getMyRoadmaps,
   getFullProgress,
-  getMobileTrack, // YENİ
-  setMobileTrack, // YENİ
+  getMobileTrack,
+  setMobileTrack,
   roadmapStats,
   lessonKind,
   unlockedStageIds,
@@ -28,7 +28,6 @@ const PARTS = [
 ];
 
 const TAB_ICONS = {
-  all: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
   Web: <path d="M8 7l-5 5 5 5M16 7l5 5-5 5" />,
   Backend: (
     <>
@@ -63,6 +62,10 @@ const TAB_ICONS = {
 };
 
 const RING = 163.36; // 2 * PI * 26
+const NODE_RING = 2 * Math.PI * 24;
+const ROW = 84; // stage-lər arası şaquli məsafə
+const PAD = 40; // yolun yuxarı/aşağı boşluğu
+const OFFSETS = [0, 0.18, 0.28, 0.18, 0, -0.18, -0.28, -0.18];
 
 const lessonState = (progress, currentIds, id) =>
   progress[id] === "completed"
@@ -70,6 +73,7 @@ const lessonState = (progress, currentIds, id) =>
     : currentIds.has(id)
       ? "in_progress"
       : "not_started";
+
 function LockIcon({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
@@ -78,11 +82,201 @@ function LockIcon({ className }) {
     </svg>
   );
 }
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 12l5 5 9-10" />
+    </svg>
+  );
+}
+
 function spot(e) {
   const el = e.currentTarget;
   const r = el.getBoundingClientRect();
   el.style.setProperty("--mx", e.clientX - r.left + "px");
   el.style.setProperty("--my", e.clientY - r.top + "px");
+}
+
+const stateClass = (s) =>
+  s.isDone ? "is-done" : s.isCurrent ? "is-current" : s.locked ? "is-locked" : "is-open";
+
+/* ===== Stage yolu ===== */
+function StagePath({ stages, selectedId, onSelect, t }) {
+  const wrapRef = useRef(null);
+  const hideTimer = useRef(0);
+  const [width, setWidth] = useState(0);
+  const [hover, setHover] = useState(null);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      clearTimeout(hideTimer.current);
+    };
+  }, []);
+
+  const enter = (id) => {
+    clearTimeout(hideTimer.current);
+    setHover(id);
+  };
+  const leave = () => {
+    clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setHover(null), 160);
+  };
+
+  const narrow = width < 600;
+  const pts = stages.map((s, i) => ({
+    x: narrow ? 36 + (i % 2) * 20 : width / 2 + OFFSETS[i % 8] * width,
+    y: PAD + i * ROW,
+  }));
+  const height = PAD * 2 + Math.max(0, stages.length - 1) * ROW;
+  const active = narrow ? null : (hover ?? stages.find((s) => s.isCurrent)?.id ?? null);
+
+  const statusText = (s) =>
+    s.isDone
+      ? t("Completed")
+      : s.locked
+        ? t("Locked")
+        : s.done > 0
+          ? `${s.pct}% · ${s.done}/${s.total}`
+          : t("Not started");
+
+  return (
+    <div className="lp-path" ref={wrapRef} style={{ height }}>
+      {width > 0 && (
+        <>
+          <svg
+            className="lp-lines"
+            width={width}
+            height={height}
+            viewBox={`0 0 ${width} ${height}`}
+            aria-hidden="true"
+          >
+            {pts.slice(0, -1).map((p, i) => {
+              const q = pts[i + 1];
+              const d = `M${p.x} ${p.y} C${p.x} ${p.y + ROW * 0.55} ${q.x} ${q.y - ROW * 0.55} ${q.x} ${q.y}`;
+              return (
+                <path
+                  key={stages[i].id}
+                  d={d}
+                  className={"lp-line" + (stages[i].isDone ? " is-done" : "")}
+                />
+              );
+            })}
+          </svg>
+
+          {stages.map((s, i) => {
+            const p = pts[i];
+            const right = narrow || p.x <= width / 2 + 1;
+            const side = right ? { left: p.x + 36 } : { right: width - p.x + 36 };
+            const st = stateClass(s);
+            const selected = selectedId === s.id;
+            const no = String(s.no).padStart(2, "0");
+
+            return (
+              <Fragment key={s.id}>
+                <button
+                  type="button"
+                  className={`lp-node ${st}${selected ? " is-selected" : ""}`}
+                  style={{ left: p.x, top: p.y }}
+                  onClick={() => onSelect(s)}
+                  onMouseEnter={() => enter(s.id)}
+                  onMouseLeave={leave}
+                  onFocus={() => enter(s.id)}
+                  onBlur={leave}
+                  aria-label={`${t("Stage")} ${s.no}: ${s.title}, ${s.pct}%`}
+                >
+                  <svg className="lp-ring" viewBox="0 0 52 52" aria-hidden="true">
+                    <circle className="lp-ring-bg" cx="26" cy="26" r="24" />
+                    {s.pct > 0 && (
+                      <circle
+                        className="lp-ring-fg"
+                        cx="26"
+                        cy="26"
+                        r="24"
+                        style={{ strokeDasharray: `${(NODE_RING * s.pct) / 100} ${NODE_RING}` }}
+                      />
+                    )}
+                  </svg>
+                  <span className="lp-core">
+                    {s.isDone ? <CheckIcon /> : s.locked ? <LockIcon /> : s.no}
+                  </span>
+                </button>
+
+                {active === s.id ? (
+                  <div
+                    className="lp-card"
+                    style={{ ...side, top: p.y }}
+                    onMouseEnter={() => enter(s.id)}
+                    onMouseLeave={leave}
+                  >
+                    <small>
+                      {t("Stage")} {no}
+                    </small>
+                    <b>{s.title}</b>
+                    <span className={"lp-pill " + st}>
+                      {s.isDone
+                        ? t("Completed")
+                        : s.locked
+                          ? t("Locked")
+                          : s.done > 0
+                            ? t("In progress")
+                            : t("Not started")}{" "}
+                      · {s.pct}%
+                    </span>
+                    <p>{t("lessons.n_lessons", { done: s.done, total: s.total })}</p>
+                    {s.next && !s.locked && !s.isDone && (
+                      <p className="lp-next">
+                        {t("Next")}: <strong>{s.next}</strong>
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      className={"lp-go" + (s.locked ? " is-locked" : "")}
+                      onClick={() => onSelect(s)}
+                    >
+                      {s.locked
+                        ? t("Finish the previous stage")
+                        : s.isDone
+                          ? t("Review lessons")
+                          : s.done > 0
+                            ? t("Continue")
+                            : t("Open lessons")}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className={
+                      "lp-label " + st + (right ? "" : " is-left") + (selected ? " is-selected" : "")
+                    }
+                    style={{
+                      ...side,
+                      top: p.y,
+                      maxWidth: narrow ? Math.max(120, width - p.x - 48) : 230,
+                    }}
+                    onClick={() => onSelect(s)}
+                    onMouseEnter={() => enter(s.id)}
+                    onMouseLeave={leave}
+                  >
+                    <small>{no}</small>
+                    <b>{s.title}</b>
+                    <span>{statusText(s)}</span>
+                  </button>
+                )}
+              </Fragment>
+            );
+          })}
+        </>
+      )}
+    </div>
+  );
 }
 
 function LessonsPage() {
@@ -92,18 +286,16 @@ function LessonsPage() {
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
-  const [field, setField] = useState("all");
-  const [openStages, setOpenStages] = useState({});
+  const [field, setField] = useState(null);
+  const [selected, setSelected] = useState({}); // roadmapId -> stageId
   const tabsRef = useRef(null);
   const indRef = useRef(null);
   const [openLesson, setOpenLesson] = useState(null);
-  const [pickerOpen, setPickerOpen] = useState(false); // YENİ
-  const [track, setTrack] = useState(null); // YENİ
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [track, setTrack] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const [toast, setToast] = useState(
-    location.state?.locked ? LOCK_MESSAGE : "",
-  );
+  const [toast, setToast] = useState(location.state?.locked ? LOCK_MESSAGE : "");
   const showLock = () => setToast(LOCK_MESSAGE);
 
   // dərs səhifəsindən qıfıla görə qayıdanda bildirişi göstər, yenilənəndə təkrarlanmasın
@@ -116,23 +308,20 @@ function LessonsPage() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(""), 3500);
-    return () => clearTimeout(t);
+    const id = setTimeout(() => setToast(""), 3500);
+    return () => clearTimeout(id);
   }, [toast]);
 
-  // YENİ: cari Mobile yolu da yüklənir
   useEffect(() => {
-    Promise.all([getMyRoadmaps(), getFullProgress(), getMobileTrack()]).then(
-      ([r, p, t]) => {
-        setRoadmaps(r);
-        setProgress(p);
-        setTrack(t);
-        setLoading(false);
-      },
-    );
+    Promise.all([getMyRoadmaps(), getFullProgress(), getMobileTrack()]).then(([r, p, tr]) => {
+      setRoadmaps(r);
+      setProgress(p);
+      setTrack(tr);
+      setLoading(false);
+    });
   }, []);
 
-  // YENİ: Mobile yolunu dəyiş (React Native <-> Flutter)
+  // Mobile yolunu dəyiş (React Native <-> Flutter)
   const pickTrack = async (id) => {
     if (id !== track && (await setMobileTrack(id))) {
       setTrack(id);
@@ -163,6 +352,7 @@ function LessonsPage() {
 
   const fields = [...new Set(roadmaps.map((r) => r.field))];
   const fieldsKey = fields.join("|");
+  const activeField = fields.includes(field) ? field : fields[0];
   const filtering = q.trim() !== "" || status !== "all";
 
   // sürüşən alt xətt
@@ -180,12 +370,12 @@ function LessonsPage() {
     const ro = new ResizeObserver(place);
     ro.observe(wrap);
     return () => ro.disconnect();
-  }, [field, fieldsKey, loading]);
+  }, [activeField, fieldsKey, loading]);
 
   // filtr düymələrindəki say
   const counts = { all: 0, not_started: 0, in_progress: 0, completed: 0 };
   roadmaps
-    .filter((r) => field === "all" || r.field === field)
+    .filter((r) => r.field === activeField)
     .forEach((r) =>
       r.stages.forEach((s) =>
         s.lessons.forEach((l) => {
@@ -195,35 +385,173 @@ function LessonsPage() {
       ),
     );
 
-  const visible = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return roadmaps
-      .filter((r) => field === "all" || r.field === field)
-      .map((r) => {
-        const roadmapMatch =
-          term && (r.title || "").toLowerCase().includes(term);
-        const stages = r.stages
-          .map((s) => ({
-            ...s,
-            lessons: s.lessons.filter((l) => {
-              const okStatus =
-                status === "all" ||
-                lessonState(progress, current.lessons, l.id) === status;
-              const okText =
-                !term ||
-                roadmapMatch ||
-                (l.title || l.name || "").toLowerCase().includes(term);
-              return okStatus && okText;
-            }),
-          }))
-          .filter((s) => s.lessons.length > 0);
-        return { ...r, visibleStages: stages };
-      })
-      .filter((r) => r.visibleStages.length > 0);
-  }, [roadmaps, progress, current, q, status, field]);
+  const visible = roadmaps
+    .filter((r) => r.field === activeField)
+    .map((r) => {
+      const roadmapMatch = term && (r.title || "").toLowerCase().includes(term);
+      const stages = r.stages
+        .map((s) => ({
+          ...s,
+          lessons: s.lessons.filter((l) => {
+            const okStatus = status === "all" || stateOf(l.id) === status;
+            const okText =
+              !term || roadmapMatch || (l.title || l.name || "").toLowerCase().includes(term);
+            return okStatus && okText;
+          }),
+        }))
+        .filter((s) => s.lessons.length > 0);
+      return { ...r, visibleStages: stages };
+    })
+    .filter((r) => (filtering ? r.visibleStages.length > 0 : true));
 
-  const toggleStage = (id, isOpen) =>
-    setOpenStages((prev) => ({ ...prev, [id]: !isOpen }));
+  const stageInfo = (r, s, no, unlocked) => {
+    const total = s.lessons.length;
+    const done = s.lessons.filter((l) => progress[l.id] === "completed").length;
+    const next = s.lessons.find((l) => progress[l.id] !== "completed");
+    return {
+      id: s.id,
+      no: no + 1,
+      title: s.title || s.name,
+      total,
+      done,
+      pct: total ? Math.round((done / total) * 100) : 0,
+      isDone: total > 0 && done === total,
+      isCurrent: current.stages.has(s.id),
+      locked: !unlocked.has(s.id),
+      next: next ? next.title || next.name : null,
+    };
+  };
+
+  const selectStage = (r, s) => {
+    if (s.locked) {
+      showLock();
+      return;
+    }
+    setSelected((prev) => ({ ...prev, [r.id]: s.id }));
+    requestAnimationFrame(() =>
+      document
+        .getElementById(`lp-panel-${r.id}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+    );
+  };
+
+  const renderLesson = (l, li, locked, st) => {
+    const stt = stateOf(l.id);
+    const title = l.title || l.name;
+    const isRes = l.kind === "resource";
+    const isLesson = lessonKind(l) === "lesson" && !isRes;
+    const isOpen = !locked && openLesson === l.id;
+    const cls =
+      "lessons-item" +
+      (stt === "completed" ? " is-completed" : "") +
+      (stt === "in_progress" ? " is-current" : "") +
+      (locked ? " is-locked" : "") +
+      (isOpen ? " is-open" : "");
+
+    const pill = stt === "in_progress" && (
+      <span className="lessons-start">{st.done > 0 ? t("Continue") : t("Start")}</span>
+    );
+
+    // Quiz / layihə / imtahan sətirləri
+    if (!isLesson) {
+      const inner = (
+        <>
+          <i className={"lessons-dot " + stt} />
+          <span className="lessons-item-title">{t(title)}</span>
+          {l.kind && !isRes && (
+            <em className={"lessons-tag tag-" + lessonKind(l)}>
+              {String(l.kind).replace(/_/g, " ")}
+            </em>
+          )}
+          {pill}
+          {locked ? (
+            <LockIcon className="lessons-go" />
+          ) : (
+            <svg className="lessons-go" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          )}
+        </>
+      );
+      return (
+        <li key={l.id} style={{ "--i": Math.min(li, 14) }}>
+          {locked ? (
+            <button type="button" className={cls} aria-disabled="true" onClick={showLock}>
+              {inner}
+            </button>
+          ) : (
+            <Link to={`/lessons/lesson/${l.id}`} className={cls}>
+              {inner}
+            </Link>
+          )}
+        </li>
+      );
+    }
+
+    // Adi dərs: bağlıdırsa bildiriş çıxır, açıqdırsa 3 hissə açılır
+    return (
+      <li key={l.id} style={{ "--i": Math.min(li, 14) }}>
+        <button
+          type="button"
+          className={cls}
+          aria-expanded={isOpen}
+          aria-disabled={locked}
+          onClick={() => (locked ? showLock() : setOpenLesson(isOpen ? null : l.id))}
+        >
+          <i className={"lessons-dot " + stt} />
+          <span className="lessons-item-title">{t(title)}</span>
+          {pill}
+          {locked ? (
+            <LockIcon className="lessons-drop" />
+          ) : (
+            <svg className="lessons-drop" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          )}
+        </button>
+
+        <div className={"lessons-parts" + (isOpen ? " is-open" : "")}>
+          <div>
+            {PARTS.map((p) => (
+              <Link
+                key={p.id}
+                to={`/lessons/lesson/${l.id}/${p.id}`}
+                className="lessons-part"
+                tabIndex={isOpen ? 0 : -1}
+              >
+                <span>{p.label || title}</span>
+                <em className="lessons-part-tag">{t(p.tag)}</em>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </li>
+    );
+  };
+
+  const renderPanel = (r, info, lessons, st, id) => (
+    <section className="lp-panel" id={id} key={info.id}>
+      <div className="lp-panel-head">
+        <span className={"lp-panel-no " + stateClass(info)}>
+          {info.isDone ? <CheckIcon /> : info.no}
+        </span>
+        <div className="lp-panel-title">
+          <small>
+            {t("Stage")} {String(info.no).padStart(2, "0")} · {info.done}/{info.total}
+          </small>
+          <h4>{info.title}</h4>
+        </div>
+        <span className="lp-meter" aria-hidden="true">
+          <i style={{ width: `${info.pct}%` }} />
+        </span>
+        <b className="lp-panel-pct">{info.pct}%</b>
+      </div>
+      <ul className="lp-lessons">
+        {lessons.map((l, li) => renderLesson(l, li, info.locked, st))}
+      </ul>
+    </section>
+  );
 
   return (
     <Sidebar>
@@ -261,9 +589,7 @@ function LessonsPage() {
                 <button
                   key={f.id}
                   type="button"
-                  className={
-                    "lessons-pill" + (status === f.id ? " is-active" : "")
-                  }
+                  className={"lessons-pill" + (status === f.id ? " is-active" : "")}
                   onClick={() => setStatus(f.id)}
                 >
                   {t(f.label)}
@@ -273,26 +599,24 @@ function LessonsPage() {
             </div>
           </div>
 
-          <div className="lessons-tabs" ref={tabsRef}>
-            {["all", ...fields].map((f) => (
-              <button
-                key={f}
-                type="button"
-                className={"lessons-tab" + (field === f ? " is-active" : "")}
-                onClick={() => setField(f)}
-              >
-                <svg
-                  className="lessons-tab-ic"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
+          {fields.length > 0 && (
+            <div className="lessons-tabs" ref={tabsRef}>
+              {fields.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  className={"lessons-tab" + (activeField === f ? " is-active" : "")}
+                  onClick={() => setField(f)}
                 >
-                  {TAB_ICONS[f] || TAB_ICONS.all}
-                </svg>
-                {f === "all" ? t("All fields") : t(f)}
-              </button>
-            ))}
-            <span className="lessons-tab-ind" ref={indRef} />
-          </div>
+                  <svg className="lessons-tab-ic" viewBox="0 0 24 24" aria-hidden="true">
+                    {TAB_ICONS[f] || TAB_ICONS.Web}
+                  </svg>
+                  {t(f)}
+                </button>
+              ))}
+              <span className="lessons-tab-ind" ref={indRef} />
+            </div>
+          )}
         </div>
 
         {loading && (
@@ -308,7 +632,9 @@ function LessonsPage() {
           <div className="lessons-empty">
             <h2>{t("lessons.no_lessons_yet")}</h2>
             <p className="lessons-empty-text">{t("lessons.add_a_roadmap_from_your")}</p>
-            <Link className="lessons-card-btn" to="/dashboard">{t("lessons.go_to_dashboard")}</Link>
+            <Link className="lessons-card-btn" to="/dashboard">
+              {t("lessons.go_to_dashboard")}
+            </Link>
           </div>
         )}
 
@@ -322,6 +648,14 @@ function LessonsPage() {
         {visible.map((r) => {
           const st = roadmapStats(r, progress);
           const unlocked = unlockedStageIds(r, progress);
+          const infos = r.stages.map((s, i) => stageInfo(r, s, i, unlocked));
+          const selId =
+            selected[r.id] ??
+            infos.find((s) => s.isCurrent)?.id ??
+            infos.find((s) => !s.locked)?.id ??
+            infos[0]?.id;
+          const selIndex = r.stages.findIndex((s) => s.id === selId);
+
           return (
             <article className="lessons-roadmap" key={r.id}>
               <header className="lessons-hero" onMouseMove={spot}>
@@ -329,25 +663,23 @@ function LessonsPage() {
                   <span className="lessons-card-field">{t(r.field)}</span>
                   <h3>{t(r.title)}</h3>
                   <div className="lessons-hero-meta">
-                    <span>
-                      {t("lessons.n_lessons", { done: st.done, total: st.total })}
-                    </span>
+                    <span>{t("lessons.n_lessons", { done: st.done, total: st.total })}</span>
                     <span>{t("lessons.n_stages", { n: r.stages.length })}</span>
+                    <span>
+                      {infos.filter((s) => s.isDone).length}/{r.stages.length} {t("stages done")}
+                    </span>
                   </div>
-                  {/* YENİ: Mobile yolunu dəyişmək düyməsi */}
                   {r.field === "Mobile" && (
                     <button
                       type="button"
                       className="lessons-switch"
                       onClick={() => setPickerOpen(true)}
-                    >{t("lessons.change_path")}</button>
+                    >
+                      {t("lessons.change_path")}
+                    </button>
                   )}
                 </div>
-                <div
-                  className="lessons-ring"
-                  role="img"
-                  aria-label={`${st.percent}% complete`}
-                >
+                <div className="lessons-ring" role="img" aria-label={`${st.percent}% complete`}>
                   <svg viewBox="0 0 64 64" aria-hidden="true">
                     <circle className="ring-bg" cx="32" cy="32" r="26" />
                     <circle
@@ -355,244 +687,42 @@ function LessonsPage() {
                       cx="32"
                       cy="32"
                       r="26"
-                      style={{
-                        strokeDashoffset: RING * (1 - st.percent / 100),
-                      }}
+                      style={{ strokeDashoffset: RING * (1 - st.percent / 100) }}
                     />
                   </svg>
                   <b>{st.percent}%</b>
                 </div>
               </header>
 
-              <ul
-                className={
-                  "lessons-stages" + (filtering ? " is-filtering" : "")
-                }
-              >
-                {r.visibleStages.map((s) => {
-                  const full = r.stages.find((x) => x.id === s.id);
-                  const no = r.stages.indexOf(full);
-                  const total = full.lessons.length;
-                  const sDone = full.lessons.filter(
-                    (l) => progress[l.id] === "completed",
-                  ).length;
-                  const isDone = total > 0 && sDone === total;
-                  const isCurrent = current.stages.has(s.id);
-                  const prev = r.stages[no - 1];
-                  const prevDone =
-                    !!prev &&
-                    prev.lessons.length > 0 &&
-                    prev.lessons.every((l) => progress[l.id] === "completed");
-                  const open = filtering || (openStages[s.id] ?? isCurrent);
-                  const locked = !unlocked.has(s.id);
-
-                  const cls =
-                    "lessons-stage" +
-                    (open ? " is-open" : "") +
-                    (isDone ? " is-done" : "") +
-                    (isCurrent ? " is-current" : "") +
-                    (prevDone ? " prev-done" : "") +
-                    (no === 0 ? " is-first" : "") +
-                    (locked ? " is-locked" : "") +
-                    (no === r.stages.length - 1 ? " is-last" : "");
-
-                  return (
-                    <li key={s.id} className={cls}>
-                      <button
-                        type="button"
-                        className="lessons-stage-head"
-                        aria-expanded={open}
-                        onClick={() => toggleStage(s.id, open)}
-                        onMouseMove={spot}
-                      >
-                        <svg
-                          className="lessons-chev"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path d="M9 6l6 6-6 6" />
-                        </svg>
-                        <span className="lessons-stage-no">
-                          {isDone ? (
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                              <path d="M5 12l5 5 9-10" />
-                            </svg>
-                          ) : locked ? (
-                            <LockIcon />
-                          ) : (
-                            no + 1
-                          )}
-                        </span>
-                        <span className="lessons-stage-title">
-                          {s.title || s.name}
-                        </span>
-                        {isCurrent && (
-                          <span className="lessons-current">{t("lessons.current")}</span>
-                        )}
-                        <span
-                          className="lessons-stage-meter"
-                          aria-hidden="true"
-                        >
-                          <i
-                            style={{
-                              width: `${total ? (sDone / total) * 100 : 0}%`,
-                            }}
-                          />
-                        </span>
-                        <span className="lessons-stage-count">
-                          {t(sDone)}/{t(total)}
-                        </span>
-                      </button>
-
-                      <div className="lessons-stage-body">
-                        <ul>
-                          {s.lessons.map((l, li) => {
-                            const stt = stateOf(l.id);
-                            const title = l.title || l.name;
-                            const isRes = l.kind === "resource";
-                            const isLesson =
-                              lessonKind(l) === "lesson" && !isRes;
-                            const isOpen = !locked && openLesson === l.id;
-                            const cls =
-                              "lessons-item" +
-                              (stt === "completed" ? " is-completed" : "") +
-                              (stt === "in_progress" ? " is-current" : "") +
-                              (locked ? " is-locked" : "") +
-                              (isOpen ? " is-open" : "");
-
-                            const pill = stt === "in_progress" && (
-                              <span className="lessons-start">
-                                {st.done > 0 ? t("Continue") : t("Start")}
-                              </span>
-                            );
-
-                            // Quiz / layihə / imtahan sətirləri
-                            if (!isLesson) {
-                              const inner = (
-                                <>
-                                  <i className={"lessons-dot " + stt} />
-                                  <span className="lessons-item-title">
-                                    {t(title)}
-                                  </span>
-                                  {l.kind && !isRes && (
-                                    <em
-                                      className={
-                                        "lessons-tag tag-" + lessonKind(l)
-                                      }
-                                    >
-                                      {String(l.kind).replace(/_/g, " ")}
-                                    </em>
-                                  )}
-                                  {t(pill)}
-                                  {locked ? (
-                                    <LockIcon className="lessons-go" />
-                                  ) : (
-                                    <svg
-                                      className="lessons-go"
-                                      viewBox="0 0 24 24"
-                                      aria-hidden="true"
-                                    >
-                                      <path d="M5 12h14M13 6l6 6-6 6" />
-                                    </svg>
-                                  )}
-                                </>
-                              );
-                              return (
-                                <li
-                                  key={l.id}
-                                  style={{ "--i": Math.min(li, 14) }}
-                                >
-                                  {locked ? (
-                                    <button
-                                      type="button"
-                                      className={cls}
-                                      aria-disabled="true"
-                                      onClick={showLock}
-                                    >
-                                      {t(inner)}
-                                    </button>
-                                  ) : (
-                                    <Link
-                                      to={`/lessons/lesson/${l.id}`}
-                                      className={cls}
-                                    >
-                                      {t(inner)}
-                                    </Link>
-                                  )}
-                                </li>
-                              );
-                            }
-
-                            // Adi dərs: bağlıdırsa bildiriş çıxır, açıqdırsa 3 hissə açılır
-                            return (
-                              <li
-                                key={l.id}
-                                style={{ "--i": Math.min(li, 14) }}
-                              >
-                                <button
-                                  type="button"
-                                  className={cls}
-                                  aria-expanded={isOpen}
-                                  aria-disabled={locked}
-                                  onClick={() =>
-                                    locked
-                                      ? showLock()
-                                      : setOpenLesson(isOpen ? null : l.id)
-                                  }
-                                >
-                                  <i className={"lessons-dot " + stt} />
-                                  <span className="lessons-item-title">
-                                    {t(title)}
-                                  </span>
-                                  {t(pill)}
-                                  {locked ? (
-                                    <LockIcon className="lessons-drop" />
-                                  ) : (
-                                    <svg
-                                      className="lessons-drop"
-                                      viewBox="0 0 24 24"
-                                      aria-hidden="true"
-                                    >
-                                      <path d="M9 6l6 6-6 6" />
-                                    </svg>
-                                  )}
-                                </button>
-
-                                <div
-                                  className={
-                                    "lessons-parts" + (isOpen ? " is-open" : "")
-                                  }
-                                >
-                                  <div>
-                                    {PARTS.map((p) => (
-                                      <Link
-                                        key={p.id}
-                                        to={`/lessons/lesson/${l.id}/${p.id}`}
-                                        className="lessons-part"
-                                        tabIndex={isOpen ? 0 : -1}
-                                      >
-                                        <span>{p.label || title}</span>
-                                        <em className="lessons-part-tag">
-                                          {t(p.tag)}
-                                        </em>
-                                      </Link>
-                                    ))}
-                                  </div>
-                                </div>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+              {filtering ? (
+                <div className="lp-results">
+                  {r.visibleStages.map((s) => {
+                    const no = r.stages.findIndex((x) => x.id === s.id);
+                    return renderPanel(r, infos[no], s.lessons, st, undefined);
+                  })}
+                </div>
+              ) : (
+                <>
+                  <StagePath
+                    stages={infos}
+                    selectedId={selId}
+                    onSelect={(s) => selectStage(r, s)}
+                    t={t}
+                  />
+                  {selIndex >= 0 &&
+                    renderPanel(
+                      r,
+                      infos[selIndex],
+                      r.stages[selIndex].lessons,
+                      st,
+                      `lp-panel-${r.id}`,
+                    )}
+                </>
+              )}
             </article>
           );
         })}
 
-        {/* YENİ: Mobile yolu seçimi */}
         <MobilePicker
           open={pickerOpen}
           current={track}
