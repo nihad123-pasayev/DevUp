@@ -469,3 +469,39 @@ body { margin: 0; }
   .cont-track > .cont { transition: none; }
   .cont.active > :not(.deco) { animation: none; }
 }
+.dash .dpage .dash-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.tour-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid light-dark(#e1e7f0, #26344f);
+  border-radius: 999px;
+  background: light-dark(#fff, #162136);
+  color: light-dark(#162136, #e8edf5);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+.tour-open:hover {
+  border-color: #0b72f5;
+  color: #0b72f5;
+}
+.tour-open svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

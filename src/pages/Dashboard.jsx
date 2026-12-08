@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { supabase } from "../supabaseclient.js";
+import GuidedTour, { startTour } from "./GuidedTour";
 import "./Dashboard.css";
 import {
   getMyRoadmaps,
@@ -119,9 +120,9 @@ function Icon({ children }) {
   );
 }
 
-
 const NS = "http://www.w3.org/2000/svg";
-const easeInOut = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+const easeInOut = (k) =>
+  k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 
 function HelloTitle({ text }) {
   const h1Ref = useRef(null);
@@ -133,7 +134,9 @@ function HelloTitle({ text }) {
     let timer = 0;
     const h1 = h1Ref.current;
     const svg = svgRef.current;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     const start = () => {
       if (!alive || !h1 || !svg) return;
@@ -158,7 +161,10 @@ function HelloTitle({ text }) {
         el.textContent = ch;
         el.setAttribute("x", x);
         el.setAttribute("y", baseY);
-        el.setAttribute("style", `${font}fill:${color};stroke:${color};stroke-width:${size * 0.03}px;stroke-linejoin:round;`);
+        el.setAttribute(
+          "style",
+          `${font}fill:${color};stroke:${color};stroke-width:${size * 0.03}px;stroke-linejoin:round;`,
+        );
         svg.appendChild(el);
         return el;
       };
@@ -183,7 +189,9 @@ function HelloTitle({ text }) {
         const total = step * (items.length - 1) + dur;
         const frame = (t) => {
           const e = t - t0;
-          items.forEach((it, i) => each(it, Math.max(0, Math.min(1, (e - i * step) / dur))));
+          items.forEach((it, i) =>
+            each(it, Math.max(0, Math.min(1, (e - i * step) / dur))),
+          );
           if (e < total) raf = requestAnimationFrame(frame);
           else done();
         };
@@ -206,7 +214,8 @@ function HelloTitle({ text }) {
         130,
         800,
         (it, k) => {
-          it.ink.style.strokeDashoffset = D * (1 - easeInOut(Math.min(1, k / 0.7)));
+          it.ink.style.strokeDashoffset =
+            D * (1 - easeInOut(Math.min(1, k / 0.7)));
           it.ink.style.fillOpacity = Math.max(0, (k - 0.5) / 0.5);
         },
         () => {
@@ -546,7 +555,16 @@ export default function DashboardPage() {
   return (
     <Sidebar>
       <div className="dpage">
-        <HelloTitle text={`${t("Welcome back,")} ${firstName}`} />
+        <div className="dash-head">
+          <HelloTitle text={`${t("Welcome back,")} ${firstName}`} />
+          <button type="button" className="tour-open" onClick={startTour}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01" />
+            </svg>
+            {t("How it works")}
+          </button>
+        </div>
         <NotificationBell />
         <div className="chips">
           <span className="chip">
@@ -705,6 +723,7 @@ export default function DashboardPage() {
           setMobilePick(false);
         }}
       />
+      <GuidedTour auto={false} />
     </Sidebar>
   );
 }
