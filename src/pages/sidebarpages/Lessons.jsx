@@ -57,7 +57,9 @@ const TAB_ICONS = {
       <path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4" />
     </>
   ),
-  "DevOps & Cloud": <path d="M7 18a4 4 0 010-8 5 5 0 019.5-1A4.5 4.5 0 0117 18z" />,
+  "DevOps & Cloud": (
+    <path d="M7 18a4 4 0 010-8 5 5 0 019.5-1A4.5 4.5 0 0117 18z" />
+  ),
 };
 
 /* Stage ikonları: stage adına görə seçilir (sıra vacibdir, ilk uyğun gələn götürülür) */
@@ -105,7 +107,9 @@ const ICON_PATHS = {
       <path d="M9 14.5L8 22l4-2 4 2-1-7.5" />
     </>
   ),
-  wrench: <path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" />,
+  wrench: (
+    <path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" />
+  ),
   brush: (
     <>
       <path d="M19 3l-9 9" />
@@ -142,7 +146,9 @@ const ICON_PATHS = {
       <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
     </>
   ),
-  box: <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9" />,
+  box: (
+    <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9" />
+  ),
   cloud: <path d="M7 18a4 4 0 010-8 5 5 0 019.5-1A4.5 4.5 0 0117 18z" />,
   terminal: (
     <>
@@ -159,7 +165,9 @@ const ICON_PATHS = {
     </>
   ),
   shield: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />,
-  flask: <path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7.5 15h9" />,
+  flask: (
+    <path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7.5 15h9" />
+  ),
   chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
   brain: (
     <>
@@ -185,7 +193,9 @@ const ICON_PATHS = {
       <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
     </>
   ),
-  book: <path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5zM4 21a2 2 0 012-2h13" />,
+  book: (
+    <path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5zM4 21a2 2 0 012-2h13" />
+  ),
 };
 
 function StageIcon({ title }) {
@@ -193,7 +203,11 @@ function StageIcon({ title }) {
   const key = ICON_RULES.find(([re]) => re.test(name))?.[1] ?? "book";
   if (key.startsWith("t:")) {
     const txt = key.slice(2);
-    return <span className={"lp-txt" + (txt.length > 3 ? " is-long" : "")}>{txt}</span>;
+    return (
+      <span className={"lp-txt" + (txt.length > 3 ? " is-long" : "")}>
+        {txt}
+      </span>
+    );
   }
   return (
     <svg className="lp-ic" viewBox="0 0 24 24" aria-hidden="true">
@@ -215,7 +229,8 @@ const lessonState = (progress, currentIds, id) =>
       ? "in_progress"
       : "not_started";
 
-const easeOutBack = (k) => 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2);
+const easeOutBack = (k) =>
+  1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2);
 
 function LockIcon({ className }) {
   return (
@@ -251,7 +266,13 @@ function spot(e) {
 }
 
 const stateClass = (s) =>
-  s.isDone ? "is-done" : s.isCurrent ? "is-current" : s.locked ? "is-locked" : "is-open";
+  s.isDone
+    ? "is-done"
+    : s.isCurrent
+      ? "is-current"
+      : s.locked
+        ? "is-locked"
+        : "is-open";
 
 const segPath = (a, b) =>
   `M${a.x} ${a.y} C${a.x} ${a.y + ROW * 0.6} ${b.x} ${b.y - ROW * 0.6} ${b.x} ${b.y}`;
@@ -268,7 +289,9 @@ function StagePath({ stages, selectedId, onSelect, t }) {
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    const ro = new ResizeObserver(([entry]) =>
+      setWidth(entry.contentRect.width),
+    );
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -281,11 +304,19 @@ function StagePath({ stages, selectedId, onSelect, t }) {
   const height = PAD * 2 + Math.max(0, stages.length - 1) * ROW;
 
   let curIndex = stages.findIndex((s) => s.isCurrent);
-  if (curIndex < 0) curIndex = stages.length && stages.every((s) => s.isDone) ? stages.length - 1 : 0;
+  if (curIndex < 0)
+    curIndex =
+      stages.length && stages.every((s) => s.isDone) ? stages.length - 1 : 0;
   const track = pts.length
     ? pts
         .slice(0, curIndex + 1)
-        .reduce((d, p, i) => (i === 0 ? `M${p.x} ${p.y}` : d + segPath(pts[i - 1], p).replace(/^M[^C]+/, " ")), "")
+        .reduce(
+          (d, p, i) =>
+            i === 0
+              ? `M${p.x} ${p.y}`
+              : d + segPath(pts[i - 1], p).replace(/^M[^C]+/, " "),
+          "",
+        )
     : "";
 
   // aşağı sürüşdürdükcə stage-lər və yol hissələri açılır
@@ -297,9 +328,11 @@ function StagePath({ stages, selectedId, onSelect, t }) {
         entries.forEach((e) => {
           if (!e.isIntersecting) return;
           const i = e.target.dataset.row;
-          wrap.querySelectorAll(`[data-row="${i}"], [data-seg="${i}"]`).forEach((el) => {
-            el.dataset.in = "1";
-          });
+          wrap
+            .querySelectorAll(`[data-row="${i}"], [data-seg="${i}"]`)
+            .forEach((el) => {
+              el.dataset.in = "1";
+            });
           io.unobserve(e.target);
         }),
       { threshold: 0.35 },
@@ -318,7 +351,9 @@ function StagePath({ stages, selectedId, onSelect, t }) {
       const p = trk.getPointAtLength(len);
       tv.style.transform = `translate(${p.x}px, ${p.y - lift}px)`;
     };
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     if (played.current || reduce) {
       place(L, LIFT);
       tv.dataset.in = "1";
@@ -329,16 +364,25 @@ function StagePath({ stages, selectedId, onSelect, t }) {
     tv.dataset.in = "1";
 
     let raf = 0;
+    let follow = true;
+    const stopFollow = () => {
+      follow = false;
+    };
+    window.addEventListener("wheel", stopFollow, { passive: true });
+    window.addEventListener("touchstart", stopFollow, { passive: true });
+    window.addEventListener("keydown", stopFollow);
     const travel = Math.min(12000, 1200 + curIndex * 1100);
     const hop = 520;
     const t0 = performance.now() + 450;
-        const step = (now) => {
+    const step = (now) => {
       const e = now - t0;
       if (e < travel) {
         const k = Math.max(0, e) / travel;
         place((-(Math.cos(Math.PI * k) - 1) / 2) * L, 0);
         const r = tv.getBoundingClientRect();
-        if (r.top > window.innerHeight * 0.68) tv.scrollIntoView({ block: "center" });
+        if (follow && r.top > window.innerHeight * 0.68)
+          tv.scrollIntoView({ block: "center" });
+        tv.scrollIntoView({ block: "center" });
       } else {
         const k = Math.min(1, (e - travel) / hop);
         place(L, LIFT * easeOutBack(k));
@@ -347,7 +391,12 @@ function StagePath({ stages, selectedId, onSelect, t }) {
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("wheel", stopFollow);
+      window.removeEventListener("touchstart", stopFollow);
+      window.removeEventListener("keydown", stopFollow);
+    };
   }, [width, track, curIndex]);
 
   const statusText = (s) =>
@@ -378,15 +427,17 @@ function StagePath({ stages, selectedId, onSelect, t }) {
             aria-hidden="true"
           >
             {layers.map((ly) =>
-              pts.slice(0, -1).map((p, i) => (
-                <path
-                  key={ly.cls + stages[i].id}
-                  data-seg={i + 1}
-                  d={segPath(p, pts[i + 1])}
-                  className={ly.cls + (stages[i].isDone ? " is-done" : "")}
-                  strokeWidth={ly.w}
-                />
-              )),
+              pts
+                .slice(0, -1)
+                .map((p, i) => (
+                  <path
+                    key={ly.cls + stages[i].id}
+                    data-seg={i + 1}
+                    d={segPath(p, pts[i + 1])}
+                    className={ly.cls + (stages[i].isDone ? " is-done" : "")}
+                    strokeWidth={ly.w}
+                  />
+                )),
             )}
             <path ref={trackRef} d={track} fill="none" stroke="none" />
           </svg>
@@ -394,7 +445,9 @@ function StagePath({ stages, selectedId, onSelect, t }) {
           {stages.map((s, i) => {
             const p = pts[i];
             const outerLeft = !narrow && p.x < width / 2;
-            const side = outerLeft ? { right: width - p.x + 40 } : { left: p.x + 40 };
+            const side = outerLeft
+              ? { right: width - p.x + 40 }
+              : { left: p.x + 40 };
             const st = stateClass(s);
             const selected = selectedId === s.id;
             const no = String(s.no).padStart(2, "0");
@@ -469,7 +522,10 @@ function StagePath({ stages, selectedId, onSelect, t }) {
                 </button>
 
                 {showCard && (
-                  <div className={"lp-card" + (outerLeft ? " is-left" : "")} style={{ ...side, top: p.y }}>
+                  <div
+                    className={"lp-card" + (outerLeft ? " is-left" : "")}
+                    style={{ ...side, top: p.y }}
+                  >
                     <small>
                       {t("Stage")} {no} ·{" "}
                       {s.isDone
@@ -521,7 +577,9 @@ function LessonsPage() {
   const [track, setTrack] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const [toast, setToast] = useState(location.state?.locked ? LOCK_MESSAGE : "");
+  const [toast, setToast] = useState(
+    location.state?.locked ? LOCK_MESSAGE : "",
+  );
   const showLock = () => setToast(LOCK_MESSAGE);
 
   // dərs səhifəsindən qıfıla görə qayıdanda bildirişi göstər, yenilənəndə təkrarlanmasın
@@ -544,15 +602,18 @@ function LessonsPage() {
       .select("lesson_id")
       .eq("passed", true)
       .then(({ data }) => new Set((data ?? []).map((x) => x.lesson_id)));
-    Promise.all([getMyRoadmaps(), getFullProgress(), getMobileTrack(), quizzes]).then(
-      ([r, p, tr, qp]) => {
-        setRoadmaps(r);
-        setProgress(p);
-        setTrack(tr);
-        setQuizPassed(qp);
-        setLoading(false);
-      },
-    );
+    Promise.all([
+      getMyRoadmaps(),
+      getFullProgress(),
+      getMobileTrack(),
+      quizzes,
+    ]).then(([r, p, tr, qp]) => {
+      setRoadmaps(r);
+      setProgress(p);
+      setTrack(tr);
+      setQuizPassed(qp);
+      setLoading(false);
+    });
   }, []);
 
   // Mobile yolunu dəyiş (React Native <-> Flutter)
@@ -630,7 +691,9 @@ function LessonsPage() {
           lessons: s.lessons.filter((l) => {
             const okStatus = status === "all" || stateOf(l.id) === status;
             const okText =
-              !term || roadmapMatch || (l.title || l.name || "").toLowerCase().includes(term);
+              !term ||
+              roadmapMatch ||
+              (l.title || l.name || "").toLowerCase().includes(term);
             return okStatus && okText;
           }),
         }))
@@ -644,9 +707,13 @@ function LessonsPage() {
     const done = s.lessons.filter((l) => progress[l.id] === "completed").length;
     const next = s.lessons.find((l) => progress[l.id] !== "completed");
     // Theory / Quiz / Lab: yalnız adi dərslər sayılır
-    const plain = s.lessons.filter((l) => lessonKind(l) === "lesson" && l.kind !== "resource");
+    const plain = s.lessons.filter(
+      (l) => lessonKind(l) === "lesson" && l.kind !== "resource",
+    );
     const finished = plain.filter((l) => progress[l.id] === "completed").length;
-    const quizDone = plain.filter((l) => progress[l.id] === "completed" || quizPassed.has(l.id)).length;
+    const quizDone = plain.filter(
+      (l) => progress[l.id] === "completed" || quizPassed.has(l.id),
+    ).length;
     return {
       id: s.id,
       no: no + 1,
@@ -693,7 +760,9 @@ function LessonsPage() {
       (isOpen ? " is-open" : "");
 
     const pill = stt === "in_progress" && (
-      <span className="lessons-start">{st.done > 0 ? t("Continue") : t("Start")}</span>
+      <span className="lessons-start">
+        {st.done > 0 ? t("Continue") : t("Start")}
+      </span>
     );
 
     // Quiz / layihə / imtahan sətirləri
@@ -720,7 +789,12 @@ function LessonsPage() {
       return (
         <li key={l.id} style={{ "--i": Math.min(li, 14) }}>
           {locked ? (
-            <button type="button" className={cls} aria-disabled="true" onClick={showLock}>
+            <button
+              type="button"
+              className={cls}
+              aria-disabled="true"
+              onClick={showLock}
+            >
               {inner}
             </button>
           ) : (
@@ -740,7 +814,9 @@ function LessonsPage() {
           className={cls}
           aria-expanded={isOpen}
           aria-disabled={locked}
-          onClick={() => (locked ? showLock() : setOpenLesson(isOpen ? null : l.id))}
+          onClick={() =>
+            locked ? showLock() : setOpenLesson(isOpen ? null : l.id)
+          }
         >
           <i className={"lessons-dot " + stt} />
           <span className="lessons-item-title">{t(title)}</span>
@@ -748,7 +824,11 @@ function LessonsPage() {
           {locked ? (
             <LockIcon className="lessons-drop" />
           ) : (
-            <svg className="lessons-drop" viewBox="0 0 24 24" aria-hidden="true">
+            <svg
+              className="lessons-drop"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
               <path d="M9 6l6 6-6 6" />
             </svg>
           )}
@@ -781,7 +861,8 @@ function LessonsPage() {
         </span>
         <div className="lp-panel-title">
           <small>
-            {t("Stage")} {String(info.no).padStart(2, "0")} · {info.done}/{info.total}
+            {t("Stage")} {String(info.no).padStart(2, "0")} · {info.done}/
+            {info.total}
           </small>
           <h4>{info.title}</h4>
         </div>
@@ -832,7 +913,9 @@ function LessonsPage() {
                 <button
                   key={f.id}
                   type="button"
-                  className={"lessons-pill" + (status === f.id ? " is-active" : "")}
+                  className={
+                    "lessons-pill" + (status === f.id ? " is-active" : "")
+                  }
                   onClick={() => setStatus(f.id)}
                 >
                   {t(f.label)}
@@ -848,10 +931,16 @@ function LessonsPage() {
                 <button
                   key={f}
                   type="button"
-                  className={"lessons-tab" + (activeField === f ? " is-active" : "")}
+                  className={
+                    "lessons-tab" + (activeField === f ? " is-active" : "")
+                  }
                   onClick={() => setField(f)}
                 >
-                  <svg className="lessons-tab-ic" viewBox="0 0 24 24" aria-hidden="true">
+                  <svg
+                    className="lessons-tab-ic"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
                     {TAB_ICONS[f] || TAB_ICONS.Web}
                   </svg>
                   {t(f)}
@@ -874,7 +963,9 @@ function LessonsPage() {
         {!loading && roadmaps.length === 0 && (
           <div className="lessons-empty">
             <h2>{t("lessons.no_lessons_yet")}</h2>
-            <p className="lessons-empty-text">{t("lessons.add_a_roadmap_from_your")}</p>
+            <p className="lessons-empty-text">
+              {t("lessons.add_a_roadmap_from_your")}
+            </p>
             <Link className="lessons-card-btn" to="/dashboard">
               {t("lessons.go_to_dashboard")}
             </Link>
@@ -884,7 +975,9 @@ function LessonsPage() {
         {!loading && roadmaps.length > 0 && visible.length === 0 && (
           <div className="lessons-empty">
             <h2>{t("lessons.nothing_found")}</h2>
-            <p className="lessons-empty-text">{t("lessons.try_a_different_search_or")}</p>
+            <p className="lessons-empty-text">
+              {t("lessons.try_a_different_search_or")}
+            </p>
           </div>
         )}
 
@@ -906,10 +999,16 @@ function LessonsPage() {
                   <span className="lessons-card-field">{t(r.field)}</span>
                   <h3>{t(r.title)}</h3>
                   <div className="lessons-hero-meta">
-                    <span>{t("lessons.n_lessons", { done: st.done, total: st.total })}</span>
+                    <span>
+                      {t("lessons.n_lessons", {
+                        done: st.done,
+                        total: st.total,
+                      })}
+                    </span>
                     <span>{t("lessons.n_stages", { n: r.stages.length })}</span>
                     <span>
-                      {infos.filter((s) => s.isDone).length}/{r.stages.length} {t("stages done")}
+                      {infos.filter((s) => s.isDone).length}/{r.stages.length}{" "}
+                      {t("stages done")}
                     </span>
                   </div>
                   {r.field === "Mobile" && (
@@ -922,7 +1021,11 @@ function LessonsPage() {
                     </button>
                   )}
                 </div>
-                <div className="lessons-ring" role="img" aria-label={`${st.percent}% complete`}>
+                <div
+                  className="lessons-ring"
+                  role="img"
+                  aria-label={`${st.percent}% complete`}
+                >
                   <svg viewBox="0 0 64 64" aria-hidden="true">
                     <circle className="ring-bg" cx="32" cy="32" r="26" />
                     <circle
@@ -930,7 +1033,9 @@ function LessonsPage() {
                       cx="32"
                       cy="32"
                       r="26"
-                      style={{ strokeDashoffset: RING * (1 - st.percent / 100) }}
+                      style={{
+                        strokeDashoffset: RING * (1 - st.percent / 100),
+                      }}
                     />
                   </svg>
                   <b>{st.percent}%</b>
@@ -953,7 +1058,12 @@ function LessonsPage() {
                     t={t}
                   />
                   {selIndex >= 0 &&
-                    renderPanel(infos[selIndex], r.stages[selIndex].lessons, st, `lp-panel-${r.id}`)}
+                    renderPanel(
+                      infos[selIndex],
+                      r.stages[selIndex].lessons,
+                      st,
+                      `lp-panel-${r.id}`,
+                    )}
                 </>
               )}
             </article>
