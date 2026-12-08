@@ -198,7 +198,7 @@ function HelloTitle({ text }) {
             it.blue.style.opacity = Math.sin(Math.PI * k);
           },
           () => {
-            timer = setTimeout(wave, 5000);
+            timer = setTimeout(wave, 3000);
           },
         );
 
@@ -210,7 +210,7 @@ function HelloTitle({ text }) {
           it.ink.style.fillOpacity = Math.max(0, (k - 0.5) / 0.5);
         },
         () => {
-          timer = setTimeout(wave, 3000);
+          timer = setTimeout(wave, 5000);
         },
       );
     };
