@@ -118,6 +118,119 @@ function Icon({ children }) {
     </svg>
   );
 }
+
+
+const NS = "http://www.w3.org/2000/svg";
+const easeInOut = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+
+function HelloTitle({ text }) {
+  const h1Ref = useRef(null);
+  const svgRef = useRef(null);
+
+  useEffect(() => {
+    let alive = true;
+    let raf = 0;
+    let timer = 0;
+    const h1 = h1Ref.current;
+    const svg = svgRef.current;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const start = () => {
+      if (!alive || !h1 || !svg) return;
+      const cs = getComputedStyle(h1);
+      const size = parseFloat(cs.fontSize);
+      const font = `font-family:${cs.fontFamily};font-size:${size}px;font-weight:${cs.fontWeight};letter-spacing:${cs.letterSpacing};`;
+      const baseY = size * 0.95;
+      const D = size * 10;
+
+      svg.replaceChildren();
+      const meas = document.createElementNS(NS, "text");
+      meas.setAttribute("y", baseY);
+      meas.setAttribute("style", font);
+      meas.textContent = text;
+      svg.appendChild(meas);
+      const width = meas.getComputedTextLength();
+      const xs = Array.from(text, (_, i) => meas.getStartPositionOfChar(i).x);
+      meas.remove();
+
+      const mk = (ch, x, color) => {
+        const el = document.createElementNS(NS, "text");
+        el.textContent = ch;
+        el.setAttribute("x", x);
+        el.setAttribute("y", baseY);
+        el.setAttribute("style", `${font}fill:${color};stroke:${color};stroke-width:${size * 0.03}px;stroke-linejoin:round;`);
+        svg.appendChild(el);
+        return el;
+      };
+
+      const items = [];
+      for (let i = 0; i < text.length; i++) {
+        if (!text[i].trim()) continue;
+        const ink = mk(text[i], xs[i], "currentColor");
+        const blue = mk(text[i], xs[i], "#0B72F5");
+        ink.style.strokeDasharray = D;
+        ink.style.strokeDashoffset = reduce ? 0 : D;
+        ink.style.fillOpacity = reduce ? 1 : 0;
+        blue.style.opacity = 0;
+        items.push({ ink, blue });
+      }
+      svg.setAttribute("viewBox", `0 0 ${width + size * 0.1} ${size * 1.3}`);
+      if (reduce) return;
+
+      const timeline = (step, dur, each, done) => {
+        cancelAnimationFrame(raf);
+        const t0 = performance.now();
+        const total = step * (items.length - 1) + dur;
+        const frame = (t) => {
+          const e = t - t0;
+          items.forEach((it, i) => each(it, Math.max(0, Math.min(1, (e - i * step) / dur))));
+          if (e < total) raf = requestAnimationFrame(frame);
+          else done();
+        };
+        raf = requestAnimationFrame(frame);
+      };
+
+      const wave = () =>
+        timeline(
+          70,
+          900,
+          (it, k) => {
+            it.blue.style.opacity = Math.sin(Math.PI * k);
+          },
+          () => {
+            timer = setTimeout(wave, 5000);
+          },
+        );
+
+      timeline(
+        130,
+        800,
+        (it, k) => {
+          it.ink.style.strokeDashoffset = D * (1 - easeInOut(Math.min(1, k / 0.7)));
+          it.ink.style.fillOpacity = Math.max(0, (k - 0.5) / 0.5);
+        },
+        () => {
+          timer = setTimeout(wave, 5000);
+        },
+      );
+    };
+
+    document.fonts.ready.then(start);
+
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
+  }, [text]);
+
+  return (
+    <h1 className="hello" ref={h1Ref}>
+      <span className="sr-only">{text}</span>
+      <svg ref={svgRef} aria-hidden="true" />
+    </h1>
+  );
+}
 function ContinueCarousel({ slides }) {
   const { t } = useT();
   const [index, setIndex] = useState(0);
@@ -368,7 +481,10 @@ export default function DashboardPage() {
         return {
           key: f.name,
           name: f.name,
-          title: t(pct > 0 ? "dashboard.continue_field" : "dashboard.start_field", { name: f.name }),
+          title: t(
+            pct > 0 ? "dashboard.continue_field" : "dashboard.start_field",
+            { name: f.name },
+          ),
           sub: `${f.name} · ${
             nxt
               ? nxt.title || nxt.name
@@ -430,7 +546,7 @@ export default function DashboardPage() {
   return (
     <Sidebar>
       <div className="dpage">
-        <h1>{t("Welcome back,")} {t(firstName)}</h1>
+        <HelloTitle text={`${t("Welcome back,")} ${firstName}`} />
         <NotificationBell />
         <div className="chips">
           <span className="chip">
@@ -491,7 +607,8 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <div className="row">
-                    {t("Progress")}<em>{t(pct)}%</em>
+                    {t("Progress")}
+                    <em>{t(pct)}%</em>
                   </div>
                   <div className="bar">
                     <i style={{ width: `${pct}%` }} />
@@ -528,7 +645,9 @@ export default function DashboardPage() {
                         ? setMobilePick(true)
                         : addField(f.name)
                     }
-                  >{t("dashboard.add_roadmap")}</button>
+                  >
+                    {t("dashboard.add_roadmap")}
+                  </button>
                 </div>
               ))}
             </div>
@@ -549,7 +668,8 @@ export default function DashboardPage() {
             >
               <h2 id="del-title">{t("dashboard.remove_roadmap")}</h2>
               <p>
-                {t("Are you sure you want to remove")} <b>{t(toDelete)}</b> {t("from your roadmaps? You can add it again later.")}
+                {t("Are you sure you want to remove")} <b>{t(toDelete)}</b>{" "}
+                {t("from your roadmaps? You can add it again later.")}
               </p>
               <div className="actions">
                 <button
@@ -557,7 +677,9 @@ export default function DashboardPage() {
                   type="button"
                   onClick={() => setToDelete(null)}
                   disabled={saving}
-                >{t("dashboard.cancel")}</button>
+                >
+                  {t("dashboard.cancel")}
+                </button>
                 <button
                   className="btn danger"
                   type="button"
