@@ -18,6 +18,22 @@ let worker = null;
 let seq = 0;
 let loaded = false;
 let pkgReady = false;
+let seenMods = new Set();
+
+// Top-level modules imported by the code (import x / from x import y).
+function importsOf(src) {
+  const mods = new Set();
+  const re = /^\s*(?:from\s+([A-Za-z_]\w*)|import\s+([A-Za-z_][\w\s,.]*))/gm;
+  let m;
+  while ((m = re.exec(src))) {
+    if (m[1]) mods.add(m[1]);
+    else m[2].split(",").forEach((part) => {
+      const name = part.trim().split(/[.\s]/)[0];
+      if (name) mods.add(name);
+    });
+  }
+  return mods;
+}
 
 function getWorker() {
   if (!worker) worker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: "text/javascript" })));
@@ -33,6 +49,7 @@ function call(p, ms) {
       worker = null;
       loaded = false;
       pkgReady = false;
+      seenMods = new Set();
       resolve({ stdout: "", error: "Time limit exceeded. Your code ran too long (maybe an endless loop). Fix it and run again.", failed: [], images: [] });
     }, ms);
     const h = (e) => {
@@ -52,6 +69,13 @@ export function warmupPy() {
   if (!loaded) call(null, 120000);
 }
 export function runPy(p) {
-  const heavy = /pandas|numpy|matplotlib/.test(p.code + Object.values(p.files || {}).join("\n"));
-  return call(p, heavy && !pkgReady ? 180000 : loaded ? 15000 : 120000);
+  const py = [p.code].concat(Object.entries(p.files || {}).filter(([n]) => n.endsWith(".py")).map(([, c]) => c));
+  const mods = importsOf(py.join("\n"));
+  const fresh = [...mods].some((m) => !seenMods.has(m));
+  // First run of a new import may download packages, so it gets a long limit.
+  const ms = fresh || !pkgReady ? 180000 : 15000;
+  return call(p, ms).then((r) => {
+    if (!String(r.error || "").startsWith("Time limit")) mods.forEach((m) => seenMods.add(m));
+    return r;
+  });
 }

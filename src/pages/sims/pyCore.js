@@ -46,18 +46,51 @@ export async function pyRun(pyodide, p) {
     FS.writeFile(d + "/" + parts[parts.length - 1], content);
   }
   pyodide.runPython("import os, sys\nos.chdir('/work')\nif '/work' not in sys.path:\n    sys.path.insert(0, '/work')\nfor _m in [m for m in sys.modules if getattr(sys.modules[m], '__file__', None) and str(sys.modules[m].__file__).startswith('/work/')]:\n    del sys.modules[_m]");
+    // Load every package the code imports (sklearn, scipy, seaborn, ...) without a fixed list.
   let loadErr = "";
-  const srcAll = p.code + "\n" + Object.values(p.files || {}).join("\n");
-  const need = ["numpy", "pandas", "matplotlib"].filter((n) => new RegExp("\\b" + n + "\\b").test(srcAll));
-  if (/\bpandas\b/.test(srcAll) && !need.includes("numpy")) need.push("numpy");
-  if (need.length) {
+  const short = (e) => String((e && e.message) || e).trim().split("\n").pop();
+  const pySrcs = [p.code].concat(
+    Object.entries(p.files || {})
+      .filter(([n]) => n.endsWith(".py"))
+      .map(([, c]) => c)
+  );
+  for (const s of pySrcs) {
     try {
-      await pyodide.loadPackage(need);
+      await pyodide.loadPackagesFromImports(s);
     } catch (e) {
-      loadErr = "Could not load " + need.join(", ") + ": " + String((e && e.message) || e).trim().split("\n").pop();
+      loadErr = "Could not load a package: " + short(e);
     }
   }
-  pyodide.runPython("import os, sys\nos.environ['MPLBACKEND'] = 'Agg'\nif 'matplotlib.pyplot' in sys.modules:\n    sys.modules['matplotlib.pyplot'].close('all')");
+  let missing = [];
+  try {
+    const pySrcList = pyodide.toPy(pySrcs);
+    pyodide.globals.set("__srcs", pySrcList);
+    pySrcList.destroy();
+    missing = JSON.parse(
+      pyodide.runPython(
+        "import importlib.util, json\nfrom pyodide.code import find_imports\n_mods = set()\nfor _s in __srcs:\n    try:\n        _mods.update(find_imports(_s))\n    except Exception:\n        pass\njson.dumps(sorted(m for m in _mods if importlib.util.find_spec(m) is None))"
+      )
+    );
+  } catch {
+    /* import scan failed: the run still shows the normal error */
+  }
+  if (missing.length) {
+    try {
+      await pyodide.loadPackage("micropip");
+      const micropip = pyodide.pyimport("micropip");
+      for (const m of missing) {
+        try {
+          await micropip.install(m);
+        } catch (e) {
+          loadErr = "Could not install " + m + ": " + short(e);
+        }
+      }
+      micropip.destroy();
+    } catch (e) {
+      loadErr = "Could not load micropip: " + short(e);
+    }
+  }
+  pyodide.runPython("import os, sys, warnings\nos.environ['MPLBACKEND'] = 'Agg'\nwarnings.filterwarnings('ignore', message='.*non-GUI backend.*')\nif 'matplotlib.pyplot' in sys.modules:\n    sys.modules['matplotlib.pyplot'].close('all')");
   const g = pyodide.globals.get("dict")();
   let error = null;
   try {
