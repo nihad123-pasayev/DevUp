@@ -52,7 +52,7 @@
 .cr-tab.is-active { color: var(--cr-blue); border-bottom-color: var(--cr-blue); }
 
 /* layout */
-.cr-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.cr-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
 .cr-aside {
   position: sticky; top: 20px; display: grid; gap: 14px;
   max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain;
@@ -204,7 +204,7 @@
 .cr-prep-card span { font-size: 14px; line-height: 1.5; color: var(--cr-muted); }
 .cr-prep-card em { margin-top: auto; font-size: 13px; font-style: normal; color: var(--cr-blue); }
 
-@media (max-width: 1080px) {
+@media (max-width: 1180px) {
   .cr-layout { grid-template-columns: 1fr; }
   .cr-aside { position: static; max-height: none; overflow: visible; padding-right: 0; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 }
