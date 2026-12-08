@@ -9,6 +9,7 @@ const TYPE_LABEL = {
   lesson: "New lesson",
   reminder: "Reminder",
   update: "News",
+  jobs: "Jobs",
 };
 
 const TYPE_ROUTE = {
@@ -16,6 +17,8 @@ const TYPE_ROUTE = {
   lesson: "/lessons",
   reminder: "/lessons",
   update: null,
+    jobs: "/careers",
+
 };
 
 function fmtTime(iso) {
@@ -110,7 +113,11 @@ export default function NotificationBell() {
       );
       await supabase.rpc("mark_notifications_read", { p_ids: [n.id] });
     }
-    const route = TYPE_ROUTE[n.type];
+        const link = n.data && n.data.link;
+    const route =
+      typeof link === "string" && link.startsWith("/") && !link.startsWith("//")
+        ? link
+        : TYPE_ROUTE[n.type];
     if (route) {
       setOpen(false);
       navigate(route);

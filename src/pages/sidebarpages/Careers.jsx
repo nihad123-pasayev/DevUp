@@ -1,20 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient";
 import "./Careers.css";
 
 const PAGE_SIZE = 30;
+const AI = "Artificial Intelligence";
 
-const FIELDS = [
-  ["all", "All fields"],
-  ["Web", "Web"],
-  ["Backend", "Backend"],
-  ["Mobile", "Mobile"],
-  ["Cybersecurity", "Cybersecurity"],
-  ["Data", "Data"],
-  ["Artificial Intelligence", "AI"],
-  ["DevOps & Cloud", "DevOps & Cloud"],
-];
+const FIELD_LIST = ["Web", "Backend", "Mobile", "Cybersecurity", "Data", AI, "DevOps & Cloud"];
+const short = (f) => (f === AI ? "AI" : f);
+
+const FIELDS = [["all", "All fields"], ...FIELD_LIST.map((f) => [f, short(f)])];
 const WORK = [
   ["all", "Any work type"],
   ["remote", "Remote"],
@@ -38,7 +34,39 @@ const SOURCES = {
   remoteok: { name: "Remote OK", url: "https://remoteok.com" },
 };
 const WORK_LABEL = { remote: "Remote", onsite: "On-site", hybrid: "Hybrid" };
-const FIELD_SHORT = { "Artificial Intelligence": "AI" };
+
+// DevUp stage titles -> skills a learner has after finishing that stage
+const STAGE_SKILLS = [
+  [/^html$/i, ["HTML"]],
+  [/^css$/i, ["CSS"]],
+  [/javascript/i, ["JavaScript"]],
+  [/typescript/i, ["TypeScript"]],
+  [/^react$/i, ["React"]],
+  [/next\.js/i, ["Next.js", "React"]],
+  [/node\.js/i, ["Node.js"]],
+  [/express|rest api/i, ["REST APIs", "Node.js"]],
+  [/\bgit\b/i, ["Git"]],
+  [/\bsql\b/i, ["SQL", "PostgreSQL"]],
+  [/nosql|caching/i, ["MongoDB", "Redis"]],
+  [/docker/i, ["Docker"]],
+  [/kubernetes/i, ["Kubernetes"]],
+  [/\baws\b|cloud/i, ["AWS"]],
+  [/linux/i, ["Linux"]],
+  [/ci\/cd/i, ["CI/CD"]],
+  [/terraform|infrastructure as code/i, ["Terraform"]],
+  [/python/i, ["Python"]],
+  [/pandas|data cleaning/i, ["Pandas"]],
+  [/excel/i, ["Excel"]],
+  [/bi tools/i, ["Power BI", "Tableau"]],
+  [/machine learning/i, ["Machine Learning"]],
+  [/deep learning/i, ["PyTorch", "TensorFlow"]],
+  [/llm|generative/i, ["LLMs"]],
+  [/react native/i, ["React Native"]],
+  [/flutter/i, ["Flutter"]],
+  [/networking/i, ["Networking"]],
+  [/blue team|defensive/i, ["SIEM"]],
+  [/graphql/i, ["GraphQL"]],
+];
 
 const PREP = [
   {
@@ -49,7 +77,6 @@ const PREP = [
       ["Behavioral questions", "The most common behavioral questions at tech companies", "https://www.techinterviewhandbook.org/behavioral-questions/"],
       ["Behavioral interviews", "How to prepare stories and answer with the STAR method", "https://www.techinterviewhandbook.org/behavioral-interview/"],
       ["Questions to ask", "Good questions to ask the interviewer at the end", "https://www.techinterviewhandbook.org/final-questions/"],
-      ["Interview formats", "What each round looks like at well-known companies", "https://www.techinterviewhandbook.org/interview-formats/"],
       ["Resume guide", "How to write a resume that passes the first screen", "https://www.techinterviewhandbook.org/resume/"],
     ],
   },
@@ -60,27 +87,18 @@ const PREP = [
     links: [
       ["Front-end questions", "HTML, CSS and JavaScript questions used in real interviews", "https://h5bp.org/Front-end-Developer-Interview-Questions/"],
       ["Coding interview prep", "Study plan, algorithms cheatsheets and practice order", "https://www.techinterviewhandbook.org/coding-interview-prep/"],
-      ["Questions by technology", "Lists of interview questions for Node.js, Python, SQL, Docker, security and more", "https://github.com/DopplerHQ/awesome-interview-questions"],
-      ["System design", "How to approach system design rounds", "https://www.techinterviewhandbook.org/system-design/"],
-    ],
-  },
-  {
-    id: "soft",
-    title: "Soft skills",
-    text: "Communication, teamwork and how companies judge these skills during interviews.",
-    links: [
-      ["How you are evaluated", "What interviewers look for in behavioral rounds", "https://www.techinterviewhandbook.org/behavioral-interview-rubrics/"],
-      ["Self introduction", "How to answer 'Tell me about yourself'", "https://www.techinterviewhandbook.org/self-introduction/"],
-      ["Negotiation", "How to talk about salary and offers", "https://www.techinterviewhandbook.org/negotiation/"],
+      ["Questions by technology", "Interview questions for Node.js, Python, SQL, Docker, security and more", "https://github.com/DopplerHQ/awesome-interview-questions"],
     ],
   },
 ];
 
 function ageLabel(iso, now) {
-  const days = Math.floor((now - new Date(iso).getTime()) / 86400000);
-  if (days <= 0) return "Today";
-  if (days === 1) return "1 day ago";
-  return `${days} days ago`;
+  const mins = Math.floor((now - new Date(iso).getTime()) / 60000);
+  if (mins < 60) return `${Math.max(mins, 1)} min ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.floor(hours / 24);
+  return days === 1 ? "1 day ago" : `${days} days ago`;
 }
 
 function salaryLabel(min, max) {
@@ -91,11 +109,15 @@ function salaryLabel(min, max) {
   return null;
 }
 
-function JobCard({ job, saved, onSave }) {
+function JobCard({ job, saved, onSave, mySkills, open, onToggle }) {
   const src = SOURCES[job.source];
   const salary = salaryLabel(job.salary_min, job.salary_max);
+  const skills = job.skills || [];
+  const known = skills.filter((s) => mySkills.has(s));
+  const match = mySkills.size && skills.length ? Math.round((known.length / skills.length) * 100) : null;
+
   return (
-    <article className="cr-card">
+    <article className={`cr-card${open ? " is-open" : ""}`}>
       <div className="cr-card-top">
         {job.company_logo ? (
           <img className="cr-logo" src={job.company_logo} alt="" loading="lazy" />
@@ -109,32 +131,51 @@ function JobCard({ job, saved, onSave }) {
             {job.location ? ` · ${job.location}` : ""}
           </p>
         </div>
-        <span className="cr-age">{job.age}</span>
+        <div className="cr-card-side">
+          {match !== null && (
+            <span className={`cr-match${match >= 60 ? " is-high" : match >= 30 ? " is-mid" : ""}`}>{match}% match</span>
+          )}
+          <span className="cr-age">{job.age}</span>
+        </div>
       </div>
 
       <div className="cr-chips">
         <span className={`cr-chip cr-chip-${job.work_type}`}>{WORK_LABEL[job.work_type]}</span>
         {job.level && <span className="cr-chip">{job.level[0].toUpperCase() + job.level.slice(1)}</span>}
         {job.fields.slice(0, 2).map((f) => (
-          <span className="cr-chip cr-chip-field" key={f}>{FIELD_SHORT[f] || f}</span>
+          <span className="cr-chip cr-chip-field" key={f}>{short(f)}</span>
         ))}
         {salary && <span className="cr-chip cr-chip-salary">{salary}</span>}
       </div>
 
-      {job.description && <p className="cr-desc">{job.description}</p>}
+      {skills.length > 0 && (
+        <div className="cr-skills">
+          {skills.slice(0, open ? skills.length : 6).map((s) => (
+            <span key={s} className={`cr-skill${mySkills.has(s) ? " is-known" : ""}`}>
+              {mySkills.has(s) ? "✓ " : ""}
+              {s}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {job.description && <p className={`cr-desc${open ? " is-full" : ""}`}>{job.description}</p>}
 
       <div className="cr-card-foot">
-        {src && (
-          <a className="cr-source" href={src.url} target="_blank" rel="noopener noreferrer">
-            via {src.name}
-          </a>
-        )}
+        <div className="cr-foot-left">
+          {job.description && (
+            <button type="button" className="cr-link" onClick={() => onToggle(job.id)}>
+              {open ? "Show less" : "Show details"}
+            </button>
+          )}
+          {src && (
+            <a className="cr-source" href={src.url} target="_blank" rel="noopener noreferrer">
+              via {src.name}
+            </a>
+          )}
+        </div>
         <div className="cr-actions">
-          <button
-            type="button"
-            className={`cr-btn cr-btn-ghost${saved ? " is-saved" : ""}`}
-            onClick={() => onSave(job)}
-          >
+          <button type="button" className={`cr-btn cr-btn-ghost${saved ? " is-saved" : ""}`} onClick={() => onSave(job)}>
             {saved ? "Saved" : "Save"}
           </button>
           <a className="cr-btn cr-btn-primary" href={job.apply_url} target="_blank" rel="noopener noreferrer">
@@ -152,7 +193,9 @@ function Select({ value, onChange, options, label }) {
       <span className="cr-sr">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)}>
         {options.map(([v, l]) => (
-          <option key={v} value={v}>{l}</option>
+          <option key={v} value={v}>
+            {l}
+          </option>
         ))}
       </select>
     </label>
@@ -169,8 +212,12 @@ export default function Careers() {
   const [posted, setPosted] = useState("all");
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [result, setResult] = useState({ key: "", rows: [], total: 0, error: null });
+  const [stats, setStats] = useState(null);
   const [savedIds, setSavedIds] = useState(() => new Set());
+  const [mySkills, setMySkills] = useState(() => new Set());
   const [userId, setUserId] = useState(null);
+  const [prefs, setPrefs] = useState(null);
+  const [openId, setOpenId] = useState(null);
 
   const key = useMemo(
     () => JSON.stringify([tab, query, field, work, level, posted, limit]),
@@ -187,6 +234,20 @@ export default function Careers() {
     return () => clearTimeout(t);
   }, [search]);
 
+  // stats for the strip and side panel
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { data } = await supabase.rpc("careers_stats");
+      if (!alive || !data) return;
+      setStats({ ...data, updated: data.updated_at ? ageLabel(data.updated_at, Date.now()) : null });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // user: saved jobs, alert setting, skills learned on DevUp
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -194,18 +255,47 @@ export default function Careers() {
       const uid = data?.user?.id ?? null;
       if (!alive || !uid) return;
       setUserId(uid);
-      const { data: rows } = await supabase
-        .from("saved_items")
-        .select("item_id")
-        .eq("user_id", uid)
-        .eq("item_type", "job");
-      if (alive && rows) setSavedIds(new Set(rows.map((r) => r.item_id)));
+
+      const [savedRes, profRes, doneRes] = await Promise.all([
+        supabase.from("saved_items").select("item_id").eq("user_id", uid).eq("item_type", "job"),
+        supabase.from("profiles").select("notification_prefs").eq("id", uid).maybeSingle(),
+        supabase
+          .from("user_progress")
+          .select("lesson_id, lessons(stage_id, stages(title))")
+          .eq("user_id", uid)
+          .not("completed_at", "is", null),
+      ]);
+      if (!alive) return;
+      if (savedRes.data) setSavedIds(new Set(savedRes.data.map((r) => r.item_id)));
+      setPrefs(profRes.data?.notification_prefs || {});
+
+      const doneByStage = {};
+      const titles = {};
+      for (const r of doneRes.data || []) {
+        const sid = r.lessons?.stage_id;
+        if (!sid) continue;
+        doneByStage[sid] = (doneByStage[sid] || 0) + 1;
+        titles[sid] = r.lessons.stages?.title || "";
+      }
+      const stageIds = Object.keys(doneByStage);
+      if (!stageIds.length) return;
+      const { data: all } = await supabase.from("lessons").select("stage_id").in("stage_id", stageIds);
+      if (!alive) return;
+      const totalByStage = {};
+      for (const l of all || []) totalByStage[l.stage_id] = (totalByStage[l.stage_id] || 0) + 1;
+      const skills = new Set();
+      for (const sid of stageIds) {
+        if (doneByStage[sid] * 2 < (totalByStage[sid] || 1)) continue; // at least half the stage done
+        for (const [re, list] of STAGE_SKILLS) if (re.test(titles[sid])) list.forEach((s) => skills.add(s));
+      }
+      setMySkills(skills);
     })();
     return () => {
       alive = false;
     };
   }, []);
 
+  // job list
   useEffect(() => {
     if (tab === "prep") return undefined;
     let alive = true;
@@ -213,7 +303,7 @@ export default function Careers() {
       let q = supabase
         .from("jobs")
         .select(
-          "id, source, title, company, company_logo, location, work_type, level, fields, salary_min, salary_max, description, apply_url, posted_at",
+          "id, source, title, company, company_logo, location, work_type, level, fields, skills, salary_min, salary_max, description, apply_url, posted_at",
           { count: "exact" }
         )
         .eq("is_internship", tab === "internships")
@@ -270,16 +360,50 @@ export default function Careers() {
     }
   }
 
+  async function toggleAlerts() {
+    if (!userId || !prefs) return;
+    const next = { ...prefs, jobs: prefs.jobs === false };
+    setPrefs(next);
+    await supabase.from("profiles").update({ notification_prefs: next }).eq("id", userId);
+  }
+
   const rows = result.rows;
   const total = result.total;
+  const alertsOn = prefs ? prefs.jobs !== false : false;
+  const topSkills = stats?.top_skills || [];
+  const maxSkill = topSkills[0]?.count || 1;
 
   return (
     <Sidebar>
       <div className="cr-page">
         <header className="cr-header">
-          <h1>Careers</h1>
-          <p>Real, active tech jobs and internships, updated every day, plus guides to get ready for interviews.</p>
+          <div>
+            <h1>Careers</h1>
+            <p>Real, active tech jobs and internships from trusted job boards, refreshed every few hours.</p>
+          </div>
+          {stats?.updated && <span className="cr-updated">Updated {stats.updated}</span>}
         </header>
+
+        {stats && (
+          <div className="cr-stats">
+            <div className="cr-stat">
+              <strong>{stats.total}</strong>
+              <span>Active jobs</span>
+            </div>
+            <div className="cr-stat">
+              <strong>{stats.internships}</strong>
+              <span>Internships</span>
+            </div>
+            <div className="cr-stat">
+              <strong>{stats.remote}</strong>
+              <span>Remote</span>
+            </div>
+            <div className="cr-stat">
+              <strong>{stats.today}</strong>
+              <span>New in 24 hours</span>
+            </div>
+          </div>
+        )}
 
         <nav className="cr-tabs" role="tablist">
           {[
@@ -320,56 +444,144 @@ export default function Careers() {
                 </div>
               </section>
             ))}
-            <p className="cr-note">
-              Guides by Tech Interview Handbook (MIT), h5bp Front-end Interview Questions (MIT) and the
-              awesome-interview-questions list. Links open the original pages.
-            </p>
           </div>
         ) : (
-          <>
-            <div className="cr-filters">
-              <input
-                className="cr-search"
-                type="search"
-                placeholder="Search title, company or city"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-              <Select label="Field" value={field} onChange={resetPaging(setField)} options={FIELDS} />
-              <Select label="Work type" value={work} onChange={resetPaging(setWork)} options={WORK} />
-              {tab === "jobs" && (
-                <Select label="Level" value={level} onChange={resetPaging(setLevel)} options={LEVELS} />
+          <div className="cr-layout">
+            <main className="cr-main">
+              <div className="cr-filters">
+                <input
+                  className="cr-search"
+                  type="search"
+                  placeholder="Search title, company or city"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+                <Select label="Field" value={field} onChange={resetPaging(setField)} options={FIELDS} />
+                <Select label="Work type" value={work} onChange={resetPaging(setWork)} options={WORK} />
+                {tab === "jobs" && <Select label="Level" value={level} onChange={resetPaging(setLevel)} options={LEVELS} />}
+                <Select label="Posted" value={posted} onChange={resetPaging(setPosted)} options={POSTED} />
+              </div>
+
+              <p className="cr-count">
+                {loading && !rows.length ? "Loading…" : `${total} ${tab === "internships" ? "internships" : "jobs"} found`}
+              </p>
+
+              {result.error && <p className="cr-empty">Could not load jobs. Please try again later.</p>}
+              {!loading && !result.error && rows.length === 0 && (
+                <p className="cr-empty">No results for these filters. Try a different field or time range.</p>
               )}
-              <Select label="Posted" value={posted} onChange={resetPaging(setPosted)} options={POSTED} />
-            </div>
 
-            <p className="cr-count">
-              {loading && !rows.length ? "Loading…" : `${total} ${tab === "internships" ? "internships" : "jobs"} found`}
-            </p>
+              <div className={`cr-list${loading ? " is-loading" : ""}`}>
+                {rows.map((job) => (
+                  <JobCard
+                    key={job.id}
+                    job={job}
+                    saved={savedIds.has(job.id)}
+                    onSave={toggleSave}
+                    mySkills={mySkills}
+                    open={openId === job.id}
+                    onToggle={(id) => setOpenId((cur) => (cur === id ? null : id))}
+                  />
+                ))}
+              </div>
 
-            {result.error && <p className="cr-empty">Could not load jobs. Please try again later.</p>}
+              {rows.length < total && (
+                <button
+                  type="button"
+                  className="cr-btn cr-btn-ghost cr-more"
+                  disabled={loading}
+                  onClick={() => setLimit((l) => l + PAGE_SIZE)}
+                >
+                  {loading ? "Loading…" : "Load more"}
+                </button>
+              )}
+            </main>
 
-            {!loading && !result.error && rows.length === 0 && (
-              <p className="cr-empty">No results for these filters. Try a different field or time range.</p>
-            )}
+            <aside className="cr-aside">
+              <section className="cr-panel">
+                <h3>Your skill match</h3>
+                {mySkills.size ? (
+                  <>
+                    <p className="cr-panel-text">
+                      You know <b>{mySkills.size}</b> job skills from DevUp. Each job shows how many of its skills you already have.
+                    </p>
+                    <div className="cr-panel-chips">
+                      {[...mySkills].map((s) => (
+                        <span key={s} className="cr-skill is-known">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <p className="cr-panel-text">
+                    Finish stages in your roadmap and jobs will show how well they match your skills.{" "}
+                    <Link to="/lessons">Go to lessons</Link>
+                  </p>
+                )}
+              </section>
 
-            <div className={`cr-list${loading ? " is-loading" : ""}`}>
-              {rows.map((job) => (
-                <JobCard key={job.id} job={job} saved={savedIds.has(job.id)} onSave={toggleSave} />
-              ))}
-            </div>
+              {stats?.by_field && (
+                <section className="cr-panel">
+                  <h3>Jobs by field</h3>
+                  <ul className="cr-fields">
+                    {FIELD_LIST.map((f) => (
+                      <li key={f}>
+                        <button
+                          type="button"
+                          className={field === f ? "is-active" : ""}
+                          onClick={() => resetPaging(setField)(field === f ? "all" : f)}
+                        >
+                          <span>{short(f)}</span>
+                          <b>{stats.by_field[f] || 0}</b>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
-            {rows.length < total && (
-              <button
-                type="button"
-                className="cr-btn cr-btn-ghost cr-more"
-                disabled={loading}
-                onClick={() => setLimit((l) => l + PAGE_SIZE)}
-              >
-                {loading ? "Loading…" : "Load more"}
-              </button>
-            )}
-          </>
+              {topSkills.length > 0 && (
+                <section className="cr-panel">
+                  <h3>Trending skills</h3>
+                  <ul className="cr-bars">
+                    {topSkills.map((s) => (
+                      <li key={s.name}>
+                        <div className="cr-bar-label">
+                          <span>
+                            {mySkills.has(s.name) ? "✓ " : ""}
+                            {s.name}
+                          </span>
+                          <b>{s.count}</b>
+                        </div>
+                        <div className="cr-bar">
+                          <i style={{ width: `${(s.count / maxSkill) * 100}%` }} />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {userId && prefs && (
+                <section className="cr-panel cr-alerts">
+                  <div>
+                    <h3>Job alerts</h3>
+                    <p className="cr-panel-text">Get a notification when new jobs appear in your fields.</p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={alertsOn}
+                    className={`cr-switch${alertsOn ? " is-on" : ""}`}
+                    onClick={toggleAlerts}
+                  >
+                    <span />
+                  </button>
+                </section>
+              )}
+            </aside>
+          </div>
         )}
       </div>
     </Sidebar>
