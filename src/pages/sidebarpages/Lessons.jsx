@@ -472,9 +472,15 @@ function StagePath({ stages, selectedId, onSelect, t }) {
                             : t("Not started")}
                     </small>
                     <b>{s.title}</b>
-                    {bar("Theory", s.parts.theory)}
-                    {bar("Quiz", s.parts.quiz)}
-                    {bar("Lab", s.parts.lab)}
+                    {s.parts.theory[1] > 0 ? (
+                      <>
+                        {bar("Theory", s.parts.theory)}
+                        {bar("Quiz", s.parts.quiz)}
+                        {bar("Lab", s.parts.lab)}
+                      </>
+                    ) : (
+                      bar("Progress", [s.done, s.total])
+                    )}
                     {s.next && !s.locked && !s.isDone && (
                       <p className="lp-next">
                         {t("Next")}: <strong>{s.next}</strong>
