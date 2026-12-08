@@ -2,7 +2,8 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { supabase } from "../supabaseclient.js";
-import GuidedTour, { startTour } from "./GuidedTour";
+import GuidedTour from "./GuidedTour";
+import { startTour } from "./tour";
 import "./Dashboard.css";
 import {
   getMyRoadmaps,

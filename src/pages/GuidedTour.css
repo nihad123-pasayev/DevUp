@@ -107,26 +107,25 @@
   gap: 12px;
   margin-top: 16px;
 }
-.tour-dots {
-  display: flex;
-  gap: 5px;
-}
-.tour-dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 6px;
+.tour-progress {
+  flex: 1;
+  min-width: 40px;
+  max-width: 120px;
+  height: 4px;
+  border-radius: 4px;
   background: var(--t-dot);
-  transition: width 0.25s ease, background 0.25s;
+  overflow: hidden;
 }
-.tour-dots i.is-past {
-  background: #7fb4f9;
-}
-.tour-dots i.is-on {
-  width: 18px;
+.tour-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
   background: #0b72f5;
+  transition: width 0.35s ease;
 }
 .tour-btns {
   display: flex;
+  flex: none;
   gap: 8px;
 }
 .tour-btn {

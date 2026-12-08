@@ -3,76 +3,116 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useT } from "../i18n/useT";
 
 /*
-  İstifadə:
-  1) Göstəriləcək elementlərə data-tour="..." əlavə et (aşağıdakı STEPS-dəki adlarla).
-  2) <GuidedTour /> komponentini Dashboard-a qoy.
-  3) Turu yenidən açmaq üçün istənilən yerdə: startTour()
-  Səhifədə tapılmayan (və ya gizli olan) element avtomatik ötürülür.
+  Tur Dashboard-un öz bloklarını və Sidebar linklərini avtomatik tapır.
+  İstənilən elementə data-tour="..." qoyub onu dəqiq hədəfləmək də olar.
+  Səhifədə tapılmayan (və ya gizli olan) addım avtomatik ötürülür.
+  Turu açmaq: import { startTour } from "./tour";  →  startTour()
 */
 
 const STORAGE_KEY = "devup_tour_done_v1";
 const PAD = 8; // işıqlandırılan sahənin elementdən böyüklüyü
 const GAP = 14; // kartla element arası məsafə
 
+// Sidebar linki: əvvəl data-tour, sonra nav/aside içində href-ə görə
+const nav = (name, ...paths) =>
+  [
+    `[data-tour="nav-${name}"]`,
+    ...paths.flatMap((p) => [`nav a[href="${p}"]`, `aside a[href="${p}"]`, `a[href="${p}"]`]),
+  ].join(", ");
+
 const STEPS = [
   {
     target: null,
     title: "Welcome to DevUp",
-    text: "Let's take a quick tour so you know where everything is. It takes less than a minute.",
+    text: "This quick tour shows how the platform works: where your progress lives, how lessons are organized and where to find everything else.",
   },
   {
-    target: "nav-dashboard",
-    title: "Dashboard",
-    text: "Your home base: overall progress, your roadmaps and a quick way to continue where you left off.",
+    target: '[data-tour="dash-goals"], .dpage .chips',
+    title: "Your goals",
+    text: "The daily time and the main goal you chose when you signed up. DevUp uses them to keep you on track.",
   },
   {
-    target: "nav-lessons",
+    target: '[data-tour="dash-continue"], .dpage .cont-carousel',
+    title: "Continue learning",
+    text: "Jumps straight to your next lesson. If you follow several fields, swipe or use the arrows to switch between them.",
+  },
+  {
+    target: '[data-tour="dash-stats"], .dpage .stats',
+    title: "Your stats",
+    text: "Completed lessons, learning time and your day streak. Learn a little every day to keep the streak going.",
+  },
+  {
+    target: '[data-tour="dash-roadmaps"], .dpage .grid, .dpage .empty',
+    title: "Your roadmaps",
+    text: "Every field you follow, with its progress. Use the trash icon to remove a roadmap. Your progress is kept if you add it back.",
+  },
+  {
+    target: '[data-tour="dash-explore"], .dpage .list',
+    title: "Explore other fields",
+    text: "Web, Backend, Mobile, Cybersecurity, Data, AI and more. Press Add roadmap to start a new field anytime.",
+  },
+  {
+    target: nav("lessons", "/lessons"),
     title: "Lessons",
-    text: "Every roadmap is a road of stages. Click a stage to open its lessons. Each lesson has Theory, Quiz and Lab parts.",
+    text: "Each roadmap is a road of stages. Finish a stage to unlock the next one. Every lesson has three parts: Theory, Quiz and Lab.",
   },
   {
-    target: "nav-projects",
+    target: nav("projects", "/projects"),
     title: "Projects",
-    text: "Put what you learned into practice by building real projects step by step.",
+    text: "Build real projects with what you learned. They are the best thing to show in your portfolio.",
   },
   {
-    target: "nav-resources",
+    target: nav("resources", "/resources"),
     title: "Resources",
     text: "Hand-picked docs, tools and links for every field, all in one place.",
   },
   {
-    target: "nav-community",
+    target: nav("community", "/community"),
     title: "Community",
-    text: "Ask questions, share your progress and learn together with others.",
+    text: "Ask questions, share your progress and help other learners.",
   },
   {
-    target: "nav-notes",
-    title: "Notes & Saved",
-    text: "Write your own notes and save lessons you want to come back to.",
+    target: nav("notes", "/notes"),
+    title: "Notes",
+    text: "Write your own notes while you learn and find them all here later.",
   },
   {
-    target: "nav-achievements",
-    title: "Achievements & Certificates",
-    text: "Finish stages to earn achievements. Complete a roadmap to get your certificate.",
+    target: nav("saved", "/saved"),
+    title: "Saved",
+    text: "Lessons you bookmarked to come back to.",
+  },
+  {
+    target: nav("achievements", "/achievements"),
+    title: "Achievements",
+    text: "Earn badges for finished stages, streaks and milestones.",
+  },
+  {
+    target: nav("certificates", "/certificates"),
+    title: "Certificates",
+    text: "Complete a roadmap and its final exam to get a certificate you can share.",
+  },
+  {
+    target: '[data-tour="tour-open"], .tour-open',
+    title: "Replay anytime",
+    text: "Want to see this again? Press How it works whenever you like.",
   },
   {
     target: null,
-    title: "You're all set",
-    text: "Start with your first lesson. You can replay this tour anytime from the sidebar.",
+    title: "You're ready",
+    text: "Pick a roadmap, open the first stage and start your first lesson. Good luck!",
     last: true,
   },
 ];
 
-export function startTour() {
-  window.dispatchEvent(new Event("devup:tour"));
-}
-
-const findTarget = (name) => {
-  if (!name) return null;
-  const el = document.querySelector(`[data-tour="${name}"]`);
-  if (!el) return null;
-  const r = el.getBoundingClientRect();
-  return r.width > 0 && r.height > 0 ? el : null;
+// selektora uyğun ilk görünən element
+const findTarget = (sel) => {
+  if (!sel) return null;
+  for (const el of document.querySelectorAll(sel)) {
+    if (el.closest(".tour")) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) return el;
+  }
+  return null;
 };
 
 export default function GuidedTour({ auto = true }) {
@@ -131,7 +171,7 @@ export default function GuidedTour({ auto = true }) {
   useLayoutEffect(() => {
     if (!open || !step) return;
     const el = findTarget(step.target);
-    if (el) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (el) el.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" });
     let raf = 0;
     const measure = () => {
       cancelAnimationFrame(raf);
@@ -241,10 +281,8 @@ export default function GuidedTour({ auto = true }) {
         <h3 id="tour-title">{t(step.title)}</h3>
         <p>{t(step.text)}</p>
         <div className="tour-foot">
-          <div className="tour-dots" aria-hidden="true">
-            {steps.map((s, i) => (
-              <i key={s.title} className={i === index ? "is-on" : i < index ? "is-past" : ""} />
-            ))}
+          <div className="tour-progress" aria-hidden="true">
+            <i style={{ width: `${((index + 1) / steps.length) * 100}%` }} />
           </div>
           <div className="tour-btns">
             {index > 0 && (
@@ -253,7 +291,7 @@ export default function GuidedTour({ auto = true }) {
               </button>
             )}
             <button type="button" className="tour-btn" onClick={next}>
-              {step.last ? t("Start learning") : index === 0 ? t("Let's go") : t("Next")}
+              {step.last ? t("Finish") : index === 0 ? t("Start tour") : t("Next")}
             </button>
           </div>
         </div>
