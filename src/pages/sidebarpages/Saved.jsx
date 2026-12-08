@@ -12,6 +12,7 @@ const TYPES = [
   { id: "question", label: "Question" },
   { id: "link", label: "Link" },
   { id: "mistake", label: "Mistake" },
+    { id: "job", label: "Job" },
 ];
 const TYPE_LABELS = Object.fromEntries(TYPES.map((t) => [t.id, t.label]));
 
@@ -68,6 +69,7 @@ const ICON_PATHS = {
   x: ["M6 6l12 12", "M18 6 6 18"],
   folder: ["M3 6h6l2 2h10v11H3V6Z"],
   search: ["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z", "m20 20-3.5-3.5"],
+    job: ["M3 7h18v13H3z", "M8 7V5h8v2", "M3 13h18"],
 };
 
 function Icon({ name, size = 16 }) {

@@ -93,7 +93,7 @@ const TECH_Q = {
 const TECH_Q_ALL = "https://github.com/DopplerHQ/awesome-interview-questions";
 
 function readyItems(r, skillCount) {
-  const techLinks = (r.fields.length ? r.fields : ["Web"]).slice(0, 2).map((f) => [
+    const techLinks = (r.fields.length ? r.fields : ["Web"]).slice(0, 2).map((f) => [
     `${short(f)} questions`,
     TECH_Q[f] || TECH_Q_ALL,
   ]);
