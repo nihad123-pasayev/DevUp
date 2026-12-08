@@ -29,6 +29,20 @@ const POSTED = [
   ["7", "Last 7 days"],
   ["30", "Last 30 days"],
 ];
+const MATCH = [
+  ["all", "Any match"],
+  ["30", "30%+ match"],
+  ["60", "60%+ match"],
+];
+const SORT = [
+  ["new", "Newest first"],
+  ["match", "Best match first"],
+];
+const VERDICT = {
+  good: ["Good fit", "is-high"],
+  partial: ["Partial fit", "is-mid"],
+  not_yet: ["Not yet", "is-low"],
+};
 const SOURCES = {
   arbeitnow: { name: "Arbeitnow", url: "https://www.arbeitnow.com" },
   remoteok: { name: "Remote OK", url: "https://remoteok.com" },
@@ -114,7 +128,8 @@ function JobCard({ job, saved, onSave, mySkills, open, onToggle }) {
   const salary = salaryLabel(job.salary_min, job.salary_max);
   const skills = job.skills || [];
   const known = skills.filter((s) => mySkills.has(s));
-  const match = mySkills.size && skills.length ? Math.round((known.length / skills.length) * 100) : null;
+  const match =
+    job.match ?? (mySkills.size && skills.length ? Math.round((known.length / skills.length) * 100) : null);
 
   return (
     <article className={`cr-card${open ? " is-open" : ""}`}>
@@ -187,6 +202,101 @@ function JobCard({ job, saved, onSave, mySkills, open, onToggle }) {
   );
 }
 
+function CheckJob({ mySkills, loggedIn }) {
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState(null);
+
+  async function check() {
+    const value = input.trim();
+    if (value.length < 8 || busy) return;
+    setBusy(true);
+    setRes(null);
+    const { data, error } = await supabase.functions.invoke("check-job", {
+      body: { input: value, skills: [...mySkills] },
+    });
+    let msg = null;
+    if (error) {
+      try {
+        msg = (await error.context.json()).error;
+      } catch {
+        msg = "Could not check this job. Try again.";
+      }
+    }
+    setRes(msg ? { error: msg } : data);
+    setBusy(false);
+  }
+
+  const ai = res?.ai;
+  const verdict = ai && ai.is_job ? VERDICT[ai.verdict] : null;
+
+  return (
+    <section className="cr-panel cr-check">
+      <h3>Check a job</h3>
+      <p className="cr-panel-text">Paste a job link or the job text. We will tell you if it fits you.</p>
+      <textarea
+        className="cr-check-input"
+        rows={4}
+        placeholder="https://… or paste the job description"
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        disabled={!loggedIn}
+      />
+      <button
+        type="button"
+        className="cr-btn cr-btn-primary cr-check-btn"
+        onClick={check}
+        disabled={!loggedIn || busy || input.trim().length < 8}
+      >
+        {busy ? "Checking…" : "Check"}
+      </button>
+      {!loggedIn && <p className="cr-panel-text">Log in to use this.</p>}
+
+      {res?.error && <p className="cr-check-error">{res.error}</p>}
+
+      {res && !res.error && (
+        <div className="cr-check-result">
+          {ai && !ai.is_job && <p className="cr-check-error">This doesn't look like a job posting.</p>}
+          {verdict && (
+            <div className="cr-check-head">
+              <span className={`cr-match ${verdict[1]}`}>{verdict[0]}</span>
+              <b>{ai.score}% fit</b>
+            </div>
+          )}
+          {ai?.is_job && ai.title && <p className="cr-check-title">{ai.title}</p>}
+          {ai?.is_job && ai.summary && <p className="cr-panel-text">{ai.summary}</p>}
+          {ai?.is_job && ai.strengths?.length > 0 && (
+            <>
+              <h4>Strengths</h4>
+              <ul>{ai.strengths.map((t) => <li key={t}>{t}</li>)}</ul>
+            </>
+          )}
+          {ai?.is_job && ai.gaps?.length > 0 && (
+            <>
+              <h4>Gaps</h4>
+              <ul>{ai.gaps.map((t) => <li key={t}>{t}</li>)}</ul>
+            </>
+          )}
+          {(res.have?.length > 0 || res.missing?.length > 0) && (
+            <div className="cr-panel-chips">
+              {res.have.map((s) => (
+                <span key={s} className="cr-skill is-known">✓ {s}</span>
+              ))}
+              {res.missing.map((s) => (
+                <span key={s} className="cr-skill">{s}</span>
+              ))}
+            </div>
+          )}
+          {!ai && res.match !== null && (
+            <p className="cr-panel-text">You have {res.match}% of the skills this job asks for.</p>
+          )}
+          {ai?.is_job && ai.advice && <p className="cr-check-advice">{ai.advice}</p>}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Select({ value, onChange, options, label }) {
   return (
     <label className="cr-select">
@@ -210,6 +320,8 @@ export default function Careers() {
   const [work, setWork] = useState("all");
   const [level, setLevel] = useState("all");
   const [posted, setPosted] = useState("all");
+  const [minMatch, setMinMatch] = useState("all");
+  const [sort, setSort] = useState("new");
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [result, setResult] = useState({ key: "", rows: [], total: 0, error: null });
   const [stats, setStats] = useState(null);
@@ -219,9 +331,10 @@ export default function Careers() {
   const [prefs, setPrefs] = useState(null);
   const [openId, setOpenId] = useState(null);
 
+  const skillList = useMemo(() => [...mySkills].sort(), [mySkills]);
   const key = useMemo(
-    () => JSON.stringify([tab, query, field, work, level, posted, limit]),
-    [tab, query, field, work, level, posted, limit]
+    () => JSON.stringify([tab, query, field, work, level, posted, minMatch, sort, limit, skillList]),
+    [tab, query, field, work, level, posted, minMatch, sort, limit, skillList]
   );
   const loading = tab !== "prep" && result.key !== key;
 
@@ -300,15 +413,13 @@ export default function Careers() {
     if (tab === "prep") return undefined;
     let alive = true;
     (async () => {
+      const useMatch = skillList.length > 0;
       let q = supabase
-        .from("jobs")
-        .select(
-          "id, source, title, company, company_logo, location, work_type, level, fields, skills, salary_min, salary_max, description, apply_url, posted_at",
-          { count: "exact" }
-        )
-        .eq("is_internship", tab === "internships")
-        .order("posted_at", { ascending: false })
-        .range(0, limit - 1);
+        .rpc("search_jobs", { p_skills: skillList }, { count: "exact" })
+        .eq("is_internship", tab === "internships");
+      if (useMatch && minMatch !== "all") q = q.gte("match", Number(minMatch));
+      if (useMatch && sort === "match") q = q.order("match", { ascending: false, nullsFirst: false });
+      q = q.order("posted_at", { ascending: false }).range(0, limit - 1);
       if (field !== "all") q = q.contains("fields", [field]);
       if (work !== "all") q = q.eq("work_type", work);
       if (tab === "jobs" && level !== "all") q = q.eq("level", level);
@@ -329,7 +440,7 @@ export default function Careers() {
     return () => {
       alive = false;
     };
-  }, [key, tab, query, field, work, level, posted, limit]);
+  }, [key, tab, query, field, work, level, posted, minMatch, sort, limit, skillList]);
 
   const resetPaging = (setter) => (v) => {
     setter(v);
@@ -460,6 +571,12 @@ export default function Careers() {
                 <Select label="Work type" value={work} onChange={resetPaging(setWork)} options={WORK} />
                 {tab === "jobs" && <Select label="Level" value={level} onChange={resetPaging(setLevel)} options={LEVELS} />}
                 <Select label="Posted" value={posted} onChange={resetPaging(setPosted)} options={POSTED} />
+                {mySkills.size > 0 && (
+                  <>
+                    <Select label="Match" value={minMatch} onChange={resetPaging(setMinMatch)} options={MATCH} />
+                    <Select label="Sort" value={sort} onChange={resetPaging(setSort)} options={SORT} />
+                  </>
+                )}
               </div>
 
               <p className="cr-count">
@@ -521,25 +638,7 @@ export default function Careers() {
                 )}
               </section>
 
-              {stats?.by_field && (
-                <section className="cr-panel">
-                  <h3>Jobs by field</h3>
-                  <ul className="cr-fields">
-                    {FIELD_LIST.map((f) => (
-                      <li key={f}>
-                        <button
-                          type="button"
-                          className={field === f ? "is-active" : ""}
-                          onClick={() => resetPaging(setField)(field === f ? "all" : f)}
-                        >
-                          <span>{short(f)}</span>
-                          <b>{stats.by_field[f] || 0}</b>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
+              <CheckJob mySkills={mySkills} loggedIn={Boolean(userId)} />
 
               {topSkills.length > 0 && (
                 <section className="cr-panel">
