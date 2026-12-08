@@ -215,7 +215,6 @@ const lessonState = (progress, currentIds, id) =>
       ? "in_progress"
       : "not_started";
 
-const easeInOut = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 const easeOutBack = (k) => 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2);
 
 function LockIcon({ className }) {
@@ -274,7 +273,7 @@ function StagePath({ stages, selectedId, onSelect, t }) {
     return () => ro.disconnect();
   }, []);
 
-  const narrow = width < 640;
+  const narrow = width < 460;
   const pts = stages.map((s, i) => ({
     x: narrow ? 40 + (i % 2) * 26 : XS[i % 4] * width,
     y: PAD + i * ROW,
@@ -330,13 +329,14 @@ function StagePath({ stages, selectedId, onSelect, t }) {
     tv.dataset.in = "1";
 
     let raf = 0;
-    const travel = Math.min(5200, 900 + curIndex * 650);
+    const travel = Math.min(12000, 1200 + curIndex * 1100);
     const hop = 520;
     const t0 = performance.now() + 450;
-    const step = (now) => {
+        const step = (now) => {
       const e = now - t0;
       if (e < travel) {
-        place(easeInOut(Math.max(0, e) / travel) * L, 0);
+        const k = Math.max(0, e) / travel;
+        place((-(Math.cos(Math.PI * k) - 1) / 2) * L, 0);
         const r = tv.getBoundingClientRect();
         if (r.top > window.innerHeight * 0.68) tv.scrollIntoView({ block: "center" });
       } else {
