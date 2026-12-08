@@ -8,6 +8,7 @@ import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
 import "./Notes.css";
 import { useT } from "../../i18n/useT";
+import { autoFenceCode } from "../autoCode";
 
 const FIELDS = [
   "All fields",
@@ -113,7 +114,8 @@ function downloadNote(note) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = (note.title.replace(/[\\/:*?"<>|]+/g, "").trim() || "note") + ".md";
+  link.download =
+    (note.title.replace(/[\\/:*?"<>|]+/g, "").trim() || "note") + ".md";
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -133,7 +135,9 @@ function CodeBlock({ children }) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(nodeText(children).replace(/\n$/, ""));
+      await navigator.clipboard.writeText(
+        nodeText(children).replace(/\n$/, ""),
+      );
       setCopied(true);
     } catch {
       // clipboard blocked: nothing to do
@@ -165,7 +169,7 @@ function NoteMarkdown({ text }) {
       rehypePlugins={REHYPE_PLUGINS}
       components={MD_COMPONENTS}
     >
-      {t(text)}
+      {autoFenceCode(t(text))}
     </ReactMarkdown>
   );
 }
@@ -176,7 +180,12 @@ const ICON_PATHS = {
   edit: ["M4 20h4L19 9l-4-4L4 16v4Z", "m13.5 6.5 4 4"],
   trash: ["M4 7h16", "M9 7V4h6v3", "M6 7l1 13h10l1-13"],
   x: ["M6 6l12 12", "M18 6 6 18"],
-  grid: ["M4 4h6.5v6.5H4z", "M13.5 4H20v6.5h-6.5z", "M4 13.5h6.5V20H4z", "M13.5 13.5H20V20h-6.5z"],
+  grid: [
+    "M4 4h6.5v6.5H4z",
+    "M13.5 4H20v6.5h-6.5z",
+    "M4 13.5h6.5V20H4z",
+    "M13.5 13.5H20V20h-6.5z",
+  ],
   list: ["M4 7h16", "M4 12h16", "M4 17h16"],
 };
 
@@ -288,7 +297,9 @@ export default function Notes() {
     setForm(
       draft
         ? {
-            field: NOTE_FIELDS.includes(draft.field) ? draft.field : NOTE_FIELDS[0],
+            field: NOTE_FIELDS.includes(draft.field)
+              ? draft.field
+              : NOTE_FIELDS[0],
             title: draft.title ?? "",
             content: draft.content ?? "",
           }
@@ -357,7 +368,7 @@ export default function Notes() {
     const payload = {
       field: form.field,
       title: form.title.trim(),
-      content: form.content.trim(),
+      content: autoFenceCode(form.content.trim()),
     };
 
     setBusy(true);
@@ -462,7 +473,9 @@ export default function Notes() {
             <h1>{t("notes.notes")}</h1>
             <p>{t("notes.your_private_notes_while_you")}</p>
           </div>
-          <button className="notes-primary" onClick={openNew}>{t("notes.add_note")}</button>
+          <button className="notes-primary" onClick={openNew}>
+            {t("notes.add_note")}
+          </button>
         </header>
 
         <div className="notes-toolbar">
@@ -526,7 +539,9 @@ export default function Notes() {
         {lessonFilter && (
           <div className="notes-chip-row">
             <span className="notes-chip">
-              {t("common.lesson_ref", { ref: filterLesson?.title ?? t("notes.this_lesson") })}
+              {t("common.lesson_ref", {
+                ref: filterLesson?.title ?? t("notes.this_lesson"),
+              })}
               <button
                 type="button"
                 aria-label={t("notes.clear_lesson_filter")}
@@ -548,13 +563,19 @@ export default function Notes() {
               onClick={() => setField(f)}
             >
               {t(f)}
-              {counts[f] > 0 && <span className="notes-count">{counts[f]}</span>}
+              {counts[f] > 0 && (
+                <span className="notes-count">{counts[f]}</span>
+              )}
             </button>
           ))}
         </div>
 
         {loading ? (
-          <div className="notes-grid" aria-busy="true" aria-label={t("notes.loading_notes")}>
+          <div
+            className="notes-grid"
+            aria-busy="true"
+            aria-label={t("notes.loading_notes")}
+          >
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <div className="notes-card notes-skel" key={i}>
                 <span className="notes-skel-line is-short" />
@@ -568,14 +589,25 @@ export default function Notes() {
         ) : notes.length === 0 ? (
           <div className="notes-empty">
             <h2>{t("notes.no_notes_yet")}</h2>
-            <p className="notes-empty-text">{t("notes.write_your_first_note")}</p>
-            <button className="notes-primary notes-empty-btn" onClick={openNew}>{t("notes.add_note")}</button>
+            <p className="notes-empty-text">
+              {t("notes.write_your_first_note")}
+            </p>
+            <button className="notes-primary notes-empty-btn" onClick={openNew}>
+              {t("notes.add_note")}
+            </button>
           </div>
         ) : visible.length === 0 ? (
           <div className="notes-empty">
             <h2>{t("notes.no_notes_here")}</h2>
-            <p className="notes-empty-text">{t("notes.try_a_different_search_or")}</p>
-            <button className="notes-secondary notes-empty-btn" onClick={clearFilters}>{t("notes.clear_filters")}</button>
+            <p className="notes-empty-text">
+              {t("notes.try_a_different_search_or")}
+            </p>
+            <button
+              className="notes-secondary notes-empty-btn"
+              onClick={clearFilters}
+            >
+              {t("notes.clear_filters")}
+            </button>
           </div>
         ) : (
           <div className={"notes-grid" + (view === "list" ? " is-list" : "")}>
@@ -614,7 +646,9 @@ export default function Notes() {
                 <p className="notes-preview">{previewText(n.content)}</p>
                 <div className="notes-card-foot">
                   <span className="notes-lesson">
-                    {n.lesson ? t("common.lesson_ref", { ref: n.lesson.title }) : ""}
+                    {n.lesson
+                      ? t("common.lesson_ref", { ref: n.lesson.title })
+                      : ""}
                   </span>
                   <span className="notes-date">{formatDate(n.updated_at)}</span>
                 </div>
@@ -656,7 +690,9 @@ export default function Notes() {
                       className="notes-close"
                       aria-label={t("notes.close")}
                       onClick={closeModal}
-                    >{t("notes.text")}</button>
+                    >
+                      {t("notes.text")}
+                    </button>
                   </div>
 
                   {draftRestored && (
@@ -690,21 +726,29 @@ export default function Notes() {
                       placeholder={t("notes.functions_and_scope")}
                     />
 
-                    <div className="notes-etabs" role="tablist" aria-label={t("notes.note_editor")}>
+                    <div
+                      className="notes-etabs"
+                      role="tablist"
+                      aria-label={t("notes.note_editor")}
+                    >
                       <button
                         type="button"
                         role="tab"
                         aria-selected={editorTab === "write"}
                         className={editorTab === "write" ? "is-active" : ""}
                         onClick={() => setEditorTab("write")}
-                      >{t("notes.write")}</button>
+                      >
+                        {t("notes.write")}
+                      </button>
                       <button
                         type="button"
                         role="tab"
                         aria-selected={editorTab === "preview"}
                         className={editorTab === "preview" ? "is-active" : ""}
                         onClick={() => setEditorTab("preview")}
-                      >{t("notes.preview")}</button>
+                      >
+                        {t("notes.preview")}
+                      </button>
                     </div>
                     {editorTab === "write" ? (
                       <textarea
@@ -712,7 +756,9 @@ export default function Notes() {
                         aria-label={t("notes.note")}
                         rows={10}
                         value={form.content}
-                        onChange={(e) => updateForm({ content: e.target.value })}
+                        onChange={(e) =>
+                          updateForm({ content: e.target.value })
+                        }
                         placeholder={t("notes.write_in_your_own_words")}
                       />
                     ) : (
@@ -720,27 +766,29 @@ export default function Notes() {
                         {form.content.trim() ? (
                           <NoteMarkdown text={form.content} />
                         ) : (
-                          <p className="notes-muted">{t("notes.nothing_to_preview_yet")}</p>
+                          <p className="notes-muted">
+                            {t("notes.nothing_to_preview_yet")}
+                          </p>
                         )}
                       </div>
                     )}
                     <details className="notes-help">
-  <summary>{t("notes.how_to_format")}</summary>
-  <ul>
-    <li>
-      {t("notes.help_codeblock")}
-    </li>
-    <li>
-      {t("notes.help_inline")} <code>`const x`</code>.
-    </li>
-    <li>
-      <code>## Heading</code>, <code>**bold**</code>,{" "}
-      <code>- list item</code>, <code>&gt; quote</code>.
-    </li>
-    <li>{t("notes.use_the_preview_tab_to")}</li>
-  </ul>
-</details>
-<p className="notes-tip">{t("notes.markdown_works_ctrl_enter_saves")}</p>
+                      <summary>{t("notes.how_to_format")}</summary>
+                      <ul>
+                        <li>{t("notes.help_codeblock")}</li>
+                        <li>
+                          {t("notes.help_inline")} <code>`const x`</code>.
+                        </li>
+                        <li>
+                          <code>## Heading</code>, <code>**bold**</code>,{" "}
+                          <code>- list item</code>, <code>&gt; quote</code>.
+                        </li>
+                        <li>{t("notes.use_the_preview_tab_to")}</li>
+                      </ul>
+                    </details>
+                    <p className="notes-tip">
+                      {t("notes.markdown_works_ctrl_enter_saves")}
+                    </p>
                   </div>
 
                   {formError && <p className="notes-error">{t(formError)}</p>}
@@ -760,7 +808,9 @@ export default function Notes() {
                           ? openView(modal.note)
                           : closeModal()
                       }
-                    >{t("notes.cancel")}</button>
+                    >
+                      {t("notes.cancel")}
+                    </button>
                   </div>
                 </form>
               ) : (
@@ -824,14 +874,18 @@ export default function Notes() {
                   </h2>
                   <div className="notes-meta">
                     <span className="notes-date">
-                      {t("notes.edited_on", { date: formatDate(modal.note.updated_at) })}
+                      {t("notes.edited_on", {
+                        date: formatDate(modal.note.updated_at),
+                      })}
                     </span>
                     {modal.note.lesson && (
                       <Link
                         className="notes-lesson-link"
                         to={`/lessons/lesson/${modal.note.lesson.id}`}
                       >
-                        {t("notes.go_to_lesson", { title: modal.note.lesson.title })}
+                        {t("notes.go_to_lesson", {
+                          title: modal.note.lesson.title,
+                        })}
                       </Link>
                     )}
                   </div>
@@ -852,7 +906,9 @@ export default function Notes() {
                           type="button"
                           className="notes-secondary"
                           onClick={() => setConfirmDelete(false)}
-                        >{t("notes.cancel")}</button>
+                        >
+                          {t("notes.cancel")}
+                        </button>
                       </div>
                     </div>
                   )}

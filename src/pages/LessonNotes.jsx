@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "/src/supabaseclient.js";
 import "./sidebarpages/Notes.css";
 import { useT } from "../i18n/useT";
+import { autoFenceCode } from "./autoCode";
 
 const NOTE_FIELDS = [
   "Web",
@@ -102,7 +103,7 @@ export default function LessonNotes({ lessonId, lessonTitle }) {
       lesson_id: lessonId,
       field: form.field,
       title: form.title.trim(),
-      content: form.content.trim(),
+      content: autoFenceCode(form.content.trim())
     });
     setBusy(false);
     if (err) {
