@@ -537,17 +537,24 @@ export default function Careers() {
       else next.add(job.id);
       return next;
     });
-    if (isSaved) {
-      await supabase.from("saved_items").delete().eq("user_id", userId).eq("item_type", "job").eq("item_id", job.id);
-    } else {
-      await supabase.from("saved_items").insert({
-        user_id: userId,
-        item_type: "job",
-        item_id: job.id,
-        title: job.title,
-        description: [job.company, job.location].filter(Boolean).join(" · "),
-        field: job.fields[0] || null,
-        link: job.apply_url,
+        const { error } = isSaved
+      ? await supabase.from("saved_items").delete().eq("user_id", userId).eq("item_type", "job").eq("item_id", job.id)
+      : await supabase.from("saved_items").insert({
+          user_id: userId,
+          item_type: "job",
+          item_id: job.id,
+          title: job.title,
+          description: [job.company, job.location].filter(Boolean).join(" · "),
+          field: job.fields[0] || null,
+          link: job.apply_url,
+        });
+    if (error) {
+      // undo the button state if the database refused
+      setSavedIds((prev) => {
+        const next = new Set(prev);
+        if (isSaved) next.add(job.id);
+        else next.delete(job.id);
+        return next;
       });
     }
   }
