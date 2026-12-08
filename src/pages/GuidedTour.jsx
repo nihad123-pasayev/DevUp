@@ -92,9 +92,9 @@ const STEPS = [
     text: "Complete a roadmap and its final exam to get a certificate you can share.",
   },
   {
-    target: '[data-tour="tour-open"], .tour-open',
-    title: "Replay anytime",
-    text: "Want to see this again? Press How it works whenever you like.",
+    target: nav("settings", "/settings"),
+    title: "Settings",
+    text: "Change your profile, theme, language and learning goals.",
   },
   {
     target: nav("help", "/help"),
@@ -102,9 +102,9 @@ const STEPS = [
     text: "Stuck on something? Ask the chatbot, browse the FAQ or write to support.",
   },
   {
-    target: null,
+    target: '[data-tour="tour-open"], .tour-open',
     title: "You're ready",
-    text: "Pick a roadmap and start your first lesson. If anything is unclear, open the Help page: ask the chatbot, check the FAQ or write to support.",
+    text: "Pick a roadmap and start your first lesson. Want to see this tour again? Press How it works anytime.",
     last: true,
   },
 ];
