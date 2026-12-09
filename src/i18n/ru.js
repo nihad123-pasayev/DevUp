@@ -1398,6 +1398,23 @@ const ru = {
   "Popular terms": "Популярные термины",
   "Not in the dictionary yet": "Пока нет в словаре",
   "We noted your search and will add it. In a lesson, you can also ask the AI helper.": "Мы записали ваш запрос и добавим термин. В уроке можно также спросить ИИ-помощника.",
+  "Daily challenges": "Ежедневные задания",
+  "All done for today. Come back tomorrow!": "На сегодня всё. Возвращайтесь завтра!",
+  "Solve 3 small coding tasks and earn XP and coins.": "Решите 3 небольших задачи и получите XP и монеты.",
+  "Review": "Смотреть",
+  "Back": "Назад",
+  "done": "выполнено",
+  "Close": "Закрыть",
+  "Loading...": "Загрузка...",
+  "No challenges are ready yet. Check back soon.": "Заданий пока нет. Загляните позже.",
+  "New tasks every day. Missed a day? No problem, nothing is lost.": "Новые задания каждый день. Пропустили день? Ничего не потеряно.",
+  "Easy": "Легко",
+  "Medium": "Средне",
+  "Hard": "Сложно",
+  "Bonus earned: +{xp} XP, +{coins} coins": "Бонус получен: +{xp} XP, +{coins} монет",
+  "Finish all 3 for a bonus: +{xp} XP, +{coins} coins": "Выполните все 3 и получите бонус: +{xp} XP, +{coins} монет",
+  "Challenge complete!": "Задание выполнено!",
+  "Bonus for all 3: +{xp} XP, +{coins} coins": "Бонус за все 3: +{xp} XP, +{coins} монет",
 };
 
 export default ru;

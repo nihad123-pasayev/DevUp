@@ -25,6 +25,7 @@ import Profile from "./pages/sidebarpages/Profile.jsx";
 import Messages from "./pages/sidebarpages/Messages.jsx";
 import Feed from "./pages/sidebarpages/Feed.jsx";
 import DictionaryModal from "./pages/Dictionary.jsx";
+import DailyChallengesModal from "./pages/DailyChallenges.jsx";
 export default function App() {
   return (
     <BrowserRouter>
@@ -59,6 +60,7 @@ export default function App() {
         <Route path="/feed" element={<Feed />} />
       </Routes>
       <DictionaryModal />
+      <DailyChallengesModal />
     </BrowserRouter>
   );
 }

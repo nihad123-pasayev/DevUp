@@ -6,6 +6,7 @@ import { startPresence, stopPresence } from "../presence.js";
 import "./Sidebar.css";
 import { useT } from "../i18n/useT";
 import { openDictionary } from "./dictionaryApi.js";
+import { openDaily, loadDaily, DAILY_CHANGED } from "./dailyApi.js";
 
 const MENU = [
   {
@@ -19,6 +20,15 @@ const MENU = [
             <rect x="14" y="3" width="7" height="5" rx="1.5" />
             <rect x="14" y="12" width="7" height="9" rx="1.5" />
             <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          </>
+        ),
+      },
+      {
+        label: "Daily challenges",
+        action: "daily",
+        icon: (
+          <>
+            <path d="M13 2L4 14h7l-1 8 9-12h-7z" />
           </>
         ),
       },
@@ -218,6 +228,7 @@ export default function DashboardLayout({ children }) {
   const [open, setOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState(null);
   const [unread, setUnread] = useState(0);
+  const [dailyLeft, setDailyLeft] = useState(0);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -272,6 +283,22 @@ export default function DashboardLayout({ children }) {
     };
   }, [user]);
 
+  // Tasks left in today's daily challenges (badge on the sidebar button)
+  useEffect(() => {
+    if (!user) return undefined;
+    let off = false;
+    const refresh = () =>
+      loadDaily().then((d) => {
+        if (!off && d) setDailyLeft((d.items || []).filter((i) => !i.done).length);
+      });
+    refresh();
+    window.addEventListener(DAILY_CHANGED, refresh);
+    return () => {
+      off = true;
+      window.removeEventListener(DAILY_CHANGED, refresh);
+    };
+  }, [user]);
+
   useEffect(() => {
     if (!confirmLogout) return;
     const onKey = (e) => e.key === "Escape" && setConfirmLogout(false);
@@ -322,18 +349,24 @@ export default function DashboardLayout({ children }) {
             <div className="group" key={gi}>
               {group.title && <p className="gt">{t(group.title)}</p>}
               {group.items.map((it) =>
-                it.action === "dictionary" ? (
+                it.action ? (
                   <button
                     className="mi mi-btn"
                     key={it.label}
                     type="button"
                     onClick={() => {
                       setOpen(false);
-                      openDictionary();
+                      if (it.action === "daily") openDaily();
+                      else openDictionary();
                     }}
                   >
                     <Icon>{t(it.icon)}</Icon>
                     {t(it.label)}
+                    {it.action === "daily" && dailyLeft > 0 && (
+                      <em className="mi-badge" aria-label={`${dailyLeft} tasks left today`}>
+                        {dailyLeft}
+                      </em>
+                    )}
                   </button>
                 ) : (
                 <Link

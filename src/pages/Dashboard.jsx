@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
+import { DailyCard } from "./DailyChallenges.jsx";
 import { supabase } from "../supabaseclient.js";
 import GuidedTour from "./GuidedTour";
 import { startTour } from "./tour";
@@ -693,6 +694,8 @@ export default function DashboardPage() {
             </b>
           </div>
         </div>
+
+        <DailyCard />
 
         <h3 className="sec">{t("dashboard.your_roadmaps")}</h3>
         {myFields.length > 0 ? (

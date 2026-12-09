@@ -1398,6 +1398,23 @@ const tr = {
   "Popular terms": "Popüler terimler",
   "Not in the dictionary yet": "Sözlükte henüz yok",
   "We noted your search and will add it. In a lesson, you can also ask the AI helper.": "Aramanı not aldık, ekleyeceğiz. Derste yapay zeka yardımcısına da sorabilirsin.",
+  "Daily challenges": "Günlük görevler",
+  "All done for today. Come back tomorrow!": "Bugünlük hepsi bitti. Yarın tekrar gel!",
+  "Solve 3 small coding tasks and earn XP and coins.": "3 küçük kod görevini çöz, XP ve jeton kazan.",
+  "Review": "Bak",
+  "Back": "Geri",
+  "done": "tamam",
+  "Close": "Kapat",
+  "Loading...": "Yükleniyor...",
+  "No challenges are ready yet. Check back soon.": "Henüz görev hazır değil. Yakında tekrar bak.",
+  "New tasks every day. Missed a day? No problem, nothing is lost.": "Her gün yeni görevler. Bir günü kaçırdın mı? Sorun değil, hiçbir şey kaybolmaz.",
+  "Easy": "Kolay",
+  "Medium": "Orta",
+  "Hard": "Zor",
+  "Bonus earned: +{xp} XP, +{coins} coins": "Bonus kazanıldı: +{xp} XP, +{coins} jeton",
+  "Finish all 3 for a bonus: +{xp} XP, +{coins} coins": "Üçünü de bitir, bonus kazan: +{xp} XP, +{coins} jeton",
+  "Challenge complete!": "Görev tamamlandı!",
+  "Bonus for all 3: +{xp} XP, +{coins} coins": "3'ünün bonusu: +{xp} XP, +{coins} jeton",
 };
 
 export default tr;

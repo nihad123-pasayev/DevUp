@@ -1401,6 +1401,23 @@ const az = {
   "Popular terms": "Populyar terminlər",
   "Not in the dictionary yet": "Lüğətdə hələ yoxdur",
   "We noted your search and will add it. In a lesson, you can also ask the AI helper.": "Axtarışını qeyd etdik, əlavə edəcəyik. Dərsdə AI köməkçidən də soruşa bilərsən.",
+  "Daily challenges": "Gündəlik tapşırıqlar",
+  "All done for today. Come back tomorrow!": "Bu gün hamısı bitdi. Sabah yenə gəl!",
+  "Solve 3 small coding tasks and earn XP and coins.": "3 kiçik kod tapşırığını həll et, XP və coin qazan.",
+  "Review": "Bax",
+  "Back": "Geri",
+  "done": "bitdi",
+  "Close": "Bağla",
+  "Loading...": "Yüklənir...",
+  "No challenges are ready yet. Check back soon.": "Hələ tapşırıq hazır deyil. Tezliklə yenə bax.",
+  "New tasks every day. Missed a day? No problem, nothing is lost.": "Hər gün yeni tapşırıqlar. Bir gün qaçırdın? Problem deyil, heç nə itmir.",
+  "Easy": "Asan",
+  "Medium": "Orta",
+  "Hard": "Çətin",
+  "Bonus earned: +{xp} XP, +{coins} coins": "Bonus qazanıldı: +{xp} XP, +{coins} coin",
+  "Finish all 3 for a bonus: +{xp} XP, +{coins} coins": "3-nü də bitir və bonus qazan: +{xp} XP, +{coins} coin",
+  "Challenge complete!": "Tapşırıq tamamlandı!",
+  "Bonus for all 3: +{xp} XP, +{coins} coins": "3-nün bonusu: +{xp} XP, +{coins} coin",
 };
 
 export default az;
