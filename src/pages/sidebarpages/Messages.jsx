@@ -9,6 +9,11 @@ import "./Messages.css";
 const PAGE = 40;
 const MSG_COLS =
   "id, conversation_id, sender_id, kind, body, attachment_path, attachment_name, attachment_type, attachment_size, created_at";
+const EMOJIS = [
+  "😀","😂","🤣","😊","😍","😘","😎","🤩","🥳","😇","🙂","😉","😅","😭","😢","😡",
+  "🤔","🙄","😴","🤯","😱","🥺","😬","🤗","👍","👎","👏","🙏","💪","🙌","👋","🤝",
+  "❤️","💙","💔","🔥","⭐","✨","🎉","💯","✅","❌","👀","💡","🚀","💻","📚","☕",
+];
 const REPORT_REASONS = ["Spam", "Inappropriate content", "Harassment", "Something else"];
 
 /* ---------- small helpers ---------- */
@@ -85,10 +90,22 @@ const personName = (p) => p.full_name || p.username;
 const friendly = (msg, fallback) => (/too fast|cannot message|not accept|follow/i.test(msg || "") ? msg : fallback);
 
 /* ---------- Find people (used by new chat, new group, add members) ---------- */
-function PersonPicker({ onPick, exclude = [], placeholder, autoFocus = false }) {
+function PersonPicker({ onPick, exclude = [], placeholder, autoFocus = false, meUsername = null }) {
   const { t } = useT();
   const [q, setQ] = useState("");
   const [results, setResults] = useState([]);
+  const [following, setFollowing] = useState([]);
+
+  useEffect(() => {
+    if (!meUsername) return;
+    let off = false;
+    supabase.rpc("get_follow_list", { p_username: meUsername, p_kind: "following" }).then(({ data }) => {
+      if (!off) setFollowing(data ?? []);
+    });
+    return () => {
+      off = true;
+    };
+  }, [meUsername]);
 
   useEffect(() => {
     const term = q.trim();
@@ -104,7 +121,13 @@ function PersonPicker({ onPick, exclude = [], placeholder, autoFocus = false }) 
     };
   }, [q]);
 
-  const shown = q.trim().length >= 2 ? results.filter((r) => !exclude.includes(r.username)) : [];
+  const searching = q.trim().length >= 2;
+  const list = (searching ? results : following).filter((r) => !exclude.includes(r.username));
+  const pick = (r) => {
+    onPick(r);
+    setQ("");
+    setResults([]);
+  };
   return (
     <div className="mg-picker">
       <input
@@ -116,40 +139,35 @@ function PersonPicker({ onPick, exclude = [], placeholder, autoFocus = false }) 
         onChange={(e) => setQ(e.target.value)}
         maxLength={40}
       />
-      {q.trim().length >= 2 && (
-        <div className="mg-picker-list">
-          {shown.length === 0 ? (
-            <p className="mg-muted">{t("No people found.")}</p>
-          ) : (
-            shown.map((r) => (
-              <button
-                key={r.username}
-                type="button"
-                onClick={() => {
-                  onPick(r);
-                  setQ("");
-                  setResults([]);
-                }}
-              >
-                <Avatar url={r.avatar_url} name={personName(r)} size={34} />
-                <span>
-                  <b>{personName(r)}</b>
-                  <small>@{r.username}</small>
-                </span>
-              </button>
-            ))
-          )}
-        </div>
+      {(searching || following.length > 0) && (
+        <>
+          {!searching && <p className="mg-muted mg-suggest">{t("People you follow")}</p>}
+          <div className="mg-picker-list">
+            {list.length === 0 ? (
+              <p className="mg-muted">{t("No people found.")}</p>
+            ) : (
+              list.map((r) => (
+                <button key={r.username} type="button" onClick={() => pick(r)}>
+                  <Avatar url={r.avatar_url} name={personName(r)} size={34} />
+                  <span>
+                    <b>{personName(r)}</b>
+                    <small>@{r.username}</small>
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
+        </>
       )}
     </div>
   );
 }
 
 /* ---------- New chat / new group ---------- */
-function NewChatModal({ onClose, onOpen }) {
+function NewChatModal({ mode, meUsername, onClose, onOpen }) {
   const { t } = useT();
   useEscape(onClose);
-  const [tab, setTab] = useState("direct");
+  const tab = mode;
   const [title, setTitle] = useState("");
   const [chosen, setChosen] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -181,19 +199,10 @@ function NewChatModal({ onClose, onOpen }) {
   return (
     <div className="mg-modal-bg" onClick={onClose}>
       <div className="mg-modal" role="dialog" aria-modal="true" aria-labelledby="mg-new-title" onClick={(e) => e.stopPropagation()}>
-        <h2 id="mg-new-title">{t("New conversation")}</h2>
-        <div className="mg-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === "direct"} onClick={() => setTab("direct")}>
-            {t("Direct message")}
-          </button>
-          <button type="button" role="tab" aria-selected={tab === "group"} onClick={() => setTab("group")}>
-            {t("Group")}
-          </button>
-        </div>
-
+        <h2 id="mg-new-title">{tab === "direct" ? t("New chat") : t("New group")}</h2>
         {tab === "direct" ? (
           <>
-            <PersonPicker onPick={startDirect} placeholder={t("Search by name or @username")} autoFocus />
+            <PersonPicker onPick={startDirect} placeholder={t("Search by name or @username")} autoFocus meUsername={meUsername} />
             <p className="mg-muted">{t("You can message people who follow you back, unless they allow everyone.")}</p>
           </>
         ) : (
@@ -203,7 +212,9 @@ function NewChatModal({ onClose, onOpen }) {
               <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={60} placeholder={t("e.g. Web study group")} />
             </label>
             <div className="mg-field">
-              <span>{t("Members")} ({chosen.length}/19)</span>
+              <span>
+                {t("Members")} ({chosen.length + 1}/20) <small className="mg-hint-inline">{t("You are included")}</small>
+              </span>
               {chosen.length > 0 && (
                 <div className="mg-chips">
                   {chosen.map((c) => (
@@ -222,6 +233,7 @@ function NewChatModal({ onClose, onOpen }) {
                 onPick={(p) => chosen.length < 19 && setChosen((l) => [...l, p])}
                 exclude={chosen.map((c) => c.username)}
                 placeholder={t("Add people")}
+                meUsername={meUsername}
               />
             </div>
             <div className="mg-modal-actions">
@@ -252,7 +264,7 @@ function NewChatModal({ onClose, onOpen }) {
 }
 
 /* ---------- Group info ---------- */
-function GroupInfoModal({ conv, members, meId, onClose, onChanged, onLeft }) {
+function GroupInfoModal({ conv, members, meId, meUsername, onClose, onChanged, onLeft }) {
   const { t } = useT();
   useEscape(onClose);
   const isAdmin = conv.my_role === "admin";
@@ -326,6 +338,7 @@ function GroupInfoModal({ conv, members, meId, onClose, onChanged, onLeft }) {
             <span>{t("Add people")}</span>
             <PersonPicker
               exclude={members.map((m) => m.username)}
+              meUsername={meUsername}
               placeholder={t("Search by name or @username")}
               onPick={(p) => run(() => supabase.rpc("add_group_members", { p_cid: conv.id, p_usernames: [p.username] }))}
             />
@@ -465,6 +478,8 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
   const [reporting, setReporting] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [note, setNote] = useState("");
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const taRef = useRef(null);
 
   const listRef = useRef(null);
   const stick = useRef(true);
@@ -689,6 +704,21 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
       e.preventDefault();
       send();
     }
+  }
+
+  function addEmoji(em) {
+    const el = taRef.current;
+    const start = el?.selectionStart ?? text.length;
+    const end = el?.selectionEnd ?? text.length;
+    const next = (text.slice(0, start) + em + text.slice(end)).slice(0, 2000);
+    setText(next);
+    setEmojiOpen(false);
+    requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      const pos = Math.min(start + em.length, next.length);
+      el.setSelectionRange(pos, pos);
+    });
   }
 
   function onPaste(e) {
@@ -920,7 +950,31 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
                 }}
               />
             </label>
+            <div className="mg-emoji-wrap">
+              <button
+                type="button"
+                className="mg-icon-btn"
+                onClick={() => setEmojiOpen((v) => !v)}
+                aria-label={t("Emoji")}
+                aria-expanded={emojiOpen}
+              >
+                <Icon>
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01" />
+                </Icon>
+              </button>
+              {emojiOpen && (
+                <div className="mg-emoji" role="listbox" aria-label={t("Emoji")}>
+                  {EMOJIS.map((em) => (
+                    <button key={em} type="button" onClick={() => addEmoji(em)}>
+                      {em}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <textarea
+              ref={taRef}
               value={text}
               onChange={onType}
               onKeyDown={onKeyDown}
@@ -1070,12 +1124,18 @@ export default function Messages() {
         <aside className="mg-list" aria-label={t("Conversations")}>
           <div className="mg-list-head">
             <h1>{t("Messages")}</h1>
-            <button type="button" className="mg-btn primary" onClick={() => setModal("new")}>
-              <Icon size={16}>
-                <path d="M12 5v14M5 12h14" />
-              </Icon>
-              {t("New")}
-            </button>
+            <div className="mg-head-btns">
+              <button type="button" className="mg-icon-btn mg-solid" onClick={() => setModal("direct")} title={t("New chat")} aria-label={t("New chat")}>
+                <Icon>
+                  <path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />
+                </Icon>
+              </button>
+              <button type="button" className="mg-icon-btn mg-solid" onClick={() => setModal("group")} title={t("New group")} aria-label={t("New group")}>
+                <Icon>
+                  <path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6" />
+                </Icon>
+              </button>
+            </div>
           </div>
 
           {me && !me.username && (
@@ -1113,7 +1173,7 @@ export default function Messages() {
               <div className="mg-empty-list">
                 <p>{convs.length === 0 ? t("No conversations yet.") : t("No conversations match your search.")}</p>
                 {convs.length === 0 && (
-                  <button type="button" className="mg-btn primary" onClick={() => setModal("new")}>
+                  <button type="button" className="mg-btn primary" onClick={() => setModal("direct")}>
                     {t("Start a conversation")}
                   </button>
                 )}
@@ -1162,19 +1222,22 @@ export default function Messages() {
             </Icon>
             <h2>{t("Your messages")}</h2>
             <p>{t("Pick a conversation or start a new one.")}</p>
-            <button type="button" className="mg-btn primary" onClick={() => setModal("new")}>
-              {t("New conversation")}
+            <button type="button" className="mg-btn primary" onClick={() => setModal("direct")}>
+              {t("New chat")}
             </button>
           </section>
         )}
       </div>
 
-      {modal === "new" && <NewChatModal onClose={() => setModal(null)} onOpen={open} />}
+      {(modal === "direct" || modal === "group") && (
+        <NewChatModal mode={modal} meUsername={me?.username ?? null} onClose={() => setModal(null)} onOpen={open} />
+      )}
       {modal === "info" && active && me && (
         <GroupInfoModal
           conv={active}
           members={infoMembers}
           meId={me.id}
+          meUsername={me.username}
           onClose={() => setModal(null)}
           onChanged={() => {
             reloadSoon();

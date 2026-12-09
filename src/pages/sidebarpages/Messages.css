@@ -855,3 +855,53 @@
     max-width: 88%;
   }
 }
+
+.mg-head-btns {
+  display: flex;
+  gap: 6px;
+}
+.mg-solid {
+  background: var(--mg-blue);
+  color: #fff;
+}
+.mg-solid:hover {
+  background: #0959c4;
+  color: #fff;
+}
+.mg-suggest {
+  margin: 10px 0 2px;
+  font-weight: 700;
+}
+.mg-hint-inline {
+  font-weight: 500;
+  color: var(--mg-muted);
+}
+.mg-emoji-wrap {
+  position: relative;
+}
+.mg-emoji {
+  position: absolute;
+  bottom: 44px;
+  left: 0;
+  z-index: 6;
+  width: 288px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  border-radius: 12px;
+  background: var(--mg-bg);
+  border: 1px solid var(--mg-border);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+}
+.mg-emoji button {
+  border: 0;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  padding: 5px;
+  border-radius: 8px;
+}
+.mg-emoji button:hover {
+  background: var(--mg-soft);
+}

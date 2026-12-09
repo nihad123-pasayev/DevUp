@@ -620,3 +620,97 @@
   font-size: 13px;
   margin: 4px 0;
 }
+
+.pf-social {
+  margin-top: 12px;
+  border-top: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
+  padding-top: 10px;
+}
+.pf-social-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pf-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 4px 2px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
+}
+.pf-like.on {
+  color: #e0245e;
+}
+.pf-count {
+  font-size: 13px;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
+}
+.pf-comments {
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pf-comment {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13.5px;
+}
+.pf-comment p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pf-comment a {
+  color: inherit;
+  text-decoration: none;
+}
+.pf-comment small {
+  display: flex;
+  gap: 10px;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
+  font-size: 11.5px;
+}
+.pf-comment small button,
+.pf-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pf-muted {
+  margin: 0;
+  font-size: 13px;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
+}
+.pf-comment-form {
+  display: flex;
+  gap: 8px;
+}
+.pf-comment-form input {
+  flex: 1;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid light-dark(#cdd7e8, hsl(217.8 20.3% 24.1%));
+  border-radius: 10px;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
+  font: inherit;
+  font-size: 14px;
+}
+.pf-comment-form input:focus {
+  outline: none;
+  border-color: #0b72f5;
+}

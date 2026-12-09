@@ -252,6 +252,183 @@ function PostComposer({ userId, onClose, onCreated }) {
 }
 
 /* ---------- View / delete / report one post ---------- */
+function PostSocial({ postId, meId, isMine, onNavigate }) {
+  const { t } = useT();
+  const [stats, setStats] = useState({ likes: 0, liked: false, comments: 0 });
+  const [comments, setComments] = useState(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [note, setNote] = useState("");
+
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      const [s, c] = await Promise.all([
+        supabase.rpc("get_post_social", { p_ids: [postId] }),
+        supabase.rpc("list_post_comments", { p_post: postId }),
+      ]);
+      if (off) return;
+      const row = s.data?.[0];
+      if (row) setStats({ likes: row.likes, liked: row.liked, comments: row.comments });
+      setComments((c.data ?? []).slice().reverse());
+      setHasMore((c.data ?? []).length === 30);
+    })();
+    return () => {
+      off = true;
+    };
+  }, [postId]);
+
+  async function toggleLike() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    const was = stats.liked;
+    setStats((x) => ({ ...x, liked: !was, likes: x.likes + (was ? -1 : 1) }));
+    const { error: err } = was
+      ? await supabase.from("profile_post_likes").delete().eq("post_id", postId).eq("user_id", meId)
+      : await supabase.from("profile_post_likes").insert({ post_id: postId, user_id: meId });
+    if (err && err.code !== "23505") {
+      setStats((x) => ({ ...x, liked: was, likes: x.likes + (was ? 1 : -1) }));
+      setError(err.message.length < 80 ? err.message : t("Something went wrong. Please try again."));
+    }
+    setBusy(false);
+  }
+
+  async function loadEarlier() {
+    const oldest = comments?.[0]?.created_at;
+    if (!oldest) return;
+    const { data } = await supabase.rpc("list_post_comments", { p_post: postId, p_before: oldest });
+    setComments((c) => [...(data ?? []).slice().reverse(), ...c]);
+    setHasMore((data ?? []).length === 30);
+  }
+
+  async function send(e) {
+    e.preventDefault();
+    const body = text.trim();
+    if (!body || busy) return;
+    setBusy(true);
+    setError("");
+    const { data, error: err } = await supabase
+      .from("profile_post_comments")
+      .insert({ post_id: postId, user_id: meId, body })
+      .select("id, user_id, body, created_at")
+      .single();
+    if (err) {
+      setError(err.message.length < 80 ? err.message : t("Could not send the comment."));
+      setBusy(false);
+      return;
+    }
+    const { data: prof } = await supabase.from("profiles").select("username, full_name, avatar_url").eq("id", meId).maybeSingle();
+    setComments((c) => [...(c ?? []), { ...data, username: prof?.username, full_name: prof?.full_name, avatar_url: prof?.avatar_url }]);
+    setStats((x) => ({ ...x, comments: x.comments + 1 }));
+    setText("");
+    setBusy(false);
+  }
+
+  async function remove(c) {
+    const { error: err } = await supabase.from("profile_post_comments").delete().eq("id", c.id);
+    if (err) {
+      setError(t("Could not delete the comment."));
+      return;
+    }
+    setComments((l) => l.filter((x) => x.id !== c.id));
+    setStats((x) => ({ ...x, comments: Math.max(0, x.comments - 1) }));
+  }
+
+  async function report(c) {
+    const { error: err } = await supabase.rpc("report_post_comment", { p_cid: c.id, p_reason: "Inappropriate content" });
+    setNote(err ? t("Could not send the report. Please try again.") : t("Thanks. We will review this comment."));
+    setTimeout(() => setNote(""), 4000);
+  }
+
+  return (
+    <div className="pf-social">
+      <div className="pf-social-bar">
+        <button
+          type="button"
+          className={`pf-like${stats.liked ? " on" : ""}`}
+          onClick={toggleLike}
+          aria-pressed={stats.liked}
+          aria-label={stats.liked ? t("Unlike") : t("Like")}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill={stats.liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5 6.4 5c2 0 3.4 1.1 4.1 2.3h.9C12.1 6.1 13.5 5 15.5 5 19 5 20.8 8.6 21.5 11.8 19.5 16.4 12 21 12 21z" />
+          </svg>
+          <span>{stats.likes}</span>
+        </button>
+        <span className="pf-count">
+          {t("Comments")}: {stats.comments}
+        </span>
+      </div>
+
+      <div className="pf-comments">
+        {hasMore && (
+          <button type="button" className="pf-link" onClick={loadEarlier}>
+            {t("Load earlier comments")}
+          </button>
+        )}
+        {comments === null ? (
+          <p className="pf-muted">{t("Loading...")}</p>
+        ) : comments.length === 0 ? (
+          <p className="pf-muted">{t("No comments yet.")}</p>
+        ) : (
+          comments.map((c) => (
+            <div key={c.id} className="pf-comment">
+              <Avatar url={c.avatar_url} name={c.full_name || c.username || "?"} size={30} />
+              <div>
+                <p>
+                  {c.username ? (
+                    <Link to={`/u/${c.username}`} onClick={onNavigate}>
+                      <b>{c.full_name || c.username}</b>
+                    </Link>
+                  ) : (
+                    <b>{t("Deleted user")}</b>
+                  )}{" "}
+                  <span>{c.body}</span>
+                </p>
+                <small>
+                  {new Date(c.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+                  {c.user_id === meId || isMine ? (
+                    <button type="button" onClick={() => remove(c)}>
+                      {t("Delete")}
+                    </button>
+                  ) : null}
+                  {c.user_id !== meId && (
+                    <button type="button" onClick={() => report(c)}>
+                      {t("Report")}
+                    </button>
+                  )}
+                </small>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {note && <p className="pf-note">{note}</p>}
+      {error && (
+        <p className="pf-username-error" role="alert">
+          {error}
+        </p>
+      )}
+      <form className="pf-comment-form" onSubmit={send}>
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={300}
+          placeholder={t("Write a comment...")}
+          aria-label={t("Write a comment...")}
+        />
+        <button type="submit" className="pf-btn primary" disabled={busy || !text.trim()}>
+          {t("Send")}
+        </button>
+      </form>
+    </div>
+  );
+}
+
 function PostViewer({ post, isMine, meId, onClose, onDeleted }) {
   const { t } = useT();
   useEscape(onClose);
@@ -292,6 +469,7 @@ function PostViewer({ post, isMine, meId, onClose, onDeleted }) {
         <img className="pf-full" src={postImageUrl(post.image_path)} alt={post.caption || t("Post photo")} />
         {post.caption && <p className="pf-caption">{post.caption}</p>}
         <p className="pf-date">{new Date(post.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })}</p>
+        <PostSocial postId={post.id} meId={meId} isMine={isMine} onNavigate={onClose} />
         {note && <p className="pf-note">{note}</p>}
 
         {mode === "view" && (
