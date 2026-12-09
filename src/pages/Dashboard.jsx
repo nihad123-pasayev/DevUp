@@ -694,8 +694,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {profile?.show_it_news !== false && <ItNews />}
-
         <h3 className="sec">{t("dashboard.your_roadmaps")}</h3>
         {myFields.length > 0 ? (
           <div className="grid">
@@ -769,6 +767,8 @@ export default function DashboardPage() {
             </div>
           </>
         )}
+
+        {profile?.show_it_news !== false && <ItNews />}
 
         {toDelete && (
           <div
