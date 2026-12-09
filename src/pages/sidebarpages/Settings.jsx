@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient";
-import { removeAllPostImages } from "../../uploads";
+import { removeAllPostImages, removeMyChatFiles } from "../../uploads";
 import "./Settings.css";
 import LegalModal from "../LegalModal";
 import { LEGAL_DOCS } from "../legalDocuments";
@@ -87,7 +87,7 @@ const DEFAULT_PREFS = {
 };
 
 const PROFILE_COLS =
-  "full_name, username, bio, country, avatar_url, github_url, linkedin_url, website_url, notification_prefs, show_on_leaderboard";
+  "full_name, username, bio, country, avatar_url, github_url, linkedin_url, website_url, notification_prefs, show_on_leaderboard, dm_privacy";
 
 const EMPTY_FORM = {
   full_name: "",
@@ -315,6 +315,7 @@ export default function Settings() {
   const [pwCurrent, setPwCurrent] = useState("");
   const [legalDoc, setLegalDoc] = useState(null);
   const [showOnBoard, setShowOnBoard] = useState(true);
+  const [dmPrivacy, setDmPrivacy] = useState("mutual");
   const [exportState, setExportState] = useState("idle"); // idle | preparing | done | error
   useEffect(() => {
     const hasError = /error_code/.test(
@@ -379,6 +380,7 @@ export default function Settings() {
       setAvatar(row.avatar_url ?? null);
       setPrefs({ ...DEFAULT_PREFS, ...(row.notification_prefs || {}) });
       setShowOnBoard(row.show_on_leaderboard ?? true);
+      setDmPrivacy(row.dm_privacy ?? "mutual");
       setSkills(s.data || []);
       setMfaFactor((f.data && f.data.totp && f.data.totp[0]) || null);
       setLoaded(true);
@@ -756,6 +758,7 @@ export default function Settings() {
     setBusy("delete");
     await supabase.storage.from("avatars").remove([`${user.id}/avatar`]);
     await removeAllPostImages(user.id);
+    await removeMyChatFiles(user.id);
     const { error } = await supabase.rpc("delete_my_account");
     if (error) {
       setBusy("");
@@ -793,6 +796,18 @@ export default function Settings() {
       .eq("id", user.id);
     if (error) {
       setShowOnBoard(previous);
+      say("privacy", "error", t("Could not save. Please try again."));
+    }
+  }
+
+  async function changeDmPrivacy(e) {
+    if (!user) return;
+    const previous = dmPrivacy;
+    const next = e.target.value;
+    setDmPrivacy(next);
+    const { error } = await supabase.from("profiles").update({ dm_privacy: next }).eq("id", user.id);
+    if (error) {
+      setDmPrivacy(previous);
       say("privacy", "error", t("Could not save. Please try again."));
     }
   }
@@ -1048,6 +1063,24 @@ export default function Settings() {
                     />
                     <span className="settings-slider" />
                   </label>
+                </div>
+                <div className="settings-row">
+                  <div className="settings-row-text">
+                    <h4>{t("Who can message me")}</h4>
+                    <p>
+                      {t("Chosen people can start a chat with you. Chats you already have are not affected. Blocked users can never message you.")}
+                    </p>
+                  </div>
+                  <select
+                    aria-label={t("Who can message me")}
+                    value={dmPrivacy}
+                    disabled={!loaded}
+                    onChange={changeDmPrivacy}
+                  >
+                    <option value="mutual">{t("People I follow back")}</option>
+                    <option value="everyone">{t("Everyone")}</option>
+                    <option value="nobody">{t("Nobody")}</option>
+                  </select>
                 </div>
                 <Notice notice={notice} area="privacy" />
               </div>

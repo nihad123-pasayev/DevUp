@@ -93,3 +93,78 @@ export async function removeAllPostImages(userId) {
     /* best effort */
   }
 }
+
+/* ---------------- Chat attachments (private bucket "chat-files") ---------------- */
+
+export const CHAT_BUCKET = "chat-files";
+const CHAT_IMAGE_SIDE = 1600;
+const MAX_CHAT_BYTES = 5 * 1024 * 1024;
+const MAX_CHAT_IMAGE_BYTES = 800 * 1024;
+const MAX_PICK = 15 * 1024 * 1024;
+
+// Prepares a picked file for a chat: images are resized, PDFs are kept as is.
+export async function prepareChatFile(file) {
+  if (file.type === "application/pdf") {
+    if (file.size > MAX_CHAT_BYTES) throw new Error("PDF files can be up to 5 MB.");
+    return { blob: file, type: "pdf", name: file.name || "document.pdf", ext: "pdf", contentType: "application/pdf" };
+  }
+  if (!ALLOWED.test(file.type)) throw new Error("You can send PNG, JPG, WebP images and PDF files.");
+  if (file.size > MAX_PICK) throw new Error("Choose an image under 15 MB.");
+  if (typeof createImageBitmap !== "function") throw new Error("Your browser cannot prepare images for upload.");
+  const bitmap = await createImageBitmap(file);
+  try {
+    const blob = await shrink(bitmap, CHAT_IMAGE_SIDE, MAX_CHAT_IMAGE_BYTES);
+    return { blob, type: "image", name: file.name || "image", ext: extension(blob), contentType: blob.type };
+  } finally {
+    if (bitmap.close) bitmap.close();
+  }
+}
+
+export async function uploadChatFile(conversationId, prepared) {
+  const path = `${conversationId}/${crypto.randomUUID()}.${prepared.ext}`;
+  const { error } = await supabase.storage
+    .from(CHAT_BUCKET)
+    .upload(path, prepared.blob, { contentType: prepared.contentType, cacheControl: "3600" });
+  if (error) throw new Error("Could not upload the file. Please try again.");
+  return path;
+}
+
+const signedCache = new Map(); // key -> { url, expires }
+
+// Short-lived link; cached so scrolling does not request the same file again.
+export async function chatFileUrl(path, downloadName) {
+  const key = path + "|" + (downloadName || "");
+  const hit = signedCache.get(key);
+  if (hit && hit.expires > Date.now() + 60_000) return hit.url;
+  const { data, error } = await supabase.storage
+    .from(CHAT_BUCKET)
+    .createSignedUrl(path, 3600, downloadName ? { download: downloadName } : undefined);
+  if (error || !data) return null;
+  signedCache.set(key, { url: data.signedUrl, expires: Date.now() + 3600 * 1000 });
+  return data.signedUrl;
+}
+
+export async function removeChatFiles(paths) {
+  const list = paths.filter(Boolean);
+  if (!list.length) return;
+  try {
+    await supabase.storage.from(CHAT_BUCKET).remove(list);
+  } catch {
+    /* best effort */
+  }
+}
+
+// Used when a user deletes their account: removes the files they sent.
+export async function removeMyChatFiles(userId) {
+  try {
+    const { data } = await supabase
+      .from("messages")
+      .select("attachment_path")
+      .eq("sender_id", userId)
+      .not("attachment_path", "is", null)
+      .limit(1000);
+    await removeChatFiles((data ?? []).map((m) => m.attachment_path));
+  } catch {
+    /* best effort */
+  }
+}

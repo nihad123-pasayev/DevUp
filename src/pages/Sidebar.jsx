@@ -194,6 +194,7 @@ export default function DashboardLayout({ children }) {
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [open, setOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState(null);
+  const [unread, setUnread] = useState(0);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -215,6 +216,34 @@ export default function DashboardLayout({ children }) {
       });
     return () => {
       off = true;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    let off = false;
+    let timer;
+    const load = async () => {
+      const { data, error } = await supabase.rpc("get_unread_count");
+      if (!off && !error) setUnread(Number(data) || 0);
+    };
+    const soon = () => {
+      clearTimeout(timer);
+      timer = setTimeout(load, 400);
+    };
+    load();
+    const ch = supabase
+      .channel(`unread-${user.id}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, soon)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "conversation_members" }, soon)
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "conversation_members" }, soon)
+      .subscribe();
+    window.addEventListener("devup:unread", soon);
+    return () => {
+      off = true;
+      clearTimeout(timer);
+      window.removeEventListener("devup:unread", soon);
+      supabase.removeChannel(ch);
     };
   }, [user]);
 
@@ -275,6 +304,11 @@ export default function DashboardLayout({ children }) {
                 >
                   <Icon>{t(it.icon)}</Icon>
                   {t(it.label)}
+                  {it.to === "/messages" && unread > 0 && (
+                    <em className="mi-badge" aria-label={`${unread} unread`}>
+                      {unread > 99 ? "99+" : unread}
+                    </em>
+                  )}
                 </Link>
               ))}
             </div>

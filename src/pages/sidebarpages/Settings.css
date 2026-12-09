@@ -825,3 +825,24 @@ button.settings-link {
 .settings-hint-link:hover {
   text-decoration: underline;
 }
+
+/* Select inside a settings row (e.g. "Who can message me") */
+.settings-row select {
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
+  background: light-dark(#fff, hsl(222 28% 13%));
+  outline: 0;
+  min-height: 44px;
+  max-width: 100%;
+}
+.settings-row select:focus {
+  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
+}
+.settings-row select:disabled {
+  opacity: 0.6;
+}
