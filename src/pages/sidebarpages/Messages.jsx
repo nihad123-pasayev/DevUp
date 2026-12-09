@@ -788,9 +788,9 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
   const [searchRes, setSearchRes] = useState([]);
   const [jumpTick, setJumpTick] = useState(0);
   const [forwarding, setForwarding] = useState(null);
-  const [pin, setPin] = useState({ cid: null, id: null });
-  const [pinnedMsg, setPinnedMsg] = useState(null);
-  const pinnedId = pin.cid === conv.id ? pin.id : null;
+  const [pinData, setPinData] = useState({ cid: null, msgs: [] }); // pinned messages of one chat, oldest pin first
+  const [pinIdx, setPinIdx] = useState(0);
+  const pins = pinData.cid === conv.id ? pinData.msgs : [];
   const [mediaOpen, setMediaOpen] = useState(false);
   const [sharedCache, setSharedCache] = useState({});
   const taRef = useRef(null);
@@ -877,37 +877,26 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
     };
   }, [conv.id, loadMembers, loadReactions, markRead]);
 
-  // Pinned message: load for this chat, then fetch its content
-  useEffect(() => {
-    let off = false;
-    supabase
-      .from("conversations")
-      .select("pinned_message_id")
-      .eq("id", conv.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!off) setPin({ cid: conv.id, id: data?.pinned_message_id ?? null });
-      });
-    return () => {
-      off = true;
-    };
+  // Pinned messages: load for this chat (refetched when pins change)
+  const loadPins = useCallback(async () => {
+    const { data: rows } = await supabase
+      .from("conversation_pins")
+      .select("message_id, pinned_at")
+      .eq("conversation_id", conv.id)
+      .order("pinned_at", { ascending: true });
+    const ids = (rows ?? []).map((r) => r.message_id);
+    let list = [];
+    if (ids.length) {
+      const { data } = await supabase.from("messages").select(MSG_COLS).in("id", ids);
+      list = ids.map((id) => (data ?? []).find((x) => x.id === id)).filter(Boolean);
+    }
+    setPinData({ cid: conv.id, msgs: list });
   }, [conv.id]);
 
   useEffect(() => {
-    if (!pinnedId) return;
-    let off = false;
-    supabase
-      .from("messages")
-      .select(MSG_COLS)
-      .eq("id", pinnedId)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!off) setPinnedMsg(data ?? null);
-      });
-    return () => {
-      off = true;
-    };
-  }, [pinnedId]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadPins();
+  }, [loadPins]);
 
   // Realtime: new/deleted messages, read receipts, typing
   useEffect(() => {
@@ -963,9 +952,10 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
       )
       .on(
         "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "conversations", filter: `id=eq.${conv.id}` },
-        ({ new: row }) => setPin({ cid: row.id, id: row.pinned_message_id ?? null }),
+        { event: "INSERT", schema: "public", table: "conversation_pins", filter: `conversation_id=eq.${conv.id}` },
+        () => loadPins(),
       )
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "conversation_pins" }, () => loadPins())
       .on("broadcast", { event: "typing" }, ({ payload }) => {
         if (!payload || payload.uid === me.id) return;
         setTypers((p) => ({ ...p, [payload.uid]: { name: payload.name, until: Date.now() + 3500 } }));
@@ -976,7 +966,7 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
       channel.current = null;
       supabase.removeChannel(ch);
     };
-  }, [conv.id, me.id, markReadSoon, loadMembers]);
+  }, [conv.id, me.id, markReadSoon, loadMembers, loadPins]);
 
   // Expire "typing..." after a few seconds without events
   useEffect(() => {
@@ -1242,17 +1232,21 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
   }
 
   const canPin = !(isGroup && conv.admins_only && conv.my_role !== "admin");
-  const pinned = pinnedId && pinnedMsg?.id === pinnedId ? pinnedMsg : null;
+  const pinnedIds = pins.map((x) => x.id);
+  const pinned = pins.length ? pins[pinIdx % pins.length] : null;
 
   async function togglePin(m) {
-    const next = pinnedId === m.id ? null : m.id;
-    const prev = pin;
-    setPin({ cid: conv.id, id: next });
-    const { error: err } = await supabase.rpc("pin_message", { p_cid: conv.id, p_mid: next });
-    if (err) {
-      setPin(prev);
-      setError(t("Could not pin the message."));
+    const want = !pinnedIds.includes(m.id);
+    if (want && pins.length >= 3) {
+      setError(t("You can pin up to 3 messages. Unpin one first."));
+      return;
     }
+    const { error: err } = await supabase.rpc("set_message_pin", { p_cid: conv.id, p_mid: m.id, p_pin: want });
+    if (err) {
+      setError(t("Could not pin the message."));
+      return;
+    }
+    loadPins();
   }
 
   async function jumpTo(id, createdAt) {
@@ -1445,9 +1439,18 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
 
       {pinned && (
         <div className="mg-pinned">
-          <button type="button" className="mg-pinned-main" onClick={() => jumpTo(pinned.id, pinned.created_at)}>
+          <button
+            type="button"
+            className="mg-pinned-main"
+            onClick={() => {
+              jumpTo(pinned.id, pinned.created_at);
+              setPinIdx((n) => n + 1);
+            }}
+          >
             <small>
-              {t("Pinned message")} · {pinned.sender_id === me.id ? t("You") : actorName(pinned.sender_id)}
+              {t("Pinned message")}
+              {pins.length > 1 ? ` ${(pinIdx % pins.length) + 1}/${pins.length}` : ""} ·{" "}
+              {pinned.sender_id === me.id ? t("You") : actorName(pinned.sender_id)}
             </small>
             <span>
               {pinned.body || (pinned.shared_post_id ? t("Shared a post") : t("Attachment"))}
@@ -1597,7 +1600,7 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
                             </button>
                             {canPin && (
                               <button type="button" onClick={() => togglePin(m)}>
-                                {pinnedId === m.id ? t("Unpin") : t("Pin")}
+                                {pinnedIds.includes(m.id) ? t("Unpin") : t("Pin")}
                               </button>
                             )}
                             {!mine && (
