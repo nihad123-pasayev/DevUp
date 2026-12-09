@@ -461,7 +461,7 @@ function ItNews() {
       </div>
       <div className="news-grid">
         <a className="news-top" href={top.url} target="_blank" rel="noopener noreferrer nofollow">
-          <span className="news-tag">{t("Most popular today")}</span>
+          <span className="news-num" aria-label={t("Most popular today")}>1</span>
           <b>{top.title}</b>
           {top.summary && <p>{top.summary}</p>}
           <NewsMeta n={top} />
