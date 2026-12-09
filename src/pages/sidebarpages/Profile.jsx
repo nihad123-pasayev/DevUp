@@ -4,6 +4,7 @@ import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient.js";
 import { postImageUrl, removePostImages, uploadPostImage } from "../../uploads.js";
 import { useT } from "../../i18n/useT";
+import ProfileSettings from "./ProfileSettings.jsx";
 import "./Profile.css";
 
 const MAX_PICK_BYTES = 15 * 1024 * 1024;
@@ -33,6 +34,19 @@ function Avatar({ url, name, size = 112 }) {
     <div className="pf-avatar" style={{ width: size, height: size, fontSize: size * 0.4 }}>
       {url ? <img src={url} alt="" /> : initial}
     </div>
+  );
+}
+
+const MENTION_RE = /(@[A-Za-z0-9_]{3,30})/g;
+function renderBody(body, onNavigate) {
+  return body.split(MENTION_RE).map((part, i) =>
+    i % 2 === 1 ? (
+      <Link key={i} className="pf-mention" to={`/u/${part.slice(1).toLowerCase()}`} onClick={onNavigate}>
+        {part}
+      </Link>
+    ) : (
+      part
+    ),
   );
 }
 
@@ -261,6 +275,20 @@ function PostSocial({ postId, meId, isMine, onNavigate }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
+  const [people, setPeople] = useState([]);
+
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      const { data: mine } = await supabase.from("profiles").select("username").eq("id", meId).maybeSingle();
+      if (!mine?.username) return;
+      const { data } = await supabase.rpc("get_follow_list", { p_username: mine.username, p_kind: "following" });
+      if (!off) setPeople((data ?? []).filter((x) => x.username));
+    })();
+    return () => {
+      off = true;
+    };
+  }, [meId]);
 
   useEffect(() => {
     let off = false;
@@ -343,6 +371,14 @@ function PostSocial({ postId, meId, isMine, onNavigate }) {
     setTimeout(() => setNote(""), 4000);
   }
 
+  const mentionMatch = text.match(/@([A-Za-z0-9_]*)$/);
+  const mentionQuery = mentionMatch ? mentionMatch[1].toLowerCase() : null;
+  const mentionOptions =
+    mentionQuery === null ? [] : people.filter((u) => u.username.toLowerCase().startsWith(mentionQuery)).slice(0, 6);
+  function pickMention(username) {
+    setText((v) => v.replace(/@[A-Za-z0-9_]*$/, "@" + username + " "));
+  }
+
   return (
     <div className="pf-social">
       <div className="pf-social-bar">
@@ -386,7 +422,7 @@ function PostSocial({ postId, meId, isMine, onNavigate }) {
                   ) : (
                     <b>{t("Deleted user")}</b>
                   )}{" "}
-                  <span>{c.body}</span>
+                  <span>{renderBody(c.body, onNavigate)}</span>
                 </p>
                 <small>
                   {new Date(c.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
@@ -412,6 +448,15 @@ function PostSocial({ postId, meId, isMine, onNavigate }) {
         <p className="pf-username-error" role="alert">
           {error}
         </p>
+      )}
+      {mentionQuery !== null && mentionOptions.length > 0 && (
+        <div className="pf-mention-list" role="listbox" aria-label={t("Tag someone")}>
+          {mentionOptions.map((u) => (
+            <button key={u.username} type="button" onClick={() => pickMention(u.username)}>
+              @{u.username}
+            </button>
+          ))}
+        </div>
       )}
       <form className="pf-comment-form" onSubmit={send}>
         <input
@@ -817,6 +862,7 @@ export default function Profile() {
   const [posts, setPosts] = useState([]);
   const [tab, setTab] = useState("posts");
   const [composer, setComposer] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [viewing, setViewing] = useState(null);
   const [list, setList] = useState(null); // "followers" | "following"
   const linkedPost = postParam ? posts.find((x) => x.id === postParam) : null;
@@ -959,6 +1005,18 @@ export default function Profile() {
                     <button type="button" className="pf-btn primary" onClick={() => setComposer(true)}>
                       {t("New post")}
                     </button>
+                    <button
+                      type="button"
+                      className="pf-icon-btn"
+                      onClick={() => setSettingsOpen(true)}
+                      aria-label={t("Settings")}
+                      title={t("Settings")}
+                    >
+                      <Icon size={20}>
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5h0a1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" />
+                      </Icon>
+                    </button>
                   </>
                 ) : (
                   <>
@@ -1096,6 +1154,9 @@ export default function Profile() {
           }}
           onDeleted={deleted}
         />
+      )}
+      {settingsOpen && me && profile?.is_me && (
+        <ProfileSettings profile={profile} meId={me.id} onClose={() => setSettingsOpen(false)} />
       )}
       {list && profile && <FollowList username={profile.username} kind={list} onClose={() => setList(null)} />}
     </Sidebar>
