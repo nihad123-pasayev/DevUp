@@ -408,13 +408,20 @@ function ContinueCarousel({ slides }) {
     </div>
   );
 }
-const NEWS_SOURCE = { hackernews: "Hacker News", devto: "DEV" };
-
 function newsAgo(iso) {
   const diff = Date.now() - new Date(iso).getTime();
   if (diff < 3600e3) return Math.max(1, Math.round(diff / 60e3)) + " min";
   if (diff < 86400e3) return Math.round(diff / 3600e3) + " h";
   return Math.round(diff / 86400e3) + " d";
+}
+
+function NewsMeta({ n }) {
+  const { t } = useT();
+  return (
+    <span className="news-meta">
+      ▲ {n.score} · {n.comments} {t("comments")} · {newsAgo(n.published_at)}
+    </span>
+  );
 }
 
 function ItNews() {
@@ -427,19 +434,14 @@ function ItNews() {
     supabase
       .from("it_news")
       .select("id, source, title, url, summary, score, comments, published_at")
-      .order("published_at", { ascending: false })
-      .limit(30)
+      .limit(60)
       .then(({ data }) => {
         if (off) return;
-        // mix the two sources so neither takes over the top of the list
-        const hn = (data ?? []).filter((x) => x.source === "hackernews");
-        const dv = (data ?? []).filter((x) => x.source !== "hackernews");
-        const mixed = [];
-        for (let i = 0; i < Math.max(hn.length, dv.length); i++) {
-          if (hn[i]) mixed.push(hn[i]);
-          if (dv[i]) mixed.push(dv[i]);
-        }
-        setItems(mixed);
+        // The two sources count popularity differently, so rank each against its own best story.
+        const rows = data ?? [];
+        const best = {};
+        for (const r of rows) best[r.source] = Math.max(best[r.source] ?? 1, r.score);
+        setItems(rows.slice().sort((a, b) => b.score / best[b.source] - a.score / best[a.source]));
       });
     return () => {
       off = true;
@@ -447,27 +449,55 @@ function ItNews() {
   }, []);
 
   if (items === null || items.length === 0) return null;
-  const shown = all ? items : items.slice(0, 6);
+  const [top, ...rest] = items;
+  const side = rest.slice(0, 4);
+  const more = rest.slice(4);
 
   return (
     <>
-      <h3 className="sec">{t("IT news")}</h3>
-      <div className="news-list">
-        {shown.map((n) => (
-          <a key={n.id} className="news-item" href={n.url} target="_blank" rel="noopener noreferrer nofollow">
-            <b>{n.title}</b>
-            {n.summary && <p>{n.summary}</p>}
-            <small>
-              {NEWS_SOURCE[n.source] ?? n.source} · {newsAgo(n.published_at)} · ▲ {n.score} · {n.comments}{" "}
-              {t("comments")}
-            </small>
-          </a>
-        ))}
+      <div className="news-head">
+        <h3 className="sec">{t("IT news")}</h3>
+        <span className="news-date">{new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}</span>
       </div>
-      {items.length > 6 && (
-        <button type="button" className="news-more" onClick={() => setAll((v) => !v)}>
-          {all ? t("Show less") : t("Show all")}
-        </button>
+      <div className="news-grid">
+        <a className="news-top" href={top.url} target="_blank" rel="noopener noreferrer nofollow">
+          <span className="news-tag">{t("Most popular today")}</span>
+          <b>{top.title}</b>
+          {top.summary && <p>{top.summary}</p>}
+          <NewsMeta n={top} />
+          <span className="news-read">{t("Read story")} →</span>
+        </a>
+        <div className="news-side">
+          {side.map((n, i) => (
+            <a key={n.id} className="news-row" href={n.url} target="_blank" rel="noopener noreferrer nofollow">
+              <em>{i + 2}</em>
+              <span>
+                <b>{n.title}</b>
+                <NewsMeta n={n} />
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+      {more.length > 0 && (
+        <>
+          {all && (
+            <div className="news-more-grid">
+              {more.map((n, i) => (
+                <a key={n.id} className="news-row" href={n.url} target="_blank" rel="noopener noreferrer nofollow">
+                  <em>{i + 6}</em>
+                  <span>
+                    <b>{n.title}</b>
+                    <NewsMeta n={n} />
+                  </span>
+                </a>
+              ))}
+            </div>
+          )}
+          <button type="button" className="news-more" onClick={() => setAll((v) => !v)}>
+            {all ? t("Show less") : t("Show all {n} stories", { n: items.length })} {all ? "" : "→"}
+          </button>
+        </>
       )}
     </>
   );
