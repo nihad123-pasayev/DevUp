@@ -788,6 +788,9 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
   const [searchRes, setSearchRes] = useState([]);
   const [jumpTick, setJumpTick] = useState(0);
   const [forwarding, setForwarding] = useState(null);
+  const [pin, setPin] = useState({ cid: null, id: null });
+  const [pinnedMsg, setPinnedMsg] = useState(null);
+  const pinnedId = pin.cid === conv.id ? pin.id : null;
   const [mediaOpen, setMediaOpen] = useState(false);
   const [sharedCache, setSharedCache] = useState({});
   const taRef = useRef(null);
@@ -874,6 +877,38 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
     };
   }, [conv.id, loadMembers, loadReactions, markRead]);
 
+  // Pinned message: load for this chat, then fetch its content
+  useEffect(() => {
+    let off = false;
+    supabase
+      .from("conversations")
+      .select("pinned_message_id")
+      .eq("id", conv.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!off) setPin({ cid: conv.id, id: data?.pinned_message_id ?? null });
+      });
+    return () => {
+      off = true;
+    };
+  }, [conv.id]);
+
+  useEffect(() => {
+    if (!pinnedId) return;
+    let off = false;
+    supabase
+      .from("messages")
+      .select(MSG_COLS)
+      .eq("id", pinnedId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!off) setPinnedMsg(data ?? null);
+      });
+    return () => {
+      off = true;
+    };
+  }, [pinnedId]);
+
   // Realtime: new/deleted messages, read receipts, typing
   useEffect(() => {
     const ch = supabase
@@ -925,6 +960,11 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "conversation_members", filter: `conversation_id=eq.${conv.id}` },
         () => loadMembers(),
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "conversations", filter: `id=eq.${conv.id}` },
+        ({ new: row }) => setPin({ cid: row.id, id: row.pinned_message_id ?? null }),
       )
       .on("broadcast", { event: "typing" }, ({ payload }) => {
         if (!payload || payload.uid === me.id) return;
@@ -1201,6 +1241,20 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
     }
   }
 
+  const canPin = !(isGroup && conv.admins_only && conv.my_role !== "admin");
+  const pinned = pinnedId && pinnedMsg?.id === pinnedId ? pinnedMsg : null;
+
+  async function togglePin(m) {
+    const next = pinnedId === m.id ? null : m.id;
+    const prev = pin;
+    setPin({ cid: conv.id, id: next });
+    const { error: err } = await supabase.rpc("pin_message", { p_cid: conv.id, p_mid: next });
+    if (err) {
+      setPin(prev);
+      setError(t("Could not pin the message."));
+    }
+  }
+
   async function jumpTo(id, createdAt) {
     setSearchOpen(false);
     if (!msgIndex[id] && msgs?.length) {
@@ -1389,6 +1443,24 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
         </div>
       </header>
 
+      {pinned && (
+        <div className="mg-pinned">
+          <button type="button" className="mg-pinned-main" onClick={() => jumpTo(pinned.id, pinned.created_at)}>
+            <small>
+              {t("Pinned message")} · {pinned.sender_id === me.id ? t("You") : actorName(pinned.sender_id)}
+            </small>
+            <span>
+              {pinned.body || (pinned.shared_post_id ? t("Shared a post") : t("Attachment"))}
+            </span>
+          </button>
+          {canPin && (
+            <button type="button" className="mg-pinned-x" onClick={() => togglePin(pinned)} aria-label={t("Unpin")} title={t("Unpin")}>
+              ×
+            </button>
+          )}
+        </div>
+      )}
+
       {searchOpen && (
         <div className="mg-search">
           <input
@@ -1523,6 +1595,11 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
                             <button type="button" onClick={() => setForwarding(m)}>
                               {t("Forward")}
                             </button>
+                            {canPin && (
+                              <button type="button" onClick={() => togglePin(m)}>
+                                {pinnedId === m.id ? t("Unpin") : t("Pin")}
+                              </button>
+                            )}
                             {!mine && (
                               <button type="button" onClick={() => setReporting(m)}>
                                 {t("Report")}

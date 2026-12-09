@@ -1279,3 +1279,17 @@
 .mg-del-text { margin: 0 0 14px; color: light-dark(#5b6b84, hsl(216.6 10.1% 64%)); font-size: 0.9rem; }
 .mg-del-actions { display: flex; flex-direction: column; gap: 8px; }
 .mg-del-actions .mg-btn { width: 100%; }
+
+.mg-pinned {
+  display: flex; align-items: stretch; gap: 4px;
+  border-bottom: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
+  background: light-dark(#f3f6fb, hsl(217.5 32.5% 11.7%));
+}
+.mg-pinned-main {
+  flex: 1; min-width: 0; text-align: left; background: none; border: 0; cursor: pointer;
+  padding: 8px 14px; color: inherit; font: inherit; display: flex; flex-direction: column;
+  border-left: 3px solid #0b72f5;
+}
+.mg-pinned-main small { color: #0b72f5; font-weight: 700; font-size: 0.72rem; }
+.mg-pinned-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.86rem; }
+.mg-pinned-x { background: none; border: 0; cursor: pointer; color: light-dark(#5b6b84, hsl(216.6 10.1% 64%)); font-size: 1.3rem; padding: 0 14px; }

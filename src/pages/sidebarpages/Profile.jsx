@@ -4,6 +4,7 @@ import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient.js";
 import { postImageUrl, removePostImages, uploadPostImage } from "../../uploads.js";
 import { useT } from "../../i18n/useT";
+import ExpandText from "./ExpandText.jsx";
 import ProfileSettings from "./ProfileSettings.jsx";
 import "./Profile.css";
 
@@ -596,7 +597,7 @@ function PostViewer({ post, isMine, meId, username, onClose, onDeleted }) {
     <div className="pf-modal-bg" onClick={onClose}>
       <div className="pf-modal pf-viewer" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <img className="pf-full" src={postImageUrl(post.image_path)} alt={post.caption || t("Post photo")} />
-        {post.caption && <p className="pf-caption">{post.caption}</p>}
+        {post.caption && <ExpandText className="pf-caption" text={post.caption} />}
         <p className="pf-date">{new Date(post.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })}</p>
         <PostSocial postId={post.id} meId={meId} isMine={isMine} onNavigate={onClose} />
         <div className="pf-share">

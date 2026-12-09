@@ -4,6 +4,7 @@ import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient.js";
 import { postImageUrl } from "../../uploads.js";
 import { useT } from "../../i18n/useT";
+import ExpandText from "./ExpandText.jsx";
 import "./Feed.css";
 
 function Avatar({ url, name }) {
@@ -117,7 +118,7 @@ export default function Feed() {
                 <Link to={`/u/${p.username}?post=${p.id}`} className="fd-img" aria-label={t("Open post")}>
                   <img src={postImageUrl(p.image_path)} alt={p.caption || t("Post photo")} loading="lazy" />
                 </Link>
-                {p.caption && <p className="fd-caption">{p.caption}</p>}
+                {p.caption && <ExpandText className="fd-caption" text={p.caption} />}
                 <footer>
                   <button
                     type="button"
