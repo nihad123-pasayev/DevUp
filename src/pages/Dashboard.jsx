@@ -408,6 +408,71 @@ function ContinueCarousel({ slides }) {
     </div>
   );
 }
+const NEWS_SOURCE = { hackernews: "Hacker News", devto: "DEV" };
+
+function newsAgo(iso) {
+  const diff = Date.now() - new Date(iso).getTime();
+  if (diff < 3600e3) return Math.max(1, Math.round(diff / 60e3)) + " min";
+  if (diff < 86400e3) return Math.round(diff / 3600e3) + " h";
+  return Math.round(diff / 86400e3) + " d";
+}
+
+function ItNews() {
+  const { t } = useT();
+  const [items, setItems] = useState(null);
+  const [all, setAll] = useState(false);
+
+  useEffect(() => {
+    let off = false;
+    supabase
+      .from("it_news")
+      .select("id, source, title, url, summary, score, comments, published_at")
+      .order("published_at", { ascending: false })
+      .limit(30)
+      .then(({ data }) => {
+        if (off) return;
+        // mix the two sources so neither takes over the top of the list
+        const hn = (data ?? []).filter((x) => x.source === "hackernews");
+        const dv = (data ?? []).filter((x) => x.source !== "hackernews");
+        const mixed = [];
+        for (let i = 0; i < Math.max(hn.length, dv.length); i++) {
+          if (hn[i]) mixed.push(hn[i]);
+          if (dv[i]) mixed.push(dv[i]);
+        }
+        setItems(mixed);
+      });
+    return () => {
+      off = true;
+    };
+  }, []);
+
+  if (items === null || items.length === 0) return null;
+  const shown = all ? items : items.slice(0, 6);
+
+  return (
+    <>
+      <h3 className="sec">{t("IT news")}</h3>
+      <div className="news-list">
+        {shown.map((n) => (
+          <a key={n.id} className="news-item" href={n.url} target="_blank" rel="noopener noreferrer nofollow">
+            <b>{n.title}</b>
+            {n.summary && <p>{n.summary}</p>}
+            <small>
+              {NEWS_SOURCE[n.source] ?? n.source} · {newsAgo(n.published_at)} · ▲ {n.score} · {n.comments}{" "}
+              {t("comments")}
+            </small>
+          </a>
+        ))}
+      </div>
+      {items.length > 6 && (
+        <button type="button" className="news-more" onClick={() => setAll((v) => !v)}>
+          {all ? t("Show less") : t("Show all")}
+        </button>
+      )}
+    </>
+  );
+}
+
 export default function DashboardPage() {
   const { t } = useT();
   const navigate = useNavigate();
@@ -598,6 +663,8 @@ export default function DashboardPage() {
             </b>
           </div>
         </div>
+
+        {profile?.show_it_news !== false && <ItNews />}
 
         <h3 className="sec">{t("dashboard.your_roadmaps")}</h3>
         {myFields.length > 0 ? (

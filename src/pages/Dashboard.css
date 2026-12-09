@@ -505,3 +505,21 @@ body { margin: 0; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* IT news */
+.dash .dpage .news-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 10px; }
+.dash .dpage .news-item {
+  display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 14px; text-decoration: none;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#E1E7F0, hsl(216 18.3% 25.2%));
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
+}
+.dash .dpage .news-item:hover { border-color: #0B72F5; }
+.dash .dpage .news-item b { font-size: 15px; line-height: 1.35; }
+.dash .dpage .news-item p {
+  margin: 0; font-size: 13px; line-height: 1.4; color: light-dark(#5B667A, hsl(218.7 8% 64%));
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.dash .dpage .news-item small { color: light-dark(#5B667A, hsl(218.7 8% 64%)); font-size: 12px; margin-top: auto; }
+.dash .dpage .news-more {
+  background: none; border: 0; cursor: pointer; font: inherit; font-weight: 700; color: #0B72F5; padding: 4px 0 18px;
+}

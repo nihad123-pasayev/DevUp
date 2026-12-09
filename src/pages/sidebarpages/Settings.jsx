@@ -94,7 +94,7 @@ const DEFAULT_PREFS = {
 };
 
 const PROFILE_COLS =
-  "full_name, username, bio, country, avatar_url, github_url, linkedin_url, website_url, notification_prefs, show_on_leaderboard, dm_privacy, show_online";
+  "full_name, username, bio, country, avatar_url, github_url, linkedin_url, website_url, notification_prefs, show_on_leaderboard, dm_privacy, show_online, show_it_news";
 
 const EMPTY_FORM = {
   full_name: "",
@@ -324,6 +324,7 @@ export default function Settings() {
   const [showOnBoard, setShowOnBoard] = useState(true);
   const [dmPrivacy, setDmPrivacy] = useState("mutual");
   const [showOnlineState, setShowOnlineState] = useState(true);
+  const [showNews, setShowNews] = useState(true);
   const [exportState, setExportState] = useState("idle"); // idle | preparing | done | error
   useEffect(() => {
     const hasError = /error_code/.test(
@@ -390,6 +391,7 @@ export default function Settings() {
       setShowOnBoard(row.show_on_leaderboard ?? true);
       setDmPrivacy(row.dm_privacy ?? "mutual");
       setShowOnlineState(row.show_online ?? true);
+      setShowNews(row.show_it_news ?? true);
       setSkills(s.data || []);
       setMfaFactor((f.data && f.data.totp && f.data.totp[0]) || null);
       setLoaded(true);
@@ -823,6 +825,18 @@ export default function Settings() {
     }
   }
 
+  async function toggleNews() {
+    if (!user) return;
+    const previous = showNews;
+    const next = !previous;
+    setShowNews(next);
+    const { error } = await supabase.from("profiles").update({ show_it_news: next }).eq("id", user.id);
+    if (error) {
+      setShowNews(previous);
+      say("news", "error", t("Could not save. Please try again."));
+    }
+  }
+
   async function changeDmPrivacy(e) {
     if (!user) return;
     const previous = dmPrivacy;
@@ -1122,6 +1136,25 @@ export default function Settings() {
                   </label>
                 </div>
                 <Notice notice={notice} area="privacy" />
+              </div>
+              <div className="settings-card">
+                <div className="settings-row">
+                  <div className="settings-row-text">
+                    <h4>{t("Show IT news on the dashboard")}</h4>
+                    <p>{t("Today's top tech stories appear on your dashboard and are replaced every day.")}</p>
+                  </div>
+                  <label className="settings-switch">
+                    <input
+                      type="checkbox"
+                      aria-label={t("Show IT news on the dashboard")}
+                      checked={showNews}
+                      disabled={!loaded}
+                      onChange={toggleNews}
+                    />
+                    <span className="settings-slider" />
+                  </label>
+                </div>
+                <Notice notice={notice} area="news" />
               </div>
               <div className="settings-card">
                 <div className="settings-row">
