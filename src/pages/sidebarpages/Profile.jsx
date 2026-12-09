@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient.js";
 import { postImageUrl, removePostImages, uploadPostImage } from "../../uploads.js";
@@ -429,13 +429,97 @@ function PostSocial({ postId, meId, isMine, onNavigate }) {
   );
 }
 
-function PostViewer({ post, isMine, meId, onClose, onDeleted }) {
+function SendPostModal({ post, meId, onClose, onSent }) {
+  const { t } = useT();
+  useEscape(onClose);
+  const [convs, setConvs] = useState(null);
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let off = false;
+    supabase.rpc("list_conversations").then(({ data }) => {
+      if (!off) setConvs(data ?? []);
+    });
+    return () => {
+      off = true;
+    };
+  }, []);
+
+  const nameOf = (c) => (c.kind === "group" ? c.title : c.other_full_name || c.other_username || "Deleted user");
+  const shown = (convs ?? []).filter((c) => nameOf(c).toLowerCase().includes(q.trim().toLowerCase()));
+
+  async function send(c) {
+    setBusy(c.id);
+    setError("");
+    const { error: err } = await supabase
+      .from("messages")
+      .insert({ conversation_id: c.id, sender_id: meId, body: "", shared_post_id: post.id });
+    setBusy("");
+    if (err) setError(err.message.length < 90 ? err.message : t("Could not send. Please try again."));
+    else onSent(c);
+  }
+
+  return (
+    <div className="pf-modal-bg" onClick={onClose}>
+      <div className="pf-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <h2>{t("Send in chat")}</h2>
+        <input
+          className="pf-username-input"
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={t("Search conversations")}
+          aria-label={t("Search conversations")}
+          autoFocus
+        />
+        <div className="pf-send-list">
+          {convs === null ? (
+            <p className="pf-muted">{t("Loading...")}</p>
+          ) : shown.length === 0 ? (
+            <p className="pf-muted">
+              {convs.length === 0 ? t("You have no conversations yet.") : t("No conversations match your search.")}
+            </p>
+          ) : (
+            shown.map((c) => (
+              <button key={c.id} type="button" disabled={!!busy} onClick={() => send(c)}>
+                <Avatar url={c.kind === "direct" ? c.other_avatar_url : null} name={nameOf(c)} size={34} />
+                <span>{nameOf(c)}</span>
+                <em>{busy === c.id ? t("Sending...") : t("Send")}</em>
+              </button>
+            ))
+          )}
+        </div>
+        {error && <p className="pf-username-error">{error}</p>}
+        <div className="pf-modal-actions">
+          <button type="button" className="pf-btn" onClick={onClose}>
+            {t("Close")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PostViewer({ post, isMine, meId, username, onClose, onDeleted }) {
   const { t } = useT();
   useEscape(onClose);
   const [mode, setMode] = useState("view"); // view | delete | report
   const [reason, setReason] = useState(REPORT_REASONS[0]);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
+  const [sending, setSending] = useState(false);
+
+  async function copyLink() {
+    const url = `${window.location.origin}/u/${username}?post=${post.id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setNote(t("Link copied."));
+    } catch {
+      setNote(url);
+    }
+  }
 
   async function remove() {
     setBusy(true);
@@ -470,6 +554,25 @@ function PostViewer({ post, isMine, meId, onClose, onDeleted }) {
         {post.caption && <p className="pf-caption">{post.caption}</p>}
         <p className="pf-date">{new Date(post.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })}</p>
         <PostSocial postId={post.id} meId={meId} isMine={isMine} onNavigate={onClose} />
+        <div className="pf-share">
+          <button type="button" className="pf-btn" onClick={copyLink}>
+            {t("Copy link")}
+          </button>
+          <button type="button" className="pf-btn" onClick={() => setSending(true)}>
+            {t("Send in chat")}
+          </button>
+        </div>
+        {sending && (
+          <SendPostModal
+            post={post}
+            meId={meId}
+            onClose={() => setSending(false)}
+            onSent={() => {
+              setSending(false);
+              setNote(t("Sent."));
+            }}
+          />
+        )}
         {note && <p className="pf-note">{note}</p>}
 
         {mode === "view" && (
@@ -703,6 +806,8 @@ export default function Profile() {
   const { t } = useT();
   const navigate = useNavigate();
   const { username: routeName } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const postParam = searchParams.get("post");
 
   const [me, setMe] = useState(null); // { id, username }
   const [status, setStatus] = useState("loading"); // ready | notfound | hidden | error
@@ -714,6 +819,8 @@ export default function Profile() {
   const [composer, setComposer] = useState(false);
   const [viewing, setViewing] = useState(null);
   const [list, setList] = useState(null); // "followers" | "following"
+  const linkedPost = postParam ? posts.find((x) => x.id === postParam) : null;
+  const shown = viewing ?? linkedPost ?? null;
   const [followBusy, setFollowBusy] = useState(false);
 
   useEffect(() => {
@@ -976,12 +1083,17 @@ export default function Profile() {
       </div>
 
       {composer && me && <PostComposer userId={me.id} onClose={() => setComposer(false)} onCreated={created} />}
-      {viewing && me && (
+      {shown && me && profile && (
         <PostViewer
-          post={viewing}
+          key={shown.id}
+          post={shown}
           meId={me.id}
-          isMine={profile?.is_me}
-          onClose={() => setViewing(null)}
+          isMine={profile.is_me}
+          username={profile.username}
+          onClose={() => {
+            setViewing(null);
+            if (postParam) setSearchParams({}, { replace: true });
+          }}
           onDeleted={deleted}
         />
       )}

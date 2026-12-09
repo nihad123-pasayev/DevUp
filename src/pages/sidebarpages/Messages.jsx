@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { Link, useSearchParams } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient.js";
-import { chatFileUrl, prepareChatFile, removeChatFiles, uploadChatFile } from "../../uploads.js";
+import { chatFileUrl, postImageUrl, prepareChatFile, removeChatFiles, uploadChatFile } from "../../uploads.js";
 import { getOnline, subscribeOnline } from "../../presence.js";
 import { useT } from "../../i18n/useT";
 
@@ -11,7 +11,7 @@ import "./Messages.css";
 
 const PAGE = 40;
 const MSG_COLS =
-  "id, conversation_id, sender_id, kind, body, attachment_path, attachment_name, attachment_type, attachment_size, created_at, reply_to, edited_at";
+  "id, conversation_id, sender_id, kind, body, attachment_path, attachment_name, attachment_type, attachment_size, created_at, reply_to, edited_at, shared_post_id, forwarded";
 const REACTIONS = ["\u{1F44D}", "\u2764\uFE0F", "\u{1F602}", "\u{1F62E}", "\u{1F622}", "\u{1F64F}"];
 const EDIT_WINDOW = 48 * 3600 * 1000;
 const REPORT_REASONS = ["Spam", "Inappropriate content", "Harassment", "Something else"];
@@ -87,7 +87,9 @@ function fileSize(n) {
 
 const convName = (c) => (c.kind === "group" ? c.title : c.other_full_name || c.other_username || "Deleted user");
 const personName = (p) => p.full_name || p.username;
-const friendly = (msg, fallback) => (/too fast|cannot message|not accept|follow/i.test(msg || "") ? msg : fallback);
+const friendly = (msg, fallback) => (msg && msg.length < 90 ? msg : fallback);
+const URL_RE = /https?:\/\/[^\s<>"']+/g;
+const cleanUrl = (u) => u.replace(/[.,;:!?)\]]+$/, "");
 
 /* ---------- Find people (used by new chat, new group, add members) ---------- */
 function PersonPicker({ onPick, exclude = [], placeholder, autoFocus = false, meUsername = null }) {
@@ -269,6 +271,7 @@ function GroupInfoModal({ conv, members, meId, meUsername, onClose, onChanged, o
   useEscape(onClose);
   const isAdmin = conv.my_role === "admin";
   const [title, setTitle] = useState(conv.title ?? "");
+  const [desc, setDesc] = useState(conv.description ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -305,6 +308,42 @@ function GroupInfoModal({ conv, members, meId, meUsername, onClose, onChanged, o
           <p className="mg-info-title">{conv.title}</p>
         )}
 
+        {isAdmin ? (
+          <form
+            className="mg-field"
+            onSubmit={(e) => {
+              e.preventDefault();
+              run(() => supabase.rpc("update_group_settings", { p_cid: conv.id, p_description: desc }));
+            }}
+          >
+            <span>{t("Description")}</span>
+            <textarea
+              className="mg-desc"
+              value={desc}
+              onChange={(e) => setDesc(e.target.value)}
+              maxLength={200}
+              rows={2}
+              placeholder={t("What is this group about?")}
+            />
+            <button type="submit" className="mg-btn" disabled={busy || desc.trim() === (conv.description ?? "")}>
+              {t("Save description")}
+            </button>
+          </form>
+        ) : (
+          conv.description && <p className="mg-muted">{conv.description}</p>
+        )}
+        {isAdmin && (
+          <label className="mg-check">
+            <input
+              type="checkbox"
+              checked={!!conv.admins_only}
+              disabled={busy}
+              onChange={(e) => run(() => supabase.rpc("update_group_settings", { p_cid: conv.id, p_admins_only: e.target.checked }))}
+            />
+            <span>{t("Only admins can send messages")}</span>
+          </label>
+        )}
+
         <h3 className="mg-sub">
           {t("Members")} ({members.length})
         </h3>
@@ -320,14 +359,32 @@ function GroupInfoModal({ conv, members, meId, meUsername, onClose, onChanged, o
               </Link>
               {m.role === "admin" && <em className="mg-badge">{t("Admin")}</em>}
               {isAdmin && m.user_id !== meId && (
-                <button
-                  type="button"
-                  className="mg-link danger"
-                  disabled={busy}
-                  onClick={() => run(() => supabase.rpc("remove_group_member", { p_cid: conv.id, p_username: m.username }))}
-                >
-                  {t("Remove")}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="mg-link"
+                    disabled={busy}
+                    onClick={() =>
+                      run(() =>
+                        supabase.rpc("set_member_role", {
+                          p_cid: conv.id,
+                          p_username: m.username,
+                          p_role: m.role === "admin" ? "member" : "admin",
+                        }),
+                      )
+                    }
+                  >
+                    {m.role === "admin" ? t("Remove admin") : t("Make admin")}
+                  </button>
+                  <button
+                    type="button"
+                    className="mg-link danger"
+                    disabled={busy}
+                    onClick={() => run(() => supabase.rpc("remove_group_member", { p_cid: conv.id, p_username: m.username }))}
+                  >
+                    {t("Remove")}
+                  </button>
+                </>
               )}
             </li>
           ))}
@@ -462,8 +519,250 @@ function Attachment({ m }) {
   );
 }
 
+/* ---------- Forward a message ---------- */
+function ForwardModal({ message, meId, convs, currentId, onClose, onDone }) {
+  const { t } = useT();
+  useEscape(onClose);
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const shown = (convs ?? [])
+    .filter((c) => !(c.kind === "group" && c.admins_only && c.my_role !== "admin"))
+    .filter((c) => convName(c).toLowerCase().includes(q.trim().toLowerCase()));
+
+  async function forward(c) {
+    setBusy(c.id);
+    setError("");
+    const row = { conversation_id: c.id, sender_id: meId, body: message.body ?? "", forwarded: true };
+    if (message.shared_post_id) row.shared_post_id = message.shared_post_id;
+    if (message.attachment_path) {
+      const ext = message.attachment_path.split(".").pop();
+      const dst = `${c.id}/${crypto.randomUUID()}.${ext}`;
+      const { error: copyErr } = await supabase.storage.from("chat-files").copy(message.attachment_path, dst);
+      if (copyErr) {
+        setError(t("Could not copy the file."));
+        setBusy("");
+        return;
+      }
+      Object.assign(row, {
+        attachment_path: dst,
+        attachment_name: message.attachment_name,
+        attachment_type: message.attachment_type,
+        attachment_size: message.attachment_size,
+      });
+    }
+    const { error: err } = await supabase.from("messages").insert(row);
+    if (err) {
+      if (row.attachment_path) removeChatFiles([row.attachment_path]);
+      setError(friendly(err.message, t("Could not forward the message.")));
+      setBusy("");
+      return;
+    }
+    setBusy("");
+    onDone(c);
+  }
+
+  return (
+    <div className="mg-modal-bg" onClick={onClose}>
+      <div className="mg-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <h2>{t("Forward to...")}</h2>
+        <div className="mg-picker">
+          <input
+            type="search"
+            value={q}
+            autoFocus
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("Search conversations")}
+            aria-label={t("Search conversations")}
+          />
+        </div>
+        <div className="mg-picker-list mg-forward-list">
+          {shown.length === 0 ? (
+            <p className="mg-muted">{t("No conversations match your search.")}</p>
+          ) : (
+            shown.map((c) => (
+              <button key={c.id} type="button" disabled={!!busy} onClick={() => forward(c)}>
+                <Avatar url={c.kind === "direct" ? c.other_avatar_url : null} name={convName(c)} group={c.kind === "group"} size={34} />
+                <span>
+                  <b>{convName(c)}</b>
+                  <small>{c.id === currentId ? t("This chat") : busy === c.id ? t("Sending...") : ""}</small>
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+        {error && <p className="mg-error">{error}</p>}
+        <div className="mg-modal-actions">
+          <button type="button" className="mg-btn" onClick={onClose}>
+            {t("Close")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Media, files and links of a conversation ---------- */
+function MediaThumb({ m }) {
+  const [url, setUrl] = useState(null);
+  useEffect(() => {
+    let off = false;
+    chatFileUrl(m.attachment_path).then((u) => {
+      if (!off) setUrl(u);
+    });
+    return () => {
+      off = true;
+    };
+  }, [m.attachment_path]);
+  return url ? (
+    <a href={url} target="_blank" rel="noopener noreferrer">
+      <img src={url} alt={m.attachment_name || "image"} loading="lazy" />
+    </a>
+  ) : (
+    <span className="mg-skeleton" />
+  );
+}
+
+function FileRow({ m }) {
+  const [url, setUrl] = useState(null);
+  useEffect(() => {
+    let off = false;
+    chatFileUrl(m.attachment_path, m.attachment_name).then((u) => {
+      if (!off) setUrl(u);
+    });
+    return () => {
+      off = true;
+    };
+  }, [m.attachment_path, m.attachment_name]);
+  return (
+    <a className="mg-file" href={url || undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!url}>
+      <Icon size={22}>
+        <path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6" />
+      </Icon>
+      <span>
+        <b>{m.attachment_name || "document.pdf"}</b>
+        <small>
+          {fileSize(m.attachment_size)} · {listTime(m.created_at)}
+        </small>
+      </span>
+    </a>
+  );
+}
+
+function MediaModal({ conv, onClose }) {
+  const { t } = useT();
+  useEscape(onClose);
+  const [tab, setTab] = useState("image");
+  const [data, setData] = useState({});
+
+  useEffect(() => {
+    if (tab in data) return;
+    let off = false;
+    (async () => {
+      let q = supabase
+        .from("messages")
+        .select("id, sender_id, body, attachment_path, attachment_name, attachment_type, attachment_size, created_at")
+        .eq("conversation_id", conv.id)
+        .eq("kind", "user")
+        .order("created_at", { ascending: false });
+      q = tab === "link" ? q.ilike("body", "%http%").limit(150) : q.eq("attachment_type", tab).limit(90);
+      const { data: rows } = await q;
+      if (!off) setData((d) => ({ ...d, [tab]: rows ?? [] }));
+    })();
+    return () => {
+      off = true;
+    };
+  }, [tab, data, conv.id]);
+
+  const rows = data[tab];
+  const links = useMemo(() => {
+    if (tab !== "link" || !rows) return [];
+    const out = [];
+    for (const m of rows) {
+      for (const u of m.body.match(URL_RE) ?? []) out.push({ id: m.id + u, url: cleanUrl(u), at: m.created_at });
+    }
+    return out;
+  }, [tab, rows]);
+
+  return (
+    <div className="mg-modal-bg" onClick={onClose}>
+      <div className="mg-modal mg-media" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <h2>{t("Media, files and links")}</h2>
+        <div className="mg-tabs" role="tablist">
+          {[
+            ["image", t("Photos")],
+            ["pdf", t("Files")],
+            ["link", t("Links")],
+          ].map(([k, label]) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {!rows ? (
+          <p className="mg-muted mg-center">{t("Loading...")}</p>
+        ) : tab === "image" ? (
+          rows.length === 0 ? (
+            <p className="mg-muted mg-center">{t("No photos yet.")}</p>
+          ) : (
+            <div className="mg-grid">
+              {rows.map((m) => (
+                <MediaThumb key={m.id} m={m} />
+              ))}
+            </div>
+          )
+        ) : tab === "pdf" ? (
+          rows.length === 0 ? (
+            <p className="mg-muted mg-center">{t("No files yet.")}</p>
+          ) : (
+            <div className="mg-filelist">
+              {rows.map((m) => (
+                <FileRow key={m.id} m={m} />
+              ))}
+            </div>
+          )
+        ) : links.length === 0 ? (
+          <p className="mg-muted mg-center">{t("No links yet.")}</p>
+        ) : (
+          <ul className="mg-links">
+            {links.map((l) => (
+              <li key={l.id}>
+                <a href={l.url} target="_blank" rel="noopener noreferrer nofollow">
+                  {l.url}
+                </a>
+                <small>{listTime(l.at)}</small>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mg-modal-actions">
+          <button type="button" className="mg-btn primary" onClick={onClose}>
+            {t("Close")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- A shared profile post inside a bubble ---------- */
+function SharedPost({ post }) {
+  const { t } = useT();
+  if (post === undefined) return <div className="mg-post mg-skeleton" />;
+  if (post === null) return <div className="mg-post mg-post-gone">{t("This post is not available.")}</div>;
+  return (
+    <Link className="mg-post" to={`/u/${post.username}?post=${post.id}`}>
+      <img src={postImageUrl(post.thumb_path)} alt="" loading="lazy" />
+      <span>
+        <b>{post.full_name || post.username}</b>
+        <small>{post.caption ? post.caption.slice(0, 90) : t("Shared a post")}</small>
+      </span>
+    </Link>
+  );
+}
+
 /* ---------- One open conversation ---------- */
-function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, membersRef, online }) {
+function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpenInfo, membersRef, online }) {
   const { t } = useT();
   const [msgs, setMsgs] = useState(null);
   const [hasMore, setHasMore] = useState(false);
@@ -488,6 +787,9 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
   const [searchQ, setSearchQ] = useState("");
   const [searchRes, setSearchRes] = useState([]);
   const [jumpTick, setJumpTick] = useState(0);
+  const [forwarding, setForwarding] = useState(null);
+  const [mediaOpen, setMediaOpen] = useState(false);
+  const [sharedCache, setSharedCache] = useState({});
   const taRef = useRef(null);
   const emojiRef = useRef(null);
   const jumpId = useRef(null);
@@ -668,6 +970,22 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
       off = true;
     };
   }, [msgs, replyCache]);
+
+  // Shared post cards
+  useEffect(() => {
+    if (!msgs) return;
+    const ids = [...new Set(msgs.map((x) => x.shared_post_id).filter((id) => id && !(id in sharedCache)))];
+    if (ids.length === 0) return;
+    let off = false;
+    supabase.rpc("get_shared_posts", { p_ids: ids }).then(({ data }) => {
+      if (off) return;
+      const found = Object.fromEntries((data ?? []).map((x) => [x.id, x]));
+      setSharedCache((prev) => ({ ...prev, ...Object.fromEntries(ids.map((id) => [id, found[id] ?? null])) }));
+    });
+    return () => {
+      off = true;
+    };
+  }, [msgs, sharedCache]);
 
   // Search inside this chat
   useEffect(() => {
@@ -948,6 +1266,17 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
     onChanged();
   }
 
+  async function deleteForMe(m) {
+    const { error: err } = await supabase.from("message_hidden").insert({ user_id: me.id, message_id: m.id });
+    setConfirmDelete(null);
+    if (err && err.code !== "23505") {
+      setError(t("Could not delete the message."));
+      return;
+    }
+    setMsgs((p) => p.filter((x) => x.id !== m.id));
+    onChanged();
+  }
+
   async function toggleBlock() {
     setMenu(false);
     if (iBlocked) {
@@ -1008,6 +1337,13 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
           </Link>
         )}
         <div className="mg-head-actions">
+          <button type="button" className="mg-icon-btn" onClick={() => setMediaOpen(true)} aria-label={t("Media, files and links")} title={t("Media, files and links")}>
+            <Icon>
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="M21 15l-5-5L5 21" />
+            </Icon>
+          </button>
           <button
             type="button"
             className="mg-icon-btn"
@@ -1110,6 +1446,7 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
                       <div className="mg-col">
                         {showName && <span className="mg-sender">{actorName(m.sender_id)}</span>}
                         <div className="mg-bubble">
+                          {m.forwarded && <span className="mg-fwd">{t("Forwarded")}</span>}
                           {m.reply_to && (
                             <button type="button" className="mg-quote" onClick={() => msgIndex[m.reply_to] && jumpTo(m.reply_to, m.created_at)}>
                               {(() => {
@@ -1131,6 +1468,7 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
                               })()}
                             </button>
                           )}
+                          {m.shared_post_id && <SharedPost post={sharedCache[m.shared_post_id]} />}
                           {m.attachment_path && <Attachment m={m} />}
                           {m.body && <p>{m.body}</p>}
                           <time dateTime={m.created_at}>
@@ -1161,9 +1499,16 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
                         {confirmDelete === m.id ? (
                           <span className="mg-inline-confirm">
                             {t("Delete this message?")}{" "}
-                            <button type="button" onClick={() => deleteMessage(m)}>
-                              {t("Delete")}
+                            <button type="button" onClick={() => deleteForMe(m)}>
+                              {t("Delete for me")}
                             </button>{" "}
+                            {mine && (
+                              <>
+                                <button type="button" onClick={() => deleteMessage(m)}>
+                                  {t("Delete for everyone")}
+                                </button>{" "}
+                              </>
+                            )}
                             <button type="button" onClick={() => setConfirmDelete(null)}>
                               {t("Cancel")}
                             </button>
@@ -1192,15 +1537,17 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
                                 {t("Edit")}
                               </button>
                             )}
-                            {mine ? (
-                              <button type="button" onClick={() => setConfirmDelete(m.id)}>
-                                {t("Delete")}
-                              </button>
-                            ) : (
+                            <button type="button" onClick={() => setForwarding(m)}>
+                              {t("Forward")}
+                            </button>
+                            {!mine && (
                               <button type="button" onClick={() => setReporting(m)}>
                                 {t("Report")}
                               </button>
                             )}
+                            <button type="button" onClick={() => setConfirmDelete(m.id)}>
+                              {t("Delete")}
+                            </button>
                           </span>
                         )}
                         {lastMine && m.id === lastMine.id && <span className="mg-seen">{seenText}</span>}
@@ -1226,7 +1573,11 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
 
       {note && <p className="mg-note">{note}</p>}
 
-      {iBlocked ? (
+      {isGroup && conv.admins_only && conv.my_role !== "admin" ? (
+        <div className="mg-blocked">
+          <span>{t("Only admins can send messages in this group.")}</span>
+        </div>
+      ) : iBlocked ? (
         <div className="mg-blocked">
           <span>{t("You blocked this user.")}</span>
           <button type="button" className="mg-btn" onClick={toggleBlock}>
@@ -1330,6 +1681,22 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
         </form>
       )}
 
+      {mediaOpen && <MediaModal conv={conv} onClose={() => setMediaOpen(false)} />}
+      {forwarding && (
+        <ForwardModal
+          message={forwarding}
+          meId={me.id}
+          convs={convs}
+          currentId={conv.id}
+          onClose={() => setForwarding(null)}
+          onDone={(c) => {
+            setForwarding(null);
+            setNote(t("Forwarded."));
+            setTimeout(() => setNote(""), 3000);
+            if (c.id === conv.id) onChanged();
+          }}
+        />
+      )}
       {reporting && (
         <ReportModal
           message={reporting}
@@ -1360,6 +1727,9 @@ export default function Messages() {
   const [modal, setModal] = useState(null); // "new" | "info"
   const [banner, setBanner] = useState("");
   const [infoMembers, setInfoMembers] = useState([]);
+  const [showArchived, setShowArchived] = useState(false);
+  const [menuFor, setMenuFor] = useState(null);
+  const [deleting, setDeleting] = useState(null);
   const membersRef = useRef([]);
   const reloadTimer = useRef(null);
 
@@ -1440,15 +1810,41 @@ export default function Messages() {
   );
 
   const active = convs?.find((c) => c.id === activeId) ?? null;
-  const shown = (convs ?? []).filter((c) => !filter.trim() || convName(c).toLowerCase().includes(filter.trim().toLowerCase()));
+  const archivedCount = (convs ?? []).filter((c) => c.archived && c.last_kind !== null).length;
+  const shown = (convs ?? []).filter(
+    (c) =>
+      (c.last_kind !== null || c.id === activeId) &&
+      (showArchived ? c.archived : !c.archived) &&
+      (!filter.trim() || convName(c).toLowerCase().includes(filter.trim().toLowerCase())),
+  );
 
   function preview(c) {
     let s;
     if (c.last_kind === "system") s = c.last_body;
+    else if (c.last_has_post && !c.last_body) s = t("Shared a post");
     else if (c.last_has_attachment && !c.last_body) s = t("Sent a file");
     else s = c.last_body || "";
     if (c.last_kind === "user" && me && c.last_sender_id === me.id) s = t("You") + ": " + s;
     return s;
+  }
+
+  async function setPrefs(c, patch) {
+    setMenuFor(null);
+    await supabase.rpc("set_conversation_prefs", {
+      p_cid: c.id,
+      p_muted: patch.muted ?? null,
+      p_archived: patch.archived ?? null,
+    });
+    await loadConvs();
+    window.dispatchEvent(new Event("devup:unread"));
+  }
+
+  async function deleteChat(c) {
+    await supabase.rpc("clear_conversation", { p_cid: c.id });
+    setDeleting(null);
+    if (activeId === c.id) setParams({});
+    await loadConvs();
+    window.dispatchEvent(new Event("devup:unread"));
   }
 
   async function openInfo() {
@@ -1504,6 +1900,11 @@ export default function Messages() {
             />
           </div>
 
+          {(archivedCount > 0 || showArchived) && (
+            <button type="button" className="mg-archived-toggle" onClick={() => setShowArchived((v) => !v)}>
+              {showArchived ? t("Back to chats") : t("Archived") + " (" + archivedCount + ")"}
+            </button>
+          )}
           <div className="mg-items">
             {convs === null ? (
               <p className="mg-muted mg-center">{t("Loading...")}</p>
@@ -1518,24 +1919,64 @@ export default function Messages() {
               </div>
             ) : (
               shown.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  className={`mg-item${c.id === activeId ? " on" : ""}`}
-                  onClick={() => open(c.id)}
-                >
-                  <Avatar url={c.kind === "direct" ? c.other_avatar_url : null} name={convName(c)} group={c.kind === "group"} online={c.kind === "direct" && online.has(c.other_user_id)} />
-                  <span className="mg-item-main">
-                    <span className="mg-item-top">
-                      <b>{convName(c)}</b>
-                      <time dateTime={c.last_message_at}>{listTime(c.last_message_at)}</time>
+                <div key={c.id} className={`mg-item${c.id === activeId ? " on" : ""}`}>
+                  <button type="button" className="mg-item-btn" onClick={() => open(c.id)}>
+                    <Avatar url={c.kind === "direct" ? c.other_avatar_url : null} name={convName(c)} group={c.kind === "group"} online={c.kind === "direct" && online.has(c.other_user_id)} />
+                    <span className="mg-item-main">
+                      <span className="mg-item-top">
+                        <b>
+                          {convName(c)}
+                          {c.muted && (
+                            <span className="mg-muted-ico" title={t("Muted")} aria-label={t("Muted")}>
+                              {" "}
+                              🔕
+                            </span>
+                          )}
+                        </b>
+                        <time dateTime={c.last_message_at}>{listTime(c.last_message_at)}</time>
+                      </span>
+                      <span className="mg-item-bottom">
+                        <span className={`mg-preview${c.unread ? " unread" : ""}`}>{preview(c)}</span>
+                        {c.unread > 0 && <em className={`mg-count${c.muted ? " muted" : ""}`}>{c.unread > 99 ? "99+" : c.unread}</em>}
+                      </span>
                     </span>
-                    <span className="mg-item-bottom">
-                      <span className={`mg-preview${c.unread ? " unread" : ""}`}>{preview(c)}</span>
-                      {c.unread > 0 && <em className="mg-count">{c.unread > 99 ? "99+" : c.unread}</em>}
-                    </span>
-                  </span>
-                </button>
+                  </button>
+                  <div className="mg-item-menu">
+                    <button
+                      type="button"
+                      className="mg-icon-btn"
+                      aria-label={t("More")}
+                      aria-expanded={menuFor === c.id}
+                      onClick={() => setMenuFor(menuFor === c.id ? null : c.id)}
+                    >
+                      <Icon>
+                        <circle cx="12" cy="5" r="1" />
+                        <circle cx="12" cy="12" r="1" />
+                        <circle cx="12" cy="19" r="1" />
+                      </Icon>
+                    </button>
+                    {menuFor === c.id && (
+                      <div className="mg-menu">
+                        <button type="button" onClick={() => setPrefs(c, { muted: !c.muted })}>
+                          {c.muted ? t("Unmute") : t("Mute")}
+                        </button>
+                        <button type="button" onClick={() => setPrefs(c, { archived: !c.archived })}>
+                          {c.archived ? t("Unarchive") : t("Archive")}
+                        </button>
+                        <button
+                          type="button"
+                          className="danger"
+                          onClick={() => {
+                            setMenuFor(null);
+                            setDeleting(c);
+                          }}
+                        >
+                          {c.kind === "group" ? t("Clear chat") : t("Delete chat")}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
               ))
             )}
           </div>
@@ -1546,6 +1987,7 @@ export default function Messages() {
             key={active.id}
             me={me}
             conv={active}
+            convs={convs}
             blocked={blocked}
             setBlocked={setBlocked}
             membersRef={membersRef}
@@ -1568,6 +2010,24 @@ export default function Messages() {
         )}
       </div>
 
+      {deleting && (
+        <div className="mg-modal-bg" onClick={() => setDeleting(null)}>
+          <div className="mg-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <h2>{deleting.kind === "group" ? t("Clear this chat?") : t("Delete this chat?")}</h2>
+            <p className="mg-muted">
+              {t("The messages are removed for you only. The other people keep their copy. New messages will show up again.")}
+            </p>
+            <div className="mg-modal-actions">
+              <button type="button" className="mg-btn" onClick={() => setDeleting(null)}>
+                {t("Cancel")}
+              </button>
+              <button type="button" className="mg-btn danger" onClick={() => deleteChat(deleting)}>
+                {deleting.kind === "group" ? t("Clear chat") : t("Delete chat")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {(modal === "direct" || modal === "group") && (
         <NewChatModal mode={modal} meUsername={me?.username ?? null} onClose={() => setModal(null)} onOpen={open} />
       )}
