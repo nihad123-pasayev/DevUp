@@ -515,10 +515,10 @@ body { margin: 0; }
 .dash .dpage .news-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; }
 .dash .dpage .news-top {
   display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: 20px; text-decoration: none;
-  background: light-dark(#162136, hsl(220 35% 8%)); color: #fff;
-  border: 1px solid light-dark(#162136, hsl(216 18.3% 25.2%));
+  background: light-dark(#162136, hsl(218 26% 19%)); color: #fff;
+  border: 1px solid light-dark(#162136, hsl(217 20% 28%));
 }
-.dash .dpage .news-top:hover { background: light-dark(#1d2c47, hsl(220 35% 11%)); }
+.dash .dpage .news-top:hover { background: light-dark(#1d2c47, hsl(218 26% 22%)); }
 .dash .dpage .news-num { font-style: normal; font-weight: 800; font-size: 56px; line-height: 1; color: #6FB0FF; }
 .dash .dpage .news-tag {
   align-self: flex-start; background: rgba(255, 255, 255, .18); border-radius: 99px; padding: 5px 12px;
@@ -531,7 +531,7 @@ body { margin: 0; }
 }
 .dash .dpage .news-top .news-meta { color: #A9B6CC; font-size: 14px; }
 .dash .dpage .news-read {
-  margin-top: auto; align-self: flex-start; background: #0B72F5; color: #fff; border-radius: 12px;
+  margin-top: auto; align-self: flex-start; background: light-dark(#0B72F5, #fff); color: light-dark(#fff, #162136); border-radius: 12px;
   padding: 10px 18px; font-size: 14px; font-weight: 800;
 }
 .dash .dpage .news-side, .dash .dpage .news-more-grid {
