@@ -69,6 +69,27 @@ const MENU = [
     ],
   },
   {
+    title: "Social",
+    items: [
+      {
+        label: "Messages",
+        to: "/messages",
+        icon: <path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z" />,
+      },
+      {
+        label: "Profile",
+        to: "/profile",
+        match: ["/profile", "/u"],
+        icon: (
+          <>
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21a8 8 0 0116 0" />
+          </>
+        ),
+      },
+    ],
+  },
+  {
     title: "My space",
     items: [
       {
@@ -172,6 +193,7 @@ export default function DashboardLayout({ children }) {
   const [user, setUser] = useState(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [open, setOpen] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -179,6 +201,22 @@ export default function DashboardLayout({ children }) {
       else setUser(data.session.user);
     });
   }, [navigate]);
+
+  useEffect(() => {
+    if (!user) return;
+    let off = false;
+    supabase
+      .from("profiles")
+      .select("avatar_url")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!off) setAvatarUrl(data?.avatar_url ?? null);
+      });
+    return () => {
+      off = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (!confirmLogout) return;
@@ -202,7 +240,8 @@ export default function DashboardLayout({ children }) {
     user.email.split("@")[0];
   const firstName = fullName.split(" ")[0];
 
-  const isActive = (to) => pathname === to || pathname.startsWith(to + "/");
+  const isActive = (it) =>
+    (it.match ?? [it.to]).some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -229,7 +268,7 @@ export default function DashboardLayout({ children }) {
               {group.title && <p className="gt">{t(group.title)}</p>}
               {group.items.map((it) => (
                 <Link
-                  className={`mi${isActive(it.to) ? " on" : ""}`}
+                  className={`mi${isActive(it) ? " on" : ""}`}
                   key={it.label}
                   to={it.to}
                   onClick={() => setOpen(false)}
@@ -243,13 +282,15 @@ export default function DashboardLayout({ children }) {
         </div>
 
         <div className="me">
-          <div className="user">
-            <div className="av">{firstName[0].toUpperCase()}</div>
+          <Link className="user" to="/profile" onClick={() => setOpen(false)}>
+            <div className="av">
+              {avatarUrl ? <img src={avatarUrl} alt="" /> : firstName[0].toUpperCase()}
+            </div>
             <div>
               <b>{t(firstName)}</b>
               <span>{t("sidebar.learner")}</span>
             </div>
-          </div>
+          </Link>
           <button
             className="out"
             type="button"

@@ -740,7 +740,7 @@ const tr = {
   "dashboard.add_below": "Başlamak için aşağıdan bir yol haritası ekle",
   "dashboard.choose_roadmap_cta": "Önce bir yol haritası seç",
   "settings.show_on_board": "Adımı liderlik tablolarında göster",
-  "settings.show_on_board_text": "Kapalıysa, diğer öğrenenler seni “Anonim öğrenen” olarak görür. Sıralaman ve XP'n yine sayılır.",
+  "settings.show_on_board_text": "Kapalıysa, diğer öğrenenler seni “Anonim öğrenen” olarak görür; profilin, gönderilerin ve takipçilerin onlardan gizlenir. Sıralaman ve XP'n yine sayılır.",
   // ---- English-as-key ----
   "Tick the box when you have done this.": "Bunu yaptığında kutuyu işaretle.",
   "Could not upload to GitHub. Try again.": "GitHub'a yüklenemedi. Tekrar dene.",

@@ -1,0 +1,771 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import Sidebar from "../Sidebar";
+import { supabase } from "../../supabaseclient.js";
+import { postImageUrl, removePostImages, uploadPostImage } from "../../uploads.js";
+import { useT } from "../../i18n/useT";
+import "./Profile.css";
+
+const MAX_PICK_BYTES = 15 * 1024 * 1024;
+const REPORT_REASONS = ["Spam", "Inappropriate content", "Harassment", "Something else"];
+
+function Icon({ children, size = 18 }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+function Avatar({ url, name, size = 112 }) {
+  const initial = (name || "?").trim()[0]?.toUpperCase() || "?";
+  return (
+    <div className="pf-avatar" style={{ width: size, height: size, fontSize: size * 0.4 }}>
+      {url ? <img src={url} alt="" /> : initial}
+    </div>
+  );
+}
+
+function useEscape(onClose) {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+}
+
+/* ---------- Find people ---------- */
+function PeopleSearch() {
+  const { t } = useT();
+  const navigate = useNavigate();
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState([]);
+  const [open, setOpen] = useState(false);
+  const wrap = useRef(null);
+
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) return;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      const { data } = await supabase.rpc("search_profiles", { p_q: term });
+      if (!stale) setResults(data ?? []);
+    }, 280);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [q]);
+
+  useEffect(() => {
+    const onDown = (e) => {
+      if (wrap.current && !wrap.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
+
+  function go(username) {
+    setOpen(false);
+    setQ("");
+    setResults([]);
+    navigate(`/u/${username}`);
+  }
+
+  return (
+    <div className="pf-search" ref={wrap}>
+      <Icon size={16}>
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </Icon>
+      <input
+        type="search"
+        value={q}
+        placeholder={t("Find people by name or @username")}
+        aria-label={t("Find people")}
+        onChange={(e) => {
+          setQ(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        maxLength={40}
+      />
+      {open && q.trim().length >= 2 && (
+        <div className="pf-search-menu" role="listbox">
+          {results.length === 0 ? (
+            <p className="pf-search-empty">{t("No people found.")}</p>
+          ) : (
+            results.map((r) => (
+              <button key={r.username} type="button" role="option" onClick={() => go(r.username)}>
+                <Avatar url={r.avatar_url} name={r.full_name || r.username} size={34} />
+                <span>
+                  <b>{r.full_name || r.username}</b>
+                  <small>@{r.username}</small>
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- New post ---------- */
+function PostComposer({ userId, onClose, onCreated }) {
+  const { t } = useT();
+  useEscape(onClose);
+  const [file, setFile] = useState(null);
+  const [caption, setCaption] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  function pick(e) {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    if (!/^image\/(png|jpe?g|webp)$/.test(f.type)) {
+      setError(t("Only PNG, JPG and WebP images are allowed."));
+      return;
+    }
+    if (f.size > MAX_PICK_BYTES) {
+      setError(t("Choose an image under 15 MB."));
+      return;
+    }
+    setError("");
+    setFile(f);
+  }
+
+  async function submit(e) {
+    e.preventDefault();
+    if (!file || busy) return;
+    setBusy(true);
+    setError("");
+    const id = crypto.randomUUID();
+    let paths;
+    try {
+      paths = await uploadPostImage(userId, id, file);
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+      return;
+    }
+    const { data, error: dbError } = await supabase
+      .from("profile_posts")
+      .insert({
+        id,
+        user_id: userId,
+        caption: caption.trim(),
+        image_path: paths.imagePath,
+        thumb_path: paths.thumbPath,
+      })
+      .select("id, caption, image_path, thumb_path, created_at")
+      .single();
+    if (dbError) {
+      await removePostImages([paths.imagePath, paths.thumbPath]);
+      setError(/limit/i.test(dbError.message) ? dbError.message : t("Could not publish the post. Please try again."));
+      setBusy(false);
+      return;
+    }
+    onCreated(data);
+  }
+
+  return (
+    <div className="pf-modal-bg" onClick={onClose}>
+      <form
+        className="pf-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pf-new-title"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={submit}
+      >
+        <h2 id="pf-new-title">{t("New post")}</h2>
+        {preview ? (
+          <img className="pf-preview" src={preview} alt="" />
+        ) : (
+          <label className="pf-drop">
+            <Icon size={28}>
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <circle cx="9" cy="10" r="2" />
+              <path d="M21 16l-5-5-8 8" />
+            </Icon>
+            <span>{t("Choose a photo")}</span>
+            <small>{t("PNG, JPG or WebP. It is resized automatically.")}</small>
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} hidden />
+          </label>
+        )}
+        <label className="pf-field">
+          <span>{t("Caption (optional)")}</span>
+          <textarea
+            value={caption}
+            onChange={(e) => setCaption(e.target.value)}
+            maxLength={500}
+            rows={3}
+            placeholder={t("Write something about this photo...")}
+          />
+          <small>{caption.length}/500</small>
+        </label>
+        {error && (
+          <p className="pf-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="pf-modal-actions">
+          {preview && (
+            <button
+              type="button"
+              className="pf-btn"
+              onClick={() => setFile(null)}
+              disabled={busy}
+            >
+              {t("Change photo")}
+            </button>
+          )}
+          <button type="button" className="pf-btn" onClick={onClose} disabled={busy}>
+            {t("Cancel")}
+          </button>
+          <button type="submit" className="pf-btn primary" disabled={!file || busy}>
+            {busy ? t("Publishing...") : t("Post")}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+/* ---------- View / delete / report one post ---------- */
+function PostViewer({ post, isMine, meId, onClose, onDeleted }) {
+  const { t } = useT();
+  useEscape(onClose);
+  const [mode, setMode] = useState("view"); // view | delete | report
+  const [reason, setReason] = useState(REPORT_REASONS[0]);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+
+  async function remove() {
+    setBusy(true);
+    const { error } = await supabase.from("profile_posts").delete().eq("id", post.id);
+    if (error) {
+      setNote(t("Could not delete the post. Please try again."));
+      setBusy(false);
+      return;
+    }
+    await removePostImages([post.image_path, post.thumb_path]);
+    onDeleted(post.id);
+  }
+
+  async function report() {
+    setBusy(true);
+    const { error } = await supabase
+      .from("profile_post_reports")
+      .insert({ post_id: post.id, reporter_id: meId, reason });
+    setBusy(false);
+    if (error && error.code !== "23505") {
+      setNote(t("Could not send the report. Please try again."));
+      return;
+    }
+    setMode("view");
+    setNote(error ? t("You already reported this post.") : t("Thanks. We will review this post."));
+  }
+
+  return (
+    <div className="pf-modal-bg" onClick={onClose}>
+      <div className="pf-modal pf-viewer" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <img className="pf-full" src={postImageUrl(post.image_path)} alt={post.caption || t("Post photo")} />
+        {post.caption && <p className="pf-caption">{post.caption}</p>}
+        <p className="pf-date">{new Date(post.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })}</p>
+        {note && <p className="pf-note">{note}</p>}
+
+        {mode === "view" && (
+          <div className="pf-modal-actions">
+            {isMine ? (
+              <button type="button" className="pf-btn danger" onClick={() => setMode("delete")}>
+                {t("Delete")}
+              </button>
+            ) : (
+              <button type="button" className="pf-btn" onClick={() => setMode("report")}>
+                {t("Report")}
+              </button>
+            )}
+            <button type="button" className="pf-btn primary" onClick={onClose} autoFocus>
+              {t("Close")}
+            </button>
+          </div>
+        )}
+        {mode === "delete" && (
+          <div className="pf-confirm">
+            <p>{t("Delete this post? This cannot be undone.")}</p>
+            <div className="pf-modal-actions">
+              <button type="button" className="pf-btn" onClick={() => setMode("view")} disabled={busy}>
+                {t("Cancel")}
+              </button>
+              <button type="button" className="pf-btn danger" onClick={remove} disabled={busy}>
+                {busy ? t("Deleting...") : t("Yes, delete")}
+              </button>
+            </div>
+          </div>
+        )}
+        {mode === "report" && (
+          <div className="pf-confirm">
+            <label className="pf-field">
+              <span>{t("Why are you reporting this post?")}</span>
+              <select value={reason} onChange={(e) => setReason(e.target.value)}>
+                {REPORT_REASONS.map((r) => (
+                  <option key={r} value={r}>
+                    {t(r)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="pf-modal-actions">
+              <button type="button" className="pf-btn" onClick={() => setMode("view")} disabled={busy}>
+                {t("Cancel")}
+              </button>
+              <button type="button" className="pf-btn primary" onClick={report} disabled={busy}>
+                {busy ? t("Sending...") : t("Send report")}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Followers / following list ---------- */
+function FollowList({ username, kind, onClose }) {
+  const { t } = useT();
+  useEscape(onClose);
+  const [rows, setRows] = useState(null);
+
+  useEffect(() => {
+    let stale = false;
+    supabase.rpc("get_follow_list", { p_username: username, p_kind: kind }).then(({ data }) => {
+      if (!stale) setRows(data ?? []);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [username, kind]);
+
+  return (
+    <div className="pf-modal-bg" onClick={onClose}>
+      <div className="pf-modal pf-list" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <h2>{kind === "followers" ? t("Followers") : t("Following")}</h2>
+        {rows === null ? (
+          <p className="pf-muted">{t("Loading...")}</p>
+        ) : rows.length === 0 ? (
+          <p className="pf-muted">{kind === "followers" ? t("No followers yet.") : t("Not following anyone yet.")}</p>
+        ) : (
+          <ul>
+            {rows.map((r) => (
+              <li key={r.username}>
+                <Link to={`/u/${r.username}`} onClick={onClose}>
+                  <Avatar url={r.avatar_url} name={r.full_name || r.username} size={40} />
+                  <span>
+                    <b>{r.full_name || r.username}</b>
+                    <small>@{r.username}</small>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="pf-modal-actions">
+          <button type="button" className="pf-btn primary" onClick={onClose}>
+            {t("Close")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Achievements tab ---------- */
+function Achievements({ profile }) {
+  const { t } = useT();
+  const s = profile.stats;
+  const into = s.total_xp % 500;
+  const items = [
+    ["Lessons completed", s.lessons_done],
+    ["Quizzes passed", s.quizzes_done],
+    ["Projects built", s.projects_done],
+    ["Exams passed", s.exams_done],
+  ];
+  return (
+    <div className="pf-ach">
+      <div className="pf-ach-top">
+        <div className="pf-stat wide">
+          <span className="pf-stat-label">{t("Level")}</span>
+          <b className="pf-stat-value">{s.level}</b>
+          <div className="pf-bar" aria-hidden="true">
+            <i style={{ width: `${(into / 500) * 100}%` }} />
+          </div>
+          <small>{into} / 500 XP</small>
+        </div>
+        <div className="pf-stat">
+          <span className="pf-stat-label">{t("Total XP")}</span>
+          <b className="pf-stat-value">{s.total_xp}</b>
+        </div>
+        <div className="pf-stat">
+          <span className="pf-stat-label">{t("Streak")}</span>
+          <b className="pf-stat-value pf-flame">
+            <Icon size={22}>
+              <path d="M12 3c.6 3.2 4.5 5 4.5 9.5a4.5 4.5 0 01-9 0c0-1.6.7-2.9 1.6-3.9.2 1.3.9 2 1.6 2.2C10.3 8.5 10.6 5.6 12 3z" />
+            </Icon>
+            {s.current_streak}
+          </b>
+          <small>
+            {t("Best")}: {s.longest_streak}
+          </small>
+        </div>
+      </div>
+
+      <div className="pf-ach-grid">
+        {items.map(([label, value]) => (
+          <div className="pf-stat" key={label}>
+            <span className="pf-stat-label">{t(label)}</span>
+            <b className="pf-stat-value">{value}</b>
+          </div>
+        ))}
+      </div>
+
+      <h3 className="pf-sub">{t("Certificates")}</h3>
+      {profile.certificates.length === 0 ? (
+        <p className="pf-muted">{t("No certificates yet.")}</p>
+      ) : (
+        <ul className="pf-certs">
+          {profile.certificates.map((c) => (
+            <li key={c.code}>
+              <Icon size={22}>
+                <circle cx="12" cy="9" r="6" />
+                <path d="M8.5 14.5L7 22l5-3 5 3-1.5-7.5" />
+              </Icon>
+              <span>
+                <b>{c.title}</b>
+                <small>{new Date(c.issued_at).toLocaleDateString(undefined, { dateStyle: "medium" })}</small>
+              </span>
+              <Link to={`/verify/${c.code}`}>{t("Verify")}</Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Page ---------- */
+export default function Profile() {
+  const { t } = useT();
+  const navigate = useNavigate();
+  const { username: routeName } = useParams();
+
+  const [me, setMe] = useState(null); // { id, username }
+  const [status, setStatus] = useState("loading"); // ready | notfound | hidden | error
+  const [loadedName, setLoadedName] = useState(null);
+  const loadSeq = useRef(0);
+  const [profile, setProfile] = useState(null);
+  const [posts, setPosts] = useState([]);
+  const [tab, setTab] = useState("posts");
+  const [composer, setComposer] = useState(false);
+  const [viewing, setViewing] = useState(null);
+  const [list, setList] = useState(null); // "followers" | "following"
+  const [followBusy, setFollowBusy] = useState(false);
+
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      const { data: s } = await supabase.auth.getSession();
+      const uid = s.session?.user.id;
+      if (!uid) return;
+      const { data } = await supabase.from("profiles").select("username").eq("id", uid).maybeSingle();
+      if (!off) setMe({ id: uid, username: data?.username ?? null });
+    })();
+    return () => {
+      off = true;
+    };
+  }, []);
+
+  const target = routeName ?? me?.username ?? null;
+  const noUsername = !routeName && me !== null && !me.username;
+  const loading = !noUsername && (!target || loadedName !== target);
+
+  useEffect(() => {
+    if (!routeName && me?.username) navigate(`/u/${me.username}`, { replace: true });
+  }, [routeName, me, navigate]);
+
+  const load = useCallback(async (username) => {
+    const seq = ++loadSeq.current;
+    const { data, error } = await supabase.rpc("get_public_profile", { p_username: username });
+    let next = "ready";
+    let rows = [];
+    if (error) next = "error";
+    else if (!data) next = "notfound";
+    else if (data.hidden) next = "hidden";
+    else {
+      const res = await supabase
+        .from("profile_posts")
+        .select("id, caption, image_path, thumb_path, created_at")
+        .eq("user_id", data.id)
+        .order("created_at", { ascending: false })
+        .limit(30);
+      rows = res.data ?? [];
+    }
+    if (seq !== loadSeq.current) return; // a newer request replaced this one
+    setProfile(next === "ready" ? data : null);
+    setPosts(rows);
+    setTab("posts");
+    setStatus(next);
+    setLoadedName(username);
+  }, []);
+
+  useEffect(() => {
+    if (target) load(target);
+  }, [target, load]);
+
+  async function toggleFollow() {
+    if (!me || !profile || followBusy) return;
+    setFollowBusy(true);
+    const next = !profile.is_following;
+    const bump = (on) => (p) => ({ ...p, is_following: on, followers: p.followers + (on ? 1 : -1) });
+    setProfile(bump(next));
+    const query = next
+      ? supabase.from("follows").insert({ follower_id: me.id, following_id: profile.id })
+      : supabase.from("follows").delete().eq("follower_id", me.id).eq("following_id", profile.id);
+    const { error } = await query;
+    if (error && error.code !== "23505") setProfile(bump(!next));
+    setFollowBusy(false);
+  }
+
+  function created(row) {
+    setPosts((p) => [row, ...p]);
+    setProfile((p) => ({ ...p, posts: p.posts + 1 }));
+    setComposer(false);
+  }
+
+  function deleted(id) {
+    setPosts((p) => p.filter((x) => x.id !== id));
+    setProfile((p) => ({ ...p, posts: Math.max(0, p.posts - 1) }));
+    setViewing(null);
+  }
+
+  const name = profile ? profile.full_name || profile.username : "";
+  const joined = profile ? new Date(profile.joined_at).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "";
+
+  let body;
+  if (noUsername) {
+    body = (
+      <div className="pf-state pf-card">
+        <h2>{t("Choose a username")}</h2>
+        <p>{t("Pick a username in Settings to create your public profile.")}</p>
+        <Link className="pf-btn primary" to="/settings">
+          {t("Open Settings")}
+        </Link>
+      </div>
+    );
+  } else if (loading) {
+    body = <p className="pf-state">{t("Loading profile...")}</p>;
+  } else if (status === "notfound") {
+    body = (
+      <div className="pf-state pf-card">
+        <h2>{t("User not found")}</h2>
+        <p>{t("This username does not exist.")}</p>
+      </div>
+    );
+  } else if (status === "hidden") {
+    body = (
+      <div className="pf-state pf-card">
+        <h2>{t("Private profile")}</h2>
+        <p>{t("This learner keeps their profile private.")}</p>
+      </div>
+    );
+  } else if (status === "error") {
+    body = (
+      <div className="pf-state pf-card">
+        <h2>{t("Something went wrong")}</h2>
+        <p>{t("Could not load this profile. Please try again.")}</p>
+        <button type="button" className="pf-btn primary" onClick={() => {
+            setLoadedName(null);
+            load(target);
+          }}
+        >
+          {t("Try again")}
+        </button>
+      </div>
+    );
+  } else if (profile) {
+    body = (
+      <>
+        <section className="pf-card pf-head">
+          <Avatar url={profile.avatar_url} name={name} />
+          <div className="pf-info">
+            <div className="pf-namerow">
+              <div className="pf-names">
+                <h2>{name}</h2>
+                <span className="pf-handle">@{profile.username}</span>
+                {profile.follows_me && !profile.is_me && <span className="pf-badge">{t("Follows you")}</span>}
+              </div>
+              <div className="pf-actions">
+                {profile.is_me ? (
+                  <>
+                    <Link className="pf-btn" to="/settings">
+                      {t("Edit profile")}
+                    </Link>
+                    <button type="button" className="pf-btn primary" onClick={() => setComposer(true)}>
+                      {t("New post")}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className={`pf-btn ${profile.is_following ? "" : "primary"}`}
+                      onClick={toggleFollow}
+                      disabled={followBusy}
+                      aria-pressed={profile.is_following}
+                    >
+                      {profile.is_following ? t("Following") : t("Follow")}
+                    </button>
+                    <Link className="pf-btn" to={`/messages?to=${profile.username}`}>
+                      {t("Message")}
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="pf-counts">
+              <span>
+                <b>{profile.posts}</b> {t("posts")}
+              </span>
+              <button type="button" onClick={() => setList("followers")}>
+                <b>{profile.followers}</b> {t("followers")}
+              </button>
+              <button type="button" onClick={() => setList("following")}>
+                <b>{profile.following}</b> {t("following")}
+              </button>
+            </div>
+
+            {profile.bio && <p className="pf-bio">{profile.bio}</p>}
+
+            <div className="pf-meta">
+              {profile.country && (
+                <span>
+                  <Icon size={15}>
+                    <path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z" />
+                    <circle cx="12" cy="9.5" r="2.5" />
+                  </Icon>
+                  {profile.country}
+                </span>
+              )}
+              <span>
+                <Icon size={15}>
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path d="M3 10h18M8 3v4M16 3v4" />
+                </Icon>
+                {t("Joined")} {joined}
+              </span>
+              {profile.github_url && (
+                <a href={profile.github_url} target="_blank" rel="noopener noreferrer nofollow">
+                  GitHub
+                </a>
+              )}
+              {profile.linkedin_url && (
+                <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer nofollow">
+                  LinkedIn
+                </a>
+              )}
+              {profile.website_url && (
+                <a href={profile.website_url} target="_blank" rel="noopener noreferrer nofollow">
+                  {t("Website")}
+                </a>
+              )}
+            </div>
+
+            {profile.fields.length > 0 && (
+              <div className="pf-chips">
+                {profile.fields.map((f) => (
+                  <span key={f}>{f}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <div className="pf-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={tab === "posts"} onClick={() => setTab("posts")}>
+            {t("Posts")}
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "achievements"} onClick={() => setTab("achievements")}>
+            {t("Achievements")}
+          </button>
+        </div>
+
+        {tab === "posts" ? (
+          posts.length === 0 ? (
+            <div className="pf-empty pf-card">
+              <p>{profile.is_me ? t("You have not shared anything yet.") : t("No posts yet.")}</p>
+              {profile.is_me && (
+                <button type="button" className="pf-btn primary" onClick={() => setComposer(true)}>
+                  {t("Share your first photo")}
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="pf-grid">
+              {posts.map((p) => (
+                <button key={p.id} type="button" className="pf-tile" onClick={() => setViewing(p)}>
+                  <img src={postImageUrl(p.thumb_path)} alt={p.caption || t("Post photo")} loading="lazy" />
+                </button>
+              ))}
+            </div>
+          )
+        ) : (
+          <Achievements profile={profile} />
+        )}
+      </>
+    );
+  }
+
+  return (
+    <Sidebar>
+      <div className="pf-page">
+        <div className="pf-top">
+          <h1>{t("Profile")}</h1>
+          <PeopleSearch />
+        </div>
+        {body}
+      </div>
+
+      {composer && me && <PostComposer userId={me.id} onClose={() => setComposer(false)} onCreated={created} />}
+      {viewing && me && (
+        <PostViewer
+          post={viewing}
+          meId={me.id}
+          isMine={profile?.is_me}
+          onClose={() => setViewing(null)}
+          onDeleted={deleted}
+        />
+      )}
+      {list && profile && <FollowList username={profile.username} kind={list} onClose={() => setList(null)} />}
+    </Sidebar>
+  );
+}

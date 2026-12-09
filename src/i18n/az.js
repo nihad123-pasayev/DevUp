@@ -743,7 +743,7 @@ const az = {
   "dashboard.add_below": "Başlamaq üçün aşağıdan yol xəritəsi əlavə et",
   "dashboard.choose_roadmap_cta": "Əvvəlcə yol xəritəsi seç",
   "settings.show_on_board": "Adımı liderlər cədvəlində göstər",
-  "settings.show_on_board_text": "Söndürülübsə, digər öyrənənlər səni “Anonim öyrənən” kimi görür. Reytinqin və XP-n yenə də sayılır.",
+  "settings.show_on_board_text": "Söndürülübsə, digər öyrənənlər səni “Anonim öyrənən” kimi görür, profilin, paylaşımların və izləyicilərin onlardan gizlədilir. Reytinqin və XP-n yenə də sayılır.",
   // ---- English-as-key ----
   "Tick the box when you have done this.": "Bunu etdikdən sonra qutunu işarələ.",
   "Could not upload to GitHub. Try again.": "GitHub-a yükləmək mümkün olmadı. Yenidən cəhd et.",

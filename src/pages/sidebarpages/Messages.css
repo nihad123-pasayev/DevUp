@@ -1,0 +1,33 @@
+.msg-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70dvh;
+  padding: 40px 20px;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
+}
+.msg-empty {
+  max-width: 420px;
+  text-align: center;
+  color: light-dark(#5b6b84, hsl(216.6 10.1% 64%));
+}
+.msg-empty h1 {
+  margin: 12px 0 8px;
+  font-size: 28px;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
+}
+.msg-empty p {
+  margin: 0 0 20px;
+}
+.msg-btn {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 10px;
+  background: #0b72f5;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+}
+.msg-btn:hover {
+  background: #0a63d6;
+}

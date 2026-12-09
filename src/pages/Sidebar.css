@@ -129,6 +129,13 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.dash .av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .dash .user b {

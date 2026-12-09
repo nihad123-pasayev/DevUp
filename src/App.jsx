@@ -21,6 +21,8 @@ import CapstonePage from "./pages/CapstonePage.jsx";
 import FinalExamPage from "./pages/FinalExamPage.jsx";
 import Verify from "./pages/sidebarpages/Verify.jsx"
 import Careers from "./pages/sidebarpages/Careers.jsx";
+import Profile from "./pages/sidebarpages/Profile.jsx";
+import Messages from "./pages/sidebarpages/Messages.jsx";
 export default function App() {
   return (
     <BrowserRouter>
@@ -49,6 +51,9 @@ export default function App() {
         <Route path="/verify" element={<Verify />} />
         <Route path="/verify/:code" element={<Verify />} />
         <Route path="/careers" element={<Careers />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/u/:username" element={<Profile />} />
+        <Route path="/messages" element={<Messages />} />
       </Routes>
     </BrowserRouter>
   );

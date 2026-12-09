@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient";
+import { removeAllPostImages } from "../../uploads";
 import "./Settings.css";
 import LegalModal from "../LegalModal";
 import { LEGAL_DOCS } from "../legalDocuments";
@@ -754,6 +755,7 @@ export default function Settings() {
     if (!user) return;
     setBusy("delete");
     await supabase.storage.from("avatars").remove([`${user.id}/avatar`]);
+    await removeAllPostImages(user.id);
     const { error } = await supabase.rpc("delete_my_account");
     if (error) {
       setBusy("");

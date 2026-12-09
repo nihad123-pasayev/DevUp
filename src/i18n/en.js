@@ -743,7 +743,7 @@ const en = {
   "dashboard.add_below": "Add a roadmap below to begin",
   "dashboard.choose_roadmap_cta": "Pick a roadmap first",
   "settings.show_on_board": "Show my name on leaderboards",
-  "settings.show_on_board_text": "When off, other learners see you as “Anonymous learner”. Your rank and XP still count.",
+  "settings.show_on_board_text": "When off, other learners see you as “Anonymous learner”, and your profile, posts and followers are hidden from them. Your rank and XP still count.",
   "hero.before": "Learn",
   "hero.after": "from zero. Level up every day.",
 };
