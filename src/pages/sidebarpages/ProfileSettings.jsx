@@ -9,9 +9,21 @@ function when(iso) {
   return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
+function Row({ label, onClick }) {
+  return (
+    <button type="button" className="pf-set-nav" onClick={onClick}>
+      <span>{label}</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </button>
+  );
+}
+
 /* Settings window opened from the gear icon on your own profile. */
 export default function ProfileSettings({ profile, meId, onClose }) {
   const { t } = useT();
+  const [view, setView] = useState("main"); // main | liked | comments | blocked
   const [prefs, setPrefs] = useState(null); // { dm_privacy, show_online }
   const [liked, setLiked] = useState(null);
   const [likedMore, setLikedMore] = useState(false);
@@ -29,25 +41,52 @@ export default function ProfileSettings({ profile, meId, onClose }) {
 
   useEffect(() => {
     let off = false;
-    (async () => {
-      const [p, l, c, b] = await Promise.all([
-        supabase.from("profiles").select("dm_privacy, show_online").eq("id", meId).maybeSingle(),
-        supabase.rpc("get_liked_posts"),
-        supabase.rpc("get_my_comments"),
-        supabase.rpc("get_blocked_users"),
-      ]);
-      if (off) return;
-      setPrefs({ dm_privacy: p.data?.dm_privacy ?? "mutual", show_online: p.data?.show_online ?? true });
-      setLiked(l.data ?? []);
-      setLikedMore((l.data ?? []).length === 24);
-      setComments(c.data ?? []);
-      setCommentsMore((c.data ?? []).length === 20);
-      setBlocked(b.data ?? []);
-    })();
+    supabase
+      .from("profiles")
+      .select("dm_privacy, show_online")
+      .eq("id", meId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (off) return;
+        setPrefs({ dm_privacy: data?.dm_privacy ?? "mutual", show_online: data?.show_online ?? true });
+      });
     return () => {
       off = true;
     };
   }, [meId]);
+
+  // Each list is fetched when its screen is opened.
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      if (view === "liked") {
+        const { data } = await supabase.rpc("get_liked_posts");
+        if (off) return;
+        setLiked(data ?? []);
+        setLikedMore((data ?? []).length === 24);
+      } else if (view === "comments") {
+        const { data } = await supabase.rpc("get_my_comments");
+        if (off) return;
+        setComments(data ?? []);
+        setCommentsMore((data ?? []).length === 20);
+      } else if (view === "blocked") {
+        const { data } = await supabase.rpc("get_blocked_users");
+        if (off) return;
+        setBlocked(data ?? []);
+      }
+    })();
+    return () => {
+      off = true;
+    };
+  }, [view]);
+
+  function open(v) {
+    setError("");
+    setLiked(null);
+    setComments(null);
+    setBlocked(null);
+    setView(v);
+  }
 
   async function savePref(patch) {
     const prev = prefs;
@@ -91,11 +130,20 @@ export default function ProfileSettings({ profile, meId, onClose }) {
 
   const name = profile.full_name || profile.username;
 
+  const TITLES = { main: t("Settings"), liked: t("Liked"), comments: t("My comments"), blocked: t("Blocked people") };
+
   return (
     <div className="pf-modal-bg" onClick={onClose}>
       <div className="pf-modal pf-settings" role="dialog" aria-modal="true" aria-labelledby="pf-set-title" onClick={(e) => e.stopPropagation()}>
         <div className="pf-settings-top">
-          <h2 id="pf-set-title">{t("Settings")}</h2>
+          {view !== "main" && (
+            <button type="button" className="pf-icon-btn" onClick={() => open("main")} aria-label={t("Back")} title={t("Back")}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 6l-6 6 6 6" />
+              </svg>
+            </button>
+          )}
+          <h2 id="pf-set-title">{TITLES[view]}</h2>
           <button type="button" className="pf-btn" onClick={onClose}>
             {t("Close")}
           </button>
@@ -107,46 +155,56 @@ export default function ProfileSettings({ profile, meId, onClose }) {
           </p>
         )}
 
-        <section className="pf-set-sec">
-          <div className="pf-set-profile">
-            <span className="pf-set-avatar">
-              {profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : (name || "?").trim()[0]?.toUpperCase()}
-            </span>
-            <span>
-              <b>{name}</b>
-              <small>@{profile.username}</small>
-            </span>
-            <Link className="pf-btn" to="/settings" onClick={onClose}>
-              {t("Edit profile")}
-            </Link>
-          </div>
-        </section>
+        {view === "main" && (
+          <>
+            <section className="pf-set-sec">
+              <div className="pf-set-profile">
+                <span className="pf-set-avatar">
+                  {profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : (name || "?").trim()[0]?.toUpperCase()}
+                </span>
+                <span>
+                  <b>{name}</b>
+                  <small>@{profile.username}</small>
+                </span>
+                <Link className="pf-btn" to="/settings" onClick={onClose}>
+                  {t("Edit profile")}
+                </Link>
+              </div>
+            </section>
 
-        <section className="pf-set-sec">
-          <h3>{t("Privacy")}</h3>
-          {prefs === null ? (
-            <p className="pf-muted">{t("Loading...")}</p>
-          ) : (
-            <>
-              <label className="pf-set-row">
-                <span>{t("Who can message me")}</span>
-                <select value={prefs.dm_privacy} onChange={(e) => savePref({ dm_privacy: e.target.value })}>
-                  <option value="mutual">{t("People I follow back")}</option>
-                  <option value="everyone">{t("Everyone")}</option>
-                  <option value="nobody">{t("Nobody")}</option>
-                </select>
-              </label>
-              <label className="pf-set-row">
-                <span>{t("Show when I am online")}</span>
-                <input type="checkbox" checked={prefs.show_online} onChange={(e) => savePref({ show_online: e.target.checked })} />
-              </label>
-            </>
-          )}
-        </section>
+            <section className="pf-set-sec">
+              <h3>{t("Privacy")}</h3>
+              {prefs === null ? (
+                <p className="pf-muted">{t("Loading...")}</p>
+              ) : (
+                <>
+                  <label className="pf-set-row">
+                    <span>{t("Who can message me")}</span>
+                    <select value={prefs.dm_privacy} onChange={(e) => savePref({ dm_privacy: e.target.value })}>
+                      <option value="mutual">{t("People I follow back")}</option>
+                      <option value="everyone">{t("Everyone")}</option>
+                      <option value="nobody">{t("Nobody")}</option>
+                    </select>
+                  </label>
+                  <label className="pf-set-row">
+                    <span>{t("Show when I am online")}</span>
+                    <input type="checkbox" checked={prefs.show_online} onChange={(e) => savePref({ show_online: e.target.checked })} />
+                  </label>
+                </>
+              )}
+            </section>
 
-        <section className="pf-set-sec">
-          <h3>{t("Liked")}</h3>
-          {liked === null ? (
+            <section className="pf-set-sec">
+              <h3>{t("Your activity")}</h3>
+              <Row label={t("Liked")} onClick={() => open("liked")} />
+              <Row label={t("My comments")} onClick={() => open("comments")} />
+              <Row label={t("Blocked people")} onClick={() => open("blocked")} />
+            </section>
+          </>
+        )}
+
+        {view === "liked" &&
+          (liked === null ? (
             <p className="pf-muted">{t("Loading...")}</p>
           ) : liked.length === 0 ? (
             <p className="pf-muted">{t("Posts you like will appear here.")}</p>
@@ -165,12 +223,10 @@ export default function ProfileSettings({ profile, meId, onClose }) {
                 </button>
               )}
             </>
-          )}
-        </section>
+          ))}
 
-        <section className="pf-set-sec">
-          <h3>{t("My comments")}</h3>
-          {comments === null ? (
+        {view === "comments" &&
+          (comments === null ? (
             <p className="pf-muted">{t("Loading...")}</p>
           ) : comments.length === 0 ? (
             <p className="pf-muted">{t("Comments you write will appear here.")}</p>
@@ -197,12 +253,10 @@ export default function ProfileSettings({ profile, meId, onClose }) {
                 </button>
               )}
             </>
-          )}
-        </section>
+          ))}
 
-        <section className="pf-set-sec">
-          <h3>{t("Blocked people")}</h3>
-          {blocked === null ? (
+        {view === "blocked" &&
+          (blocked === null ? (
             <p className="pf-muted">{t("Loading...")}</p>
           ) : blocked.length === 0 ? (
             <p className="pf-muted">{t("You have not blocked anyone.")}</p>
@@ -222,8 +276,7 @@ export default function ProfileSettings({ profile, meId, onClose }) {
                 </li>
               ))}
             </ul>
-          )}
-        </section>
+          ))}
       </div>
     </div>
   );

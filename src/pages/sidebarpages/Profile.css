@@ -801,3 +801,13 @@
   border: 1px solid light-dark(#cdd7e8, hsl(217.8 20.3% 24.1%)); border-radius: 999px; padding: 3px 10px;
   background: light-dark(#f3f6fb, hsl(217.5 32.5% 11.7%)); color: inherit; cursor: pointer; font: inherit; font-size: 0.8rem;
 }
+
+.pf-settings-top { gap: 10px; }
+.pf-settings-top h2 { flex: 1; }
+.pf-set-nav {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  padding: 12px 4px; background: none; border: 0; cursor: pointer; font: inherit; color: inherit;
+  border-top: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
+}
+.pf-set-nav:first-of-type { border-top: 0; }
+.pf-set-nav:hover { background: light-dark(#f3f6fb, hsl(217.5 32.5% 11.7%)); }
