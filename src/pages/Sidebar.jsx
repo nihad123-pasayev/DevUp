@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import logo from "/photos/logo.png";
 import { supabase } from "../supabaseclient.js";
+import { startPresence, stopPresence } from "../presence.js";
 import "./Sidebar.css";
 import { useT } from "../i18n/useT";
 
@@ -208,11 +209,13 @@ export default function DashboardLayout({ children }) {
     let off = false;
     supabase
       .from("profiles")
-      .select("avatar_url")
+      .select("avatar_url, show_online")
       .eq("id", user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (!off) setAvatarUrl(data?.avatar_url ?? null);
+        if (off) return;
+        setAvatarUrl(data?.avatar_url ?? null);
+        startPresence(user.id, data?.show_online ?? true);
       });
     return () => {
       off = true;
@@ -273,6 +276,7 @@ export default function DashboardLayout({ children }) {
     (it.match ?? [it.to]).some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   const handleLogout = async () => {
+    stopPresence();
     await supabase.auth.signOut();
     navigate("/");
   };

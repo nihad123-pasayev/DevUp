@@ -1,19 +1,19 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient.js";
 import { chatFileUrl, prepareChatFile, removeChatFiles, uploadChatFile } from "../../uploads.js";
+import { getOnline, subscribeOnline } from "../../presence.js";
 import { useT } from "../../i18n/useT";
+
+const EmojiPicker = lazy(() => import("emoji-picker-react"));
 import "./Messages.css";
 
 const PAGE = 40;
 const MSG_COLS =
-  "id, conversation_id, sender_id, kind, body, attachment_path, attachment_name, attachment_type, attachment_size, created_at";
-const EMOJIS = [
-  "😀","😂","🤣","😊","😍","😘","😎","🤩","🥳","😇","🙂","😉","😅","😭","😢","😡",
-  "🤔","🙄","😴","🤯","😱","🥺","😬","🤗","👍","👎","👏","🙏","💪","🙌","👋","🤝",
-  "❤️","💙","💔","🔥","⭐","✨","🎉","💯","✅","❌","👀","💡","🚀","💻","📚","☕",
-];
+  "id, conversation_id, sender_id, kind, body, attachment_path, attachment_name, attachment_type, attachment_size, created_at, reply_to, edited_at";
+const REACTIONS = ["\u{1F44D}", "\u2764\uFE0F", "\u{1F602}", "\u{1F62E}", "\u{1F622}", "\u{1F64F}"];
+const EDIT_WINDOW = 48 * 3600 * 1000;
 const REPORT_REASONS = ["Spam", "Inappropriate content", "Harassment", "Something else"];
 
 /* ---------- small helpers ---------- */
@@ -35,10 +35,10 @@ function Icon({ children, size = 18 }) {
   );
 }
 
-function Avatar({ url, name, size = 44, group = false }) {
+function Avatar({ url, name, size = 44, group = false, online = false }) {
   const initial = (name || "?").trim()[0]?.toUpperCase() || "?";
   return (
-    <div className={`mg-avatar${group ? " group" : ""}`} style={{ width: size, height: size, fontSize: size * 0.4 }}>
+    <div className={`mg-avatar${group ? " group" : ""}${online ? " is-online" : ""}`} style={{ width: size, height: size, fontSize: size * 0.4 }}>
       {url ? (
         <img src={url} alt="" />
       ) : group ? (
@@ -463,7 +463,7 @@ function Attachment({ m }) {
 }
 
 /* ---------- One open conversation ---------- */
-function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, membersRef }) {
+function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, membersRef, online }) {
   const { t } = useT();
   const [msgs, setMsgs] = useState(null);
   const [hasMore, setHasMore] = useState(false);
@@ -479,7 +479,18 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [note, setNote] = useState("");
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const [reactions, setReactions] = useState([]);
+  const [pickerFor, setPickerFor] = useState(null);
+  const [replyTo, setReplyTo] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [replyCache, setReplyCache] = useState({});
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQ, setSearchQ] = useState("");
+  const [searchRes, setSearchRes] = useState([]);
+  const [jumpTick, setJumpTick] = useState(0);
   const taRef = useRef(null);
+  const emojiRef = useRef(null);
+  const jumpId = useRef(null);
 
   const listRef = useRef(null);
   const stick = useRef(true);
@@ -494,6 +505,12 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
   const name = convName(conv);
 
   const memberMap = useMemo(() => Object.fromEntries(members.map((m) => [m.user_id, m])), [members]);
+  const msgIndex = useMemo(() => Object.fromEntries((msgs ?? []).map((x) => [x.id, x])), [msgs]);
+  const reactionsByMsg = useMemo(() => {
+    const map = {};
+    for (const r of reactions) (map[r.message_id] ||= []).push(r);
+    return map;
+  }, [reactions]);
   const pendingUrl = useMemo(
     () => (pending && pending.type === "image" ? URL.createObjectURL(pending.blob) : ""),
     [pending],
@@ -523,6 +540,15 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
     if (membersRef) membersRef.current = data ?? [];
   }, [conv.id, membersRef]);
 
+  const loadReactions = useCallback(async () => {
+    const { data } = await supabase
+      .from("message_reactions")
+      .select("message_id, user_id, emoji")
+      .eq("conversation_id", conv.id)
+      .limit(2000);
+    setReactions(data ?? []);
+  }, [conv.id]);
+
   // First page of messages + members
   useEffect(() => {
     let off = false;
@@ -537,14 +563,14 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
       const rows = (res.data ?? []).slice().reverse();
       setMsgs(rows);
       setHasMore((res.data ?? []).length === PAGE);
-      await loadMembers();
+      await Promise.all([loadMembers(), loadReactions()]);
       if (!off) markRead();
     })();
     return () => {
       off = true;
       clearTimeout(readTimer.current);
     };
-  }, [conv.id, loadMembers, markRead]);
+  }, [conv.id, loadMembers, loadReactions, markRead]);
 
   // Realtime: new/deleted messages, read receipts, typing
   useEffect(() => {
@@ -562,6 +588,26 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
           });
           if (m.sender_id !== me.id && document.visibilityState === "visible") markReadSoon();
         },
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "messages", filter: `conversation_id=eq.${conv.id}` },
+        ({ new: m }) => setMsgs((prev) => (prev ? prev.map((x) => (x.id === m.id ? { ...x, ...m } : x)) : prev)),
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "message_reactions", filter: `conversation_id=eq.${conv.id}` },
+        ({ new: r }) =>
+          setReactions((l) => [...l.filter((x) => !(x.message_id === r.message_id && x.user_id === r.user_id)), r]),
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "message_reactions", filter: `conversation_id=eq.${conv.id}` },
+        ({ new: r }) =>
+          setReactions((l) => [...l.filter((x) => !(x.message_id === r.message_id && x.user_id === r.user_id)), r]),
+      )
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "message_reactions" }, ({ old }) =>
+        setReactions((l) => l.filter((x) => !(x.message_id === old.message_id && x.user_id === old.user_id))),
       )
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" }, ({ old }) => {
         setMsgs((prev) => (prev ? prev.filter((x) => x.id !== old.id) : prev));
@@ -601,6 +647,74 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // Messages that are quoted but not in the loaded page
+  useEffect(() => {
+    if (!msgs) return;
+    const have = new Set(msgs.map((x) => x.id));
+    const ids = [...new Set(msgs.map((x) => x.reply_to).filter((id) => id && !have.has(id) && !(id in replyCache)))];
+    if (ids.length === 0) return;
+    let off = false;
+    supabase
+      .from("messages")
+      .select("id, sender_id, body, attachment_type, kind")
+      .in("id", ids)
+      .then(({ data }) => {
+        if (off) return;
+        const found = Object.fromEntries((data ?? []).map((x) => [x.id, x]));
+        setReplyCache((prev) => ({ ...prev, ...Object.fromEntries(ids.map((id) => [id, found[id] ?? null])) }));
+      });
+    return () => {
+      off = true;
+    };
+  }, [msgs, replyCache]);
+
+  // Search inside this chat
+  useEffect(() => {
+    const term = searchQ.trim();
+    if (!searchOpen || term.length < 2) return;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      const pattern = "%" + term.replace(/[\\%_]/g, (c) => "\\" + c) + "%";
+      const { data } = await supabase
+        .from("messages")
+        .select("id, sender_id, body, created_at")
+        .eq("conversation_id", conv.id)
+        .eq("kind", "user")
+        .ilike("body", pattern)
+        .order("created_at", { ascending: false })
+        .limit(30);
+      if (!stale) setSearchRes(data ?? []);
+    }, 300);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [searchQ, searchOpen, conv.id]);
+
+  // Scroll to a message picked from search or from a quote
+  useEffect(() => {
+    if (!jumpId.current) return;
+    const el = document.getElementById("m-" + jumpId.current);
+    if (!el) return;
+    jumpId.current = null;
+    el.scrollIntoView({ block: "center" });
+    el.classList.add("mg-flash");
+    setTimeout(() => el.classList.remove("mg-flash"), 1600);
+  }, [msgs, jumpTick]);
+
+  // Close the emoji picker on outside click / Escape
+  useEffect(() => {
+    if (!emojiOpen) return;
+    const onDown = (e) => emojiRef.current && !emojiRef.current.contains(e.target) && setEmojiOpen(false);
+    const onKey = (e) => e.key === "Escape" && setEmojiOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [emojiOpen]);
 
   // Read again when the tab becomes visible
   useEffect(() => {
@@ -662,13 +776,47 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
     }
   }
 
+  async function saveEdit() {
+    const body = text.trim();
+    if (!editing || sending) return;
+    if (!body && !editing.attachment_path) return;
+    if (body === editing.body) {
+      cancelCompose();
+      return;
+    }
+    setSending(true);
+    setError("");
+    const { data, error: dbError } = await supabase
+      .from("messages")
+      .update({ body })
+      .eq("id", editing.id)
+      .select(MSG_COLS)
+      .single();
+    setSending(false);
+    if (dbError) {
+      setError(friendly(dbError.message, t("Could not edit the message.")));
+      return;
+    }
+    setMsgs((p) => p.map((x) => (x.id === data.id ? data : x)));
+    cancelCompose();
+  }
+
+  function cancelCompose() {
+    setEditing(null);
+    setReplyTo(null);
+    setText("");
+    setError("");
+  }
+
   async function send(e) {
     e?.preventDefault();
+    if (editing) return saveEdit();
     const body = text.trim();
     if ((!body && !pending) || sending || iBlocked) return;
     setSending(true);
     setError("");
     const row = { conversation_id: conv.id, sender_id: me.id, body };
+    if (replyTo) row.reply_to = replyTo.id;
     if (pending) {
       try {
         const path = await uploadChatFile(conv.id, pending);
@@ -695,11 +843,70 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
     setMsgs((p) => (p.some((x) => x.id === data.id) ? p : [...p, data]));
     setText("");
     setPending(null);
+    setReplyTo(null);
     setSending(false);
     onChanged();
   }
 
+  function startEdit(m) {
+    setEditing(m);
+    setReplyTo(null);
+    setPending(null);
+    setText(m.body);
+    setError("");
+    taRef.current?.focus();
+  }
+
+  function startReply(m) {
+    setReplyTo(m);
+    setEditing(null);
+    taRef.current?.focus();
+  }
+
+  async function react(m, emoji) {
+    setPickerFor(null);
+    const mineR = reactions.find((r) => r.message_id === m.id && r.user_id === me.id);
+    const without = (l) => l.filter((r) => !(r.message_id === m.id && r.user_id === me.id));
+    let err;
+    if (mineR && mineR.emoji === emoji) {
+      setReactions(without);
+      ({ error: err } = await supabase.from("message_reactions").delete().eq("message_id", m.id).eq("user_id", me.id));
+    } else {
+      setReactions((l) => [...without(l), { message_id: m.id, user_id: me.id, emoji }]);
+      ({ error: err } = await supabase
+        .from("message_reactions")
+        .upsert({ message_id: m.id, conversation_id: conv.id, user_id: me.id, emoji }, { onConflict: "message_id,user_id" }));
+    }
+    if (err) {
+      setError(friendly(err.message, t("Could not react.")));
+      loadReactions();
+    }
+  }
+
+  async function jumpTo(id, createdAt) {
+    setSearchOpen(false);
+    if (!msgIndex[id] && msgs?.length) {
+      const { data } = await supabase
+        .from("messages")
+        .select(MSG_COLS)
+        .eq("conversation_id", conv.id)
+        .gte("created_at", createdAt)
+        .lt("created_at", msgs[0].created_at)
+        .order("created_at", { ascending: true })
+        .limit(300);
+      stick.current = false;
+      setMsgs((p) => [...(data ?? []), ...p]);
+      setHasMore(true);
+    }
+    jumpId.current = id;
+    setJumpTick((n) => n + 1);
+  }
+
   function onKeyDown(e) {
+    if (e.key === "Escape" && (editing || replyTo)) {
+      cancelCompose();
+      return;
+    }
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       send();
@@ -793,14 +1000,30 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
           </button>
         ) : (
           <Link className="mg-head-id" to={`/u/${conv.other_username}`}>
-            <Avatar url={conv.other_avatar_url} name={name} size={40} />
+            <Avatar url={conv.other_avatar_url} name={name} size={40} online={online.has(partnerId)} />
             <span>
               <b>{name}</b>
-              <small>@{conv.other_username}</small>
+              <small>{online.has(partnerId) ? t("Online") : "@" + conv.other_username}</small>
             </span>
           </Link>
         )}
         <div className="mg-head-actions">
+          <button
+            type="button"
+            className="mg-icon-btn"
+            onClick={() => {
+              setSearchOpen((v) => !v);
+              setSearchQ("");
+              setSearchRes([]);
+            }}
+            aria-label={t("Search in chat")}
+            aria-expanded={searchOpen}
+          >
+            <Icon>
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </Icon>
+          </button>
           {isGroup ? (
             <button type="button" className="mg-icon-btn" onClick={onOpenInfo} aria-label={t("Group info")}>
               <Icon>
@@ -830,6 +1053,34 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
         </div>
       </header>
 
+      {searchOpen && (
+        <div className="mg-search">
+          <input
+            autoFocus
+            value={searchQ}
+            onChange={(e) => setSearchQ(e.target.value)}
+            placeholder={t("Search messages")}
+            aria-label={t("Search messages")}
+            maxLength={60}
+          />
+          {searchQ.trim().length >= 2 && (
+            <div className="mg-search-list">
+              {searchRes.length === 0 ? (
+                <p className="mg-muted">{t("No messages found.")}</p>
+              ) : (
+                searchRes.map((r) => (
+                  <button key={r.id} type="button" onClick={() => jumpTo(r.id, r.created_at)}>
+                    <b>{r.sender_id === me.id ? t("You") : actorName(r.sender_id)}</b>
+                    <span>{r.body}</span>
+                    <time>{listTime(r.created_at)}</time>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="mg-scroll" ref={listRef} onScroll={onScroll}>
         {msgs === null ? (
           <p className="mg-muted mg-center">{t("Loading messages...")}</p>
@@ -848,7 +1099,7 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
               const mine = m.sender_id === me.id;
               const showName = isGroup && !mine && (newDay || prev.sender_id !== m.sender_id || prev.kind === "system");
               return (
-                <div key={m.id}>
+                <div key={m.id} id={`m-${m.id}`}>
                   {newDay && <div className="mg-day">{dayLabel(d, t)}</div>}
                   {m.kind === "system" ? (
                     <p className="mg-system">
@@ -859,10 +1110,54 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
                       <div className="mg-col">
                         {showName && <span className="mg-sender">{actorName(m.sender_id)}</span>}
                         <div className="mg-bubble">
+                          {m.reply_to && (
+                            <button type="button" className="mg-quote" onClick={() => msgIndex[m.reply_to] && jumpTo(m.reply_to, m.created_at)}>
+                              {(() => {
+                                const target = msgIndex[m.reply_to] ?? replyCache[m.reply_to];
+                                if (target === undefined) return <span>...</span>;
+                                if (target === null) return <span>{t("Message unavailable")}</span>;
+                                return (
+                                  <>
+                                    <b>{target.sender_id === me.id ? t("You") : actorName(target.sender_id)}</b>
+                                    <span>
+                                      {target.body
+                                        ? target.body.slice(0, 80)
+                                        : target.attachment_type === "image"
+                                          ? t("Photo")
+                                          : t("File")}
+                                    </span>
+                                  </>
+                                );
+                              })()}
+                            </button>
+                          )}
                           {m.attachment_path && <Attachment m={m} />}
                           {m.body && <p>{m.body}</p>}
-                          <time dateTime={m.created_at}>{clock(d)}</time>
+                          <time dateTime={m.created_at}>
+                            {m.edited_at && <em>{t("edited")} </em>}
+                            {clock(d)}
+                          </time>
                         </div>
+                        {(reactionsByMsg[m.id] ?? []).length > 0 && (
+                          <div className="mg-reacts">
+                            {REACTIONS.map((em) => {
+                              const list = (reactionsByMsg[m.id] ?? []).filter((r) => r.emoji === em);
+                              if (list.length === 0) return null;
+                              const mineR = list.some((r) => r.user_id === me.id);
+                              return (
+                                <button
+                                  key={em}
+                                  type="button"
+                                  className={mineR ? "on" : ""}
+                                  onClick={() => react(m, em)}
+                                  title={list.map((r) => (r.user_id === me.id ? t("You") : actorName(r.user_id))).join(", ")}
+                                >
+                                  {em} {list.length}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
                         {confirmDelete === m.id ? (
                           <span className="mg-inline-confirm">
                             {t("Delete this message?")}{" "}
@@ -875,6 +1170,28 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
                           </span>
                         ) : (
                           <span className="mg-msg-actions">
+                            <span className="mg-react-wrap">
+                              <button type="button" onClick={() => setPickerFor(pickerFor === m.id ? null : m.id)}>
+                                {t("React")}
+                              </button>
+                              {pickerFor === m.id && (
+                                <span className="mg-react-pop" >
+                                  {REACTIONS.map((em) => (
+                                    <button key={em} type="button" onClick={() => react(m, em)} aria-label={em}>
+                                      {em}
+                                    </button>
+                                  ))}
+                                </span>
+                              )}
+                            </span>
+                            <button type="button" onClick={() => startReply(m)}>
+                              {t("Reply")}
+                            </button>
+                            {mine && Date.now() - d.getTime() < EDIT_WINDOW && (m.body || m.attachment_path) && (
+                              <button type="button" onClick={() => startEdit(m)}>
+                                {t("Edit")}
+                              </button>
+                            )}
                             {mine ? (
                               <button type="button" onClick={() => setConfirmDelete(m.id)}>
                                 {t("Delete")}
@@ -930,6 +1247,21 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
               </button>
             </div>
           )}
+          {(replyTo || editing) && (
+            <div className="mg-pending mg-replybar">
+              <span>
+                <b>
+                  {editing
+                    ? t("Editing message")
+                    : t("Replying to {name}", { name: replyTo.sender_id === me.id ? t("yourself") : actorName(replyTo.sender_id) })}
+                </b>
+                <small>{(editing ?? replyTo).body?.slice(0, 80) || (replyTo?.attachment_type === "image" ? t("Photo") : t("File"))}</small>
+              </span>
+              <button type="button" onClick={cancelCompose} aria-label={t("Cancel")}>
+                ×
+              </button>
+            </div>
+          )}
           {error && (
             <p className="mg-error" role="alert">
               {error}
@@ -950,7 +1282,7 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
                 }}
               />
             </label>
-            <div className="mg-emoji-wrap">
+            <div className="mg-emoji-wrap" ref={emojiRef}>
               <button
                 type="button"
                 className="mg-icon-btn"
@@ -964,12 +1296,17 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
                 </Icon>
               </button>
               {emojiOpen && (
-                <div className="mg-emoji" role="listbox" aria-label={t("Emoji")}>
-                  {EMOJIS.map((em) => (
-                    <button key={em} type="button" onClick={() => addEmoji(em)}>
-                      {em}
-                    </button>
-                  ))}
+                <div className="mg-emoji">
+                  <Suspense fallback={<p className="mg-muted mg-center">{t("Loading...")}</p>}>
+                    <EmojiPicker
+                      onEmojiClick={(d) => addEmoji(d.emoji)}
+                      width={320}
+                      height={380}
+                      lazyLoadEmojis
+                      previewConfig={{ showPreview: false }}
+                      searchPlaceHolder={t("Search emoji")}
+                    />
+                  </Suspense>
                 </div>
               )}
             </div>
@@ -1011,6 +1348,7 @@ function Thread({ me, conv, blocked, setBlocked, onBack, onChanged, onOpenInfo, 
 /* ---------- Page ---------- */
 export default function Messages() {
   const { t } = useT();
+  const online = useSyncExternalStore(subscribeOnline, getOnline);
   const [params, setParams] = useSearchParams();
   const activeId = params.get("c");
   const toParam = params.get("to");
@@ -1186,7 +1524,7 @@ export default function Messages() {
                   className={`mg-item${c.id === activeId ? " on" : ""}`}
                   onClick={() => open(c.id)}
                 >
-                  <Avatar url={c.kind === "direct" ? c.other_avatar_url : null} name={convName(c)} group={c.kind === "group"} />
+                  <Avatar url={c.kind === "direct" ? c.other_avatar_url : null} name={convName(c)} group={c.kind === "group"} online={c.kind === "direct" && online.has(c.other_user_id)} />
                   <span className="mg-item-main">
                     <span className="mg-item-top">
                       <b>{convName(c)}</b>
@@ -1211,6 +1549,7 @@ export default function Messages() {
             blocked={blocked}
             setBlocked={setBlocked}
             membersRef={membersRef}
+            online={online}
             onBack={() => open(null)}
             onChanged={reloadSoon}
             onOpenInfo={openInfo}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient";
+import { setShowOnline } from "../../presence.js";
 import { removeAllPostImages, removeMyChatFiles } from "../../uploads";
 import "./Settings.css";
 import LegalModal from "../LegalModal";
@@ -73,6 +74,11 @@ const NOTIFICATIONS = [
     text: "When new learning content is added.",
   },
   {
+    id: "social",
+    title: "Social activity",
+    text: "When someone follows you or likes or comments on your posts.",
+  },
+  {
     id: "updates",
     title: "Product updates",
     text: "News about new DevUp features.",
@@ -83,11 +89,12 @@ const DEFAULT_PREFS = {
   reminder: true,
   replies: true,
   lessons: true,
+  social: true,
   updates: false,
 };
 
 const PROFILE_COLS =
-  "full_name, username, bio, country, avatar_url, github_url, linkedin_url, website_url, notification_prefs, show_on_leaderboard, dm_privacy";
+  "full_name, username, bio, country, avatar_url, github_url, linkedin_url, website_url, notification_prefs, show_on_leaderboard, dm_privacy, show_online";
 
 const EMPTY_FORM = {
   full_name: "",
@@ -316,6 +323,7 @@ export default function Settings() {
   const [legalDoc, setLegalDoc] = useState(null);
   const [showOnBoard, setShowOnBoard] = useState(true);
   const [dmPrivacy, setDmPrivacy] = useState("mutual");
+  const [showOnlineState, setShowOnlineState] = useState(true);
   const [exportState, setExportState] = useState("idle"); // idle | preparing | done | error
   useEffect(() => {
     const hasError = /error_code/.test(
@@ -381,6 +389,7 @@ export default function Settings() {
       setPrefs({ ...DEFAULT_PREFS, ...(row.notification_prefs || {}) });
       setShowOnBoard(row.show_on_leaderboard ?? true);
       setDmPrivacy(row.dm_privacy ?? "mutual");
+      setShowOnlineState(row.show_online ?? true);
       setSkills(s.data || []);
       setMfaFactor((f.data && f.data.totp && f.data.totp[0]) || null);
       setLoaded(true);
@@ -800,6 +809,20 @@ export default function Settings() {
     }
   }
 
+  async function toggleOnline() {
+    if (!user) return;
+    const previous = showOnlineState;
+    const next = !previous;
+    setShowOnlineState(next);
+    const { error } = await supabase.from("profiles").update({ show_online: next }).eq("id", user.id);
+    if (error) {
+      setShowOnlineState(previous);
+      say("privacy", "error", t("Could not save. Please try again."));
+    } else {
+      setShowOnline(next);
+    }
+  }
+
   async function changeDmPrivacy(e) {
     if (!user) return;
     const previous = dmPrivacy;
@@ -1081,6 +1104,22 @@ export default function Settings() {
                     <option value="everyone">{t("Everyone")}</option>
                     <option value="nobody">{t("Nobody")}</option>
                   </select>
+                </div>
+                <div className="settings-row">
+                  <div className="settings-row-text">
+                    <h4>{t("Show when I am online")}</h4>
+                    <p>{t("Other people can see a green dot while you are using DevUp.")}</p>
+                  </div>
+                  <label className="settings-switch">
+                    <input
+                      type="checkbox"
+                      aria-label={t("Show when I am online")}
+                      checked={showOnlineState}
+                      disabled={!loaded}
+                      onChange={toggleOnline}
+                    />
+                    <span className="settings-slider" />
+                  </label>
                 </div>
                 <Notice notice={notice} area="privacy" />
               </div>

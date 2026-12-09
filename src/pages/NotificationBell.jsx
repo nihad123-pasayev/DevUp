@@ -9,6 +9,7 @@ const TYPE_LABEL = {
   lesson: "New lesson",
   reminder: "Reminder",
   update: "News",
+  social: "Social",
   jobs: "Jobs",
 };
 
