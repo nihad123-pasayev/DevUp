@@ -726,6 +726,19 @@ function UsernameSetup({ userId, onSaved }) {
   );
 }
 
+function AvatarViewer({ url, name, onClose }) {
+  const { t } = useT();
+  useEscape(onClose);
+  return (
+    <div className="pf-lb-bg" onClick={onClose} role="dialog" aria-modal="true" aria-label={name}>
+      <img className="pf-lb-avatar" src={url} alt={name} onClick={(e) => e.stopPropagation()} />
+      <button type="button" className="pf-lb-close" onClick={onClose} aria-label={t("Close")}>
+        ×
+      </button>
+    </div>
+  );
+}
+
 function FollowRequests({ onClose, onChanged }) {
   const { t } = useT();
   useEscape(onClose);
@@ -955,6 +968,7 @@ export default function Profile() {
   const [composer, setComposer] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [requestsOpen, setRequestsOpen] = useState(false);
+  const [avatarOpen, setAvatarOpen] = useState(false);
   const [viewing, setViewing] = useState(null);
   const [list, setList] = useState(null); // "followers" | "following"
   const linkedPost = postParam ? posts.find((x) => x.id === postParam) : null;
@@ -1083,7 +1097,13 @@ export default function Profile() {
     body = (
       <>
         <section className="pf-card pf-head">
-          <Avatar url={profile.avatar_url} name={name} />
+          {profile.avatar_url ? (
+            <button type="button" className="pf-avatar-btn" onClick={() => setAvatarOpen(true)} aria-label={t("View profile photo")}>
+              <Avatar url={profile.avatar_url} name={name} />
+            </button>
+          ) : (
+            <Avatar url={profile.avatar_url} name={name} />
+          )}
           <div className="pf-info">
             <div className="pf-namerow">
               <div className="pf-names">
@@ -1276,6 +1296,7 @@ export default function Profile() {
           onClose={() => setList(null)}
         />
       )}
+      {avatarOpen && profile?.avatar_url && <AvatarViewer url={profile.avatar_url} name={name} onClose={() => setAvatarOpen(false)} />}
       {requestsOpen && (
         <FollowRequests
           onClose={() => setRequestsOpen(false)}
