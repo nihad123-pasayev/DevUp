@@ -811,3 +811,15 @@
 }
 .pf-set-nav:first-of-type { border-top: 0; }
 .pf-set-nav:hover { background: light-dark(#f3f6fb, hsl(217.5 32.5% 11.7%)); }
+
+.pf-li-actions { display: inline-flex; gap: 6px; margin-left: auto; flex: none; }
+.pf-list li { display: flex; align-items: center; gap: 8px; }
+.pf-list li > a { flex: 1; min-width: 0; }
+.pf-btn.danger { background: #d92d20; border-color: #d92d20; color: #fff; }
+.pf-req-banner {
+  align-self: flex-start; margin: 4px 0; padding: 8px 14px; border-radius: 99px; cursor: pointer; font: inherit;
+  font-weight: 700; font-size: 0.86rem; color: #0b72f5; background: light-dark(#e8f1ff, hsl(217.5 32.5% 18%));
+  border: 1px solid light-dark(#bcd7fb, hsl(217 40% 30%));
+}
+.pf-set-hint { display: block; font-size: 0.78rem; font-weight: 400; color: light-dark(#5b6b84, hsl(216.6 10.1% 64%)); margin-top: 2px; }
+.pf-list .pf-li-actions { flex-direction: row; align-items: center; }

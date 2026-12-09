@@ -726,10 +726,85 @@ function UsernameSetup({ userId, onSaved }) {
   );
 }
 
-function FollowList({ username, kind, onClose }) {
+function FollowRequests({ onClose, onChanged }) {
   const { t } = useT();
   useEscape(onClose);
   const [rows, setRows] = useState(null);
+  const [busy, setBusy] = useState("");
+
+  useEffect(() => {
+    let stale = false;
+    supabase.rpc("get_follow_requests").then(({ data }) => {
+      if (!stale) setRows(data ?? []);
+    });
+    return () => {
+      stale = true;
+    };
+  }, []);
+
+  async function answer(r, accept) {
+    setBusy(r.id);
+    const { error } = await supabase.rpc("respond_follow_request", { p_follower: r.id, p_accept: accept });
+    setBusy("");
+    if (error) return;
+    setRows((p) => p.filter((x) => x.id !== r.id));
+    onChanged(accept);
+  }
+
+  return (
+    <div className="pf-modal-bg" onClick={onClose}>
+      <div className="pf-modal pf-list" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <h2>{t("Follow requests")}</h2>
+        {rows === null ? (
+          <p className="pf-muted">{t("Loading...")}</p>
+        ) : rows.length === 0 ? (
+          <p className="pf-muted">{t("No pending requests.")}</p>
+        ) : (
+          <ul>
+            {rows.map((r) => (
+              <li key={r.id}>
+                <Link to={`/u/${r.username}`} onClick={onClose}>
+                  <Avatar url={r.avatar_url} name={r.full_name || r.username} size={40} />
+                  <span>
+                    <b>{r.full_name || r.username}</b>
+                    <small>@{r.username}</small>
+                  </span>
+                </Link>
+                <span className="pf-li-actions">
+                  <button type="button" className="pf-btn" disabled={busy === r.id} onClick={() => answer(r, false)}>
+                    {t("Decline")}
+                  </button>
+                  <button type="button" className="pf-btn primary" disabled={busy === r.id} onClick={() => answer(r, true)}>
+                    {t("Accept")}
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="pf-modal-actions">
+          <button type="button" className="pf-btn primary" onClick={onClose}>
+            {t("Close")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FollowList({ username, kind, canRemove, onRemoved, onClose }) {
+  const { t } = useT();
+  useEscape(onClose);
+  const [rows, setRows] = useState(null);
+  const [confirm, setConfirm] = useState(null);
+
+  async function removeFollower(r) {
+    const { error } = await supabase.rpc("remove_follower", { p_username: r.username });
+    setConfirm(null);
+    if (error) return;
+    setRows((p) => p.filter((x) => x.username !== r.username));
+    onRemoved?.();
+  }
 
   useEffect(() => {
     let stale = false;
@@ -760,6 +835,21 @@ function FollowList({ username, kind, onClose }) {
                     <small>@{r.username}</small>
                   </span>
                 </Link>
+                {canRemove && kind === "followers" &&
+                  (confirm === r.username ? (
+                    <span className="pf-li-actions">
+                      <button type="button" className="pf-btn" onClick={() => setConfirm(null)}>
+                        {t("Cancel")}
+                      </button>
+                      <button type="button" className="pf-btn danger" onClick={() => removeFollower(r)}>
+                        {t("Remove")}
+                      </button>
+                    </span>
+                  ) : (
+                    <button type="button" className="pf-btn" onClick={() => setConfirm(r.username)}>
+                      {t("Remove")}
+                    </button>
+                  ))}
               </li>
             ))}
           </ul>
@@ -864,6 +954,7 @@ export default function Profile() {
   const [tab, setTab] = useState("posts");
   const [composer, setComposer] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [requestsOpen, setRequestsOpen] = useState(false);
   const [viewing, setViewing] = useState(null);
   const [list, setList] = useState(null); // "followers" | "following"
   const linkedPost = postParam ? posts.find((x) => x.id === postParam) : null;
@@ -924,14 +1015,17 @@ export default function Profile() {
   async function toggleFollow() {
     if (!me || !profile || followBusy) return;
     setFollowBusy(true);
-    const next = !profile.is_following;
-    const bump = (on) => (p) => ({ ...p, is_following: on, followers: p.followers + (on ? 1 : -1) });
-    setProfile(bump(next));
-    const query = next
-      ? supabase.from("follows").insert({ follower_id: me.id, following_id: profile.id })
-      : supabase.from("follows").delete().eq("follower_id", me.id).eq("following_id", profile.id);
-    const { error } = await query;
-    if (error && error.code !== "23505") setProfile(bump(!next));
+    if (profile.is_following) {
+      const { error } = await supabase.from("follows").delete().eq("follower_id", me.id).eq("following_id", profile.id);
+      if (!error) setProfile((p) => ({ ...p, is_following: false, followers: Math.max(0, p.followers - 1) }));
+    } else if (profile.follow_requested) {
+      const { error } = await supabase.rpc("cancel_follow_request", { p_target: profile.id });
+      if (!error) setProfile((p) => ({ ...p, follow_requested: false }));
+    } else {
+      const { data, error } = await supabase.rpc("follow_user", { p_target: profile.id });
+      if (!error && data === "following") setProfile((p) => ({ ...p, is_following: true, followers: p.followers + 1 }));
+      else if (!error && data === "requested") setProfile((p) => ({ ...p, follow_requested: true }));
+    }
     setFollowBusy(false);
   }
 
@@ -1023,12 +1117,12 @@ export default function Profile() {
                   <>
                     <button
                       type="button"
-                      className={`pf-btn ${profile.is_following ? "" : "primary"}`}
+                      className={`pf-btn ${profile.is_following || profile.follow_requested ? "" : "primary"}`}
                       onClick={toggleFollow}
                       disabled={followBusy}
-                      aria-pressed={profile.is_following}
+                      aria-pressed={profile.is_following || !!profile.follow_requested}
                     >
-                      {profile.is_following ? t("Following") : t("Follow")}
+                      {profile.is_following ? t("Following") : profile.follow_requested ? t("Requested") : t("Follow")}
                     </button>
                     <Link className="pf-btn" to={`/messages?to=${profile.username}`}>
                       {t("Message")}
@@ -1049,6 +1143,12 @@ export default function Profile() {
                 <b>{profile.following}</b> {t("following")}
               </button>
             </div>
+
+            {profile.is_me && profile.pending_requests > 0 && (
+              <button type="button" className="pf-req-banner" onClick={() => setRequestsOpen(true)}>
+                {t("{n} follow requests", { n: profile.pending_requests })} →
+              </button>
+            )}
 
             {profile.bio && <p className="pf-bio">{profile.bio}</p>}
 
@@ -1157,9 +1257,37 @@ export default function Profile() {
         />
       )}
       {settingsOpen && me && profile?.is_me && (
-        <ProfileSettings profile={profile} meId={me.id} onClose={() => setSettingsOpen(false)} />
+        <ProfileSettings
+          profile={profile}
+          meId={me.id}
+          onClose={() => setSettingsOpen(false)}
+          onRequests={() => {
+            setSettingsOpen(false);
+            setRequestsOpen(true);
+          }}
+        />
       )}
-      {list && profile && <FollowList username={profile.username} kind={list} onClose={() => setList(null)} />}
+      {list && profile && (
+        <FollowList
+          username={profile.username}
+          kind={list}
+          canRemove={profile.is_me}
+          onRemoved={() => setProfile((p) => ({ ...p, followers: Math.max(0, p.followers - 1) }))}
+          onClose={() => setList(null)}
+        />
+      )}
+      {requestsOpen && (
+        <FollowRequests
+          onClose={() => setRequestsOpen(false)}
+          onChanged={(accepted) =>
+            setProfile((p) => ({
+              ...p,
+              pending_requests: Math.max(0, (p.pending_requests ?? 1) - 1),
+              followers: p.followers + (accepted ? 1 : 0),
+            }))
+          }
+        />
+      )}
     </Sidebar>
   );
 }

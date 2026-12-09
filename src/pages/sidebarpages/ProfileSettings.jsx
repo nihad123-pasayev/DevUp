@@ -21,7 +21,7 @@ function Row({ label, onClick }) {
 }
 
 /* Settings window opened from the gear icon on your own profile. */
-export default function ProfileSettings({ profile, meId, onClose }) {
+export default function ProfileSettings({ profile, meId, onClose, onRequests }) {
   const { t } = useT();
   const [view, setView] = useState("main"); // main | liked | comments | blocked
   const [prefs, setPrefs] = useState(null); // { dm_privacy, show_online }
@@ -43,12 +43,16 @@ export default function ProfileSettings({ profile, meId, onClose }) {
     let off = false;
     supabase
       .from("profiles")
-      .select("dm_privacy, show_online")
+      .select("dm_privacy, show_online, follow_approval")
       .eq("id", meId)
       .maybeSingle()
       .then(({ data }) => {
         if (off) return;
-        setPrefs({ dm_privacy: data?.dm_privacy ?? "mutual", show_online: data?.show_online ?? true });
+        setPrefs({
+          dm_privacy: data?.dm_privacy ?? "mutual",
+          show_online: data?.show_online ?? true,
+          follow_approval: data?.follow_approval ?? false,
+        });
       });
     return () => {
       off = true;
@@ -187,6 +191,13 @@ export default function ProfileSettings({ profile, meId, onClose }) {
                     </select>
                   </label>
                   <label className="pf-set-row">
+                    <span>
+                      {t("Approve new followers")}
+                      <small className="pf-set-hint">{t("People must send a request and you accept it before they follow you.")}</small>
+                    </span>
+                    <input type="checkbox" checked={prefs.follow_approval} onChange={(e) => savePref({ follow_approval: e.target.checked })} />
+                  </label>
+                  <label className="pf-set-row">
                     <span>{t("Show when I am online")}</span>
                     <input type="checkbox" checked={prefs.show_online} onChange={(e) => savePref({ show_online: e.target.checked })} />
                   </label>
@@ -196,6 +207,7 @@ export default function ProfileSettings({ profile, meId, onClose }) {
 
             <section className="pf-set-sec">
               <h3>{t("Your activity")}</h3>
+              <Row label={t("Follow requests")} onClick={onRequests} />
               <Row label={t("Liked")} onClick={() => open("liked")} />
               <Row label={t("My comments")} onClick={() => open("comments")} />
               <Row label={t("Blocked people")} onClick={() => open("blocked")} />
