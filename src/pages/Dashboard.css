@@ -557,3 +557,7 @@ body { margin: 0; }
 @media (max-width: 760px) {
   .dash .dpage .news-grid, .dash .dpage .news-more-grid { grid-template-columns: minmax(0, 1fr); }
 }
+.dash .dpage .news-head { margin-top: 56px; }
+.dash .dpage .news-head .sec { margin-bottom: 18px; }
+.dash .dpage .news-grid { gap: 24px; }
+.dash .dpage .news-more { padding: 20px 0 40px; }
