@@ -9,6 +9,7 @@ import SimView from "./sims/SimView.jsx";
 import { evaluateSim } from "./sims/registry.js";
 import { useT } from "../i18n/useT";
 import { unknownCommandMessage } from "./commandInfo";
+import { cssTools } from "./cssTools";
 
 const Editor = EditorImport.default ?? EditorImport;
 
@@ -138,10 +139,11 @@ function highlightCode(code, lang, label) {
 function runHtmlChecks(code, tests) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(code, "text/html");
+  const { css, prop, has } = cssTools(doc);
   const results = tests.map((t) => {
     try {
-      const fn = new Function("doc", "code", "return !!(" + t + ");");
-      return fn(doc, code);
+      const fn = new Function("doc", "code", "css", "prop", "has", "return !!(" + t + ");");
+      return fn(doc, code, css, prop, has);
     } catch {
       return false;
     }
