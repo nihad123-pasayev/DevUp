@@ -1273,3 +1273,9 @@
   font-size: 13.5px;
   font-weight: 600;
 }
+
+.mg-del-modal { max-width: 340px; }
+.mg-del-modal h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.mg-del-text { margin: 0 0 14px; color: light-dark(#5b6b84, hsl(216.6 10.1% 64%)); font-size: 0.9rem; }
+.mg-del-actions { display: flex; flex-direction: column; gap: 8px; }
+.mg-del-actions .mg-btn { width: 100%; }

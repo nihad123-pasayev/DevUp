@@ -1496,24 +1496,7 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
                             })}
                           </div>
                         )}
-                        {confirmDelete === m.id ? (
-                          <span className="mg-inline-confirm">
-                            {t("Delete this message?")}{" "}
-                            <button type="button" onClick={() => deleteForMe(m)}>
-                              {t("Delete for me")}
-                            </button>{" "}
-                            {mine && (
-                              <>
-                                <button type="button" onClick={() => deleteMessage(m)}>
-                                  {t("Delete for everyone")}
-                                </button>{" "}
-                              </>
-                            )}
-                            <button type="button" onClick={() => setConfirmDelete(null)}>
-                              {t("Cancel")}
-                            </button>
-                          </span>
-                        ) : (
+                        {(
                           <span className="mg-msg-actions">
                             <span className="mg-react-wrap">
                               <button type="button" onClick={() => setPickerFor(pickerFor === m.id ? null : m.id)}>
@@ -1682,6 +1665,35 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
       )}
 
       {mediaOpen && <MediaModal conv={conv} onClose={() => setMediaOpen(false)} />}
+      {confirmDelete && (() => {
+        const dm = msgs.find((x) => x.id === confirmDelete);
+        if (!dm) return null;
+        return (
+          <div className="mg-modal-bg" onClick={() => setConfirmDelete(null)}>
+            <div className="mg-modal mg-del-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+              <h3>{t("Delete message?")}</h3>
+              <p className="mg-del-text">
+                {dm.sender_id === me.id
+                  ? t("Delete it only for you, or for everyone in this chat.")
+                  : t("It will be removed only from your view.")}
+              </p>
+              <div className="mg-del-actions">
+                <button type="button" className="mg-btn danger" onClick={() => deleteForMe(dm)}>
+                  {t("Delete for me")}
+                </button>
+                {dm.sender_id === me.id && (
+                  <button type="button" className="mg-btn danger" onClick={() => deleteMessage(dm)}>
+                    {t("Delete for everyone")}
+                  </button>
+                )}
+                <button type="button" className="mg-btn" onClick={() => setConfirmDelete(null)}>
+                  {t("Cancel")}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
       {forwarding && (
         <ForwardModal
           message={forwarding}
