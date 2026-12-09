@@ -351,6 +351,54 @@ function PostViewer({ post, isMine, meId, onClose, onDeleted }) {
 }
 
 /* ---------- Followers / following list ---------- */
+function UsernameSetup({ userId, onSaved }) {
+  const { t } = useT();
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function save(e) {
+    e.preventDefault();
+    const username = value.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+      setError(t("Username must be 3–20 characters: lowercase letters, numbers and underscores."));
+      return;
+    }
+    setBusy(true);
+    setError("");
+    const { error: err } = await supabase.from("profiles").update({ username }).eq("id", userId);
+    setBusy(false);
+    if (err) setError(err.code === "23505" ? t("That username is already taken.") : t("Could not save. Please try again."));
+    else onSaved(username);
+  }
+
+  return (
+    <form className="pf-state pf-card" onSubmit={save}>
+      <h2>{t("Choose a username")}</h2>
+      <p>{t("Write a username to create your public profile. Others will find you with it.")}</p>
+      <input
+        className="pf-username-input"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder="username"
+        maxLength={20}
+        autoFocus
+        autoCapitalize="none"
+        autoComplete="off"
+        aria-label={t("Username")}
+      />
+      {error && (
+        <p className="pf-username-error" role="alert">
+          {error}
+        </p>
+      )}
+      <button className="pf-btn primary" type="submit" disabled={busy || !value.trim()}>
+        {busy ? t("Saving...") : t("Save username")}
+      </button>
+    </form>
+  );
+}
+
 function FollowList({ username, kind, onClose }) {
   const { t } = useT();
   useEscape(onClose);
@@ -573,13 +621,7 @@ export default function Profile() {
   let body;
   if (noUsername) {
     body = (
-      <div className="pf-state pf-card">
-        <h2>{t("Choose a username")}</h2>
-        <p>{t("Pick a username in Settings to create your public profile.")}</p>
-        <Link className="pf-btn primary" to="/settings">
-          {t("Open Settings")}
-        </Link>
-      </div>
+      <UsernameSetup userId={me.id} onSaved={(username) => setMe({ ...me, username })} />
     );
   } else if (loading) {
     body = <p className="pf-state">{t("Loading profile...")}</p>;
