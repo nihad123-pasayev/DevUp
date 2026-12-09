@@ -5,6 +5,7 @@ import { supabase } from "../supabaseclient.js";
 import { startPresence, stopPresence } from "../presence.js";
 import "./Sidebar.css";
 import { useT } from "../i18n/useT";
+import { openDictionary } from "./dictionaryApi.js";
 
 const MENU = [
   {
@@ -48,6 +49,17 @@ const MENU = [
         to: "/resources",
         icon: (
           <path d="M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1 1M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1-1" />
+        ),
+      },
+      {
+        label: "IT Dictionary",
+        action: "dictionary",
+        icon: (
+          <>
+            <path d="M4 4.5A2.5 2.5 0 016.5 2H20v17H6.5A2.5 2.5 0 004 21.5z" />
+            <path d="M4 21.5A2.5 2.5 0 016.5 19H20v3H6.5" />
+            <path d="M9 7h7M9 11h5" />
+          </>
         ),
       },
       {
@@ -309,7 +321,21 @@ export default function DashboardLayout({ children }) {
           {MENU.map((group, gi) => (
             <div className="group" key={gi}>
               {group.title && <p className="gt">{t(group.title)}</p>}
-              {group.items.map((it) => (
+              {group.items.map((it) =>
+                it.action === "dictionary" ? (
+                  <button
+                    className="mi mi-btn"
+                    key={it.label}
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      openDictionary();
+                    }}
+                  >
+                    <Icon>{t(it.icon)}</Icon>
+                    {t(it.label)}
+                  </button>
+                ) : (
                 <Link
                   className={`mi${isActive(it) ? " on" : ""}`}
                   key={it.label}
@@ -324,7 +350,8 @@ export default function DashboardLayout({ children }) {
                     </em>
                   )}
                 </Link>
-              ))}
+                ),
+              )}
             </div>
           ))}
         </div>

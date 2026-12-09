@@ -1393,6 +1393,11 @@ const tr = {
   "You can add up to {n} images.": "En fazla {n} görsel ekleyebilirsin.",
   "hero.before": "",
   "hero.after": "sıfırdan öğren. Her gün seviye atla.",
+  "IT Dictionary": "IT Sözlüğü",
+  "Type an IT term, like API or Docker": "Bir IT terimi yaz, örneğin API veya Docker",
+  "Popular terms": "Popüler terimler",
+  "Not in the dictionary yet": "Sözlükte henüz yok",
+  "We noted your search and will add it. In a lesson, you can also ask the AI helper.": "Aramanı not aldık, ekleyeceğiz. Derste yapay zeka yardımcısına da sorabilirsin.",
 };
 
 export default tr;

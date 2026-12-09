@@ -24,6 +24,7 @@ import Careers from "./pages/sidebarpages/Careers.jsx";
 import Profile from "./pages/sidebarpages/Profile.jsx";
 import Messages from "./pages/sidebarpages/Messages.jsx";
 import Feed from "./pages/sidebarpages/Feed.jsx";
+import DictionaryModal from "./pages/Dictionary.jsx";
 export default function App() {
   return (
     <BrowserRouter>
@@ -57,6 +58,7 @@ export default function App() {
         <Route path="/messages" element={<Messages />} />
         <Route path="/feed" element={<Feed />} />
       </Routes>
+      <DictionaryModal />
     </BrowserRouter>
   );
 }

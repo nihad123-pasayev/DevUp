@@ -328,3 +328,12 @@
   display: grid;
   place-items: center;
 }
+
+.dash .mi-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}

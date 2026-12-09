@@ -1393,6 +1393,11 @@ const ru = {
   "You can add up to {n} images.": "Можно добавить не более {n} изображений.",
   "hero.before": "Изучай",
   "hero.after": "с нуля. Расти каждый день.",
+  "IT Dictionary": "IT-словарь",
+  "Type an IT term, like API or Docker": "Введите IT-термин, например API или Docker",
+  "Popular terms": "Популярные термины",
+  "Not in the dictionary yet": "Пока нет в словаре",
+  "We noted your search and will add it. In a lesson, you can also ask the AI helper.": "Мы записали ваш запрос и добавим термин. В уроке можно также спросить ИИ-помощника.",
 };
 
 export default ru;

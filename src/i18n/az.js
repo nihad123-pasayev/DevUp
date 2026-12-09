@@ -1396,6 +1396,11 @@ const az = {
   "You can add up to {n} images.": "Ən çox {n} şəkil əlavə edə bilərsən.",
   "hero.before": "",
   "hero.after": "sıfırdan öyrən. Hər gün səviyyəni artır.",
+  "IT Dictionary": "IT Lüğəti",
+  "Type an IT term, like API or Docker": "IT termini yaz, məsələn API və ya Docker",
+  "Popular terms": "Populyar terminlər",
+  "Not in the dictionary yet": "Lüğətdə hələ yoxdur",
+  "We noted your search and will add it. In a lesson, you can also ask the AI helper.": "Axtarışını qeyd etdik, əlavə edəcəyik. Dərsdə AI köməkçidən də soruşa bilərsən.",
 };
 
 export default az;

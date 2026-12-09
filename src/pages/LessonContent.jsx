@@ -9,6 +9,7 @@ import LessonAIChat from "./LessonAIChat";
 import LessonNotes from "./LessonNotes";
 import { useT } from "../i18n/useT";
 import { runPy, warmupPy } from "./sims/pyClient.js";
+import { lookupTerm } from "./dictionaryApi.js";
 
 // Bu paket köhnə (CommonJS) formatdadır; bəzi Vite versiyalarında komponent .default içində gəlir
 const Editor = EditorImport.default ?? EditorImport;
@@ -344,9 +345,62 @@ export default function LessonContent({
   const { t } = useT();
   const raw = text ?? content ?? "";
   const pyBlocks = useMemo(() => collectPyBlocks(raw), [raw]);
+  const [pop, setPop] = useState(null);
+  const popSeq = useRef(0);
+
+  // Select a word in the lesson and, if it is an IT term, a small card explains it.
+  function onSelectEnd() {
+    setTimeout(async () => {
+      const sel = window.getSelection();
+      const word = sel ? sel.toString().trim() : "";
+      const my = ++popSeq.current;
+      if (!word || word.length > 40 || word.includes("\n") || sel.rangeCount === 0) {
+        setPop(null);
+        return;
+      }
+      const node = sel.anchorNode?.parentElement;
+      if (node?.closest(".lc-play, pre, textarea")) return;
+      const rect = sel.getRangeAt(0).getBoundingClientRect();
+      const row = await lookupTerm(word);
+      if (my !== popSeq.current) return;
+      if (!row) {
+        setPop(null);
+        return;
+      }
+      const left = Math.min(Math.max(12, rect.left), window.innerWidth - 312);
+      const below = rect.bottom + 10;
+      const top = below + 150 > window.innerHeight ? Math.max(12, rect.top - 160) : below;
+      setPop({ row, left, top });
+    }, 0);
+  }
+
+  useEffect(() => {
+    if (!pop) return undefined;
+    const close = () => setPop(null);
+    const onDown = (e) => {
+      if (!e.target.closest?.(".dict-pop")) close();
+    };
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("keydown", close);
+    return () => {
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("keydown", close);
+    };
+  }, [pop]);
 
   const body = (
-    <div className="lc">
+    <div className="lc" onMouseUp={onSelectEnd} onTouchEnd={onSelectEnd}>
+      {pop && (
+        <div className="dict-pop" style={{ left: pop.left, top: pop.top }} role="note">
+          <h4>
+            {pop.row.term}
+            <span className="dict-cat">{pop.row.category}</span>
+          </h4>
+          <p>{pop.row.short}</p>
+        </div>
+      )}
       <PyBlocksContext.Provider value={pyBlocks}>
         <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
           {prepare(raw)}
