@@ -236,8 +236,10 @@ def main():
     a = ap.parse_args()
     log = lambda m: print(m, flush=True)
     added = failed = 0
-    for field in [f.strip() for f in a.fields.split(",") if f.strip()]:
-        if field not in LANG: log(f"unknown field {field}"); continue
+    canon = {k.lower(): k for k in LANG}
+    for raw in [f.strip() for f in a.fields.split(",") if f.strip()]:
+        field = canon.get(raw.lower().replace("devops", "devops & cloud") if raw.lower() == "devops" else raw.lower())
+        if not field: log(f"unknown field '{raw}'. Allowed: {', '.join(LANG)}"); failed += 1; continue
         if a.mock and not os.environ.get("SUPABASE_SERVICE_ROLE_KEY"): stages, avoid = {"Mock stage": None}, []
         else: stages, avoid = stages_of(field), titles_of(field)
         for level in (1, 2, 3):
