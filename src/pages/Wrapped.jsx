@@ -39,22 +39,16 @@ const TYPES = {
   steady: {
     name: "The Steady Learner",
     tag: "Small steps, every time you showed up.",
-    line: (p) => `You showed up on ${p} different days.`,
+    line: (p) => (p > 1 ? `You showed up on ${p} different days.` : "Your learning story starts now."),
   },
 };
 
-function buildSlides(d) {
-  const s = ["intro"];
-  if (d.short) return [...s, "greeting", "summary"];
-  s.push("journey", "lessons");
-  if (d.fields && d.fields.length) s.push("fields");
-  if (d.streak >= 2) s.push("streak");
-  if (d.latest) s.push("latest");
-  if (d.quiz_count > 0 || d.certificates > 0) s.push("results");
-  if (d.rank_total >= 20 && d.top_percent) s.push("rank");
-  s.push("type", "greeting", "summary");
-  return s;
-}
+// Every learner sees the same 11 slides; slides with no data show an encouraging version.
+const SLIDES = ["intro", "journey", "lessons", "fields", "streak", "latest", "results", "rank", "type", "greeting", "summary"];
+
+const WM_DEV = "M140 2490V1050H606Q623 1050 676 1051Q729 1052 778 1058Q952 1079 1073 1179Q1194 1279 1257 1433Q1320 1587 1320 1770Q1320 1953 1257 2107Q1194 2261 1073 2361Q952 2461 778 2482Q729 2488 676 2489Q623 2490 606 2490ZM416 2234H606Q633 2234 679 2232Q725 2231 762 2224Q856 2205 916 2136Q975 2067 1004 1970Q1032 1873 1032 1770Q1032 1662 1002 1565Q973 1468 913 1401Q853 1334 762 1316Q725 1308 679 1307Q633 1306 606 1306H416Z M2032 2520Q1866 2520 1740 2448Q1613 2377 1542 2252Q1470 2126 1470 1964Q1470 1787 1540 1656Q1610 1525 1733 1452Q1856 1380 2016 1380Q2186 1380 2305 1460Q2424 1540 2481 1685Q2538 1830 2521 2026H1763Q1776 2123 1824 2183Q1889 2266 2016 2266Q2096 2266 2153 2231Q2210 2196 2240 2130L2512 2208Q2451 2356 2320 2438Q2188 2520 2032 2520ZM2246 1824Q2234 1736 2200 1688Q2147 1616 2028 1616Q1889 1616 1824 1700Q1786 1749 1770 1824Z M3008 2490 2616 1410H2888L3144 2158L3400 1410H3672L3280 2490Z";
+const WM_U = "M3822 1050 L3822 1934 A586 586 0 0 0 4994 1934 L4994 560 L5258 560 L4858 20 L4458 560 L4722 560 L4722 1934 A314 314 0 0 1 4094 1934 L4094 1050 Z";
+const WM_P = "M5774 2520Q5621 2520 5516 2452V2970H5242V1410H5482V1469Q5491 1462 5501 1455Q5606 1380 5760 1380Q5915 1380 6030 1454Q6145 1528 6208 1656Q6272 1785 6272 1950Q6272 2112 6210 2241Q6147 2370 6035 2445Q5923 2520 5774 2520ZM5730 2278Q5818 2278 5874 2234Q5930 2190 5957 2116Q5984 2041 5984 1950Q5984 1860 5956 1786Q5928 1711 5870 1666Q5811 1622 5720 1622Q5635 1622 5582 1663Q5530 1704 5506 1778Q5482 1852 5482 1950Q5482 2048 5506 2122Q5530 2196 5584 2237Q5639 2278 5730 2278Z";
 
 const FILL = {
   position: "absolute",
@@ -98,9 +92,9 @@ function Wordmark({ dev, size }) {
         overflow: "visible",
       }}
     >
-      <path d="M140 2490V1050H606Q623 1050 676 1051Q729 1052 778 1058Q952 1079 1073 1179Q1194 1279 1257 1433Q1320 1587 1320 1770Q1320 1953 1257 2107Q1194 2261 1073 2361Q952 2461 778 2482Q729 2488 676 2489Q623 2490 606 2490ZM416 2234H606Q633 2234 679 2232Q725 2231 762 2224Q856 2205 916 2136Q975 2067 1004 1970Q1032 1873 1032 1770Q1032 1662 1002 1565Q973 1468 913 1401Q853 1334 762 1316Q725 1308 679 1307Q633 1306 606 1306H416Z M2032 2520Q1866 2520 1740 2448Q1613 2377 1542 2252Q1470 2126 1470 1964Q1470 1787 1540 1656Q1610 1525 1733 1452Q1856 1380 2016 1380Q2186 1380 2305 1460Q2424 1540 2481 1685Q2538 1830 2521 2026H1763Q1776 2123 1824 2183Q1889 2266 2016 2266Q2096 2266 2153 2231Q2210 2196 2240 2130L2512 2208Q2451 2356 2320 2438Q2188 2520 2032 2520ZM2246 1824Q2234 1736 2200 1688Q2147 1616 2028 1616Q1889 1616 1824 1700Q1786 1749 1770 1824Z M3008 2490 2616 1410H2888L3144 2158L3400 1410H3672L3280 2490Z" fill={dev} stroke={dev} strokeWidth="90" strokeLinejoin="round" />
-      <path d="M3822 1050 L3822 1934 A586 586 0 0 0 4994 1934 L4994 560 L5258 560 L4858 20 L4458 560 L4722 560 L4722 1934 A314 314 0 0 1 4094 1934 L4094 1050 Z" fill="#1F82F8" stroke="#1F82F8" strokeWidth="90" strokeLinejoin="round" />
-      <path d="M5774 2520Q5621 2520 5516 2452V2970H5242V1410H5482V1469Q5491 1462 5501 1455Q5606 1380 5760 1380Q5915 1380 6030 1454Q6145 1528 6208 1656Q6272 1785 6272 1950Q6272 2112 6210 2241Q6147 2370 6035 2445Q5923 2520 5774 2520ZM5730 2278Q5818 2278 5874 2234Q5930 2190 5957 2116Q5984 2041 5984 1950Q5984 1860 5956 1786Q5928 1711 5870 1666Q5811 1622 5720 1622Q5635 1622 5582 1663Q5530 1704 5506 1778Q5482 1852 5482 1950Q5482 2048 5506 2122Q5530 2196 5584 2237Q5639 2278 5730 2278Z" fill="#1F82F8" stroke="#1F82F8" strokeWidth="90" strokeLinejoin="round" />
+      <path d={WM_DEV} fill={dev} stroke={dev} strokeWidth="90" strokeLinejoin="round" />
+      <path d={WM_U} fill="#1F82F8" stroke="#1F82F8" strokeWidth="90" strokeLinejoin="round" />
+      <path d={WM_P} fill="#1F82F8" stroke="#1F82F8" strokeWidth="90" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -126,7 +120,7 @@ function Slide({ id, d }) {
     case "journey":
       return (
         <Frame bg="#0E1626">
-          {d.first_day && (
+          {d.first_day ? (
             <>
               <h2 className="wr-a1" style={lead}>You opened your first lesson on</h2>
               <div
@@ -142,18 +136,27 @@ function Slide({ id, d }) {
                 {d.first_day}
               </div>
             </>
+          ) : (
+            <>
+              <h2 className="wr-a1" style={lead}>Your journey on DevUp</h2>
+              <div className="wr-pp" style={{ fontSize: 56, lineHeight: 1.05, fontWeight: 800, letterSpacing: "-0.03em", color: "#7DB4FF" }}>
+                is just beginning
+              </div>
+            </>
           )}
-          <h2 className="wr-a3" style={{ ...lead, margin: d.first_day ? "28px 0 0" : 0 }}>
-            {d.first_day ? "Since then, you showed up on" : "This year you showed up on"}
+          <h2 className="wr-a3" style={{ ...lead, margin: "28px 0 0" }}>
+            {d.active_days > 0 ? "This year, you showed up on" : "Your first day is waiting"}
           </h2>
-          <div className="wr-a4" style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
-            <span style={{ fontSize: 130, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.04em" }}>{d.active_days}</span>
-            <span style={{ fontSize: 28, fontWeight: 800 }}>{d.active_days === 1 ? "day" : "days"}</span>
-          </div>
+          {d.active_days > 0 && (
+            <div className="wr-a4" style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
+              <span style={{ fontSize: 130, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.04em" }}>{d.active_days}</span>
+              <span style={{ fontSize: 28, fontWeight: 800 }}>{d.active_days === 1 ? "day" : "days"}</span>
+            </div>
+          )}
         </Frame>
       );
     case "lessons":
-      return (
+      return d.lessons > 0 ? (
         <Frame bg="#0B72F5" gap={8}>
           <h2 className="wr-a1" style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>This year you finished</h2>
           <div className="wr-pp" style={{ fontSize: 168, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.04em" }}>
@@ -176,30 +179,48 @@ function Slide({ id, d }) {
             {Number(d.xp).toLocaleString("en-US")} XP earned
           </div>
         </Frame>
+      ) : (
+        <Frame bg="#0B72F5" gap={8}>
+          <h2 className="wr-a1" style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>Every expert started with</h2>
+          <div className="wr-pp" style={{ fontSize: 84, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.03em" }}>
+            lesson one
+          </div>
+          <div className="wr-a3" style={{ fontSize: 24, lineHeight: 1.35, fontWeight: 700, marginTop: 12 }}>
+            Yours is waiting. It takes just a few minutes.
+          </div>
+        </Frame>
       );
     case "fields":
       return (
         <Frame bg="#162136" gap={12}>
-          <h2 className="wr-a1" style={{ ...lead, fontSize: 20 }}>Most of your time went to</h2>
-          <div className="wr-a2" style={{ fontSize: 46, lineHeight: 1.05, fontWeight: 800, color: "#FFB020", letterSpacing: "-0.02em" }}>
-            {d.top_field}
+          <h2 className="wr-a1" style={{ ...lead, fontSize: 20 }}>
+            {d.fields && d.fields.length ? "Most of your time went to" : "Your field is still open"}
+          </h2>
+          <div className="wr-a2" style={{ fontSize: d.fields && d.fields.length ? 46 : 40, lineHeight: 1.05, fontWeight: 800, color: "#FFB020", letterSpacing: "-0.02em" }}>
+            {d.fields && d.fields.length ? d.top_field : "Pick what excites you"}
           </div>
-          <div className="wr-a3" style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 18 }}>
-            {d.fields.map((f, k) => (
-              <div key={f.name} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 16, fontWeight: 700 }}>
-                  <span>{f.name}</span>
-                  <span>{f.pct}%</span>
+          {d.fields && d.fields.length ? (
+            <div className="wr-a3" style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 18 }}>
+              {d.fields.map((f, k) => (
+                <div key={f.name} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 16, fontWeight: 700 }}>
+                    <span>{f.name}</span>
+                    <span>{f.pct}%</span>
+                  </div>
+                  <div style={{ height: 12, borderRadius: 6, background: "#22314F" }}>
+                    <div
+                      className="wr-gr"
+                      style={{ height: 12, borderRadius: 6, background: k === 0 ? "#FFB020" : "#6B8FD0", width: `${f.pct}%` }}
+                    />
+                  </div>
                 </div>
-                <div style={{ height: 12, borderRadius: 6, background: "#22314F" }}>
-                  <div
-                    className="wr-gr"
-                    style={{ height: 12, borderRadius: 6, background: k === 0 ? "#FFB020" : "#6B8FD0", width: `${f.pct}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <p className="wr-a3" style={{ margin: "12px 0 0", fontSize: 20, lineHeight: 1.5, fontWeight: 500, color: "#C9D6EE" }}>
+              Web, Backend, Mobile, Cybersecurity, Data, AI, DevOps. Seven fields are waiting, and you can start with any of them.
+            </p>
+          )}
         </Frame>
       );
     case "streak":
@@ -212,7 +233,12 @@ function Slide({ id, d }) {
             </svg>
             <span style={{ fontSize: 128, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.04em" }}>{d.streak}</span>
           </div>
-          <div className="wr-a3" style={{ fontSize: 28, fontWeight: 800 }}>days in a row</div>
+          <div className="wr-a3" style={{ fontSize: 28, fontWeight: 800 }}>{d.streak === 1 ? "day" : "days"} in a row</div>
+          {d.streak < 3 && (
+            <p className="wr-a3" style={{ margin: "6px 0 0", fontSize: 18, fontWeight: 700, lineHeight: 1.4 }}>
+              Every long streak starts with day one.
+            </p>
+          )}
           {Array.isArray(d.heat) && (
             <div
               className="wr-a4"
@@ -234,49 +260,49 @@ function Slide({ id, d }) {
           <svg className="wr-pp" width="72" height="72" viewBox="0 0 24 24" fill="#FFB020" aria-hidden="true">
             <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
           </svg>
-          <h2 className="wr-a2" style={lead}>Your latest session this year</h2>
+          <h2 className="wr-a2" style={lead}>{d.latest ? "Your latest session this year" : "Night owl or early bird?"}</h2>
           <div className="wr-a3" style={{ fontSize: 116, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.04em" }}>
-            {d.latest}
+            {d.latest || "?"}
           </div>
           <p className="wr-a4" style={{ margin: 0, fontSize: 24, lineHeight: 1.3, fontWeight: 700, color: "#7DB4FF" }}>
-            {Number(d.latest.slice(0, 2)) < 6 || Number(d.latest.slice(0, 2)) >= 22
-              ? "That is a real night owl."
-              : "Whenever you learn, it counts."}
+            {!d.latest
+              ? "Your first session will tell."
+              : Number(d.latest.slice(0, 2)) < 6 || Number(d.latest.slice(0, 2)) >= 22
+                ? "That is a real night owl."
+                : "Whenever you learn, it counts."}
           </p>
         </Frame>
       );
     case "results":
       return (
         <Frame bg="#162136">
-          {d.quiz_count > 0 && (
-            <>
-              <h2 className="wr-a1" style={lead}>Your average quiz score</h2>
-              <div
-                className="wr-pp"
-                style={{ fontSize: 136, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.04em", color: "#7DB4FF" }}
-              >
-                {d.quiz_avg}%
-              </div>
-            </>
+          <h2 className="wr-a1" style={lead}>{d.quiz_count > 0 ? "Your average quiz score" : "Your first quiz"}</h2>
+          {d.quiz_count > 0 ? (
+            <div
+              className="wr-pp"
+              style={{ fontSize: 136, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.04em", color: "#7DB4FF" }}
+            >
+              {d.quiz_avg}%
+            </div>
+          ) : (
+            <div className="wr-pp" style={{ fontSize: 56, lineHeight: 1.05, fontWeight: 800, letterSpacing: "-0.03em", color: "#7DB4FF" }}>
+              is a few minutes away
+            </div>
           )}
-          {d.quiz_count > 0 && d.certificates > 0 && (
-            <div className="wr-a3" style={{ margin: "22px 0", height: 2, background: "#22314F" }} />
-          )}
-          {d.certificates > 0 && (
-            <>
-              <h2 className="wr-a3" style={lead}>Certificates earned</h2>
-              <div className="wr-a4" style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
-                <span style={{ fontSize: 136, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.04em" }}>
-                  {d.certificates}
-                </span>
-                <span style={{ fontSize: 26, fontWeight: 800 }}>{d.certificates === 1 ? "field completed" : "fields completed"}</span>
-              </div>
-            </>
+          <div className="wr-a3" style={{ margin: "22px 0", height: 2, background: "#22314F" }} />
+          <h2 className="wr-a3" style={lead}>{d.certificates > 0 ? "Certificates earned" : "Your first certificate"}</h2>
+          {d.certificates > 0 ? (
+            <div className="wr-a4" style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
+              <span style={{ fontSize: 136, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.04em" }}>{d.certificates}</span>
+              <span style={{ fontSize: 26, fontWeight: 800 }}>{d.certificates === 1 ? "field completed" : "fields completed"}</span>
+            </div>
+          ) : (
+            <div className="wr-a4" style={{ fontSize: 30, lineHeight: 1.2, fontWeight: 800 }}>is the next goal.</div>
           )}
         </Frame>
       );
     case "rank":
-      return (
+      return d.rank_total >= 20 && d.top_percent ? (
         <Frame bg="#0B72F5" gap={20} align="center">
           <div style={{ position: "relative", width: 260, height: 260 }}>
             <svg width="260" height="260" viewBox="0 0 160 160" aria-hidden="true">
@@ -313,6 +339,16 @@ function Slide({ id, d }) {
           <h2 className="wr-a3" style={{ margin: 0, fontSize: 24, lineHeight: 1.3, fontWeight: 800, textAlign: "center" }}>
             of all DevUp learners this year
           </h2>
+        </Frame>
+      ) : (
+        <Frame bg="#0B72F5" gap={12}>
+          <h2 className="wr-a1" style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>You joined DevUp in its first year</h2>
+          <div className="wr-pp" style={{ fontSize: 76, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.03em" }}>
+            Founding learner
+          </div>
+          <p className="wr-a3" style={{ margin: "10px 0 0", fontSize: 22, lineHeight: 1.4, fontWeight: 700 }}>
+            Early learners help shape what we build next.
+          </p>
         </Frame>
       );
     case "type":
@@ -411,7 +447,7 @@ function Slide({ id, d }) {
           </div>
           <p className="wr-a3" style={{ margin: 0, fontSize: 18, lineHeight: 1.45, fontWeight: 500, color: "#C9D6EE" }}>
             Thank you for learning with us this year.{" "}
-            {!d.short && `You finished ${d.lessons} lessons and came back on ${d.active_days} different days. `}
+            {d.lessons > 0 && d.active_days > 0 && `You finished ${d.lessons} lessons and came back on ${d.active_days} different days. `}
             We wish you a healthy, happy and successful {nextYear}: may every project you start get finished, every
             bug be easy to find, and every goal you set come true.
           </p>
@@ -527,48 +563,107 @@ function Summary({ d, onReplay, onSave, onShare, onPost, post }) {
   );
 }
 
-function drawCard(d) {
+const FIELD_SHORT = { Cybersecurity: "Cyber", "Artificial Intelligence": "AI", "DevOps & Cloud": "DevOps" };
+
+// Draws the 1080x1350 share image (same layout as the approved Share design).
+async function renderCard(d) {
+  try {
+    await document.fonts.load("800 100px Manrope");
+    await document.fonts.load("700 40px Manrope");
+  } catch {
+    // falls back to the system font
+  }
   const c = document.createElement("canvas");
   c.width = 1080;
   c.height = 1350;
   const x = c.getContext("2d");
+  const font = (w, size) => `${w} ${size}px Manrope, system-ui, sans-serif`;
+  const fit = (text, w, size, size0) => {
+    let f = size;
+    x.font = font(w, f);
+    while (x.measureText(text).width > size0 && f > 20) {
+      f -= 2;
+      x.font = font(w, f);
+    }
+    return f;
+  };
+
   x.fillStyle = "#162136";
   x.fillRect(0, 0, 1080, 1350);
-  x.textAlign = "center";
-  x.fillStyle = "#fff";
-  x.font = "800 72px Manrope, sans-serif";
-  x.fillText("DevUp", 540, 150);
-  x.fillStyle = "#9FB3D1";
-  x.font = "700 36px Manrope, sans-serif";
-  x.fillText(`WRAPPED ${d.year}`, 540, 230);
-  x.fillStyle = "#FFB020";
-  x.font = "800 300px Manrope, sans-serif";
-  x.fillText(String(d.lessons), 540, 640);
-  x.fillStyle = "#fff";
-  x.font = "700 56px Manrope, sans-serif";
-  x.fillText("lessons on DevUp", 540, 730);
-  const tiles = [
-    [d.streak, "day streak"],
-    [d.active_days, "active days"],
-    [d.certificates, "certificates"],
-  ];
-  tiles.forEach(([v, l], k) => {
-    const left = 90 + k * 310;
-    x.fillStyle = "#fff";
-    x.beginPath();
-    x.roundRect(left, 860, 280, 260, 28);
-    x.fill();
-    x.fillStyle = "#162136";
-    x.font = "800 90px Manrope, sans-serif";
-    x.fillText(String(v), left + 140, 990);
-    x.fillStyle = "#5B6B85";
-    x.font = "600 30px Manrope, sans-serif";
-    x.fillText(l, left + 140, 1060);
+
+  // header: wordmark + WRAPPED year
+  x.save();
+  x.translate(80, 100);
+  x.scale(164 / 6312, 164 / 6312);
+  x.lineJoin = "round";
+  x.lineWidth = 90;
+  [
+    [WM_DEV, "#ffffff"],
+    [WM_U, "#1F82F8"],
+    [WM_P, "#1F82F8"],
+  ].forEach(([path, color]) => {
+    const p2 = new Path2D(path);
+    x.fillStyle = color;
+    x.strokeStyle = color;
+    x.fill(p2);
+    x.stroke(p2);
   });
-  x.fillStyle = "#9FB3D1";
-  x.font = "600 34px Manrope, sans-serif";
-  x.fillText("Learn IT from zero · devup-site.vercel.app", 540, 1250);
-  return c;
+  x.restore();
+  x.textAlign = "right";
+  x.textBaseline = "alphabetic";
+  x.fillStyle = "#7DB4FF";
+  x.font = font(800, 34);
+  if ("letterSpacing" in x) x.letterSpacing = "4px";
+  x.fillText(`WRAPPED ${d.year}`, 1000, 150);
+  if ("letterSpacing" in x) x.letterSpacing = "0px";
+
+  // middle block
+  x.textAlign = "left";
+  x.fillStyle = "#C9D6EE";
+  x.font = font(700, 44);
+  x.fillText("This year I finished", 80, 327);
+  const num = String(d.lessons);
+  x.fillStyle = "#ffffff";
+  x.font = font(800, fit(num, 800, 400, 920));
+  x.fillText(num, 80, 682);
+  x.fillStyle = "#FFB020";
+  x.font = font(800, 72);
+  x.fillText(d.lessons === 1 ? "lesson on DevUp" : "lessons on DevUp", 80, 805);
+
+  // tiles
+  const tiles = [[String(d.streak), "day longest streak"]];
+  tiles.push(
+    d.rank_total >= 20 && d.top_percent ? [`Top ${d.top_percent}%`, "of all learners"] : [String(d.active_days), "active days"],
+  );
+  tiles.push(
+    d.top_field
+      ? [FIELD_SHORT[d.top_field] || d.top_field, "most-studied field"]
+      : [String(d.certificates), d.certificates === 1 ? "certificate" : "certificates"],
+  );
+  const tw = (920 - 48) / 3;
+  tiles.forEach(([v, l], k) => {
+    const left = 80 + k * (tw + 24);
+    x.fillStyle = "#ffffff";
+    x.beginPath();
+    x.roundRect(left, 931, tw, 190, 36);
+    x.fill();
+    x.fillStyle = "#0B5BC4";
+    x.font = font(800, fit(v, 800, 76, tw - 72));
+    x.fillText(v, left + 36, 931 + 101);
+    x.fillStyle = "#3A4A68";
+    x.font = font(700, fit(l, 700, 28, tw - 60));
+    x.fillText(l, left + 36, 931 + 147);
+  });
+
+  // footer
+  x.fillStyle = "#C9D6EE";
+  x.font = font(700, 30);
+  x.textAlign = "left";
+  x.fillText("Learn IT from zero", 80, 1270);
+  x.textAlign = "right";
+  x.fillText("devup-site.vercel.app", 1000, 1270);
+
+  return new Promise((resolve) => c.toBlob(resolve, "image/png"));
 }
 
 const calcScale = () => Math.min(1, (window.innerHeight - 24) / 844, window.innerWidth / 390);
@@ -606,7 +701,7 @@ function Story({ year, onClose }) {
     };
   }, [onClose]);
 
-  const slides = d ? buildSlides(d) : [];
+  const slides = d ? SLIDES : [];
   const last = slides.length - 1;
   const cur = slides[i];
   const light = cur === "streak";
@@ -616,7 +711,7 @@ function Story({ year, onClose }) {
   const prev = () => setI((v) => Math.max(v - 1, 0));
 
   const save = () => {
-    drawCard(d).toBlob((b) => {
+    renderCard(d).then((b) => {
       if (!b) return;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(b);
@@ -629,7 +724,7 @@ function Story({ year, onClose }) {
   const publish = async () => {
     if (post.state === "busy" || post.state === "done") return;
     setPost({ state: "busy", error: "", link: null });
-    const blob = await new Promise((resolve) => drawCard(d).toBlob(resolve, "image/png"));
+    const blob = await renderCard(d);
     const { data: auth } = await supabase.auth.getUser();
     const uid = auth && auth.user ? auth.user.id : null;
     if (!blob || !uid) {
@@ -667,7 +762,7 @@ function Story({ year, onClose }) {
   };
 
   const share = () => {
-    drawCard(d).toBlob(async (b) => {
+    renderCard(d).then(async (b) => {
       if (!b) return;
       const file = new File([b], `devup-wrapped-${d.year}.png`, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
