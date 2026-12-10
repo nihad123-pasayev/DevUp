@@ -236,7 +236,7 @@ function hashStr(str) {
   return (h >>> 0).toString(36);
 }
 
-export default function LessonLab({ data, done, onComplete, saveKey: saveKeyProp }) {
+export default function LessonLab({ data, done, onComplete, saveKey: saveKeyProp, noSolution }) {
   const { t } = useT();
   const navigate = useNavigate();
   const location = useLocation();
@@ -970,6 +970,7 @@ export default function LessonLab({ data, done, onComplete, saveKey: saveKeyProp
           {!isForm &&
             !isTerminal &&
             !isSim &&
+            !noSolution &&
             step.solution &&
             fails[index] >= SOLUTION_AFTER && (
               <button type="button" className="ll-act" onClick={showSolution}>{t("lessonlab.show_solution")}</button>
