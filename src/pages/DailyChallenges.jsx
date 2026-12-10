@@ -168,6 +168,7 @@ export default function DailyChallengesModal() {
               )}
               <LessonLab
                 key={item.id}
+                noSolution
                 data={{ steps: [item.step] }}
                 done={item.done}
                 saveKey={"dc:" + item.id}
