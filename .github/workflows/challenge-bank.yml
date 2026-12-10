@@ -1,0 +1,33 @@
+name: Daily challenge generator
+on:
+  schedule:
+    - cron: "40 0 * * *"   # 04:40 Baku
+  workflow_dispatch:
+    inputs:
+      per_level:
+        description: "Tasks per field and level (use more to backfill)"
+        default: "1"
+      fields:
+        description: "Comma separated fields (empty = all)"
+        default: ""
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Generate, verify, review, insert
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          ARGS="--per-level ${{ github.event.inputs.per_level || '1' }}"
+          if [ -n "${{ github.event.inputs.fields }}" ]; then ARGS="$ARGS --fields \"${{ github.event.inputs.fields }}\""; fi
+          eval python3 scripts/challenges/pipeline.py $ARGS

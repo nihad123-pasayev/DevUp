@@ -1,0 +1,68 @@
+[
+ {
+  "lang": "py",
+  "task": {
+   "title": "Activation functions",
+   "stage": "Python",
+   "text": "Complete `relu(x)` (`0` for negative numbers, otherwise `x`), `sigmoid(x)` (`1 / (1 + e^-x)`, rounded to 3 decimals; use `math.exp`) and `apply(fn, values)` (a new list with `fn` applied to every value). These are the building blocks of neural networks. The program prints a small table.",
+   "starter": "import math\n\nvalues = [-2, -1, 0, 1, 2]\n\ndef relu(x):\n    # TODO: your code\n    pass\n\ndef sigmoid(x):\n    # TODO: your code\n    pass\n\ndef apply(fn, values):\n    # TODO: your code\n    pass\n\nprint('Input  :', values)\nprint('ReLU   :', apply(relu, values))\nprint('Sigmoid:', apply(sigmoid, values))\nprint('sigmoid(0) =', sigmoid(0))\n",
+   "solution": "import math\n\nvalues = [-2, -1, 0, 1, 2]\n\ndef relu(x):\n    return x if x > 0 else 0\n\ndef sigmoid(x):\n    return round(1 / (1 + math.exp(-x)), 3)\n\ndef apply(fn, values):\n    return [fn(v) for v in values]\n\nprint('Input  :', values)\nprint('ReLU   :', apply(relu, values))\nprint('Sigmoid:', apply(sigmoid, values))\nprint('sigmoid(0) =', sigmoid(0))\n",
+   "hint": "`relu` is `max(0, x)`. For `sigmoid` use `1 / (1 + math.exp(-x))`, then `round(..., 3)`.",
+   "tests": [
+    {
+     "expr": "[relu(-3), relu(0), relu(4)]",
+     "expect": "[0, 0, 4]",
+     "fail": "ReLU turns negatives into 0."
+    },
+    {
+     "expr": "sigmoid(0)",
+     "expect": "0.5",
+     "fail": "sigmoid(0) is 0.5."
+    },
+    {
+     "expr": "apply(relu, [-1, 2])",
+     "expect": "[0, 2]",
+     "fail": "apply should call the function on every value."
+    },
+    {
+     "expr": "sigmoid(2)",
+     "expect": "0.881",
+     "fail": "sigmoid(2) is about 0.881."
+    }
+   ]
+  }
+ },
+ {
+  "lang": "js",
+  "task": {
+   "title": "Format a phone number",
+   "stage": "JavaScript Essentials",
+   "text": "Azerbaijani numbers are saved as digits only, like `994501234567`. Complete `onlyDigits(text)` (remove everything that is not a digit), `isValidPhone(text)` (after removing non-digits it must be exactly 12 digits and start with `994`) and `formatPhone(text)` (for a valid number return `+994 50 123 45 67`; for an invalid one return `\"invalid\"`). The program formats numbers a user typed.",
+   "starter": "const typed = [\"994501234567\", \"+994 (55) 987-65-43\", \"0501234567\", \"99450\"];\n\nfunction onlyDigits(text) {\n  // TODO: your code\n}\n\nfunction isValidPhone(text) {\n  // TODO: your code\n}\n\nfunction formatPhone(text) {\n  // TODO: your code\n}\n\nfor (const t of typed) {\n  console.log(JSON.stringify(t).padEnd(24), \"->\", formatPhone(t));\n}\nconsole.log(\"Digits only:\", onlyDigits(\"+994 (55) 987-65-43\"));\nconsole.log(\"Valid count:\", typed.filter(isValidPhone).length, \"of\", typed.length);\n",
+   "solution": "const typed = [\"994501234567\", \"+994 (55) 987-65-43\", \"0501234567\", \"99450\"];\n\nfunction onlyDigits(text) {\n  return text.replace(/\\D/g, '');\n}\n\nfunction isValidPhone(text) {\n  const d = onlyDigits(text);\n  return d.length === 12 && d.startsWith('994');\n}\n\nfunction formatPhone(text) {\n  if (!isValidPhone(text)) return 'invalid';\n  const d = onlyDigits(text);\n  return '+' + d.slice(0, 3) + ' ' + d.slice(3, 5) + ' ' + d.slice(5, 8) + ' ' + d.slice(8, 10) + ' ' + d.slice(10, 12);\n}\n\nfor (const t of typed) {\n  console.log(JSON.stringify(t).padEnd(24), \"->\", formatPhone(t));\n}\nconsole.log(\"Digits only:\", onlyDigits(\"+994 (55) 987-65-43\"));\nconsole.log(\"Valid count:\", typed.filter(isValidPhone).length, \"of\", typed.length);\n",
+   "hint": "A regular expression `/\\D/g` matches every non-digit. Build the formatted text from `slice` parts of the digits.",
+   "tests": [
+    {
+     "test": "onlyDigits('+99 4-5') === '9945'",
+     "fail": "onlyDigits should keep digits only."
+    },
+    {
+     "test": "isValidPhone('994501234567') === true",
+     "fail": "A 12 digit number starting with 994 is valid."
+    },
+    {
+     "test": "isValidPhone('0501234567') === false",
+     "fail": "It must start with 994 and have 12 digits."
+    },
+    {
+     "test": "formatPhone('994501234567') === '+994 50 123 45 67'",
+     "fail": "994501234567 should be '+994 50 123 45 67'."
+    },
+    {
+     "test": "formatPhone('123') === 'invalid'",
+     "fail": "A bad number gives 'invalid'."
+    }
+   ]
+  }
+ }
+]
