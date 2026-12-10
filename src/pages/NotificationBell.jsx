@@ -115,6 +115,11 @@ export default function NotificationBell() {
       );
       await supabase.rpc("mark_notifications_read", { p_ids: [n.id] });
     }
+    if (n.data && n.data.kind === "wrapped") {
+      setOpen(false);
+      navigate("/achievements?wrapped=1");
+      return;
+    }
     if (n.data && n.data.kind === "daily_challenge") {
       setOpen(false);
       openDaily();

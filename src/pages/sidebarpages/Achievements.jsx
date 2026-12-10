@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from "react"
 import Sidebar from "../Sidebar"
 import { supabase } from "../../supabaseclient"
 import "./Achievements.css"
+import Wrapped from "../Wrapped"
 import { useT } from "../../i18n/useT";
 
 const FLAME =
@@ -243,6 +244,8 @@ function Achievements() {
             </span>
           </div>
         </div>
+
+        <Wrapped variant="archive" />
 
         {showInfo && (
           <section className="ach-panel">

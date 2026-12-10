@@ -18,6 +18,7 @@ import {
 } from "../progress.js";
 import MobilePicker from "./MobilePicker";
 import NotificationBell from "./NotificationBell";
+import Wrapped from "./Wrapped";
 import { useT } from "../i18n/useT";
 const FIELDS = [
   {
@@ -673,6 +674,8 @@ export default function DashboardPage() {
         </div>
 
         {error && <p className="form-error">{t(error)}</p>}
+
+        <Wrapped variant="banner" />
 
         <ContinueCarousel slides={slides} />
 
