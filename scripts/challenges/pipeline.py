@@ -17,6 +17,7 @@ LANG = {"Web": "js", "Backend": "js", "Mobile": "js", "Artificial Intelligence":
         "Cybersecurity": "py", "Data": "py", "DevOps & Cloud": "py"}
 MIN_LINES = {1: 10, 2: 20, 3: 25}
 LEVEL = {1: "easy", 2: "medium", 3: "hard"}
+GEMINI_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash"]
 GEN_ORDER = ["gemini", "cerebras", "groq"]
 REV_ORDER = ["groq", "cerebras", "gemini"]
 BAD_PY = re.compile(r"\b(import\s+(os|sys|subprocess|socket|shutil|requests|urllib)|open\s*\(|__import__|exec\s*\(|eval\s*\()")
@@ -25,7 +26,7 @@ BAD_JS = re.compile(r"\b(require\s*\(|process\.|fetch\s*\(|XMLHttpRequest|import
 # ---------------------------------------------------------------- http
 def http(url, data=None, headers=None, method=None, timeout=120):
     req = urllib.request.Request(url, data=json.dumps(data).encode() if data is not None else None,
-                                 headers={"Content-Type": "application/json", **(headers or {})}, method=method)
+                                 headers={"Content-Type": "application/json", "User-Agent": "devup-challenge-bot/1.0 (+https://github.com/nihad123-pasayev/DevUp)", "Accept": "application/json", **(headers or {})}, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             body = r.read().decode()
@@ -38,13 +39,21 @@ def have(p): return bool(os.environ.get({"gemini": "GEMINI_API_KEY", "groq": "GR
 
 def call_llm(provider, system, user):
     if provider == "gemini":
-        model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-        r = http(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                 {"systemInstruction": {"parts": [{"text": system}]},
-                  "contents": [{"role": "user", "parts": [{"text": user}]}],
-                  "generationConfig": {"responseMimeType": "application/json", "temperature": 0.8}},
-                 {"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
-        return r["candidates"][0]["content"]["parts"][0]["text"]
+        pref = [m for m in [os.environ.get("GEMINI_MODEL", "").strip()] if m] or GEMINI_MODELS
+        last = None
+        for model in pref:
+            try:
+                r = http(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                         {"systemInstruction": {"parts": [{"text": system}]},
+                          "contents": [{"role": "user", "parts": [{"text": user}]}],
+                          "generationConfig": {"responseMimeType": "application/json"}},
+                         {"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+                call_llm.last_model = model
+                return r["candidates"][0]["content"]["parts"][0]["text"]
+            except RuntimeError as e:
+                last = e
+                if not re.search(r"HTTP (404|403|429|400)", str(e)): raise
+        raise last
     base, key, model = {
         "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY", os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")),
         "cerebras": ("https://api.cerebras.ai/v1", "CEREBRAS_API_KEY", os.environ.get("CEREBRAS_MODEL", "gpt-oss-120b")),
@@ -212,7 +221,7 @@ def one(field, level, stages, avoid, mock, log):
             if verdict is None: return None
             if verdict.get("verdict") != "pass":
                 problems = ["reviewer: " + r for r in verdict.get("reasons", ["rejected"])]; log(f"  attempt {attempt} ({used}) review: {problems[0][:140]}"); continue
-        return task, used
+        return task, (used + ":" + getattr(call_llm, "last_model", "") if used == "gemini" else used)
     return None
 
 def mock_task(lang, level, field):
