@@ -161,10 +161,14 @@ def to_step(task, lang):
             "checks": [{"type": "eval", "pre": "", "expr": t["expr"], "expect": t["expect"], "fail": t["fail"]} for t in task["tests"]]}
 
 # ---------------------------------------------------------------- supabase
+DEFAULT_URL = "https://jyibpdyxpdzanknzqmwa.supabase.co"
+
 def sb(path, data=None, method=None, prefer=None):
+    if not os.environ.get("SUPABASE_URL", "").strip(): os.environ["SUPABASE_URL"] = DEFAULT_URL
+    if not os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip(): raise SystemExit("SUPABASE_SERVICE_ROLE_KEY secret is empty or missing")
     h = {"apikey": os.environ["SUPABASE_SERVICE_ROLE_KEY"], "Authorization": "Bearer " + os.environ["SUPABASE_SERVICE_ROLE_KEY"]}
     if prefer: h["Prefer"] = prefer
-    return http(os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/" + path, data, h, method)
+    return http(os.environ["SUPABASE_URL"].strip().rstrip("/") + "/rest/v1/" + path, data, h, method)
 
 def stages_of(field):
     rows = sb("stages?select=id,title,roadmaps!inner(field)&roadmaps.field=eq." + urllib.parse.quote(field))
@@ -225,7 +229,7 @@ def main():
     added = failed = 0
     for field in [f.strip() for f in a.fields.split(",") if f.strip()]:
         if field not in LANG: log(f"unknown field {field}"); continue
-        if a.mock and not os.environ.get("SUPABASE_URL"): stages, avoid = {"Mock stage": None}, []
+        if a.mock and not os.environ.get("SUPABASE_SERVICE_ROLE_KEY"): stages, avoid = {"Mock stage": None}, []
         else: stages, avoid = stages_of(field), titles_of(field)
         for level in (1, 2, 3):
             for _ in range(a.per_level):
