@@ -34,6 +34,8 @@ const XP_RULES = [
   { what: "Unit Project", xp: 100 },
   { what: "Final Exam", xp: 200 },
   { what: "Resource", xp: 5 },
+  { what: "Daily challenge (easy / medium / hard)", xp: "10 / 20 / 30" },
+  { what: "All 3 daily challenges done (bonus)", xp: 20 },
   { what: "Certificate", xp: 300 },
 ]
 

@@ -816,6 +816,8 @@ const ru = {
   "Show course contents": "Показать содержание курса",
   "Contents": "Содержание",
   "Resource": "Ресурс",
+  "Daily challenge (easy / medium / hard)": "Ежедневное задание (легко / средне / сложно)",
+  "All 3 daily challenges done (bonus)": "Все 3 ежедневных задания (бонус)",
   "Score at least 70% on the quiz to continue.": "Чтобы продолжить, набери в тесте не менее 70%.",
   "Complete all lab steps to continue.": "Чтобы продолжить, выполни все шаги лабораторной.",
   "Mark the lesson as completed to continue.": "Чтобы продолжить, отметь урок как пройденный.",

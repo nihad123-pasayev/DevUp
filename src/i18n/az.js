@@ -819,6 +819,8 @@ const az = {
   "Show course contents": "Kursun məzmununu göstər",
   "Contents": "Məzmun",
   "Resource": "Resurs",
+  "Daily challenge (easy / medium / hard)": "Gündəlik tapşırıq (asan / orta / çətin)",
+  "All 3 daily challenges done (bonus)": "3 gündəlik tapşırığın hamısı (bonus)",
   "Score at least 70% on the quiz to continue.": "Davam etmək üçün quizdən ən azı 70% topla.",
   "Complete all lab steps to continue.": "Davam etmək üçün bütün laboratoriya addımlarını tamamla.",
   "Mark the lesson as completed to continue.": "Davam etmək üçün dərsi tamamlandı kimi işarələ.",
