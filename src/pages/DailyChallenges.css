@@ -25,6 +25,11 @@
   box-shadow: 0 24px 60px rgba(10, 18, 34, 0.4);
 }
 
+.dc-bg { align-items: center; }
+.dc-box.is-list { max-width: 560px; }
+.dc-box.is-lab { max-width: 1180px; height: 92vh; }
+.dc-box { transition: max-width 0.2s ease; }
+
 .dc-head {
   display: flex;
   align-items: center;
@@ -284,5 +289,5 @@
   .dc-item .dc-lvl { justify-self: start; }
   .dc-card { flex-direction: column; align-items: flex-start; }
   .dc-bg { padding: 0; }
-  .dc-box { max-height: 100vh; border-radius: 0; height: 100vh; }
+  .dc-box, .dc-box.is-list, .dc-box.is-lab { max-width: none; max-height: 100vh; border-radius: 0; height: 100vh; }
 }

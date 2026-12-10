@@ -113,7 +113,7 @@ export default function DailyChallengesModal() {
 
   return createPortal(
     <div className="dc-bg" onMouseDown={() => setOpen(false)}>
-      <div className="dc-box" role="dialog" aria-modal="true" aria-label={t("Daily challenges")} onMouseDown={(e) => e.stopPropagation()}>
+      <div className={"dc-box " + (item ? "is-lab" : "is-list")} role="dialog" aria-modal="true" aria-label={t("Daily challenges")} onMouseDown={(e) => e.stopPropagation()}>
         <header className="dc-head">
           {item ? (
             <button type="button" className="dc-back" onClick={() => { setActive(null); setReward(null); }}>
