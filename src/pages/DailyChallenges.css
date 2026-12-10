@@ -291,3 +291,34 @@
   .dc-bg { padding: 0; }
   .dc-box, .dc-box.is-list, .dc-box.is-lab { max-width: none; max-height: 100vh; border-radius: 0; height: 100vh; }
 }
+
+.dc-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
+.dc-skip {
+  padding: 0 14px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  border: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
+  background: transparent; color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
+}
+.dc-skip:hover { border-color: #0b72f5; }
+.dc-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.dc-tab {
+  padding: 7px 14px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+  border: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%)); background: transparent; color: inherit;
+}
+.dc-tab.on { background: #0b72f5; border-color: #0b72f5; color: #fff; }
+.dc-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; font-size: 14px; font-weight: 700;
+  background: rgba(225, 70, 70, 0.12); color: light-dark(#b32d2d, #f08a8a); }
+.dc-day { margin: 14px 0 8px; font-size: 13px; font-weight: 800; opacity: 0.7; }
+.dc-hist { grid-template-columns: auto 1fr auto auto; margin-bottom: 8px; }
+.dc-topic { font-weight: 600; opacity: 0.65; }
+.dc-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 6px; }
+.dc-kpis div { padding: 14px; border-radius: 14px; text-align: center;
+  border: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%)); background: light-dark(#fff, hsl(218 26% 16%)); }
+.dc-kpis b { display: block; font-size: 24px; font-weight: 900; }
+.dc-kpis span { font-size: 12px; font-weight: 700; opacity: 0.7; }
+.dc-bar { display: grid; grid-template-columns: minmax(90px, 160px) 1fr auto; gap: 10px; align-items: center; margin-bottom: 8px; }
+.dc-bar i { height: 8px; border-radius: 99px; background: light-dark(#e8eef8, hsl(217.5 22% 25.4%)); overflow: hidden; display: block; }
+.dc-bar u { display: block; height: 100%; background: #0b72f5; border-radius: 99px; text-decoration: none; }
+.dc-bar em { font-style: normal; font-size: 13px; font-weight: 800; min-width: 40px; text-align: right; }
+.dc-tname { font-weight: 800; font-size: 14px; }
+.dc-tname small { font-weight: 600; opacity: 0.6; }

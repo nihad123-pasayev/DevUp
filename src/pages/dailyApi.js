@@ -24,3 +24,28 @@ export async function finishChallenge(slot) {
   if (error) return null;
   return data;
 }
+
+// Swap an unfinished task for another one of the same level (first one each day is free).
+export async function skipChallenge(slot) {
+  const { data, error } = await supabase.rpc("skip_challenge", { p_slot: slot });
+  if (error) return null;
+  return data;
+}
+
+export async function loadHistory() {
+  const { data, error } = await supabase.rpc("get_my_challenge_history", { p_limit: 90 });
+  if (error) return null;
+  return data;
+}
+
+export async function loadPractice(id) {
+  const { data, error } = await supabase.rpc("get_challenge_practice", { p_id: id });
+  if (error) return null;
+  return data;
+}
+
+export async function loadStats() {
+  const { data, error } = await supabase.rpc("get_my_challenge_stats");
+  if (error) return null;
+  return data;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseclient.js";
+import { openDaily } from "./dailyApi.js";
 import "./NotificationBell.css";
 import { useT } from "../i18n/useT";
 
@@ -114,7 +115,12 @@ export default function NotificationBell() {
       );
       await supabase.rpc("mark_notifications_read", { p_ids: [n.id] });
     }
-        const link = n.data && n.data.link;
+    if (n.data && n.data.kind === "daily_challenge") {
+      setOpen(false);
+      openDaily();
+      return;
+    }
+    const link = n.data && n.data.link;
     const route =
       typeof link === "string" && link.startsWith("/") && !link.startsWith("//")
         ? link
