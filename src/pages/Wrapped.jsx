@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "../supabaseclient.js";
+import { uploadPostImage, removePostImages } from "../uploads.js";
 import "./Wrapped.css";
 
 // Learner-type names and taglines live here, change them freely.
@@ -94,11 +95,12 @@ function Wordmark({ dev, size }) {
         height: "1.495em",
         verticalAlign: "-0.250em",
         fontSize: size,
+        overflow: "visible",
       }}
     >
-      <path d="M140 2490V1050H606Q623 1050 676 1051Q729 1052 778 1058Q952 1079 1073 1179Q1194 1279 1257 1433Q1320 1587 1320 1770Q1320 1953 1257 2107Q1194 2261 1073 2361Q952 2461 778 2482Q729 2488 676 2489Q623 2490 606 2490ZM416 2234H606Q633 2234 679 2232Q725 2231 762 2224Q856 2205 916 2136Q975 2067 1004 1970Q1032 1873 1032 1770Q1032 1662 1002 1565Q973 1468 913 1401Q853 1334 762 1316Q725 1308 679 1307Q633 1306 606 1306H416Z M2032 2520Q1866 2520 1740 2448Q1613 2377 1542 2252Q1470 2126 1470 1964Q1470 1787 1540 1656Q1610 1525 1733 1452Q1856 1380 2016 1380Q2186 1380 2305 1460Q2424 1540 2481 1685Q2538 1830 2521 2026H1763Q1776 2123 1824 2183Q1889 2266 2016 2266Q2096 2266 2153 2231Q2210 2196 2240 2130L2512 2208Q2451 2356 2320 2438Q2188 2520 2032 2520ZM2246 1824Q2234 1736 2200 1688Q2147 1616 2028 1616Q1889 1616 1824 1700Q1786 1749 1770 1824Z M3008 2490 2616 1410H2888L3144 2158L3400 1410H3672L3280 2490Z" fill={dev} />
-      <path d="M3822 1050 L3822 1934 A586 586 0 0 0 4994 1934 L4994 560 L5258 560 L4858 20 L4458 560 L4722 560 L4722 1934 A314 314 0 0 1 4094 1934 L4094 1050 Z" fill="#1F82F8" stroke="#1F82F8" strokeWidth="30" strokeLinejoin="round" />
-      <path d="M5774 2520Q5621 2520 5516 2452V2970H5242V1410H5482V1469Q5491 1462 5501 1455Q5606 1380 5760 1380Q5915 1380 6030 1454Q6145 1528 6208 1656Q6272 1785 6272 1950Q6272 2112 6210 2241Q6147 2370 6035 2445Q5923 2520 5774 2520ZM5730 2278Q5818 2278 5874 2234Q5930 2190 5957 2116Q5984 2041 5984 1950Q5984 1860 5956 1786Q5928 1711 5870 1666Q5811 1622 5720 1622Q5635 1622 5582 1663Q5530 1704 5506 1778Q5482 1852 5482 1950Q5482 2048 5506 2122Q5530 2196 5584 2237Q5639 2278 5730 2278Z" fill="#1F82F8" />
+      <path d="M140 2490V1050H606Q623 1050 676 1051Q729 1052 778 1058Q952 1079 1073 1179Q1194 1279 1257 1433Q1320 1587 1320 1770Q1320 1953 1257 2107Q1194 2261 1073 2361Q952 2461 778 2482Q729 2488 676 2489Q623 2490 606 2490ZM416 2234H606Q633 2234 679 2232Q725 2231 762 2224Q856 2205 916 2136Q975 2067 1004 1970Q1032 1873 1032 1770Q1032 1662 1002 1565Q973 1468 913 1401Q853 1334 762 1316Q725 1308 679 1307Q633 1306 606 1306H416Z M2032 2520Q1866 2520 1740 2448Q1613 2377 1542 2252Q1470 2126 1470 1964Q1470 1787 1540 1656Q1610 1525 1733 1452Q1856 1380 2016 1380Q2186 1380 2305 1460Q2424 1540 2481 1685Q2538 1830 2521 2026H1763Q1776 2123 1824 2183Q1889 2266 2016 2266Q2096 2266 2153 2231Q2210 2196 2240 2130L2512 2208Q2451 2356 2320 2438Q2188 2520 2032 2520ZM2246 1824Q2234 1736 2200 1688Q2147 1616 2028 1616Q1889 1616 1824 1700Q1786 1749 1770 1824Z M3008 2490 2616 1410H2888L3144 2158L3400 1410H3672L3280 2490Z" fill={dev} stroke={dev} strokeWidth="90" strokeLinejoin="round" />
+      <path d="M3822 1050 L3822 1934 A586 586 0 0 0 4994 1934 L4994 560 L5258 560 L4858 20 L4458 560 L4722 560 L4722 1934 A314 314 0 0 1 4094 1934 L4094 1050 Z" fill="#1F82F8" stroke="#1F82F8" strokeWidth="90" strokeLinejoin="round" />
+      <path d="M5774 2520Q5621 2520 5516 2452V2970H5242V1410H5482V1469Q5491 1462 5501 1455Q5606 1380 5760 1380Q5915 1380 6030 1454Q6145 1528 6208 1656Q6272 1785 6272 1950Q6272 2112 6210 2241Q6147 2370 6035 2445Q5923 2520 5774 2520ZM5730 2278Q5818 2278 5874 2234Q5930 2190 5957 2116Q5984 2041 5984 1950Q5984 1860 5956 1786Q5928 1711 5870 1666Q5811 1622 5720 1622Q5635 1622 5582 1663Q5530 1704 5506 1778Q5482 1852 5482 1950Q5482 2048 5506 2122Q5530 2196 5584 2237Q5639 2278 5730 2278Z" fill="#1F82F8" stroke="#1F82F8" strokeWidth="90" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -436,7 +438,7 @@ function Slide({ id, d }) {
   }
 }
 
-function Summary({ d, onReplay, onSave, onShare }) {
+function Summary({ d, onReplay, onSave, onShare, onPost, post }) {
   const tiles = [
     [d.lessons, d.lessons === 1 ? "Lesson finished" : "Lessons finished"],
     [d.active_days, "Active days"],
@@ -452,7 +454,7 @@ function Summary({ d, onReplay, onSave, onShare }) {
     borderRadius: 999,
     background: "transparent",
     color: "#fff",
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: 800,
   };
   return (
@@ -495,12 +497,28 @@ function Summary({ d, onReplay, onSave, onShare }) {
       >
         <button
           type="button"
-          onClick={onShare}
-          style={{ height: 54, border: 0, borderRadius: 999, background: "#0B72F5", color: "#fff", fontSize: 17, fontWeight: 800 }}
+          onClick={onPost}
+          disabled={post.state === "busy" || post.state === "done"}
+          style={{ height: 54, border: 0, borderRadius: 999, background: "#0B72F5", color: "#fff", fontSize: 17, fontWeight: 800, opacity: post.state === "busy" ? 0.7 : 1 }}
         >
-          Share my Wrapped
+          {post.state === "busy" ? "Posting…" : post.state === "done" ? "Posted to your profile" : "Post to my profile"}
         </button>
+        {post.error && (
+          <div role="alert" style={{ fontSize: 13, fontWeight: 700, color: "#FFB020", textAlign: "center" }}>
+            {post.error}
+          </div>
+        )}
+        {post.state === "done" && post.link && (
+          <button
+            type="button"
+            onClick={post.link}
+            style={{ border: 0, background: "transparent", color: "#7DB4FF", fontSize: 14, fontWeight: 800, textDecoration: "underline" }}
+          >
+            View my post
+          </button>
+        )}
         <div style={{ display: "flex", gap: 10 }}>
+          <button type="button" onClick={onShare} style={outline}>Share</button>
           <button type="button" onClick={onSave} style={outline}>Save image</button>
           <button type="button" onClick={onReplay} style={outline}>Replay</button>
         </div>
@@ -560,6 +578,8 @@ function Story({ year, onClose }) {
   const [failed, setFailed] = useState(false);
   const [i, setI] = useState(0);
   const [scale, setScale] = useState(calcScale);
+  const [post, setPost] = useState({ state: "idle", error: "", link: null });
+  const navigate = useNavigate();
 
   useEffect(() => {
     let alive = true;
@@ -606,6 +626,46 @@ function Story({ year, onClose }) {
     });
   };
 
+  const publish = async () => {
+    if (post.state === "busy" || post.state === "done") return;
+    setPost({ state: "busy", error: "", link: null });
+    const blob = await new Promise((resolve) => drawCard(d).toBlob(resolve, "image/png"));
+    const { data: auth } = await supabase.auth.getUser();
+    const uid = auth && auth.user ? auth.user.id : null;
+    if (!blob || !uid) {
+      setPost({ state: "idle", error: "Could not prepare the image. Try again.", link: null });
+      return;
+    }
+    const id = crypto.randomUUID();
+    let paths;
+    try {
+      paths = await uploadPostImage(uid, id, new File([blob], "wrapped.png", { type: "image/png" }));
+    } catch (err) {
+      setPost({ state: "idle", error: err.message, link: null });
+      return;
+    }
+    const caption = `My ${d.year} on DevUp: ${d.lessons} lessons, ${d.active_days} active days, ${d.streak} day longest streak. #DevUpWrapped`;
+    const { error } = await supabase.from("profile_posts").insert({
+      id,
+      user_id: uid,
+      caption,
+      image_path: paths.imagePath,
+      thumb_path: paths.thumbPath,
+    });
+    if (error) {
+      await removePostImages([paths.imagePath, paths.thumbPath]);
+      setPost({
+        state: "idle",
+        error: /limit/i.test(error.message) ? error.message : "Could not publish the post. Try again.",
+        link: null,
+      });
+      return;
+    }
+    const { data: me } = await supabase.from("profiles").select("username").eq("id", uid).maybeSingle();
+    const username = me && me.username;
+    setPost({ state: "done", error: "", link: username ? () => navigate(`/u/${username}`) : null });
+  };
+
   const share = () => {
     drawCard(d).toBlob(async (b) => {
       if (!b) return;
@@ -637,7 +697,7 @@ function Story({ year, onClose }) {
           {d && (
             <>
               {cur === "summary" ? (
-                <Summary d={d} onReplay={() => setI(0)} onSave={save} onShare={share} />
+                <Summary d={d} onReplay={() => setI(0)} onSave={save} onShare={share} onPost={publish} post={post} />
               ) : (
                 <Slide key={cur} id={cur} d={d} />
               )}
