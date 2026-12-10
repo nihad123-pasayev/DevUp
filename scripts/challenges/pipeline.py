@@ -85,8 +85,9 @@ def gen_prompts(field, level, lang, stages, avoid, sample, problems):
         f"- Difficulty {LEVEL[level]}: the full solution file has at least {MIN_LINES[level]} non-empty lines.\n"
         "- The exercise is a small PROGRAM: helper functions plus a demo part that prints results to the console "
         f"({'console.log' if lang == 'js' else 'print'}). The demo prints at least 3 lines.\n"
-        "- `starter` = the same file, but every function body to implement is replaced by a `TODO: your code` comment "
-        f"({'empty body' if lang == 'js' else 'followed by pass'}); data and the printing demo stay. `solution` = complete working file.\n"
+        "- `starter` = the same file, but every function (or class method) the learner must write is ONLY its name and parameters with a body that holds just the comment `TODO: your code` "
+        f"({'nothing else inside the braces' if lang == 'js' else 'followed by pass, nothing else'}). No partly written logic, no hints, no example code inside bodies. "
+        "Data and the printing demo stay as they are. `solution` = complete working file with the same names.\n"
         "- `text`: English, 2-5 sentences, names every function and says exactly what it returns, including edge cases that tests check.\n"
         "- `tests`: 4-6 independent checks, each checks something the text says. "
         + ("Each `test` is a JS expression that is true when correct. " if lang == "js" else "`expect` is exactly what repr() of the expression gives. ")
@@ -133,6 +134,7 @@ def verify(task, lang, level):
     if st.strip() == sol.strip(): pr.append("starter equals solution")
     if (BAD_JS if lang == "js" else BAD_PY).search(sol + st): pr.append("forbidden API used")
     if len(task["text"]) < 60: pr.append("text too short")
+    pr += stub_problems(st, lang, tests)
     if pr: return pr
     if lang == "js":
         probe = lambda code: "\n".join(f"try{{console.log('@@', !!({t['test']}));}}catch(e){{console.log('@@ false');}}" for t in tests)
@@ -159,6 +161,29 @@ def verify(task, lang, level):
         o2 = run([sys.executable, "-I"], "import json\n" + st + harness, ".py")
         if o2 is not None and o2.returncode == 0 and all(json.loads([l for l in o2.stdout.splitlines() if l.startswith("@@")][-1][2:])):
             pr.append("starter already passes all tests")
+    return pr
+
+def stub_problems(starter, lang, tests=None):
+    """starter bodies must be empty stubs (only the TODO comment / pass)"""
+    pr = []
+    blob = " ".join(str(t.get("expr") or t.get("test") or "") for t in (tests or []))
+    must = lambda name: tests is None or re.search(r"\\b" + re.escape(name) + r"\\b", blob)
+    if lang == "py":
+        import ast
+        try: tree = ast.parse(starter)
+        except SyntaxError as e: return [f"starter is not valid Python: {e.msg}"]
+        for n in ast.walk(tree):
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and must(n.name):
+                body = [b for b in n.body if not (isinstance(b, ast.Expr) and isinstance(getattr(b, "value", None), ast.Constant))]
+                if not all(isinstance(b, ast.Pass) for b in body) or not body:
+                    pr.append(f"starter function {n.name} has code inside, it must be only a TODO comment and pass")
+    else:
+        code = re.sub(r"//[^\n]*|/\*.*?\*/", "", starter, flags=re.S)
+        for m in re.finditer(r"\bfunction\s+(\w+)\s*\([^)]*\)\s*\{", code):
+            i, depth = m.end(), 1
+            while i < len(code) and depth:
+                depth += {"{": 1, "}": -1}.get(code[i], 0); i += 1
+            if must(m.group(1)) and code[m.end():i - 1].strip(): pr.append(f"starter function {m.group(1)} has code inside, it must be an empty body with only the TODO comment")
     return pr
 
 def to_step(task, lang):
