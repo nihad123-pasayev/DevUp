@@ -5,7 +5,6 @@ import { supabase } from "../supabaseclient.js";
 import { startPresence, stopPresence } from "../presence.js";
 import "./Sidebar.css";
 import { useT } from "../i18n/useT";
-import { openDictionary } from "./dictionaryApi.js";
 import { openDaily, loadDaily, DAILY_CHANGED } from "./dailyApi.js";
 
 const MENU = [
@@ -59,17 +58,6 @@ const MENU = [
         to: "/resources",
         icon: (
           <path d="M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1 1M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1-1" />
-        ),
-      },
-      {
-        label: "IT Dictionary",
-        action: "dictionary",
-        icon: (
-          <>
-            <path d="M4 4.5A2.5 2.5 0 016.5 2H20v17H6.5A2.5 2.5 0 004 21.5z" />
-            <path d="M4 21.5A2.5 2.5 0 016.5 19H20v3H6.5" />
-            <path d="M9 7h7M9 11h5" />
-          </>
         ),
       },
       {
@@ -357,7 +345,6 @@ export default function DashboardLayout({ children }) {
                     onClick={() => {
                       setOpen(false);
                       if (it.action === "daily") openDaily();
-                      else openDictionary();
                     }}
                   >
                     <Icon>{t(it.icon)}</Icon>
