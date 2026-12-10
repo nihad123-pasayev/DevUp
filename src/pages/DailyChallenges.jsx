@@ -171,7 +171,7 @@ export default function DailyChallengesModal() {
                 noSolution
                 data={{ steps: [item.step] }}
                 done={item.done}
-                saveKey={"dc:" + item.id}
+                saveKey={"dc2:" + item.id}
                 onComplete={onComplete}
               />
             </>
