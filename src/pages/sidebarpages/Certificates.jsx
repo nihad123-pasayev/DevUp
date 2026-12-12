@@ -93,8 +93,39 @@ const dateText = (iso) =>
     year: "numeric",
   });
 
+/* Fərqlənmə möhürü: final imtahan və quizlər 90%+ */
+function Seal({ label }) {
+  const points = (n, r1, r2, turn = 0) =>
+    Array.from({ length: n * 2 }, (_, i) => {
+      const r = i % 2 ? r2 : r1;
+      const a = (Math.PI * i) / n + turn;
+      return `${(120 + r * Math.cos(a)).toFixed(1)},${(46 + r * Math.sin(a)).toFixed(1)}`;
+    }).join(" ");
+  return (
+    <svg className="cf-seal" viewBox="0 0 240 144" role="img" aria-label={label}>
+      <path d="M95 71L81 116L96 108L107 121L119 78Z" fill="#2f6cf0" />
+      <path d="M145 71L159 116L144 108L133 121L121 78Z" fill="#1c4fc4" />
+      <polygon points={points(28, 45, 41)} fill="#c9972f" />
+      <circle cx="120" cy="46" r="36" fill="#f3d688" />
+      <circle cx="120" cy="46" r="30.5" fill="#132039" stroke="#c9972f" strokeWidth="1.5" />
+      <polygon points={points(5, 19, 8, -Math.PI / 2)} fill="#f3d688" />
+      <text
+        x="120"
+        y="139"
+        textAnchor="middle"
+        fontSize="12.5"
+        fontWeight="700"
+        letterSpacing="2.5"
+        fill="#9a7020"
+      >
+        {label.toUpperCase()}
+      </text>
+    </svg>
+  );
+}
+
 /* ---------- Sertifikat kağızı (1000 x 707) ---------- */
-function Paper({ name, program, blurb, issued, code }) {
+function Paper({ name, program, blurb, issued, code, distinction }) {
   const { t } = useT();
   const uid = useId().replace(/:/g, "");
   const verifyUrl = `${window.location.origin}/verify/${code}`;
@@ -214,6 +245,8 @@ function Paper({ name, program, blurb, issued, code }) {
       <div className="cf-program">{t(program)}</div>
       <div className="cf-blurb">{t(blurb)}</div>
 
+      {distinction && <Seal label={t("certificates.with_distinction")} />}
+
       <div className="cf-foot">
         <div>
           <div className="cf-label">{t("certificates.issued")}</div>
@@ -278,6 +311,7 @@ function EarnedCard({ cert, name }) {
       }
       issued={issued}
       code={cert.code}
+      distinction={cert.distinction}
     />
   );
 
@@ -476,7 +510,7 @@ export default function Certificates() {
         supabase
           .from("certificates")
           .select(
-            "id, code, issued_at, roadmap_id, recipient_name, name_changes, name_set",
+            "id, code, issued_at, roadmap_id, recipient_name, name_changes, name_set, distinction",
           )
           .eq("user_id", user.id),
         supabase
@@ -531,7 +565,7 @@ export default function Certificates() {
         const again = await supabase
           .from("certificates")
           .select(
-            "id, code, issued_at, roadmap_id, recipient_name, name_changes, name_set",
+            "id, code, issued_at, roadmap_id, recipient_name, name_changes, name_set, distinction",
           )
           .eq("user_id", user.id);
         if (!again.error) certRows = again.data || [];

@@ -709,6 +709,11 @@ export default function LessonPage() {
                     key={id}
                     questions={content.quiz}
                     passed={quizPassed}
+                    onScore={(percent) => {
+                      supabase
+                        .rpc("record_score", { p_lesson: id, p_percent: percent })
+                        .then(() => {});
+                    }}
                     onPassed={async () => {
                       if (!quizPassed) {
                         setUnitDone(true);

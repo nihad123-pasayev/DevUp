@@ -60,7 +60,7 @@ export default function UnitQuiz({
   passPercent = 70,
   timeLimitMinutes = 60,
   passed = false,
-  onPassed,
+  onPassed, onScore,
   onContinue,
   onActive,
 }) {
@@ -124,6 +124,7 @@ export default function UnitQuiz({
     setResult({ score, percent, passed: didPass, timeUp });
     setShowReview(false);
     scrollTop();
+    if (onScore) onScore(percent);
     if (didPass && onPassed) onPassed({ score, total: count, percent });
   }
 

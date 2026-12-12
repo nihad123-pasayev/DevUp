@@ -401,6 +401,8 @@ const tr = {
   "certificates.issued": "Düzenlendi",
   "certificates.devup_academy": "DevUp Akademi",
   "certificates.authorized_signature": "Yetkili imza",
+  "certificates.with_distinction": "Üstün Başarı ile",
+  "verify.honors": "Başarı",
   "certificates.earned": "Kazanıldı",
   "certificates.view_certificate": "Sertifikayı gör",
   "certificates.close": "Kapat",

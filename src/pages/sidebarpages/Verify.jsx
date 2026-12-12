@@ -106,6 +106,12 @@ export function VerifyResult({ status, row, code }) {
           <dt>{t("verify.program")}</dt>
           <dd>{displayName(row)}</dd>
         </div>
+        {row.distinction && (
+          <div>
+            <dt>{t("verify.honors")}</dt>
+            <dd>★ {t("certificates.with_distinction")}</dd>
+          </div>
+        )}
         <div>
           <dt>{t("verify.issued")}</dt>
           <dd>{dateText(row.issued_at)}</dd>

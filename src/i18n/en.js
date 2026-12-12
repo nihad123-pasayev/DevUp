@@ -404,6 +404,8 @@ const en = {
   "certificates.issued": "Issued",
   "certificates.devup_academy": "DevUp Academy",
   "certificates.authorized_signature": "Authorized signature",
+  "certificates.with_distinction": "With Distinction",
+  "verify.honors": "Honors",
   "certificates.earned": "Earned",
   "certificates.view_certificate": "View certificate",
   "certificates.close": "Close",

@@ -401,6 +401,8 @@ const ru = {
   "certificates.issued": "Выдан",
   "certificates.devup_academy": "Академия DevUp",
   "certificates.authorized_signature": "Подпись уполномоченного лица",
+  "certificates.with_distinction": "С отличием",
+  "verify.honors": "Отличие",
   "certificates.earned": "Получен",
   "certificates.view_certificate": "Посмотреть сертификат",
   "certificates.close": "Закрыть",

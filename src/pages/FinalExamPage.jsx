@@ -169,6 +169,8 @@ export default function FinalExamPage() {
       setConfirm(false);
       setResult({ correct, pct, passed, used, units, auto });
       setPhase("result");
+      // score is saved before the certificate is issued ("With Distinction" needs it)
+      await supabase.rpc("record_score", { p_lesson: id, p_percent: pct });
       if (passed) {
         setConfetti(true);
         playCelebration();

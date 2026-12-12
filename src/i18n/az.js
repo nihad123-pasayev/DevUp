@@ -404,6 +404,8 @@ const az = {
   "certificates.issued": "Verilib",
   "certificates.devup_academy": "DevUp Akademiyası",
   "certificates.authorized_signature": "Səlahiyyətli imza",
+  "certificates.with_distinction": "Fərqlənmə ilə",
+  "verify.honors": "Fərqlənmə",
   "certificates.earned": "Qazanıldı",
   "certificates.view_certificate": "Sertifikata bax",
   "certificates.close": "Bağla",
