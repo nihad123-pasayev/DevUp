@@ -2,7 +2,6 @@ import "./FinalExamPage.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../supabaseclient.js";
-import { markLessonComplete } from "../progress.js";
 import { playCelebration } from "./UnitCelebration.js";
 import { useT } from "../i18n/useT";
 
@@ -11,13 +10,6 @@ const LESSONS_PATH = "/lessons";
 const CONFETTI_COLORS = ["#f5b82e", "#0b6be8", "#2e9e6b", "#e5484d", "#8b5cf6", "#14b8c4"];
 
 const hasAnswer = (a) => (Array.isArray(a) ? a.length > 0 : a !== undefined);
-const isRight = (q, a) => {
-  if (q.multi) {
-    const want = [...q.answers].sort().join(",");
-    return Array.isArray(a) && [...a].sort().join(",") === want;
-  }
-  return a === q.answer;
-};
 const key = (id) => `finalexam:${id}`;
 const loadSaved = (id) => {
   try {
@@ -117,7 +109,9 @@ export default function FinalExamPage() {
   const [result, setResult] = useState(null);
   const [confirm, setConfirm] = useState(false);
   const [confetti, setConfetti] = useState(false);
+  const [sendError, setSendError] = useState("");
   const finishing = useRef(false);
+  const failed = useRef(false); // stops the timer from resending every second
 
   useEffect(() => {
     let off = false;
@@ -149,42 +143,38 @@ export default function FinalExamPage() {
 
   const finish = useCallback(
     async (auto = false) => {
-      if (finishing.current) return;
+      if (finishing.current || (auto && failed.current)) return;
       finishing.current = true;
       const used = Math.min(limitSec, Math.round((Date.now() - start) / 1000));
-      let correct = 0;
-      const units = {};
-      questions.forEach((q, i) => {
-        const u = q.unit || "General";
-        units[u] = units[u] || { right: 0, total: 0 };
-        units[u].total += 1;
-        if (isRight(q, answers[i])) {
-          correct += 1;
-          units[u].right += 1;
-        }
-      });
-      const pct = Math.round((correct / questions.length) * 100);
-      const passed = pct >= passMark;
-      saveState(id, null);
       setConfirm(false);
+      // graded on the server; the browser never decides who passed
+      const { data, error } = await supabase.rpc("grade_exam", { p_lesson: id, p_answers: answers });
+      if (error || !data) {
+        failed.current = true;
+        finishing.current = false; // answers stay saved, the user can submit again
+        setSendError(
+          error?.message?.includes("EXAM_LIMIT")
+            ? "You've used all 5 attempts for today. Try again tomorrow."
+            : "Couldn't submit the exam. Check your connection and try again.",
+        );
+        return;
+      }
+      const { correct, pct, passed, units } = data;
+      saveState(id, null);
+      setSendError("");
       setResult({ correct, pct, passed, used, units, auto });
       setPhase("result");
-      // score is saved before the certificate is issued ("With Distinction" needs it)
-      await supabase.rpc("record_score", { p_lesson: id, p_percent: pct });
       if (passed) {
         setConfetti(true);
         playCelebration();
         setTimeout(() => setConfetti(false), 7000);
-        const ok = await markLessonComplete(id);
         // Sertifikat yaradılır və təbrik emaili göndərilir (xəta olsa imtahan nəticəsinə təsir etmir)
-        if (ok) {
-          supabase.functions
-            .invoke("send-certificate-email", { body: { lessonId: id } })
-            .catch(() => {});
-        }
+        supabase.functions
+          .invoke("send-certificate-email", { body: { lessonId: id } })
+          .catch(() => {});
       }
     },
-    [answers, id, limitSec, passMark, questions, start],
+    [answers, id, limitSec, start],
   );
 
   // Taymer (state yalnız callback daxilində yenilənir)
@@ -221,6 +211,8 @@ export default function FinalExamPage() {
 
   function begin() {
     finishing.current = false;
+    failed.current = false;
+    setSendError("");
     setAnswers({});
     setCur(0);
     setResult(null);
@@ -287,6 +279,13 @@ export default function FinalExamPage() {
           <button className="fx-btn is-primary" onClick={() => setConfirm(true)}>{t("finalexam.finish")}</button>
         </header>
 
+        {sendError && (
+          <p className="fx-muted" role="alert">
+            {t(sendError)}{" "}
+            <button className="fx-btn" onClick={() => finish(false)}>{t("finalexam.submit")}</button>
+          </p>
+        )}
+
         <div className="fx-bar"><i style={{ width: `${(answered / questions.length) * 100}%` }} /></div>
 
         <div className="fx-main">
@@ -302,7 +301,7 @@ export default function FinalExamPage() {
               )}
             </div>
             {q.multi && (
-              <div className="fx-hint">{t("finalexam.select_all", { n: q.answers.length })}</div>
+              <div className="fx-hint">{t("finalexam.select_all", { n: q.pick ?? q.answers.length })}</div>
             )}
             <div className="fx-opts" role={q.multi ? "group" : "radiogroup"}>
               {q.options.map((o, i) => {
