@@ -24,7 +24,7 @@ BAD_PY = re.compile(r"\b(import\s+(os|sys|subprocess|socket|shutil|requests|urll
 BAD_JS = re.compile(r"\b(require\s*\(|process\.|fetch\s*\(|XMLHttpRequest|import\s*\(|Function\s*\()")
 
 # ---------------------------------------------------------------- http
-def http(url, data=None, headers=None, method=None, timeout=120):
+def http(url, data=None, headers=None, method=None, timeout=240):
     req = urllib.request.Request(url, data=json.dumps(data).encode() if data is not None else None,
                                  headers={"Content-Type": "application/json", "User-Agent": "devup-challenge-bot/1.0 (+https://github.com/nihad123-pasayev/DevUp)", "Accept": "application/json", **(headers or {})}, method=method)
     try:

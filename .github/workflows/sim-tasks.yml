@@ -7,17 +7,22 @@ on:
       per_level:
         description: "Empty = top up fields that have learners. A number = that many tasks per field and level"
         default: ""
+      fields:
+        description: "Only with per_level, for example: Web,Data"
+        default: ""
+      dry:
+        description: "true = test only, nothing is saved"
+        default: "false"
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install numpy pandas
       - name: Generate, verify, review, insert
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -26,6 +31,11 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           PER_LEVEL: ${{ github.event.inputs.per_level }}
+          FIELDS: ${{ github.event.inputs.fields }}
+          DRY: ${{ github.event.inputs.dry }}
         run: |
-          if [ -n "$PER_LEVEL" ]; then python3 scripts/challenges/sim_pipeline.py --per-level "$PER_LEVEL"
-          else python3 scripts/challenges/sim_pipeline.py --topup 15; fi
+          args=()
+          if [ -n "$PER_LEVEL" ]; then args+=(--per-level "$PER_LEVEL"); else args+=(--topup 15); fi
+          if [ -n "$FIELDS" ]; then args+=(--fields "$FIELDS"); fi
+          if [ "$DRY" = "true" ]; then args+=(--dry); fi
+          python3 scripts/challenges/sim_pipeline.py "${args[@]}"

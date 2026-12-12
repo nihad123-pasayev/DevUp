@@ -6,43 +6,128 @@
   python3 sim_pipeline.py --per-level 3   # backfill
   python3 sim_pipeline.py --mock --dry    # test the flow without any API
 """
-import argparse, json, os, random, sys
-from pipeline import (LANG, LEVEL, MIN_LINES, GEN_ORDER, REV_ORDER, REVIEW_SYSTEM, HERE, have, call_llm, parse_json,
-                      load_samples, verify, to_step, sb, stages_of)
-import urllib.parse
+import argparse, json, os, random, re, subprocess, sys, tempfile, time, urllib.parse
+from pipeline import LANG, LEVEL, GEN_ORDER, REV_ORDER, HERE, BAD_PY, have, call_llm, parse_json, nz, sb, stages_of
 
 CATEGORIES = ["bug", "feature", "incident"]
 MAIL_KEYS = ["category", "sender_name", "sender_role", "subject", "body"]
 
+# Total lines of the solved project and number of files per difficulty
+SIZE = {1: (35, 2), 2: (60, 3), 3: (90, 4)}
+EXT = {"js": "js", "py": "py"}
+SIM_REVIEW = (
+    "You review a work task for a company simulator. Reply with ONE JSON object only: "
+    '{"verdict":"pass" or "fail","reasons":["..."]}. You see the files the learner starts with, the e-mail, the specification and the tests. '
+    "The reference solution is kept secret and already passed every test, so do not run code. In a `bug` task the files are complete code "
+    "that contains bugs on purpose. Fail ONLY for a real problem: a test checks behaviour that neither the e-mail nor the text describes; "
+    "the description is ambiguous or contradicts a test; a comment or name gives the answer away; the task is a school exercise; the English is broken.")
+
 def prompts(field, level, lang, category, stages, avoid, problems):
+    lines, count = SIZE[level]
+    ext = EXT[lang]
     fmt = ('tests=[{"test":"<JS expression that is true when correct>","fail":"<message>"}]' if lang == "js" else
            'tests=[{"expr":"<Python expression>","expect":"<repr() of the result>","fail":"<message>"}]')
-    runtime = ("JavaScript that runs in a browser Worker: no require, no Node APIs, no DOM, no fetch" if lang == "js"
-               else "Python 3 standard library only: no files, no network, no input()")
-    system = open(os.path.join(HERE, "sim_instructions.md")).read() + (
-        f"\n## This task\nField: {field}. Category: {category}. Difficulty: {LEVEL[level]} "
-        f"(the solution has at least {MIN_LINES[level]} non-empty lines).\nLanguage: {runtime}.\n"
-        f"The file is a small program: functions plus a demo that prints at least 3 lines. `solution` uses the same names. "
-        f"Write 4-6 tests. {fmt}\nChoose `stage` from: {', '.join(stages)}.\n"
+    runtime = ("JavaScript (CommonJS) in a browser Worker: split the code with require('./name') and module.exports. No Node APIs, "
+               "no DOM, no fetch, no npm packages" if lang == "js" else
+               "Python 3 standard library only: split the code into modules and import them. No file access, no network, no input()")
+    system = open(os.path.join(HERE, "sim_instructions.md"), encoding="utf-8").read() + (
+        f"\n## This task\nField: {field}. Category: {category}. Difficulty: {LEVEL[level]}.\nLanguage: {runtime}.\n"
+        f"The project has at least {count} files and the solved project at least {lines} non-empty lines in total (not more than {lines * 2}). "
+        f"The first file is main.{ext}: it loads the other modules, has every function or name the tests use in its scope "
+        f"and prints a demo of at least 3 lines. Put data in its own module.\n"
+        f"Write 5-7 tests; they run at the end of main.{ext}. {fmt}\nChoose `stage` from: {', '.join(stages)}.\n"
         f"Do NOT reuse these titles or ideas: {', '.join(avoid[-60:]) or 'none yet'}.")
     user = f"Write one new {LEVEL[level]} {category} task for the field {field}."
     if problems:
         user += "\n\nYour previous attempt was rejected. Fix these problems:\n- " + "\n- ".join(problems[:8])
     return system, user
 
+def run_project(lang, files, key, tests):
+    """runs main with the checks appended; returns (error, printed lines, passed flags)"""
+    main = f"main.{EXT[lang]}"
+    with tempfile.TemporaryDirectory() as d:
+        for f in files:
+            path = os.path.join(d, f["name"])
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            code = f[key]
+            if f["name"] == main and lang == "js":
+                code += "\n;" + "\n".join(f"try{{console.log('@@', !!({t['test']}));}}catch(e){{console.log('@@', false);}}" for t in tests)
+            elif f["name"] == main:
+                code += "\n" + "\n".join(f"try:\n    print('@@', repr({t['expr']}) == {t['expect']!r})\nexcept Exception:\n    print('@@', False)" for t in tests)
+            with open(path, "w", encoding="utf-8") as out: out.write(code)
+        cmd = ["node", main] if lang == "js" else [sys.executable, "-I", "-c", f"import sys,runpy;sys.path.insert(0,'.');runpy.run_path('{main}',run_name='__main__')"]
+        try:
+            o = subprocess.run(cmd, capture_output=True, text=True, timeout=15, cwd=d, env={"PATH": os.environ.get("PATH", "")})
+        except subprocess.TimeoutExpired:
+            return "timed out", [], []
+    lines = o.stdout.splitlines()
+    error = "" if o.returncode == 0 else (o.stderr.strip().splitlines() or ["crashed"])[-1][:200]
+    return error, [l for l in lines if not l.startswith("@@")], [l.lower().endswith("true") for l in lines if l.startswith("@@")]
+
 def check(task, lang, level, category):
-    missing = [k for k in MAIL_KEYS if not str(task.get(k) or "").strip()]
+    missing = [k for k in MAIL_KEYS + ["title", "stage", "text", "hint", "files", "tests"] if not task.get(k)]
     if missing: return ["missing fields: " + ", ".join(missing)]
     if "{name}" not in task["body"]: return ["body must greet {name}"]
     if len(task["body"]) < 350: return ["the e-mail is too short"]
     task["category"] = category
-    return verify(task, lang, level, bug=category == "bug")
+    files, tests = task["files"], task["tests"]
+    lines, count = SIZE[level]
+    name_ok = re.compile(r"^(?!.*\.\.)[\w-]+(/[\w-]+)*\.(js|py|json|md)$")
+    if not isinstance(files, list) or not all(isinstance(f, dict) and name_ok.match(str(f.get("name", ""))) and isinstance(f.get("starter"), str) for f in files):
+        return ["files must be a list of {name, starter, solution}"]
+    for f in files:
+        f["solution"] = f.get("solution") or f["starter"]
+    if files[0]["name"] != f"main.{EXT[lang]}": return [f"the first file must be main.{EXT[lang]}"]
+    if len(files) < count: return [f"needs at least {count} files"]
+    total = sum(nz(f["solution"]) for f in files)
+    if total < lines: return [f"the solved project has {total} non-empty lines, needs at least {lines}"]
+    if not isinstance(tests, list) or not 3 <= len(tests) <= 8: return ["need 3-8 tests"]
+    if all(f["starter"].strip() == f["solution"].strip() for f in files): return ["starter equals solution"]
+    for f in files:
+        code = f["starter"] + "\n" + f["solution"]
+        if lang == "js" and re.search(r"require\(\s*[\"'](?!\.)|process\.|fetch\s*\(|XMLHttpRequest", code): return ["forbidden API used"]
+        if lang == "py" and BAD_PY.search(code): return ["forbidden API used"]
+    error, shown, passed = run_project(lang, files, "solution", tests)
+    if error: return ["solution crashes: " + error]
+    problems = [] if len(shown) >= 3 else ["solution prints fewer than 3 lines"]
+    if len(passed) != len(tests): return ["the tests did not all run"]
+    problems += [f"test fails on the solution: {t.get('test') or t.get('expr')}"[:200] for t, ok in zip(tests, passed) if not ok]
+    error, _, passed = run_project(lang, files, "starter", tests)
+    if not error and passed and all(passed): problems.append("starter already passes all tests")
+    return problems
+
+def to_project_step(task, lang):
+    main, rest = task["files"][0], task["files"][1:]
+    checks = ([{"test": t["test"], "fail": t["fail"]} for t in task["tests"]] if lang == "js" else
+              [{"type": "eval", "pre": "", "expr": t["expr"], "expect": t["expect"], "fail": t["fail"]} for t in task["tests"]])
+    step = {"type": "code" if lang == "js" else "sim", "title": task["title"], "text": task["text"], "hint": task["hint"],
+            "main": main["name"], "starter": main["starter"], "files": {f["name"]: f["starter"] for f in rest},
+            "solution": {f["name"]: f["solution"] for f in task["files"]}, "checks": checks}
+    if lang == "py": step["sim"] = "python"
+    return step
+
+def ask(provider, system, user, log):
+    """one call; waits once when the free tier says slow down"""
+    for wait in (65, 0):
+        try:
+            return parse_json(re.sub(r",(\s*[}\]])", r"\1", call_llm(provider, system, user).strip()))
+        except RuntimeError as e:
+            if "HTTP 429" not in str(e) or not wait: raise
+            log(f"  {provider} rate limit, waiting {wait}s")
+            time.sleep(wait)
 
 def mock_task(lang):
-    t = json.loads(json.dumps(next(s for s in load_samples() if s["lang"] == lang)["task"]))
-    t.update(title=f"Mock task {random.randint(1000, 9999)}", category="feature", sender_name="Emma Carter", sender_role="Engineering Manager",
-             subject="Mock request", body="Hi {name},\n\n" + "We need this fixed at {company} before the release. " * 8)
-    return t
+    main = ("const { total } = require('./cart');\nconsole.log(total([2]));\nconsole.log('a');\nconsole.log('b');\n" if lang == "js" else
+            "from cart import total\nprint(total([2]))\nprint('a')\nprint('b')\n")
+    good = ("module.exports.total = (l) => l.reduce((s, n) => s + n, 0);\n" if lang == "js" else "def total(l):\n    return sum(l)\n")
+    bad = good.replace("s + n", "s").replace("sum(l)", "0")
+    filler = "".join(f"const v{i} = {i};\n" if lang == "js" else f"v{i} = {i}\n" for i in range(100))
+    test = {"test": "total([1,2]) === 3", "expr": "total([1,2])", "expect": "3", "fail": "Wrong sum."}
+    return {"title": f"Mock task {random.randint(1000, 9999)}", "stage": "Mock stage", "text": "t", "hint": "h", "category": "bug",
+            "sender_name": "Emma Carter", "sender_role": "Engineering Manager", "subject": "Mock request",
+            "body": "Hi {name},\n\n" + "We need this fixed at {company} before the release. " * 8, "tests": [test] * 3,
+            "files": [{"name": f"main.{EXT[lang]}", "starter": main}, {"name": f"cart.{EXT[lang]}", "starter": bad + filler, "solution": good + filler},
+                      {"name": f"a.{EXT[lang]}", "starter": ""}, {"name": f"b.{EXT[lang]}", "starter": ""}]}
 
 def one(field, level, category, stages, avoid, mock, log):
     lang, problems = LANG[field], []
@@ -51,21 +136,22 @@ def one(field, level, category, stages, avoid, mock, log):
         task, used = None, None
         for p in (["mock"] if mock else [p for p in GEN_ORDER if have(p)]):
             try:
-                task, used = mock_task(lang) if p == "mock" else parse_json(call_llm(p, system, user)), p
+                task, used = mock_task(lang) if p == "mock" else ask(p, system, user, log), p
                 break
             except Exception as e:
                 log(f"  {p} failed: {str(e)[:160]}")
         if task is None: return None
         if str(task.get("title", "")).lower() in (a.lower() for a in avoid):
             problems = ["title already exists, choose another idea"]; continue
-        problems = check(task, lang, level, "feature" if mock else category)
+        problems = check(task, lang, level, category)
         if problems: log(f"  attempt {attempt} ({used}) mechanical: {problems[0][:140]}"); continue
         if mock: return task
+        shown = {**task, "files": [{"name": f["name"], "content": f["starter"]} for f in task["files"]]}
         verdict = None
-        for p in [p for p in REV_ORDER if p != used and have(p)]:
+        # another provider reviews; the writer's own provider only when nobody else answers
+        for p in sorted([p for p in REV_ORDER if have(p)], key=lambda p: p == used):
             try:
-                extra = " This is a company work task sent by e-mail. In a `bug` task the starter is SUPPOSED to be complete code with bugs."
-                verdict = parse_json(call_llm(p, REVIEW_SYSTEM + extra, f"Field: {field}. Difficulty: {LEVEL[level]}. Category: {category}.\n\n" + json.dumps(task, ensure_ascii=False)))
+                verdict = ask(p, SIM_REVIEW, f"Field: {field}. Difficulty: {LEVEL[level]}. Category: {category}.\n\n" + json.dumps(shown, ensure_ascii=False), log)
                 break
             except Exception as e:
                 log(f"  reviewer {p} failed: {str(e)[:120]}")
@@ -102,7 +188,7 @@ def main():
             task = one(field, level, category, stages, avoid, a.mock, log)
             if not task: failed += 1; log("  -> no task this time"); continue
             row = {"field": field, "difficulty": level, **{k: task[k] for k in MAIL_KEYS}, "title": task["title"],
-                   "step": to_step(task, LANG[field])}
+                   "step": to_project_step(task, LANG[field])}
             if not a.dry: sb("sim_task_bank", row, "POST", "return=minimal")
             avoid.append(task["title"]); added += 1; count += 1
             log(f"  -> {'(dry) ' if a.dry else ''}added '{task['title']}'")
