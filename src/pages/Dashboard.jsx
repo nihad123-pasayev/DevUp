@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { DailyCard } from "./DailyChallenges.jsx";
+import StudyGoal from "./StudyGoal.jsx";
 import { supabase } from "../supabaseclient.js";
 import GuidedTour from "./GuidedTour";
 import { startTour } from "./tour";
@@ -697,6 +698,8 @@ export default function DashboardPage() {
             </b>
           </div>
         </div>
+
+        <StudyGoal userId={user.id} roadmaps={roadmaps} progress={progress} />
 
         <DailyCard />
 
