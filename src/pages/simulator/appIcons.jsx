@@ -14,6 +14,9 @@ export const APP_ICONS = {
   report: icon("#c07a12", "M10 7h9l4 4v14H10zM13 15h7M13 19h7"),
   career: icon("#0f8a8a", "M9 23v-6M16 23V12M23 23V8"),
   files: icon("#d99a1e", "M6 10h7l3 3h10v10H6z"),
+  board: icon("#3b6fd0", "M8 8h4v16H8zM14 8h4v11h-4zM20 8h4v7h-4z"),
+  api: icon("#d96a2b", "M7 12h15l-4-4M25 20H10l4 4"),
+  sql: icon("#2c7a5b", "M9 10c0-4 14-4 14 0v12c0 4-14 4-14 0zM9 10c0 4 14 4 14 0M9 16c0 4 14 4 14 0"),
   linux: icon("#222b3a", "M8 11l5 5-5 5M16 22h8"),
   settings: icon("#5b667a", "M8 11h10M22 11h2M8 21h2M14 21h10M20 8.500v5M12 18.500v5"),
 };

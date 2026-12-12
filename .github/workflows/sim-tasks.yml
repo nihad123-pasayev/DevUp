@@ -23,6 +23,7 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - run: pip install playwright && playwright install --with-deps chromium
       - name: Generate, verify, review, insert
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

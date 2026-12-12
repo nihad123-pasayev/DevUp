@@ -8,6 +8,7 @@
 """
 import argparse, json, os, random, re, subprocess, sys, tempfile, time, urllib.parse
 from pipeline import LANG, LEVEL, GEN_ORDER, REV_ORDER, HERE, BAD_PY, have, call_llm, parse_json, nz, sb, stages_of
+from web_page import run_page
 
 CATEGORIES = ["bug", "feature", "incident"]
 MAIL_KEYS = ["category", "sender_name", "sender_role", "subject", "body"]
@@ -96,7 +97,7 @@ def check(task, lang, level, category):
     if not error and passed and all(passed): problems.append("starter already passes all tests")
     return problems
 
-def to_project_step(task, lang):
+def to_project_step(task, lang, page=False):
     main, rest = task["files"][0], task["files"][1:]
     checks = ([{"test": t["test"], "fail": t["fail"]} for t in task["tests"]] if lang == "js" else
               [{"type": "eval", "pre": "", "expr": t["expr"], "expect": t["expect"], "fail": t["fail"]} for t in task["tests"]])
@@ -104,7 +105,45 @@ def to_project_step(task, lang):
             "main": main["name"], "starter": main["starter"], "files": {f["name"]: f["starter"] for f in rest},
             "solution": {f["name"]: f["solution"] for f in task["files"]}, "checks": checks}
     if lang == "py": step["sim"] = "python"
+    if page: step.update(type="web", checks=[{"test": t["test"], "fail": t["fail"]} for t in task["tests"]])
     return step
+
+PAGE_REVIEW = SIM_REVIEW + " The task is a web page (HTML, CSS, JavaScript); tests are JavaScript expressions run in the page at 1000px width."
+
+def page_prompts(level, category, stages, avoid, problems):
+    system = open(os.path.join(HERE, "sim_instructions.md"), encoding="utf-8").read() + (
+        f"\n## This task\nField: Web. Category: {category}. Difficulty: {LEVEL[level]}.\n"
+        "This is a WEB PAGE task (HTML, CSS and a little JavaScript), like a ticket for a company website or dashboard. "
+        "Files: index.html (links styles.css with <link rel=\"stylesheet\" href=\"styles.css\"> and script.js with <script src=\"script.js\"></script> at the end of body), "
+        "styles.css and script.js. No frameworks, no external images, fonts or links to other sites. "
+        f"The finished page has about {SIZE[level][0] * 3} lines in total.\n"
+        "Write 5-7 tests: tests=[{\"test\":\"<JavaScript expression evaluated in the loaded page, true when correct>\",\"fail\":\"<message>\"}]. "
+        "They check structure and accessibility (document.querySelector), styles (getComputedStyle, a 1000px wide window) and behaviour "
+        "(call element.click() and then read the result, inside one expression such as (document.querySelector('#x').click(), ...)). "
+        "Never require an exact color string or pixel value the e-mail does not give.\n"
+        f"Choose `stage` from: {', '.join(stages)}.\nDo NOT reuse these titles or ideas: {', '.join(avoid[-60:]) or 'none yet'}.")
+    user = f"Write one new {LEVEL[level]} {category} web page task."
+    if problems:
+        user += "\n\nYour previous attempt was rejected. Fix these problems:\n- " + "\n- ".join(problems[:8])
+    return system, user
+
+def check_page(task, category):
+    missing = [k for k in MAIL_KEYS + ["title", "stage", "text", "hint", "files", "tests"] if not task.get(k)]
+    if missing: return ["missing fields: " + ", ".join(missing)]
+    if "{name}" not in task["body"]: return ["body must greet {name}"]
+    task["category"] = category
+    files, tests = task["files"], task["tests"]
+    if not isinstance(files, list) or not all(isinstance(f, dict) and f.get("name") in ("index.html", "styles.css", "script.js") and isinstance(f.get("starter"), str) for f in files):
+        return ["files must be index.html, styles.css and script.js with a starter each"]
+    if not files or files[0]["name"] != "index.html": return ["the first file must be index.html"]
+    for f in files:
+        f["solution"] = f.get("solution") or f["starter"]
+        if re.search(r"https?://|//[\w-]+\.\w{2,}/", f["starter"] + f["solution"]): return ["no links to other sites"]
+    if not isinstance(tests, list) or not 4 <= len(tests) <= 8: return ["need 4-8 tests"]
+    failed = run_page({f["name"]: f["solution"] for f in files}, tests)
+    if failed: return ["tests fail on the solution: " + failed[:200]]
+    if not run_page({f["name"]: f["starter"] for f in files}, tests): return ["starter already passes all tests"]
+    return []
 
 def ask(provider, system, user, log):
     """one call; waits once when the free tier says slow down"""
@@ -129,10 +168,11 @@ def mock_task(lang):
             "files": [{"name": f"main.{EXT[lang]}", "starter": main}, {"name": f"cart.{EXT[lang]}", "starter": bad + filler, "solution": good + filler},
                       {"name": f"a.{EXT[lang]}", "starter": ""}, {"name": f"b.{EXT[lang]}", "starter": ""}]}
 
-def one(field, level, category, stages, avoid, mock, log):
+def one(field, level, category, stages, avoid, mock, log, page=False):
     lang, problems = LANG[field], []
     for attempt in range(1, 5):
-        system, user = prompts(field, level, lang, category, list(stages), avoid, problems)
+        system, user = (page_prompts(level, category, list(stages), avoid, problems) if page else
+                        prompts(field, level, lang, category, list(stages), avoid, problems))
         task, used = None, None
         for p in (["mock"] if mock else [p for p in GEN_ORDER if have(p)]):
             try:
@@ -143,7 +183,7 @@ def one(field, level, category, stages, avoid, mock, log):
         if task is None: return None
         if str(task.get("title", "")).lower() in (a.lower() for a in avoid):
             problems = ["title already exists, choose another idea"]; continue
-        problems = check(task, lang, level, category)
+        problems = check_page(task, category) if page else check(task, lang, level, category)
         if problems: log(f"  attempt {attempt} ({used}) mechanical: {problems[0][:140]}"); continue
         if mock: return task
         shown = {**task, "files": [{"name": f["name"], "content": f["starter"]} for f in task["files"]]}
@@ -151,7 +191,7 @@ def one(field, level, category, stages, avoid, mock, log):
         # another provider reviews; the writer's own provider only when nobody else answers
         for p in sorted([p for p in REV_ORDER if have(p)], key=lambda p: p == used):
             try:
-                verdict = ask(p, SIM_REVIEW, f"Field: {field}. Difficulty: {LEVEL[level]}. Category: {category}.\n\n" + json.dumps(shown, ensure_ascii=False), log)
+                verdict = ask(p, PAGE_REVIEW if page else SIM_REVIEW, f"Field: {field}. Difficulty: {LEVEL[level]}. Category: {category}.\n\n" + json.dumps(shown, ensure_ascii=False), log)
                 break
             except Exception as e:
                 log(f"  reviewer {p} failed: {str(e)[:120]}")
@@ -184,11 +224,13 @@ def main():
             count = len(avoid)
         for level in levels:
             category = CATEGORIES[count % 3]
-            log(f"{field} / {LEVEL[level]} / {category}")
-            task = one(field, level, category, stages, avoid, a.mock, log)
+            # every other Web task is a page task (needs playwright)
+            page = field == "Web" and count % 2 == 1 and not a.mock
+            log(f"{field} / {LEVEL[level]} / {category}{' / page' if page else ''}")
+            task = one(field, level, category, stages, avoid, a.mock, log, page)
             if not task: failed += 1; log("  -> no task this time"); continue
             row = {"field": field, "difficulty": level, **{k: task[k] for k in MAIL_KEYS}, "title": task["title"],
-                   "step": to_project_step(task, LANG[field])}
+                   "step": to_project_step(task, LANG[field], page)}
             if not a.dry: sb("sim_task_bank", row, "POST", "return=minimal")
             avoid.append(task["title"]); added += 1; count += 1
             log(f"  -> {'(dry) ' if a.dry else ''}added '{task['title']}'")

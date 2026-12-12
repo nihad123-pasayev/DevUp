@@ -345,3 +345,51 @@ body.os-on { overflow: hidden; }
 .os[data-theme="dark"] .xpl-side { background: #272727; }
 .os[data-theme="dark"] .xpl-side button.is-on { background: #3a3a3a; }
 .os[data-theme="dark"] :is(.xpl-bar button, .xpl-name button, .xpl-row > button:not(.xpl-open), .xpl-upload, .xpl-note textarea) { background: #333; border-color: #4a4a4a; color: #eee; }
+
+.os-taskbar .os-searchbox { flex: 0 1 180px; min-width: 40px; }
+@media (max-width: 1350px) { .os-taskbar .os-searchbox { display: none; } }
+
+.ide-split { flex: 1; min-height: 0; display: flex; }
+.ide-split .ide-scroll { min-width: 0; }
+.ide-preview { flex: 1; min-width: 0; border: 0; border-left: 1px solid #3c3c3c; background: #fff; }
+.ide-saved { margin-left: auto; order: 9; align-self: center; font-size: 11px; color: #8b8b8b; }
+.ide-comment { margin: 6px 0 10px; padding-left: 10px; border-left: 3px solid #4a4a4a; }
+.ide-comment p { margin: 2px 0 0; white-space: pre-wrap; }
+.ide-problem { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.os .ide-problem textarea { width: 100%; padding: 6px 8px; border: 1px solid #cfd4dd; border-radius: 6px; font: inherit; font-size: 13px; }
+.ide-request + button { margin-top: 14px; }
+
+.bd { display: flex; flex-direction: column; height: 100%; padding: 12px 14px; gap: 10px; }
+.bd-head { display: flex; align-items: center; gap: 14px; }
+.bd-head progress { flex: 1; accent-color: var(--accent, #005fb8); }
+.bd-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.bd-col { overflow: auto; padding: 8px; border-radius: 8px; background: #eef0f5; }
+.bd-title { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 700; font-size: 13px; }
+.bd-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 8px; padding: 10px; border: 1px solid #dfe3ea; border-radius: 8px; background: #fff; }
+.os .bd-card > button:first-child { padding: 0; border: 0; background: none; text-align: left; font-weight: 700; }
+.bd-card small { color: #6b7280; }
+.os .bd-card button.bd-move { align-self: flex-end; padding: 2px 8px; border: 1px solid #cfd4dd; border-radius: 5px; background: none; font-size: 12px; }
+
+.tool { display: grid; grid-template-columns: 230px minmax(0, 1fr); height: 100%; }
+.tool-side { overflow: auto; padding: 8px; background: #f5f6f9; border-right: 1px solid #e1e4ea; }
+.os .tool-side button { display: block; width: 100%; padding: 6px 8px; text-align: left; background: none; border: 0; border-radius: 6px; font-size: 12.5px; overflow-wrap: anywhere; }
+.os .tool-side button:hover { background: #e3e8f2; }
+.tool-side small { display: block; color: #6b7280; }
+.tool-side em { float: right; font-style: normal; color: #6b7280; }
+.tool-main { display: flex; flex-direction: column; min-height: 0; gap: 8px; padding: 12px 14px; }
+.tool-main label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; }
+.os .tool-main :is(textarea, input, select) { padding: 7px 9px; border: 1px solid #cfd4dd; border-radius: 6px; background: #fff; font: 12.5px/1.5 "JetBrains Mono", Consolas, ui-monospace, monospace; resize: vertical; }
+.tool-bar { display: flex; gap: 8px; }
+.tool-bar input { flex: 1; min-width: 0; }
+.os .tool-bar button { padding: 7px 16px; border: 0; border-radius: 6px; background: var(--accent, #005fb8); color: #fff; font-weight: 700; }
+.tool-result { flex: 1; min-height: 0; overflow: auto; }
+.tool-result pre { margin: 6px 0; white-space: pre-wrap; font: 12.5px/1.5 "JetBrains Mono", Consolas, ui-monospace, monospace; }
+.tool-result .is-ok { color: #14804a; }
+.tool-result .is-err { color: #c42b1c; }
+.tool-result table { border-collapse: collapse; font-size: 12.5px; }
+.tool-result :is(th, td) { padding: 4px 10px; border: 1px solid #dfe3ea; text-align: left; white-space: nowrap; }
+
+.os[data-theme="dark"] :is(.tool-side, .bd-col) { background: #272727; border-color: #3d3d3d; }
+.os[data-theme="dark"] :is(.bd-card, .tool-main textarea, .tool-main input, .tool-main select, .ide-problem textarea) { background: #333; border-color: #4a4a4a; color: #eee; }
+.os[data-theme="dark"] .tool-side button:hover { background: #3a3a3a; }
+.os[data-theme="dark"] .tool-result :is(th, td) { border-color: #444; }

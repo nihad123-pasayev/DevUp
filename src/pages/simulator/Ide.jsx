@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import EditorImport from "react-simple-code-editor";
 import Prism from "prismjs";
 import "prismjs/components/prism-python";
@@ -8,17 +8,11 @@ import { askManager } from "./ai";
 import { gitInit, gitCommand, nextStep, prBlocker } from "./git";
 import { runCode, JS_MODULES, PY_MODULES } from "./runner";
 import { CATEGORIES, LEVELS } from "./mailData";
-import { mainName, starterFiles, projectKey, readProject, readmeOf } from "./project";
+import { mainName, starterFiles, projectKey, readProject, readWork, readmeOf, same, stamp } from "./project";
+import { buildPage } from "./web";
 
 const Editor = EditorImport.default ?? EditorImport;
 
-const read = (key, fallback) => {
-  try {
-    return localStorage.getItem(key) ?? fallback;
-  } catch {
-    return fallback;
-  }
-};
 const write = (key, value) => {
   try {
     localStorage.setItem(key, value);
@@ -27,18 +21,44 @@ const write = (key, value) => {
   }
 };
 
-const readGit = (key, starter) => {
-  try {
-    const saved = JSON.parse(read(key, ""));
-    return saved && typeof saved.base === "object" ? saved : gitInit(starter);
-  } catch {
-    return gitInit(starter);
-  }
-};
+// Saves the work in the browser at once and on the server shortly after
+function useWork(task) {
+  const work = useRef(null);
+  const timer = useRef(null);
+  const [state, setState] = useState("");
+  const update = (patch) => {
+    work.current = { ...(work.current || readWork(task)), ...patch, at: stamp() };
+    write(projectKey(task.id), JSON.stringify(work.current));
+    clearTimeout(timer.current);
+    setState("Saving...");
+    timer.current = setTimeout(flush, 1500);
+  };
+  const flush = async () => {
+    clearTimeout(timer.current);
+    timer.current = null;
+    const { error } = await supabase.rpc("sim_work_save", { p_mail: task.id, p_data: work.current });
+    setState(error ? "Saved in this browser only" : "Saved");
+  };
+  useEffect(
+    () => () => {
+      if (timer.current) flush();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  return { update, state };
+}
+
+// Asks the server to check the solution; only the server can close a task
+async function verify(id, files) {
+  const { data, error } = await supabase.functions.invoke("sim-verify", { body: { id, files } });
+  return error ? { error: "The server did not answer. Try again." } : data;
+}
 
 function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) {
   const step = task.task.step;
   const py = step.sim === "python";
+  const web = step.type === "web";
   const main = mainName(step);
   const start = starterFiles(step);
   const [files, setFiles] = useState(() => readProject(task));
@@ -54,17 +74,23 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
   const [term, setTerm] = useState([]);
   const [cmd, setCmd] = useState("");
   const termEnd = useRef(null);
-  const [git, setGit] = useState(() => readGit(`sim-git:${task.id}`, start));
+  const [saved] = useState(() => readWork(task));
+  const [git, setGit] = useState(() => (saved.git && typeof saved.git.base === "object" ? saved.git : gitInit(start)));
+  const [team, setTeam] = useState(() => saved.pr || null);
+  const [preview, setPreview] = useState(web);
+  const [problem, setProblem] = useState(null);
+  const work = useWork(task);
   const [pr, setPr] = useState({ title: "", body: "" });
   const [review, setReview] = useState({ busy: false, error: "" });
   const withGit = useGit && !task.solved_at;
-  const blocker = withGit ? prBlocker(git, files) : "";
+  const asked = team && !team.approved && same(team.files, files) ? "Fix the review comments, then commit and push." : "";
+  const blocker = withGit ? prBlocker(git, files) || asked : "";
   const slug = task.task.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24);
   const next = nextStep(git, files, `${task.task.category === "feature" ? "feature" : "fix"}/${slug}`);
 
   const save = (all) => {
     setFiles(all);
-    write(projectKey(task.id), JSON.stringify(all));
+    work.update({ files: all });
   };
   const change = (v) => {
     if (!readme) save({ ...files, [file]: v });
@@ -81,9 +107,9 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
   const addFile = (e) => {
     e.preventDefault();
     const name = newName.trim();
-    const ext = py ? "py" : "js";
+    const ext = web ? "html" : py ? "py" : "js";
     const full = /\.[a-z]+$/i.test(name) ? name : `${name}.${ext}`;
-    if (!/^[\w-]+(\/[\w-]+)*\.(js|py|json|md|txt)$/.test(full) || full in files || full === "README.md") return;
+    if (!/^[\w-]+(\/[\w-]+)*\.(js|py|json|md|txt|html|css)$/.test(full) || full in files || full === "README.md") return;
     save({ ...files, [full]: "" });
     setNewName(null);
     show(full);
@@ -96,9 +122,10 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
     closeTab(name);
   };
 
+  const allCode = () => Object.entries(files).map(([n, c]) => `// ===== ${n} =====\n${c}`).join("\n\n");
   const getReview = async () => {
     setReview({ busy: true, error: "" });
-    const r = await askManager({ mode: "review", id: task.id, code: Object.entries(files).map(([n, c]) => `// ===== ${n} =====\n${c}`).join("\n\n") });
+    const r = await askManager({ mode: "review", id: task.id, code: allCode() });
     setReview({ busy: false, error: r.error || "" });
     if (!r.error) await box.reload();
   };
@@ -114,15 +141,35 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
     setPanel(submit ? "tests" : "output");
     const r = await runCode(step, files, main);
     setResult({ ...r, submitted: submit });
-    // Every check passed: report the task, the mails are written on the server
-    if (submit && !r.error && !r.failed.length && !task.solved_at) {
-      const { error } = await supabase.rpc("sim_complete", { p_id: task.id });
-      if (error) setResult({ ...r, submitted: true, error: "All checks passed, but the report was not sent. Submit again." });
-      await box.reload();
-      if (!error) getReview();
-    }
+    if (submit && !r.error && !r.failed.length && !task.solved_at) await handIn(r);
     setBusy("");
     return r;
+  };
+
+  // Local checks passed: teammates read the pull request, then the server checks it
+  const handIn = async (r) => {
+    if (withGit) {
+      setBusy("team");
+      const round = team ? 1 : 0;
+      const t = await askManager({ mode: "pr", id: task.id, code: allCode(), title: pr.title, body: pr.body, round });
+      // a busy AI must not block the work
+      const verdict = t.error ? { approved: true, comments: [] } : t;
+      const next = { ...verdict, files, round: round + 1 };
+      setTeam(next);
+      work.update({ pr: next });
+      if (!verdict.approved) {
+        setPanel("review");
+        return;
+      }
+      setBusy("submit");
+    }
+    const v = await verify(task.id, files);
+    if (!v.ok) {
+      setResult({ ...r, submitted: true, error: v.error || `Server checks failed:\n${(v.failed || []).join("\n")}` });
+      return;
+    }
+    await box.reload();
+    getReview();
   };
 
   const terminal = async (e) => {
@@ -136,7 +183,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
     else if (c === "git" || c.startsWith("git ")) {
       const r = gitCommand(git, c, files);
       setGit(r.state);
-      write(`sim-git:${task.id}`, JSON.stringify(r.state));
+      if (r.state !== git) work.update({ git: r.state, files });
       out = r.out;
     }
     else if (c === "ls") out = [...Object.keys(files), "README.md"].join("  ");
@@ -167,8 +214,9 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
     }
   };
 
-  const grammar = /\.(md|txt)$/.test(file) ? {} : py ? Prism.languages.python : Prism.languages.javascript;
-  const passed = (result?.submitted && !result.error && !result.failed.length) || !!task.solved_at;
+  const lang = file.endsWith(".html") ? "markup" : file.endsWith(".css") ? "css" : py ? "python" : "javascript";
+  const grammar = /\.(md|txt)$/.test(file) ? {} : Prism.languages[lang];
+  const passed = !!task.solved_at;
 
   return (
     <div className="ide" onKeyDown={keys}>
@@ -249,6 +297,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
             ))}
           </div>
           <div>
+            {web && <button type="button" onClick={() => setPreview((p) => !p)} aria-pressed={preview}>Preview</button>}
             <button type="button" onClick={() => change(start[file] ?? "")} disabled={!(file in start)} title="Restore this file">Reset</button>
             <button type="button" onClick={() => run(false)} disabled={!!busy} title="Ctrl+Enter">{busy === "run" ? "Running..." : "▶ Run"}</button>
             {withGit ? (
@@ -258,13 +307,17 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
             )}
           </div>
         </div>
+        <div className="ide-split">
         <div className="ide-scroll">
           <pre className="ide-lines" aria-hidden="true">{code.split("\n").map((_, i) => i + 1).join("\n")}</pre>
-          <Editor className="ide-code" value={code} onValueChange={change} readOnly={readme} highlight={(c) => Prism.highlight(c, grammar, py ? "python" : "javascript")} tabSize={py ? 4 : 2} padding={{ top: 10, bottom: 10, left: 10, right: 20 }} />
+          <Editor className="ide-code" value={code} onValueChange={change} readOnly={readme} highlight={(c) => Prism.highlight(c, grammar, lang)} tabSize={py ? 4 : 2} padding={{ top: 10, bottom: 10, left: 10, right: 20 }} />
+        </div>
+        {web && preview && <iframe className="ide-preview" title="Preview" sandbox="allow-scripts" srcDoc={buildPage(files)} />}
         </div>
         <div className="ide-panel">
           <div className="ide-tabs">
-            {[["output", "Output"], ["tests", "Tests"], ["terminal", "Terminal"]].map(([id, label]) => (
+            <span className="ide-saved">{work.state}</span>
+            {[["output", "Output"], ["tests", "Tests"], ["terminal", "Terminal"], ...(team ? [["review", "Pull request"]] : [])].map(([id, label]) => (
               <button type="button" key={id} className={panel === id ? "is-on" : ""} onClick={() => setPanel(id)}>{label}</button>
             ))}
           </div>
@@ -277,7 +330,18 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
                 {blocker && <p>{blocker}</p>}
               </form>
             )}
-            {busy && <p className="ide-dim">Running... {py && "The first Python run can take a minute while modules load."}</p>}
+            {busy && <p className="ide-dim">{busy === "team" ? "Your teammates are reviewing the pull request..." : `Running... ${py ? "The first Python run can take a minute while modules load." : ""}`}</p>}
+            {!busy && panel === "review" && team && (
+              <>
+                <p className={team.approved ? "is-ok" : "is-err"}>{team.approved ? "Approved" : "Changes requested"}</p>
+                {team.comments.map((c, i) => (
+                  <div className="ide-comment" key={i}>
+                    <b>{c.author}</b> <span className="ide-dim">{c.file}</span>
+                    <p>{c.text}</p>
+                  </div>
+                ))}
+              </>
+            )}
             {!busy && panel === "output" && (
               <>
                 {!result && <p className="ide-dim">Press Run to see the result here.</p>}
@@ -319,7 +383,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
         <Countdown mail={task} full />
         <h3>{task.task.title}</h3>
         <small>{CATEGORIES[task.task.category]} &middot; {LEVELS[task.task.difficulty]} &middot; from {task.from_name}, {task.task.role}</small>
-        {passed && <p className="os-solved" role="status">Task solved. Your report was sent to {task.from_name}.</p>}
+        {passed && <p className="os-solved" role="status">Task solved. Your report was sent to {task.from_name}.{task.verified_at ? "" : " The server check is queued."}</p>}
         {!!task.solved_at && (
           <div className="ide-review">
             <div className="ide-label">Code review</div>
@@ -340,6 +404,25 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
         {hint && <p className="ide-hint">{step.hint}</p>}
         <div className="ide-label">Manager's request</div>
         <div className="ide-request">{task.body}</div>
+        {!task.solved_at &&
+          (problem === null ? (
+            <button type="button" onClick={() => setProblem({ text: "", error: "" })}>There is a problem with this task</button>
+          ) : (
+            <form
+              className="ide-problem"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const { error } = await supabase.rpc("sim_skip", { p_mail: task.id, p_reason: problem.text });
+                if (error) setProblem({ ...problem, error: error.message });
+                else await box.reload();
+              }}
+            >
+              <textarea rows={3} value={problem.text} maxLength={500} placeholder="What is wrong with it?" aria-label="Problem" onChange={(e) => setProblem({ ...problem, text: e.target.value })} />
+              <button type="submit" disabled={problem.text.trim().length < 10}>Report and close task</button>
+              <button type="button" onClick={() => setProblem(null)}>Cancel</button>
+              {problem.error && <p className="ch-error" role="alert">{problem.error}</p>}
+            </form>
+          ))}
       </div>
     </div>
   );

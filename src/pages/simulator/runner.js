@@ -1,4 +1,5 @@
 import { runPy } from "../sims/pyClient";
+import { runWeb } from "./web";
 
 // Libraries installed for JavaScript tasks: require("lodash") or import _ from "lodash"
 export const JS_MODULES = {
@@ -76,6 +77,7 @@ function runJs(source, others, checks) {
 
 export async function runCode(step, files, main) {
   const checks = step.checks || [];
+  if (step.type === "web") return runWeb(files, checks);
   const { [main]: code = "", ...others } = files;
   if (step.sim !== "python") return runJs(code, others, checks);
   const r = await runPy({ code, files: others, checks });

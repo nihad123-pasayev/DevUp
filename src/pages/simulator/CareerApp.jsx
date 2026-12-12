@@ -69,7 +69,7 @@ export default function CareerApp({ box, company }) {
         </p>
       )}
       <div className="cr-tiles">
-        {[["Solved", `${c.solved}/${c.total}`], ["On time", `${c.rate}%`], ["Streak", `${c.streak} d`], ["Overdue", c.overdue], ["Incidents", c.incidents], ["Code review", c.review ? `${c.review}/10` : "-"]].map(([label, value]) => (
+        {[["Solved", `${c.solved}/${c.total}`], ["On time", `${c.rate}%`], ["Streak", `${c.streak} d`], ["Verified", c.verified], ["Overdue", c.overdue], ["Incidents", c.incidents], ["Code review", c.review ? `${c.review}/10` : "-"]].map(([label, value]) => (
           <div key={label}>
             <b>{value}</b>
             <small>{label}</small>
@@ -86,8 +86,8 @@ export default function CareerApp({ box, company }) {
         ))}
       </div>
       <h3>Certificate</h3>
-      {c.solved < CERT_AT ? (
-        <p>Solve {CERT_AT} tasks to get a PDF record of your simulated work experience ({c.solved}/{CERT_AT}).</p>
+      {c.verified < CERT_AT ? (
+        <p>A PDF record of your simulated work experience needs {CERT_AT} server-verified tasks ({c.verified}/{CERT_AT}).</p>
       ) : (
         <button type="button" className="ap-btn" onClick={download}>Download certificate (PDF)</button>
       )}
