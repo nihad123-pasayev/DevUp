@@ -195,3 +195,6 @@
 /* leave room under the lesson so the robot never covers its buttons */
 body:has(.db) .lp-foot { padding-right: 76px; }
 @media (max-width: 600px) { body:has(.db) .lp-foot { padding-right: 0; padding-bottom: 64px; } }
+
+/* the Help page's Assistant is already a chat: no second robot beside it */
+body:has(#help-tab-assistant:checked) .db { display: none; }
