@@ -292,7 +292,7 @@ export default function DevBot() {
           ) : (
             <Chat t={t} name={botName} />
           )}
-          <Link className="db-settings" to="/settings#appearance" onClick={() => setOpen(false)}>
+          <Link className="db-settings" to="/settings#devbot" onClick={() => setOpen(false)}>
             {t("Robot settings")}
           </Link>
         </div>

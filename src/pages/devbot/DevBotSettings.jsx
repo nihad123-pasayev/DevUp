@@ -1,4 +1,5 @@
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLocation } from "react-router-dom";
 import { supabase } from "../../supabaseclient.js";
 import { useT } from "../../i18n/useT";
 import { getState, setPrefs, subscribe } from "./bus.js";
@@ -18,6 +19,24 @@ export default function DevBotSettings() {
   const { enabled, name } = useSyncExternalStore(subscribe, getState);
   const [draft, setDraft] = useState(null); // null = not edited
   const [note, setNote] = useState("");
+  const card = useRef(null);
+  const { hash, key } = useLocation();
+
+  // /settings#devbot: bring this card into view (again once the sections above have loaded)
+  useEffect(() => {
+    if (hash !== "#devbot") return undefined;
+    const show = () => card.current?.scrollIntoView({ block: "center" });
+    const timers = [50, 500, 1200].map((ms) => setTimeout(show, ms));
+    const stop = () => timers.forEach(clearTimeout);
+    // the user took over: don't pull the page back
+    window.addEventListener("wheel", stop, { once: true, passive: true });
+    window.addEventListener("touchstart", stop, { once: true, passive: true });
+    return () => {
+      stop();
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+    };
+  }, [hash, key]);
 
   async function toggle() {
     const next = !enabled;
@@ -39,7 +58,7 @@ export default function DevBotSettings() {
   }
 
   return (
-    <div className="settings-card">
+    <div className="settings-card" id="devbot" ref={card}>
       <div className="settings-row">
         <div className="settings-row-text">
           <h4>{t("DevBot")}</h4>
