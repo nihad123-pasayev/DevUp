@@ -13,7 +13,7 @@ CATEGORIES = ["bug", "feature", "incident"]
 MAIL_KEYS = ["category", "sender_name", "sender_role", "subject", "body"]
 
 # Total lines of the solved project and number of files per difficulty
-SIZE = {1: (35, 2), 2: (60, 3), 3: (90, 4)}
+SIZE = {1: (25, 2), 2: (40, 3), 3: (55, 4)}
 EXT = {"js": "js", "py": "py"}
 SIM_REVIEW = (
     "You review a work task for a company simulator. Reply with ONE JSON object only: "
@@ -32,7 +32,7 @@ def prompts(field, level, lang, category, stages, avoid, problems):
                "Python 3 standard library only: split the code into modules and import them. No file access, no network, no input()")
     system = open(os.path.join(HERE, "sim_instructions.md"), encoding="utf-8").read() + (
         f"\n## This task\nField: {field}. Category: {category}. Difficulty: {LEVEL[level]}.\nLanguage: {runtime}.\n"
-        f"The project has at least {count} files and the solved project at least {lines} non-empty lines in total (not more than {lines * 2}). "
+        f"The project has at least {count} files and the solved project at least {lines} non-empty lines in total (aim for about {lines * 3 // 2} lines). "
         f"The first file is main.{ext}: it loads the other modules, has every function or name the tests use in its scope "
         f"and prints a demo of at least 3 lines. Put data in its own module.\n"
         f"Write 5-7 tests; they run at the end of main.{ext}. {fmt}\nChoose `stage` from: {', '.join(stages)}.\n"
@@ -131,7 +131,7 @@ def mock_task(lang):
 
 def one(field, level, category, stages, avoid, mock, log):
     lang, problems = LANG[field], []
-    for attempt in range(1, 4):
+    for attempt in range(1, 5):
         system, user = prompts(field, level, lang, category, list(stages), avoid, problems)
         task, used = None, None
         for p in (["mock"] if mock else [p for p in GEN_ORDER if have(p)]):
