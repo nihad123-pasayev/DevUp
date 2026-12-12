@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { supabase } from "../supabaseclient.js";
 import "./LessonAIChat.css";
+import { getState, setLessonChat, subscribe } from "./devbot/bus.js";
 import { useT } from "../i18n/useT";
 
 const FUNCTION_NAME = "dynamic-endpoint";
@@ -71,7 +72,15 @@ export default function LessonAIChat({ lessonId, lessonTitle }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [open, setOpen] = useState(false); // used on phones only
+  const [open, setOpen] = useState(false); // phones, or when DevBot opens it
+  const { enabled: bot } = useSyncExternalStore(subscribe, getState);
+
+  // with DevBot on, the robot opens this chat
+  useEffect(() => {
+    if (!bot) return undefined;
+    setLessonChat({ open: () => setOpen(true) });
+    return () => setLessonChat(null);
+  }, [bot]);
   const listRef = useRef(null);
   const abortRef = useRef(null);
   const timerRef = useRef(null);
@@ -226,14 +235,16 @@ export default function LessonAIChat({ lessonId, lessonTitle }) {
 
   return (
     <>
-      <button
-        type="button"
-        className="ai-fab"
-        onClick={() => setOpen(true)}
-        aria-label={t("lessonaichat.open_ai_assistant")}
-      >{t("lessonaichat.ask_ai")}</button>
+      {!bot && (
+        <button
+          type="button"
+          className="ai-fab"
+          onClick={() => setOpen(true)}
+          aria-label={t("lessonaichat.open_ai_assistant")}
+        >{t("lessonaichat.ask_ai")}</button>
+      )}
 
-      <aside className={`ai-panel ${open ? "ai-panel-open" : ""}`}>
+      <aside className={`ai-panel ${bot ? "ai-floating" : ""} ${open ? "ai-panel-open" : ""}`}>
         <div className="ai-header">
           <Avatar />
           <div className="ai-header-text">

@@ -18,6 +18,7 @@ import { playCelebration } from "./UnitCelebration.js";
 import SaveButton from "./SaveButton.jsx";
 import LessonFeedback from "./LessonFeedback.jsx";
 import { recordMistakes } from "./mistakes.js";
+import { react as botReact } from "./devbot/bus.js";
 import { useT } from "../i18n/useT";
 
 const PARTS = [
@@ -270,6 +271,7 @@ export default function LessonPage() {
   // "Mövzu bitdi" pəncərəsi 5 saniyəyə bağlanır
   useEffect(() => {
     if (!celebrate) return undefined;
+    botReact("lesson");
     const t = setTimeout(() => setCelebrate(""), 5000);
     return () => clearTimeout(t);
   }, [celebrate]);
@@ -711,12 +713,13 @@ export default function LessonPage() {
                     key={id}
                     questions={content.quiz}
                     passed={quizPassed}
-                    onResults={(results) =>
+                    onResults={(results) => {
+                      botReact(results.every((r) => r.ok) ? "perfect" : "wrong");
                       recordMistakes(results, {
                         unit: lesson?.title,
                         link: `/lessons/lesson/${id}`,
-                      })
-                    }
+                      });
+                    }}
                     onScore={(percent) => {
                       supabase
                         .rpc("record_score", { p_lesson: id, p_percent: percent })
@@ -726,6 +729,7 @@ export default function LessonPage() {
                       if (!quizPassed) {
                         setUnitDone(true);
                         playCelebration();
+                        botReact("unit");
                       }
                       markPassed(id);
                       const ok = await markLessonComplete(id);
@@ -746,12 +750,13 @@ export default function LessonPage() {
                       bank={content.quiz}
                       passed={quizPassed}
                       onPass={() => markPassed(id)}
-                      onResults={(results) =>
+                      onResults={(results) => {
+                        botReact(results.every((r) => r.ok) ? "perfect" : "wrong");
                         recordMistakes(results, {
                           unit: lesson?.title,
                           link: `/lessons/lesson/${id}/quiz`,
-                        })
-                      }
+                        });
+                      }}
                       userName={userName}
                       onActive={setQuizActive}
                     />
