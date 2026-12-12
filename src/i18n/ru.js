@@ -1539,6 +1539,8 @@ const ru = {
   "Open Settings, go to Appearance to turn DevBot off or give it a name. To move it, drag it anywhere on the screen.": "В Настройках → Внешний вид можно выключить DevBot или дать ему имя. Чтобы переместить, перетащите его по экрану.",
   "How do I take notes on a lesson?": "Как делать заметки к уроку?",
   "On a lesson's theory page press Take a note. All your notes are collected under Notes in the sidebar.": "На странице теории нажмите кнопку заметки. Все заметки собраны в разделе «Заметки» в боковом меню.",
+  "How do I switch between light and dark theme?": "Как переключить светлую и тёмную тему?",
+  "Open Settings, go to Appearance and pick Light, Dark or System. Your choice is remembered.": "Откройте Настройки → Внешний вид и выберите светлую, тёмную или системную тему. Выбор сохраняется.",
 };
 
 export default ru;

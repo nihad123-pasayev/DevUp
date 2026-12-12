@@ -3,7 +3,7 @@ export const FAQ = [
   {
     q: "What is DevUp?",
     a: "DevUp teaches IT fields from zero: Web, Backend, Mobile, Cybersecurity, Data, AI and DevOps & Cloud. Each field has a roadmap of units and lessons, and ends with a certification project and a final exam.",
-    k: "about platform site",
+    k: "about platform",
   },
   {
     q: "What is a roadmap and how do I add one?",
@@ -68,7 +68,7 @@ export const FAQ = [
   {
     q: "How do I change my username or profile details?",
     a: "Open Settings and go to Profile. There you can change your username (3 to 20 characters: letters, numbers and _), full name, bio, country, links and photo, then save.",
-    k: "username user name nickname profile edit rename bio photo avatar picture",
+    k: "username user name nickname profile edit rename bio photo avatar picture country link github linkedin portfolio",
   },
   {
     q: "How do I change my email?",
@@ -121,9 +121,9 @@ export const FAQ = [
     k: "community forum post answer",
   },
   {
-    q: "How do I turn on dark mode?",
-    a: "Open Settings and switch the theme to dark. Your choice is remembered next time you open DevUp.",
-    k: "dark mode theme light",
+    q: "How do I switch between light and dark theme?",
+    a: "Open Settings, go to Appearance and pick Light, Dark or System. Your choice is remembered.",
+    k: "dark mode theme light white appearance color colour look",
   },
   {
     q: "How do I change my password?",
@@ -199,7 +199,7 @@ export const FAQ = [
 
 /* ---------- assistant: FAQ matching ---------- */
 const STOP = new Set(
-  "a an the i me my we to do does did how can could would should is are was am be it its of in on for at by from with about what where when why which who and or you your there this that these will has have get got want need please some any not dont cant if so just work works".split(" "),
+  "a an the i me my we to do does did how can could would should is are was am be it its of in on for at by from with about what where when why which who and or you your there this that these will has have get got want need please some any not dont cant if so just work works site app".split(" "),
 );
 // different words for the same thing
 const SYNONYM = {
@@ -209,7 +209,7 @@ const SYNONYM = {
   cert: "certificate", diploma: "certificate",
   pwd: "password", passwd: "password", mail: "email",
   lecture: "lesson", course: "roadmap", log: "login", signin: "login",
-  night: "dark",
+  night: "dark", tema: "theme", thema: "theme", appearance: "theme", colour: "color",
 };
 
 const stem = (w) => w.replace(/(ing|ed|es|s|e)$/, "");
@@ -241,7 +241,7 @@ function distance(a, b) {
 }
 
 function repair(word) {
-  if (SYNONYM[word] || word.length < 4 || VOCAB.includes(word) || VOCAB.some((v) => stem(v) === stem(word))) return word;
+  if (SYNONYM[word] || word.length < 5 || VOCAB.includes(word) || VOCAB.some((v) => stem(v) === stem(word))) return word;
   let best = word;
   let score = 3;
   for (const v of VOCAB) {

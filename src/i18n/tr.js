@@ -1516,6 +1516,8 @@ const tr = {
   "Open Settings, go to Appearance to turn DevBot off or give it a name. To move it, drag it anywhere on the screen.": "Ayarlar → Görünüm bölümünde DevBot'u kapatabilir veya ona ad verebilirsin. Yerini değiştirmek için ekranda sürükle.",
   "How do I take notes on a lesson?": "Derste nasıl not alırım?",
   "On a lesson's theory page press Take a note. All your notes are collected under Notes in the sidebar.": "Dersin teori sayfasında not alma düğmesine bas. Tüm notların yan menüdeki Notlar bölümünde toplanır.",
+  "How do I switch between light and dark theme?": "Açık ve koyu temayı nasıl değiştiririm?",
+  "Open Settings, go to Appearance and pick Light, Dark or System. Your choice is remembered.": "Ayarlar → Görünüm bölümünde Açık, Koyu veya Sistem seç. Seçimin hatırlanır.",
 };
 
 export default tr;

@@ -1542,6 +1542,8 @@ const az = {
   "Open Settings, go to Appearance to turn DevBot off or give it a name. To move it, drag it anywhere on the screen.": "Ayarlar → Görünüş bölməsində DevBot-u bağlaya və ya ona ad verə bilərsən. Yerini dəyişmək üçün onu ekranda istədiyin yerə sürüşdür.",
   "How do I take notes on a lesson?": "Dərsdə qeyd necə götürüm?",
   "On a lesson's theory page press Take a note. All your notes are collected under Notes in the sidebar.": "Dərsin nəzəriyyə səhifəsində qeyd götürmə düyməsini bas. Bütün qeydlərin yan menyudakı Qeydlər bölməsinə yığılır.",
+  "How do I switch between light and dark theme?": "İşıqlı və tünd temanı necə dəyişim?",
+  "Open Settings, go to Appearance and pick Light, Dark or System. Your choice is remembered.": "Ayarlar → Görünüş bölməsində İşıqlı, Tünd və ya Sistem seç. Seçimin yadda qalır.",
 };
 
 export default az;
