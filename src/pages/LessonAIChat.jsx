@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { supabase } from "../supabaseclient.js";
 import "./LessonAIChat.css";
-import { getState, setLessonChat, subscribe } from "./devbot/bus.js";
+import { getState, setChatOpen, setLessonChat, subscribe } from "./devbot/bus.js";
 import { useT } from "../i18n/useT";
 
 const FUNCTION_NAME = "dynamic-endpoint";
@@ -81,7 +81,16 @@ export default function LessonAIChat({ lessonId, lessonTitle }) {
     setLessonChat({ open: () => setOpen(true) });
     return () => setLessonChat(null);
   }, [bot]);
+
+  // the robot steps aside while its chat is open
+  useEffect(() => {
+    if (!bot || !open) return undefined;
+    setChatOpen(true);
+    panelRef.current?.scrollIntoView({ block: "nearest" });
+    return () => setChatOpen(false);
+  }, [bot, open]);
   const listRef = useRef(null);
+  const panelRef = useRef(null);
   const abortRef = useRef(null);
   const timerRef = useRef(null);
   const copyTimerRef = useRef(null);
@@ -244,7 +253,7 @@ export default function LessonAIChat({ lessonId, lessonTitle }) {
         >{t("lessonaichat.ask_ai")}</button>
       )}
 
-      <aside className={`ai-panel ${bot ? "ai-floating" : ""} ${open ? "ai-panel-open" : ""}`}>
+      <aside ref={panelRef} className={`ai-panel ${bot ? "ai-floating" : ""} ${open ? "ai-panel-open" : ""}`}>
         <div className="ai-header">
           <Avatar />
           <div className="ai-header-text">

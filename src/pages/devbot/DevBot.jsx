@@ -153,7 +153,7 @@ export default function DevBot() {
   const { t } = useT();
   const { pathname } = useLocation();
   const uid = useUser();
-  const { enabled, name, event, lessonChat } = useSyncExternalStore(subscribe, getState);
+  const { enabled, name, event, lessonChat, chatOpen } = useSyncExternalStore(subscribe, getState);
   const [facts, setFacts] = useState(null);
   const [open, setOpen] = useState(false);
   const [seenId, setSeenId] = useState(0); // the last reaction that has already faded
@@ -241,7 +241,7 @@ export default function DevBot() {
     };
   }, [open]);
 
-  if (!active) return null;
+  if (!active || chatOpen) return null;
 
   const reaction = event && event.id > seenId ? REACTIONS[event.type] : null;
   const mine = facts && facts.uid === uid ? facts : null;
