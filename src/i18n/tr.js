@@ -1467,7 +1467,7 @@ const tr = {
   "Hi! Ready to learn?": "Selam! Öğrenmeye hazır mısın?",
   "I missed you!": "Seni özledim!",
   "Nice one!": "Harika!",
-  "It's okay, let's check it together.": "Sorun değil, birlikte bakalım.",
+  "Oh, don't worry about mistakes. See the correct answers and reasons.": "Ah, hatalar için üzülme. Doğru cevaplara ve nedenlerine bak.",
   "Perfect score!": "Hepsi doğru!",
   "Unit complete! Amazing!": "Ünite bitti! Muhteşem!",
   "A certificate! Let's dance!": "Sertifika! Dans edelim!",

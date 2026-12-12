@@ -1493,7 +1493,7 @@ const az = {
   "Hi! Ready to learn?": "Salam! Öyrənməyə hazırsan?",
   "I missed you!": "Darıxmışdım!",
   "Nice one!": "Əla!",
-  "It's okay, let's check it together.": "Olur, gəl birlikdə baxaq.",
+  "Oh, don't worry about mistakes. See the correct answers and reasons.": "Ay, səhvlərə görə narahat olma. Düzgün cavablara və səbəblərinə bax.",
   "Perfect score!": "Tam düzgün!",
   "Unit complete! Amazing!": "Unit bitdi! Möhtəşəm!",
   "A certificate! Let's dance!": "Sertifikat! Gəl rəqs edək!",

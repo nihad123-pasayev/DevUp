@@ -1490,7 +1490,7 @@ const ru = {
   "Hi! Ready to learn?": "Привет! Готов учиться?",
   "I missed you!": "Я скучал!",
   "Nice one!": "Отлично!",
-  "It's okay, let's check it together.": "Ничего, давай разберём вместе.",
+  "Oh, don't worry about mistakes. See the correct answers and reasons.": "Ой, не переживай из-за ошибок. Посмотри правильные ответы и объяснения.",
   "Perfect score!": "Всё верно!",
   "Unit complete! Amazing!": "Юнит пройден! Потрясающе!",
   "A certificate! Let's dance!": "Сертификат! Танцуем!",

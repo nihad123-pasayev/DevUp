@@ -16,7 +16,7 @@ const REACTIONS = {
   hello: { text: "Hi! Ready to learn?", mood: "happy", move: "wave" },
   missed: { text: "I missed you!", mood: "happy", move: "wave" },
   lesson: { text: "Nice one!", mood: "happy", move: "jump" },
-  wrong: { text: "It's okay, let's check it together.", mood: "normal", move: "" },
+  wrong: { text: "Oh, don't worry about mistakes. See the correct answers and reasons.", mood: "normal", move: "" },
   perfect: { text: "Perfect score!", mood: "stars", move: "jump" },
   unit: { text: "Unit complete! Amazing!", mood: "stars", move: "dance" },
   cert: { text: "A certificate! Let's dance!", mood: "stars", move: "dance" },
@@ -221,10 +221,10 @@ export default function DevBot() {
     };
   }, [active, uid, pathname]);
 
-  // a reaction stays for 4 seconds
+  // a reaction stays for a few seconds (longer sentences need longer)
   useEffect(() => {
     if (!event) return undefined;
-    const timer = setTimeout(() => setSeenId(event.id), 4000);
+    const timer = setTimeout(() => setSeenId(event.id), event.type === "wrong" ? 7000 : 4000);
     return () => clearTimeout(timer);
   }, [event]);
 
