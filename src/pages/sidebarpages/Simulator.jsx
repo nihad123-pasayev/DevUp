@@ -103,6 +103,9 @@ export default function Simulator() {
           <form className="simu-card" onSubmit={next}>
             <span className="simu-step">Step 1 of 2</span>
             <h2>How it works</h2>
+            <p className="simu-intro">
+              The Simulator is an environment where you solve real work tasks, the way you would at an actual job.
+            </p>
             <dl className="simu-rules">
               {RULES.map(([title, text]) => (
                 <div key={title}>

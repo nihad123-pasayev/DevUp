@@ -1,9 +1,12 @@
 .simu-page { padding: 48px; font-family: Manrope, system-ui, sans-serif; color: light-dark(#162136, hsl(219 23% 85%)); box-sizing: border-box; }
+.simu-head { text-align: center; }
 .simu-head h1 { margin: 0 0 8px; font-size: 42px; font-weight: 800; letter-spacing: -1px; }
 .simu-head p { margin: 0 0 28px; font-size: 17px; color: light-dark(#5b6678, hsl(217 8% 64%)); }
-.simu-card { max-width: 680px; display: flex; flex-direction: column; gap: 14px; background: light-dark(#fff, hsl(222 28% 15%)); border: 1px solid light-dark(#e1e7f0, hsl(222 22% 24%)); border-radius: 16px; padding: 28px; }
+.simu-card { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; background: light-dark(#fff, hsl(222 28% 15%)); border: 1px solid light-dark(#e1e7f0, hsl(222 22% 24%)); border-radius: 16px; padding: 28px; }
 .simu-card h2, .simu-card h3, .simu-card p { margin: 0; }
-.simu-card h2 { font-size: 24px; }
+.simu-card h2 { font-size: 28px; text-align: center; }
+.simu-card .simu-intro { text-align: center; font-size: 16px; }
+.simu-card .simu-step { align-self: center; }
 .simu-step { font-size: 13px; font-weight: 700; color: #0b72f5; }
 .simu-rules { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .simu-rules dt { font-weight: 800; }
