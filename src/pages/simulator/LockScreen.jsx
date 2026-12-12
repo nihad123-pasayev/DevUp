@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../supabaseclient";
 import { enterFullscreen } from "./simFields";
+import { osProps } from "./prefs";
 
-export default function LockScreen({ name, company, onUnlock, onExit }) {
+export default function LockScreen({ name, company, prefs, onUnlock, onExit }) {
   const [now, setNow] = useState(() => new Date());
   const [mode, setMode] = useState("clock"); // clock | code | reset
   const [pin, setPin] = useState("");
@@ -51,7 +52,7 @@ export default function LockScreen({ name, company, onUnlock, onExit }) {
   };
 
   return (
-    <div className="os os-lock" onClick={wake}>
+    <div className="os os-lock" {...osProps(prefs)} onClick={wake}>
       <button
         type="button"
         className="os-exit"
@@ -64,7 +65,7 @@ export default function LockScreen({ name, company, onUnlock, onExit }) {
       </button>
       {mode === "clock" ? (
         <div className="os-lock-clock">
-          <time>{now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false })}</time>
+          <time>{now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: !prefs.clock24 })}</time>
           <p>{now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</p>
           <small>Click or press any key</small>
         </div>

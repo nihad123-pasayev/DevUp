@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       per_level:
-        description: "Tasks per field and level (use more to backfill)"
-        default: "1"
+        description: "Empty = top up fields that have learners. A number = that many tasks per field and level"
+        default: ""
 jobs:
   generate:
     runs-on: ubuntu-latest
@@ -17,6 +17,7 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - run: pip install numpy pandas
       - name: Generate, verify, review, insert
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -24,5 +25,7 @@ jobs:
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          PER_LEVEL: ${{ github.event.inputs.per_level || '1' }}
-        run: python3 scripts/challenges/sim_pipeline.py --per-level "$PER_LEVEL"
+          PER_LEVEL: ${{ github.event.inputs.per_level }}
+        run: |
+          if [ -n "$PER_LEVEL" ]; then python3 scripts/challenges/sim_pipeline.py --per-level "$PER_LEVEL"
+          else python3 scripts/challenges/sim_pipeline.py --topup 15; fi

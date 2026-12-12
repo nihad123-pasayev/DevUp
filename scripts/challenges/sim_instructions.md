@@ -25,6 +25,8 @@ Reply with ONE JSON object only, no markdown.
 - International names, generic company and product names, prices in USD. No Azerbaijani names, places or currency.
 - No real companies or real people. Deterministic: no randomness, no current time.
 
+- Fields `Data` and `Artificial Intelligence` may use numpy and pandas (the learner's editor has them).
+
 ## Fields
 title, category, sender_name (full name), sender_role (for example "Engineering Manager"), subject (under 70 characters),
 body, stage, text (2-5 sentences: the technical specification shown next to the editor, naming every function),

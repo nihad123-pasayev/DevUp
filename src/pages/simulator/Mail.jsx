@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "../../supabaseclient";
-import { CATEGORIES, LEVELS, dueLabel, mailTime } from "./mailData";
+import Countdown from "./Countdown";
+import { CATEGORIES, LEVELS, mailTime } from "./mailData";
 
 const FOLDERS = [
   ["inbox", "Inbox"],
@@ -17,7 +18,6 @@ export default function Mail({ box, selected, onSelect, onOpenTask }) {
   const [draft, setDraft] = useState(null);
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
-  const [now] = useState(() => Date.now());
 
   const all = box.mails || [];
   const q = query.trim().toLowerCase();
@@ -83,7 +83,7 @@ export default function Mail({ box, selected, onSelect, onOpenTask }) {
               <span className="ml-from">{m.folder === "sent" ? `To: ${m.to_email}` : m.from_name}</span>
               <time>{mailTime(m.created_at)}</time>
               <span className="ml-subject">{m.subject}</span>
-              <span className="ml-preview">{m.body.replace(/\s+/g, " ").slice(0, 80)}</span>
+              <span className="ml-preview">{m.task ? <Countdown mail={m} /> : m.body.replace(/\s+/g, " ").slice(0, 80)}</span>
             </button>
             <button type="button" className={`ml-star${m.starred ? " is-on" : ""}`} aria-label={m.starred ? "Remove star" : "Add star"} onClick={() => box.act(m.id, "star")}>
               {m.starred ? "★" : "☆"}
@@ -146,7 +146,8 @@ export default function Mail({ box, selected, onSelect, onOpenTask }) {
               <div className={`ml-task${mail.solved_at ? " is-done" : ""}`}>
                 <div>
                   <b>{mail.task.title}</b>
-                  <small>{CATEGORIES[mail.task.category]} &middot; {LEVELS[mail.task.difficulty]} &middot; {dueLabel(mail, now)}</small>
+                  <small>{CATEGORIES[mail.task.category]} &middot; {LEVELS[mail.task.difficulty]}</small>
+                  <Countdown mail={mail} full />
                 </div>
                 <button type="button" onClick={() => onOpenTask(mail.id)}>{mail.solved_at ? "View solution" : "Open in Code Editor"}</button>
               </div>

@@ -46,13 +46,6 @@ export function useMailbox(onNew) {
 export const LEVELS = { 1: "Easy", 2: "Medium", 3: "Hard" };
 export const CATEGORIES = { bug: "Bug fix", feature: "New feature", incident: "Incident" };
 
-export function dueLabel(mail, now) {
-  if (mail.solved_at) return "Solved";
-  const due = new Date(mail.due_at);
-  const day = due.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  return due.getTime() < now ? `Overdue (${day})` : `Due ${day}`;
-}
-
 export function mailTime(iso) {
   const d = new Date(iso);
   return d.toDateString() === new Date().toDateString()

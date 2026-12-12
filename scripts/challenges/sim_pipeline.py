@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Company-simulator task generator: same providers, checks and review as the daily challenges.
 
+  python3 sim_pipeline.py --topup 15      # only fields with learners, until 15 unseen tasks each
   python3 sim_pipeline.py                 # 1 task per field x level
   python3 sim_pipeline.py --per-level 3   # backfill
   python3 sim_pipeline.py --mock --dry    # test the flow without any API
@@ -78,27 +79,33 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fields", default=",".join(LANG)); ap.add_argument("--per-level", type=int, default=1)
     ap.add_argument("--dry", action="store_true"); ap.add_argument("--mock", action="store_true")
+    ap.add_argument("--topup", type=int, default=0); ap.add_argument("--max-per-field", type=int, default=9)
     a = ap.parse_args()
     log = lambda m: print(m, flush=True)
     added = failed = 0
-    for field in [f.strip() for f in a.fields.split(",") if f.strip()]:
+    if a.topup:
+        rows = sb("rpc/sim_bank_need", {}, "POST") or []
+        plan = [(r["field"], [1 + i % 3 for i in range(min(a.topup - r["unseen"], a.max_per_field))]) for r in rows]
+        if not rows: log("no simulator users yet: create your company on the site first")
+    else:
+        plan = [(f.strip(), [lv for lv in (1, 2, 3) for _ in range(a.per_level)]) for f in a.fields.split(",") if f.strip()]
+    for field, levels in plan:
         if field not in LANG: log(f"unknown field '{field}'"); failed += 1; continue
         if a.mock and a.dry: stages, avoid, count = {"Mock stage": None}, [], 0
         else:
             stages = stages_of(field)
             avoid = [r["title"] for r in sb("sim_task_bank?select=title&order=created_at&field=eq." + urllib.parse.quote(field))]
             count = len(avoid)
-        for level in (1, 2, 3):
-            for _ in range(a.per_level):
-                category = CATEGORIES[count % 3]
-                log(f"{field} / {LEVEL[level]} / {category}")
-                task = one(field, level, category, stages, avoid, a.mock, log)
-                if not task: failed += 1; log("  -> no task this time"); continue
-                row = {"field": field, "difficulty": level, **{k: task[k] for k in MAIL_KEYS}, "title": task["title"],
-                       "step": to_step(task, LANG[field])}
-                if not a.dry: sb("sim_task_bank", row, "POST", "return=minimal")
-                avoid.append(task["title"]); added += 1; count += 1
-                log(f"  -> {'(dry) ' if a.dry else ''}added '{task['title']}'")
+        for level in levels:
+            category = CATEGORIES[count % 3]
+            log(f"{field} / {LEVEL[level]} / {category}")
+            task = one(field, level, category, stages, avoid, a.mock, log)
+            if not task: failed += 1; log("  -> no task this time"); continue
+            row = {"field": field, "difficulty": level, **{k: task[k] for k in MAIL_KEYS}, "title": task["title"],
+                   "step": to_step(task, LANG[field])}
+            if not a.dry: sb("sim_task_bank", row, "POST", "return=minimal")
+            avoid.append(task["title"]); added += 1; count += 1
+            log(f"  -> {'(dry) ' if a.dry else ''}added '{task['title']}'")
     log(f"done: added {added}, failed {failed}")
     if added == 0 and failed > 0: sys.exit(1)
 

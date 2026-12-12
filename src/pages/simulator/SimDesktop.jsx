@@ -6,7 +6,10 @@ import { supabase } from "../../supabaseclient";
 import LockScreen from "./LockScreen";
 import PowerScreen from "./PowerScreen";
 import Mail from "./Mail";
-import { Tasks, Editor, Settings, Terminal } from "./SimApps";
+import Ide from "./Ide";
+import SettingsApp from "./SettingsApp";
+import { Tasks, Terminal } from "./SimApps";
+import { DEFAULT_PREFS, osProps, chime } from "./prefs";
 import { APP_ICONS, SYS_ICONS } from "./appIcons";
 import { useMailbox } from "./mailData";
 import { leaveFullscreen } from "./simFields";
@@ -14,12 +17,12 @@ import { leaveFullscreen } from "./simFields";
 const APPS = [
   { id: "mail", title: "Mail", w: 960, h: 580 },
   { id: "tasks", title: "Tasks", w: 640, h: 440 },
-  { id: "editor", title: "Code Editor", w: 1080, h: 640, max: true },
+  { id: "editor", title: "Code Editor", w: 1180, h: 680, max: true },
   { id: "linux", title: "Linux Terminal", only: "Cybersecurity", w: 700, h: 460 },
-  { id: "settings", title: "Settings", w: 480, h: 420 },
+  { id: "settings", title: "Settings", w: 720, h: 500 },
 ];
 
-function Clock() {
+function Clock({ h24 }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 5000);
@@ -27,7 +30,7 @@ function Clock() {
   }, []);
   return (
     <div className="os-clock">
-      <div>{now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}</div>
+      <div>{now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: !h24 })}</div>
       <div>{now.toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" })}</div>
     </div>
   );
@@ -70,7 +73,7 @@ function Window({ app, win, active, onFocus, onClose, onMin, onMax, onMove, chil
   );
 }
 
-function Desktop({ profile, name, locked, onLock, onPower, onChanged }) {
+function Desktop({ profile, prefs, setPref, name, locked, onLock, onPower, onChanged }) {
   const [wins, setWins] = useState({});
   const [menu, setMenu] = useState(false);
   const [powerMenu, setPowerMenu] = useState(false);
@@ -80,7 +83,14 @@ function Desktop({ profile, name, locked, onLock, onPower, onChanged }) {
   const [taskId, setTaskId] = useState(null);
   const [toast, setToast] = useState(null);
   const top = useRef(1);
-  const box = useMailbox(setToast);
+  const newMail = useCallback(
+    (m) => {
+      setToast(m);
+      if (prefs.sound) chime();
+    },
+    [prefs.sound],
+  );
+  const box = useMailbox(newMail);
 
   useEffect(() => {
     if (!toast || locked) return undefined;
@@ -139,10 +149,12 @@ function Desktop({ profile, name, locked, onLock, onPower, onChanged }) {
   const body = (id) => {
     if (id === "mail") return <Mail box={box} selected={selected} onSelect={setSelected} onOpenTask={openTask} />;
     if (id === "tasks") return <Tasks box={box} onOpenTask={openTask} />;
-    if (id === "editor") return <Editor box={box} taskId={taskId} onPick={setTaskId} />;
+    if (id === "editor") return <Ide box={box} taskId={taskId} onPick={setTaskId} />;
     if (id === "linux") return <Terminal shell={shell} setShell={setShell} />;
     return (
-      <Settings
+      <SettingsApp
+        prefs={prefs}
+        setPref={setPref}
         profile={profile}
         onChanged={() => {
           onChanged();
@@ -155,8 +167,8 @@ function Desktop({ profile, name, locked, onLock, onPower, onChanged }) {
   const found = apps.filter((a) => a.title.toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
-    <div className="os">
-      <ul className="os-icons">
+    <div className="os" {...osProps(prefs)}>
+      <ul className="os-icons" hidden={!prefs.icons}>
         {apps.map((a) => (
           <li key={a.id}>
             <button type="button" onDoubleClick={() => open(a.id)} onKeyDown={(e) => e.key === "Enter" && open(a.id)}>
@@ -234,7 +246,7 @@ function Desktop({ profile, name, locked, onLock, onPower, onChanged }) {
         </>
       )}
 
-      <div className="os-taskbar">
+      <div className={`os-taskbar${prefs.align === "left" ? " is-left" : ""}`}>
         <div className="os-tasks">
           <button type="button" className="os-startbtn" aria-label="Start" aria-expanded={menu} onClick={() => (menu ? closeMenu() : setMenu(true))}>
             <img src={logo} alt="" />
@@ -256,7 +268,7 @@ function Desktop({ profile, name, locked, onLock, onPower, onChanged }) {
             {SYS_ICONS.volume}
             {SYS_ICONS.battery}
           </div>
-          <Clock />
+          <Clock h24={prefs.clock24} />
         </div>
       </div>
     </div>
@@ -269,6 +281,12 @@ export default function SimDesktop({ profile, onChanged }) {
   const [signedIn, setSignedIn] = useState(false);
   const [power, setPower] = useState(null);
   const [name, setName] = useState("");
+  const [prefs, setPrefs] = useState(() => ({ ...DEFAULT_PREFS, ...profile.prefs }));
+  const setPref = (key, value) => {
+    const next = { ...prefs, [key]: value };
+    setPrefs(next);
+    supabase.rpc("sim_set_prefs", { p_prefs: next }).then();
+  };
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -297,11 +315,12 @@ export default function SimDesktop({ profile, onChanged }) {
   return (
     <>
       {signedIn && (
-        <Desktop profile={profile} name={name} locked={locked || !!power} onLock={() => setLocked(true)} onPower={setPower} onChanged={onChanged} />
+        <Desktop profile={profile} prefs={prefs} setPref={setPref} name={name} locked={locked || !!power} onLock={() => setLocked(true)} onPower={setPower} onChanged={onChanged} />
       )}
       {locked && !power && (
         <LockScreen
           name={name}
+          prefs={prefs}
           company={profile.company}
           onUnlock={() => {
             setSignedIn(true);
