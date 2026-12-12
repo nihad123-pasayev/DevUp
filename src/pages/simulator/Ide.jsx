@@ -80,6 +80,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
   const [preview, setPreview] = useState(web);
   const [problem, setProblem] = useState(null);
   const work = useWork(task);
+  const [notice, setNotice] = useState("");
   const [pr, setPr] = useState({ title: "", body: "" });
   const [review, setReview] = useState({ busy: false, error: "" });
   const withGit = useGit && !task.solved_at;
@@ -123,6 +124,13 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
   };
 
   const allCode = () => Object.entries(files).map(([n, c]) => `// ===== ${n} =====\n${c}`).join("\n\n");
+  const extend = async () => {
+    if (!window.confirm("Spend 50 coins to move this deadline by 24 hours?")) return;
+    const { error } = await supabase.rpc("sim_extend", { p_mail: task.id });
+    setNotice(error ? error.message : "");
+    await box.reload();
+  };
+
   const getReview = async () => {
     setReview({ busy: true, error: "" });
     const r = await askManager({ mode: "review", id: task.id, code: allCode() });
@@ -381,6 +389,10 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
 
       <div className="ide-doc">
         <Countdown mail={task} full />
+        {!task.solved_at && !task.urgent && !task.extended && new Date(task.due_at).getTime() > stamp() && (
+          <button type="button" className="ide-extend" onClick={extend}>+24h for 50 coins</button>
+        )}
+        {notice && <p className="ch-error" role="alert">{notice}</p>}
         <h3>{task.task.title}</h3>
         <small>{CATEGORIES[task.task.category]} &middot; {LEVELS[task.task.difficulty]} &middot; from {task.from_name}, {task.task.role}</small>
         {passed && <p className="os-solved" role="status">Task solved. Your report was sent to {task.from_name}.{task.verified_at ? "" : " The server check is queued."}</p>}

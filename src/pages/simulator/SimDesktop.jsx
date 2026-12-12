@@ -12,6 +12,7 @@ import ReportApp from "./ReportApp";
 import CalendarApp from "./CalendarApp";
 import CareerApp from "./CareerApp";
 import FilesApp from "./FilesApp";
+import useStanding from "./useStanding";
 import Board from "./Board";
 import ApiClient from "./ApiClient";
 import SqlApp from "./SqlApp";
@@ -108,6 +109,7 @@ function Desktop({ profile, prefs, setPref, name, locked, onLock, onPower, onCha
     [prefs.sound],
   );
   const box = useMailbox(newMail);
+  const standing = useStanding(box);
 
   useEffect(() => {
     if (!toast || toast.urgent || locked) return undefined;
@@ -292,6 +294,12 @@ function Desktop({ profile, prefs, setPref, name, locked, onLock, onPower, onCha
           ))}
         </div>
         <div className="os-tray">
+          {standing && (
+            <button type="button" className="os-standing" title="Reputation and coins" onClick={() => open("career")}>
+              <span>Rep {standing.reputation}</span>
+              <span>{standing.coins} coins</span>
+            </button>
+          )}
           <div className="os-status-icons" title="Connected">
             {SYS_ICONS.wifi}
             {SYS_ICONS.volume}

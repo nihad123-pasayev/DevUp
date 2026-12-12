@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabaseclient";
 import { certificatePdf } from "./certificate";
+import useStanding from "./useStanding";
 
 const RANKS = [["Intern", 0, 0], ["Junior", 5, 0], ["Middle", 20, 60], ["Senior", 50, 70], ["Lead", 100, 80]];
 const CERT_AT = 50;
@@ -8,11 +9,12 @@ const CERT_AT = 50;
 export default function CareerApp({ box, company }) {
   const [c, setC] = useState(null);
   const [error, setError] = useState("");
+  const standing = useStanding(box);
   const solved = (box.mails || []).filter((m) => m.task && m.solved_at).length;
 
   useEffect(() => {
     supabase.rpc("sim_career").then(({ data, error: e }) => (e ? setError("Could not load your results.") : setC(data)));
-  }, [solved]);
+  }, [solved, standing?.reputation]);
 
   if (!c) return <p className="os-empty">{error || "Loading..."}</p>;
   const next = RANKS[RANKS.findIndex((r) => r[0] === c.rank) + 1];
@@ -32,6 +34,22 @@ export default function CareerApp({ box, company }) {
           <span key={name} className={name === c.rank ? "is-on" : ""}>{name}</span>
         ))}
       </div>
+      {standing && (
+        <div className="cr-standing">
+          <div>
+            <span>Reputation</span>
+            <b>{standing.reputation}</b>
+            <small>/ 1000</small>
+          </div>
+          <progress value={standing.reputation} max="1000" />
+          <div>
+            <span>Coins</span>
+            <b>{standing.coins}</b>
+          </div>
+        </div>
+      )}
+      {standing?.plan != null && <p className="cr-plan" role="status">Performance plan: {standing.plan}/5 tasks on time. Missing a deadline lowers your level.</p>}
+      {standing?.demotion > 0 && <p className="ch-error">Your level is {standing.demotion} below what your tasks earned. Pass a performance plan to get it back.</p>}
       {next && (
         <p>
           Next level: <b>{next[0]}</b>. Solve {next[1]} tasks ({c.solved}/{next[1]})
