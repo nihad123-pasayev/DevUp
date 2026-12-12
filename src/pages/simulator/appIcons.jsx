@@ -13,6 +13,7 @@ export const APP_ICONS = {
   calendar: icon("#d9534f", "M8 11h16v13H8zM8 15h16M12 8v5M20 8v5"),
   report: icon("#c07a12", "M10 7h9l4 4v14H10zM13 15h7M13 19h7"),
   career: icon("#0f8a8a", "M9 23v-6M16 23V12M23 23V8"),
+  files: icon("#d99a1e", "M6 10h7l3 3h10v10H6z"),
   linux: icon("#222b3a", "M8 11l5 5-5 5M16 22h8"),
   settings: icon("#5b667a", "M8 11h10M22 11h2M8 21h2M14 21h10M20 8.500v5M12 18.500v5"),
 };

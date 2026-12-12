@@ -11,6 +11,7 @@ import ChatApp from "./ChatApp";
 import ReportApp from "./ReportApp";
 import CalendarApp from "./CalendarApp";
 import CareerApp from "./CareerApp";
+import FilesApp from "./FilesApp";
 import SettingsApp from "./SettingsApp";
 import { Tasks, Terminal } from "./SimApps";
 import { DEFAULT_PREFS, osProps, chime } from "./prefs";
@@ -21,6 +22,7 @@ import { leaveFullscreen } from "./simFields";
 const APPS = [
   { id: "mail", title: "Mail", w: 960, h: 580 },
   { id: "tasks", title: "Tasks", w: 640, h: 440 },
+  { id: "files", title: "File Explorer", w: 820, h: 520 },
   { id: "editor", title: "Code Editor", w: 1180, h: 680, max: true },
   { id: "chat", title: "Chat", w: 800, h: 520 },
   { id: "calendar", title: "Calendar", w: 860, h: 520 },
@@ -163,6 +165,7 @@ function Desktop({ profile, prefs, setPref, name, locked, onLock, onPower, onCha
     if (id === "mail") return <Mail box={box} selected={selected} onSelect={setSelected} onOpenTask={openTask} onChat={openChat} />;
     if (id === "tasks") return <Tasks box={box} onOpenTask={openTask} />;
     if (id === "editor") return <Ide box={box} taskId={taskId} onPick={setTaskId} useGit={prefs.git} onChat={openChat} />;
+    if (id === "files") return <FilesApp box={box} company={profile.company} field={profile.field} onOpenTask={openTask} />;
     if (id === "chat") return <ChatApp box={box} taskId={chatId} onPick={setChatId} />;
     if (id === "calendar") return <CalendarApp box={box} onOpenTask={openTask} onOpen={open} />;
     if (id === "report") return <ReportApp onSent={box.reload} />;

@@ -1,23 +1,27 @@
-// A small Git for one task file: branch, add, commit, push, pull request.
+// A small Git for a task project: branch, add, commit, push, pull request.
+// "files" is always an object { name: content }.
+import { same } from "./project";
+
 export const gitInit = (starter) => ({ branch: "main", base: starter, branches: ["main"], staged: null, commits: [], pushed: {} });
 
 const onBranch = (s, b = s.branch) => s.commits.filter((c) => c.branch === b);
 const headCode = (s) => onBranch(s).at(-1)?.code ?? s.base;
+const changedFiles = (a, b) => Object.keys({ ...a, ...b }).filter((k) => a[k] !== b[k]);
 
 export function prBlocker(s, code) {
   if (s.branch === "main") return "Create a branch first.";
   const last = onBranch(s).at(-1);
   if (!last) return "Commit your work first.";
-  if (last.code !== code) return "You have uncommitted changes.";
+  if (!same(last.code, code)) return "You have uncommitted changes.";
   if (s.pushed[s.branch] !== last.hash) return "Push your branch first.";
   return "";
 }
 
 // The next command the learner should type
-export function nextStep(s, code, file, suggested) {
+export function nextStep(s, code, suggested) {
   if (s.branch === "main") return `git checkout -b ${suggested}`;
   const last = onBranch(s).at(-1);
-  if (code !== headCode(s)) return s.staged === code ? 'git commit -m "Describe your change"' : `git add ${file}`;
+  if (!same(code, headCode(s))) return s.staged && same(s.staged, code) ? 'git commit -m "Describe your change"' : "git add .";
   if (!last) return "";
   if (s.pushed[s.branch] !== last.hash) return `git push -u origin ${s.branch}`;
   return "";
@@ -26,21 +30,26 @@ export function nextStep(s, code, file, suggested) {
 const hashOf = (text) => [...text].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381).toString(16).padStart(7, "0").slice(0, 7);
 
 function diff(a, b) {
-  const was = a.split("\n");
-  const is = b.split("\n");
-  return [...was.filter((l) => !is.includes(l)).map((l) => `- ${l}`), ...is.filter((l) => !was.includes(l)).map((l) => `+ ${l}`)].join("\n");
+  return changedFiles(a, b)
+    .map((name) => {
+      const was = (a[name] ?? "").split("\n");
+      const is = (b[name] ?? "").split("\n");
+      return [`--- ${name}`, ...was.filter((l) => !is.includes(l)).map((l) => `- ${l}`), ...is.filter((l) => !was.includes(l)).map((l) => `+ ${l}`)].join("\n");
+    })
+    .join("\n");
 }
 
-export function gitCommand(s, line, code, file) {
+export function gitCommand(s, line, code) {
   const say = (out, state = s) => ({ state, out });
   const [, sub = "", rest = ""] = line.match(/^git(?:\s+(\S+))?\s*(.*)$/) || [];
-  const changed = code !== headCode(s);
-  const staged = s.staged !== null && s.staged !== headCode(s);
+  const head = headCode(s);
+  const staged = s.staged ? changedFiles(head, s.staged) : [];
+  const unstaged = changedFiles(s.staged ?? head, code);
 
   if (sub === "status") {
     const lines = [`On branch ${s.branch}`];
-    if (staged) lines.push("Changes to be committed:", `  modified: ${file}`);
-    if (changed && s.staged !== code) lines.push("Changes not staged for commit:", `  modified: ${file}`);
+    if (staged.length) lines.push("Changes to be committed:", ...staged.map((f) => `  modified: ${f}`));
+    if (unstaged.length) lines.push("Changes not staged for commit:", ...unstaged.map((f) => `  modified: ${f}`));
     if (lines.length === 1) lines.push("nothing to commit, working tree clean");
     return say(lines.join("\n"));
   }
@@ -57,15 +66,16 @@ export function gitCommand(s, line, code, file) {
     return say(`Switched to branch '${rest}'`, { ...s, branch: rest });
   }
   if (sub === "add") {
-    if (![".", "-A", file].includes(rest)) return say(`fatal: pathspec '${rest}' did not match any files`);
-    return say("", { ...s, staged: code });
+    if (rest === "." || rest === "-A") return say("", { ...s, staged: code });
+    if (!(rest in code)) return say(`fatal: pathspec '${rest}' did not match any files`);
+    return say("", { ...s, staged: { ...(s.staged ?? head), [rest]: code[rest] } });
   }
   if (sub === "commit") {
     const msg = rest.match(/^-m\s+(["'])(.+)\1$/)?.[2].trim();
     if (!msg) return say('Use: git commit -m "what you changed"');
-    if (!staged) return say("nothing added to commit (use git add)");
+    if (!staged.length) return say("nothing added to commit (use git add)");
     const hash = hashOf(`${s.branch}${s.commits.length}${msg}${s.staged}`);
-    return say(`[${s.branch} ${hash}] ${msg}\n 1 file changed`, { ...s, staged: null, commits: [...s.commits, { branch: s.branch, msg, code: s.staged, hash }] });
+    return say(`[${s.branch} ${hash}] ${msg}\n ${staged.length} file(s) changed`, { ...s, staged: null, commits: [...s.commits, { branch: s.branch, msg, code: s.staged, hash }] });
   }
   if (sub === "log") {
     const list = [...onBranch(s)].reverse().map((c) => `${c.hash} ${c.msg}`);

@@ -16,16 +16,40 @@ for (const k of ["log", "info", "warn", "error", "table"]) console[k] = (...a) =
 
 const importToRequire = (code) =>
   code
-    .replace(/^\s*import\s+\*\s+as\s+(\w+)\s+from\s+["']([\w-]+)["'];?/gm, 'const $1 = require("$2");')
-    .replace(/^\s*import\s+(\{[^}]*\})\s+from\s+["']([\w-]+)["'];?/gm, 'const $1 = require("$2");')
-    .replace(/^\s*import\s+(\w+)\s+from\s+["']([\w-]+)["'];?/gm, 'const $1 = require("$2");');
+    .replace(/^\s*import\s+\*\s+as\s+(\w+)\s+from\s+["']([\w./-]+)["'];?/gm, 'const $1 = require("$2");')
+    .replace(/^\s*import\s+(\{[^}]*\})\s+from\s+["']([\w./-]+)["'];?/gm, 'const $1 = require("$2");')
+    .replace(/^\s*import\s+(\w+)\s+from\s+["']([\w./-]+)["'];?/gm, 'const $1 = require("$2");');
 
-function runJs(source, checks) {
+// The project's other files become modules for require("./name")
+function localModules(files) {
+  const defs = Object.entries(files)
+    .filter(([name]) => /\.(js|json)$/.test(name))
+    .map(([name, src]) => {
+      const body = name.endsWith(".json") ? `module.exports = ${src.trim() || "null"};` : importToRequire(src);
+      return `__defs[${JSON.stringify(name)}] = function (module, exports, require) {\n${body}\n};`;
+    });
+  return `const __defs = {}; const __cache = {};
+${defs.join("\n")}
+function __load(from, n) {
+  if (n[0] !== ".") { if (n in __mods) return __mods[n]; throw new Error("Module not installed: " + n); }
+  const parts = from.split("/").slice(0, -1);
+  for (const p of n.split("/")) { if (p === "..") parts.pop(); else if (p !== ".") parts.push(p); }
+  const base = parts.join("/");
+  const file = [base, base + ".js", base + ".json", base + "/index.js"].find((f) => f in __defs);
+  if (!file) throw new Error("Cannot find file " + n);
+  if (!__cache[file]) { __cache[file] = { exports: {} }; __defs[file](__cache[file], __cache[file].exports, (m) => __load(file, m)); }
+  return __cache[file].exports;
+}
+const require = (n) => __load("main.js", n);`;
+}
+
+function runJs(source, others, checks) {
   const code = importToRequire(source);
-  const used = Object.keys(JS_MODULES).filter((m) => new RegExp(`require\\(\\s*["']${m}["']`).test(code));
+  const sources = [code, ...Object.values(others)];
+  const used = Object.keys(JS_MODULES).filter((m) => sources.some((s) => new RegExp(`(require\\(|from)\\s*["']${m}["']`).test(s)));
   const load = used.map((m) => `importScripts("${JS_MODULES[m][0]}");`).join("");
   const table = used.map((m) => `${JSON.stringify(m)}: self.${JS_MODULES[m][1]}`).join(",");
-  const req = `const __mods = {${table}}; const require = (n) => { if (!(n in __mods)) throw new Error("Module not installed: " + n); return __mods[n]; };`;
+  const req = `const __mods = {${table}};\n${localModules(others)}`;
   const probes = checks
     .map((c) => `try { __r.push(!!(${c.test})); } catch { __r.push(false); }`)
     .join("\n");
@@ -50,9 +74,10 @@ function runJs(source, checks) {
   });
 }
 
-export async function runCode(step, code) {
+export async function runCode(step, files, main) {
   const checks = step.checks || [];
-  if (step.sim !== "python") return runJs(code, checks);
-  const r = await runPy({ code, files: step.files || {}, checks });
+  const { [main]: code = "", ...others } = files;
+  if (step.sim !== "python") return runJs(code, others, checks);
+  const r = await runPy({ code, files: others, checks });
   return { output: r.stdout, error: r.error || "", failed: r.failed || [], images: r.images || [] };
 }

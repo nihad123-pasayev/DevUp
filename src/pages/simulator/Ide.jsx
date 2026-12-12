@@ -8,6 +8,7 @@ import { askManager } from "./ai";
 import { gitInit, gitCommand, nextStep, prBlocker } from "./git";
 import { runCode, JS_MODULES, PY_MODULES } from "./runner";
 import { CATEGORIES, LEVELS } from "./mailData";
+import { mainName, starterFiles, projectKey, readProject, readmeOf } from "./project";
 
 const Editor = EditorImport.default ?? EditorImport;
 
@@ -28,7 +29,8 @@ const write = (key, value) => {
 
 const readGit = (key, starter) => {
   try {
-    return JSON.parse(read(key, "")) || gitInit(starter);
+    const saved = JSON.parse(read(key, ""));
+    return saved && typeof saved.base === "object" ? saved : gitInit(starter);
   } catch {
     return gitInit(starter);
   }
@@ -37,9 +39,14 @@ const readGit = (key, starter) => {
 function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) {
   const step = task.task.step;
   const py = step.sim === "python";
-  const file = py ? "main.py" : "main.js";
-  const key = `sim:${task.id}`;
-  const [code, setCode] = useState(() => read(key, step.starter || ""));
+  const main = mainName(step);
+  const start = starterFiles(step);
+  const [files, setFiles] = useState(() => readProject(task));
+  const [file, setFile] = useState(main);
+  const [tabs, setTabs] = useState([main]);
+  const [newName, setNewName] = useState(null);
+  const readme = file === "README.md";
+  const code = readme ? readmeOf(task) : files[file] ?? "";
   const [result, setResult] = useState(null);
   const [panel, setPanel] = useState("output");
   const [busy, setBusy] = useState("");
@@ -47,22 +54,51 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
   const [term, setTerm] = useState([]);
   const [cmd, setCmd] = useState("");
   const termEnd = useRef(null);
-  const [git, setGit] = useState(() => readGit(`sim-git:${task.id}`, step.starter || ""));
+  const [git, setGit] = useState(() => readGit(`sim-git:${task.id}`, start));
   const [pr, setPr] = useState({ title: "", body: "" });
   const [review, setReview] = useState({ busy: false, error: "" });
   const withGit = useGit && !task.solved_at;
-  const blocker = withGit ? prBlocker(git, code) : "";
+  const blocker = withGit ? prBlocker(git, files) : "";
   const slug = task.task.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24);
-  const next = nextStep(git, code, file, `${task.task.category === "feature" ? "feature" : "fix"}/${slug}`);
+  const next = nextStep(git, files, `${task.task.category === "feature" ? "feature" : "fix"}/${slug}`);
 
+  const save = (all) => {
+    setFiles(all);
+    write(projectKey(task.id), JSON.stringify(all));
+  };
   const change = (v) => {
-    setCode(v);
-    write(key, v);
+    if (!readme) save({ ...files, [file]: v });
+  };
+  const show = (name) => {
+    setTabs((t) => (t.includes(name) ? t : [...t, name]));
+    setFile(name);
+  };
+  const closeTab = (name) => {
+    const rest = tabs.filter((t) => t !== name);
+    setTabs(rest.length ? rest : [main]);
+    if (name === file) setFile(rest.at(-1) || main);
+  };
+  const addFile = (e) => {
+    e.preventDefault();
+    const name = newName.trim();
+    const ext = py ? "py" : "js";
+    const full = /\.[a-z]+$/i.test(name) ? name : `${name}.${ext}`;
+    if (!/^[\w-]+(\/[\w-]+)*\.(js|py|json|md|txt)$/.test(full) || full in files || full === "README.md") return;
+    save({ ...files, [full]: "" });
+    setNewName(null);
+    show(full);
+  };
+  const removeFile = (name) => {
+    if (!window.confirm(`Delete ${name}?`)) return;
+    const all = { ...files };
+    delete all[name];
+    save(all);
+    closeTab(name);
   };
 
   const getReview = async () => {
     setReview({ busy: true, error: "" });
-    const r = await askManager({ mode: "review", id: task.id, code });
+    const r = await askManager({ mode: "review", id: task.id, code: Object.entries(files).map(([n, c]) => `// ===== ${n} =====\n${c}`).join("\n\n") });
     setReview({ busy: false, error: r.error || "" });
     if (!r.error) await box.reload();
   };
@@ -76,7 +112,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
     }
     setBusy(submit ? "submit" : "run");
     setPanel(submit ? "tests" : "output");
-    const r = await runCode(step, code);
+    const r = await runCode(step, files, main);
     setResult({ ...r, submitted: submit });
     // Every check passed: report the task, the mails are written on the server
     if (submit && !r.error && !r.failed.length && !task.solved_at) {
@@ -96,20 +132,19 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
     if (!c) return;
     if (c === "clear") return setTerm([]);
     let out;
-    if (c === "help") out = "run / node main.js / python main.py, test, ls, cat <file>, npm ls, pip list, clear\ngit status, branch, checkout -b <name>, add, commit -m \"message\", push, log, diff";
+    if (c === "help") out = `run / ${py ? "python" : "node"} ${main}, test, ls, cat <file>, npm ls, pip list, clear\ngit status, branch, checkout -b <name>, add, commit -m "message", push, log, diff`;
     else if (c === "git" || c.startsWith("git ")) {
-      const r = gitCommand(git, c, code, file);
+      const r = gitCommand(git, c, files);
       setGit(r.state);
       write(`sim-git:${task.id}`, JSON.stringify(r.state));
       out = r.out;
     }
-    else if (c === "ls") out = `${file}  README.md`;
-    else if (c === `cat ${file}`) out = code;
-    else if (c === "cat README.md") out = step.text;
+    else if (c === "ls") out = [...Object.keys(files), "README.md"].join("  ");
+    else if (c.startsWith("cat ")) out = c === "cat README.md" ? step.text : files[c.slice(4)] ?? `cat: ${c.slice(4)}: No such file`;
     else if (c === "npm ls" || c === "npm list") out = Object.keys(JS_MODULES).join("\n");
     else if (c === "pip list") out = PY_MODULES.join("\n");
-    else if (["run", `node ${file}`, `python ${file}`, "test"].includes(c)) {
-      const r = await runCode(step, code);
+    else if (["run", `node ${main}`, `python ${main}`, "test"].includes(c)) {
+      const r = await runCode(step, files, main);
       out = r.error || (c === "test" ? (r.failed.length ? r.failed.map((f) => `FAIL ${f}`).join("\n") : "All checks passed. Now hand it in.") : r.output || "(no output)");
     } else out = `${c.split(" ")[0]}: command not found. Type help.`;
     setTerm((t) => [...t, { c, out }]);
@@ -120,7 +155,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
     const line = py
       ? `import ${name === "scikit-learn" ? "sklearn" : name === "beautifulsoup4" ? "bs4" : name === "pyyaml" ? "yaml" : name}`
       : `const ${JS_MODULES[name][1]} = require("${name}");`;
-    if (!code.includes(line)) change(`${line}\n${code}`);
+    if (!readme && !code.includes(line)) change(`${line}\n${code}`);
   };
 
   const keys = (e) => {
@@ -132,7 +167,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
     }
   };
 
-  const grammar = py ? Prism.languages.python : Prism.languages.javascript;
+  const grammar = /\.(md|txt)$/.test(file) ? {} : py ? Prism.languages.python : Prism.languages.javascript;
   const passed = (result?.submitted && !result.error && !result.failed.length) || !!task.solved_at;
 
   return (
@@ -164,6 +199,24 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
           </>
         ) : side !== "packages" ? (
           <>
+            <div className="ide-label">
+              Files
+              <button type="button" title="New file" aria-label="New file" onClick={() => setNewName("")}>+</button>
+            </div>
+            {newName !== null && (
+              <form onSubmit={addFile}>
+                <input autoFocus value={newName} onChange={(e) => setNewName(e.target.value)} onBlur={() => !newName && setNewName(null)} placeholder={py ? "utils.py" : "utils.js"} aria-label="File name" />
+              </form>
+            )}
+            {[...Object.keys(files).sort((a, b) => Number(b === main) - Number(a === main) || a.localeCompare(b)), "README.md"].map((n) => (
+              <div className="ide-file" key={n}>
+                <button type="button" className={n === file ? "is-on" : ""} onClick={() => show(n)}>
+                  {n}
+                  {n !== "README.md" && n in start && files[n] !== start[n] && <span>M</span>}
+                </button>
+                {n !== "README.md" && !(n in start) && <button type="button" aria-label={`Delete ${n}`} onClick={() => removeFile(n)}>&#10005;</button>}
+              </div>
+            ))}
             <div className="ide-label">Tasks</div>
             {tasks.map((m) => (
               <button type="button" key={m.id} className={m.id === task.id ? "is-on" : ""} onClick={() => onPick(m.id)} title={m.task.title}>
@@ -187,9 +240,16 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
 
       <div className="ide-main">
         <div className="ide-bar">
-          <span className="ide-tab">{file}</span>
+          <div className="ide-open">
+            {tabs.map((t) => (
+              <span key={t} className={`ide-tab${t === file ? " is-on" : ""}`}>
+                <button type="button" onClick={() => setFile(t)}>{t}</button>
+                {tabs.length > 1 && <button type="button" aria-label={`Close ${t}`} onClick={() => closeTab(t)}>&#10005;</button>}
+              </span>
+            ))}
+          </div>
           <div>
-            <button type="button" onClick={() => change(step.starter || "")}>Reset</button>
+            <button type="button" onClick={() => change(start[file] ?? "")} disabled={!(file in start)} title="Restore this file">Reset</button>
             <button type="button" onClick={() => run(false)} disabled={!!busy} title="Ctrl+Enter">{busy === "run" ? "Running..." : "▶ Run"}</button>
             {withGit ? (
               <button type="button" className="is-primary" onClick={() => { setPr((p) => ({ ...p, title: p.title || git.commits.at(-1)?.msg || "" })); setPanel("pr"); }} disabled={!!busy || !!blocker} title={blocker || "Open a pull request"}>Pull request</button>
@@ -200,7 +260,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
         </div>
         <div className="ide-scroll">
           <pre className="ide-lines" aria-hidden="true">{code.split("\n").map((_, i) => i + 1).join("\n")}</pre>
-          <Editor className="ide-code" value={code} onValueChange={change} highlight={(c) => Prism.highlight(c, grammar, py ? "python" : "javascript")} tabSize={py ? 4 : 2} padding={{ top: 10, bottom: 10, left: 10, right: 20 }} />
+          <Editor className="ide-code" value={code} onValueChange={change} readOnly={readme} highlight={(c) => Prism.highlight(c, grammar, py ? "python" : "javascript")} tabSize={py ? 4 : 2} padding={{ top: 10, bottom: 10, left: 10, right: 20 }} />
         </div>
         <div className="ide-panel">
           <div className="ide-tabs">
