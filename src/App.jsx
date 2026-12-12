@@ -24,6 +24,7 @@ import Careers from "./pages/sidebarpages/Careers.jsx";
 import Profile from "./pages/sidebarpages/Profile.jsx";
 import Messages from "./pages/sidebarpages/Messages.jsx";
 import Feed from "./pages/sidebarpages/Feed.jsx";
+import Simulator from "./pages/sidebarpages/Simulator.jsx";
 import DictionaryModal from "./pages/Dictionary.jsx";
 import DailyChallengesModal from "./pages/DailyChallenges.jsx";
 export default function App() {
@@ -58,6 +59,7 @@ export default function App() {
         <Route path="/u/:username" element={<Profile />} />
         <Route path="/messages" element={<Messages />} />
         <Route path="/feed" element={<Feed />} />
+        <Route path="/simulator" element={<Simulator />} />
       </Routes>
       <DictionaryModal />
       <DailyChallengesModal />

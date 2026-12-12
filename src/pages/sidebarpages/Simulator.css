@@ -1,0 +1,26 @@
+.simu-page { padding: 48px; font-family: Manrope, system-ui, sans-serif; color: light-dark(#162136, hsl(219 23% 85%)); box-sizing: border-box; }
+.simu-head h1 { margin: 0 0 8px; font-size: 42px; font-weight: 800; letter-spacing: -1px; }
+.simu-head p { margin: 0 0 28px; font-size: 17px; color: light-dark(#5b6678, hsl(217 8% 64%)); }
+.simu-card { max-width: 680px; display: flex; flex-direction: column; gap: 14px; background: light-dark(#fff, hsl(222 28% 15%)); border: 1px solid light-dark(#e1e7f0, hsl(222 22% 24%)); border-radius: 16px; padding: 28px; }
+.simu-card h2, .simu-card h3, .simu-card p { margin: 0; }
+.simu-card h2 { font-size: 24px; }
+.simu-step { font-size: 13px; font-weight: 700; color: #0b72f5; }
+.simu-rules { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.simu-rules dt { font-weight: 800; }
+.simu-rules dd { margin: 0; color: light-dark(#5b6678, hsl(217 8% 68%)); }
+.simu-card label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px; }
+.simu-card input:not([type="radio"]) { font: inherit; padding: 11px 14px; border-radius: 10px; border: 1px solid light-dark(#cfd8e6, hsl(222 20% 32%)); background: transparent; color: inherit; }
+.simu-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.simu-fields { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.simu-fields legend { font-weight: 800; margin-bottom: 8px; }
+.simu-card .simu-warn { color: light-dark(#c62828, #ff7b7b); font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.simu-card label.simu-option { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid light-dark(#e1e7f0, hsl(222 22% 26%)); border-radius: 10px; cursor: pointer; }
+.simu-card label.simu-option.is-on { border-color: #0b72f5; }
+.simu-card label.simu-option.is-locked { opacity: 0.5; cursor: not-allowed; }
+.simu-option em { margin-left: auto; font-style: normal; font-weight: 600; font-size: 13px; }
+.simu-btn { align-self: flex-start; font: inherit; font-weight: 700; padding: 11px 26px; border-radius: 10px; border: 2px solid #0b72f5; background: #0b72f5; color: #fff; cursor: pointer; }
+.simu-btn.is-ghost { background: transparent; color: inherit; border-color: light-dark(#cfd8e6, hsl(222 20% 32%)); }
+.simu-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.simu-actions { display: flex; gap: 10px; }
+.simu-error { color: light-dark(#c62828, #ff7b7b); font-weight: 700; }
+@media (max-width: 700px) { .simu-page { padding: 24px 16px; } .simu-row { grid-template-columns: 1fr; } }
