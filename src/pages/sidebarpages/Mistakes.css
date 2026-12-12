@@ -1,0 +1,50 @@
+.mk {
+  --mk-line: light-dark(#e1e7f0, hsl(216 18.3% 25.2%));
+  --mk-muted: light-dark(#5b667a, hsl(218.7 8% 64%));
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 28px 18px 60px;
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
+}
+.mk h1 { margin: 0 0 6px; }
+.mk-sub, .mk-empty { color: var(--mk-muted); }
+.mk h2 { margin: 30px 0 12px; font-size: 18px; }
+.mk h2 span {
+  margin-left: 6px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 13px;
+  background: rgba(240, 102, 31, 0.16);
+  color: #d9570f;
+}
+.mk-card {
+  margin-bottom: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--mk-line);
+  border-radius: 16px;
+  background: light-dark(#fff, hsl(222 28% 13%));
+}
+.mk-card p { margin: 0 0 10px; }
+.mk-card pre { overflow-x: auto; padding: 12px; border-radius: 10px; background: #0f1729; color: #e6edf7; }
+.mk-line.is-wrong { color: light-dark(#c4320a, hsl(16 90% 65%)); }
+.mk-line.is-right { color: light-dark(#0e8a4e, hsl(150 60% 55%)); }
+.mk-why { color: var(--mk-muted); font-size: 14px; }
+.mk-options { display: grid; gap: 8px; margin-bottom: 12px; }
+.mk-options button, .mk-btn {
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  border: 1px solid var(--mk-line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  padding: 9px 14px;
+}
+.mk-options button { text-align: left; }
+.mk-options button:disabled { cursor: default; }
+.mk-options button.is-right { border-color: #16a564; background: rgba(22, 165, 100, 0.14); }
+.mk-options button.is-wrong { border-color: #e5551b; background: rgba(229, 85, 27, 0.14); }
+.mk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mk-btn { font-weight: 700; }
+.mk-btn.is-primary { background: #0b72f5; border-color: #0b72f5; color: #fff; }
+.mk-link { margin-left: auto; font-size: 14px; font-weight: 600; color: #0b72f5; }

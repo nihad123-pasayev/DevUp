@@ -7,6 +7,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import ForgotPassword from "./pages/Forgotpassword.jsx";
 import Lessons from "./pages/sidebarpages/Lessons.jsx";
 import Saved from "./pages/sidebarpages/Saved.jsx";
+import Mistakes from "./pages/sidebarpages/Mistakes.jsx";
 import Projects from "./pages/sidebarpages/Projects.jsx";
 import Notes from "./pages/sidebarpages/Notes.jsx";
 import Resources from "./pages/sidebarpages/Resources.jsx";
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="/lessons" element={<Lessons />} />
         <Route path="/saved" element={<Saved />} />
+        <Route path="/mistakes" element={<Mistakes />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/resources" element={<Resources />} />
         <Route path="/community" element={<Community />} />

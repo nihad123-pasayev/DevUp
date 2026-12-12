@@ -131,6 +131,11 @@ const MENU = [
         ),
       },
       {
+        label: "My Mistakes",
+        to: "/mistakes",
+        icon: <path d="M12 3a9 9 0 100 18 9 9 0 000-18zM9 9l6 6M15 9l-6 6" />,
+      },
+      {
         label: "Saved",
         to: "/saved",
         icon: <path d="M6 3h12a1 1 0 011 1v17l-7-4-7 4V4a1 1 0 011-1z" />,

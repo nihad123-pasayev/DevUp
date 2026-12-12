@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./UnitQuiz.css";
+import { Link } from "react-router-dom";
+import { mistakeKey } from "./mistakes.js";
 import { useT } from "../i18n/useT";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
@@ -60,7 +62,9 @@ export default function UnitQuiz({
   passPercent = 70,
   timeLimitMinutes = 60,
   passed = false,
-  onPassed, onScore,
+  onPassed,
+  onScore,
+  onResults,
   onContinue,
   onActive,
 }) {
@@ -125,6 +129,18 @@ export default function UnitQuiz({
     setShowReview(false);
     scrollTop();
     if (onScore) onScore(percent);
+    if (onResults)
+      onResults(
+        activeList.map((item, i) => ({
+          key: mistakeKey(item.q),
+          q: item.q,
+          why: item.why,
+          options: item.options,
+          answer: item.answer,
+          picked: current[i],
+          ok: current[i] === item.answer,
+        })),
+      );
     if (didPass && onPassed) onPassed({ score, total: count, percent });
   }
 
@@ -256,6 +272,11 @@ export default function UnitQuiz({
             >
               {showReview ? t("Hide answers") : t("Review answers")}
             </button>
+            {result.score < total && (
+              <Link className="uq-btn uq-btn--ghost" to="/mistakes">
+                {t("mistakes.view")}
+              </Link>
+            )}
           </div>
         </div>
 

@@ -17,6 +17,7 @@ import ResourceLesson from "./ResourceLesson.jsx"; // YENİ
 import { playCelebration } from "./UnitCelebration.js";
 import SaveButton from "./SaveButton.jsx";
 import LessonFeedback from "./LessonFeedback.jsx";
+import { recordMistakes } from "./mistakes.js";
 import { useT } from "../i18n/useT";
 
 const PARTS = [
@@ -710,6 +711,12 @@ export default function LessonPage() {
                     key={id}
                     questions={content.quiz}
                     passed={quizPassed}
+                    onResults={(results) =>
+                      recordMistakes(results, {
+                        unit: lesson?.title,
+                        link: `/lessons/lesson/${id}`,
+                      })
+                    }
                     onScore={(percent) => {
                       supabase
                         .rpc("record_score", { p_lesson: id, p_percent: percent })
@@ -739,6 +746,12 @@ export default function LessonPage() {
                       bank={content.quiz}
                       passed={quizPassed}
                       onPass={() => markPassed(id)}
+                      onResults={(results) =>
+                        recordMistakes(results, {
+                          unit: lesson?.title,
+                          link: `/lessons/lesson/${id}/quiz`,
+                        })
+                      }
                       userName={userName}
                       onActive={setQuizActive}
                     />

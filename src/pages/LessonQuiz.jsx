@@ -1,7 +1,7 @@
 import "./LessonQuiz.css";
 import { useEffect, useState } from "react";
-import { supabase } from "../supabaseclient";
-import SaveButton from "./SaveButton";
+import { Link } from "react-router-dom";
+import { mistakeKey } from "./mistakes.js";
 import { useT } from "../i18n/useT";
 
 const COUNT = 10; // hər cəhddə neçə sual
@@ -15,24 +15,6 @@ function shuffle(list) {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
-}
-
-// Sualın sabit açarı (təsadüfi sıradan asılı deyil). Saved üçün item_id kimi işlənir
-function mistakeKey(raw) {
-  const s = String(raw);
-  let h = 5381;
-  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
-  return "q" + (h >>> 0).toString(36);
-}
-
-// Saved başlığı üçün sualın qısa düz mətni (kod blokları olmadan)
-function plain(text) {
-  const s = String(text)
-    .replace(/\\n/g, "\n")
-    .replace(/```[a-zA-Z]*\s*([\s\S]*?)```/g, " $1 ")
-    .replace(/\s+/g, " ")
-    .trim();
-  return s.length > 140 ? s.slice(0, 139) + "…" : s;
 }
 
 // Bankdan təsadüfi suallar seçir, {name} yerinə istifadəçinin adını yazır və variantları qarışdırır
@@ -77,6 +59,7 @@ export default function LessonQuiz({
   bank,
   passed,
   onPass,
+  onResults,
   userName,
   onActive,
 }) {
@@ -88,9 +71,6 @@ export default function LessonQuiz({
   const [timedOut, setTimedOut] = useState(false);
   const [endAt, setEndAt] = useState(0);
   const [left, setLeft] = useState(LIMIT_MIN * 60);
-  const [savedKeys, setSavedKeys] = useState(null); // saxlanmış səhvlər (null = yüklənir)
-  const [bulk, setBulk] = useState({ busy: false, msg: "" });
-
   // Hər saniyə qalan vaxtı yeniləyir
   useEffect(() => {
     if (!round || done) return undefined;
@@ -117,22 +97,6 @@ export default function LessonQuiz({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
-  // Nəticə ekranı açılanda hansı səhvlərin artıq saxlandığını yükləyir
-  useEffect(() => {
-    if (!done) return undefined;
-    let off = false;
-    supabase
-      .from("saved_items")
-      .select("item_id")
-      .eq("item_type", "mistake")
-      .then(({ data }) => {
-        if (!off) setSavedKeys(new Set((data || []).map((r) => r.item_id)));
-      });
-    return () => {
-      off = true;
-    };
-  }, [done]);
-
   if (!Array.isArray(bank) || bank.length === 0) return null;
 
   function start() {
@@ -142,8 +106,6 @@ export default function LessonQuiz({
     setIndex(0);
     setDone(false);
     setTimedOut(false);
-    setSavedKeys(null);
-    setBulk({ busy: false, msg: "" });
     setEndAt(Date.now() + LIMIT_MIN * 60 * 1000);
     setLeft(LIMIT_MIN * 60);
   }
@@ -155,59 +117,19 @@ export default function LessonQuiz({
     const percent = Math.round((score / round.length) * 100);
     setTimedOut(auto === true);
     setDone(true);
+    if (onResults)
+      onResults(
+        round.map((it, i) => ({
+          key: it.key,
+          q: it.q,
+          why: it.why,
+          options: it.options.map((o) => o.text),
+          answer: it.options.findIndex((o) => o.correct),
+          picked: answers[i],
+          ok: !!it.options[answers[i]]?.correct,
+        })),
+      );
     if (percent >= PASS && onPass) onPass();
-  }
-
-  function markSaved(key, on) {
-    setSavedKeys((prev) => {
-      const next = new Set(prev || []);
-      if (on) next.add(key);
-      else next.delete(key);
-      return next;
-    });
-  }
-
-  // Bütün səhv cavabları bir kliklə saxlayır
-  async function saveAll(wrong) {
-    setBulk({ busy: true, msg: "" });
-    const { data: auth } = await supabase.auth.getUser();
-    const user = auth && auth.user;
-    if (!user) {
-      setBulk({ busy: false, msg: t("Log in to save.") });
-      return;
-    }
-    const todo = wrong.filter((r) => !savedKeys.has(r.key));
-    const rows = todo.map((r) => ({
-      user_id: user.id,
-      item_type: "mistake",
-      item_id: r.key,
-      title: plain(r.q),
-      description: "Correct answer: " + r.correct,
-      link: window.location.pathname,
-      payload: {
-        q: r.q,
-        options: r.options,
-        answer: r.answerIdx,
-        why: r.why,
-      },
-    }));
-    const { data, error } = await supabase
-      .from("saved_items")
-      .upsert(rows, {
-        onConflict: "user_id,item_type,item_id",
-        ignoreDuplicates: true,
-      })
-      .select("item_id");
-    if (error || !data || data.length === 0) {
-      setBulk({ busy: false, msg: t("Could not save. Try again.") });
-      return;
-    }
-    setSavedKeys((prev) => {
-      const next = new Set(prev || []);
-      todo.forEach((r) => next.add(r.key));
-      return next;
-    });
-    setBulk({ busy: false, msg: "" });
   }
 
   // Başlanğıc ekranı
@@ -242,15 +164,12 @@ export default function LessonQuiz({
         ok: chosen ? chosen.correct : false,
         yours: chosen ? chosen.text : "(no answer)",
         correct: right.text,
-        options: item.options.map((o) => o.text),
-        answerIdx: item.options.findIndex((o) => o.correct),
       };
     });
     const score = rows.filter((r) => r.ok).length;
     const percent = Math.round((score / rows.length) * 100);
     const pass = percent >= PASS;
     const wrong = rows.filter((r) => !r.ok);
-    const unsaved = savedKeys ? wrong.filter((r) => !savedKeys.has(r.key)) : [];
 
     return (
       <div className="lq">
@@ -273,24 +192,10 @@ export default function LessonQuiz({
         <div className="lq-missed">
           <div className="lq-missed-head">
             <h3>{t("lessonquiz.answers")}</h3>
-            {savedKeys && wrong.length > 0 && (
-              <div className="lq-saveall">
-                {bulk.msg && <span className="lq-saveall-msg">{t(bulk.msg)}</span>}
-                {unsaved.length > 0 ? (
-                  <button
-                    type="button"
-                    className="lq-btn is-ghost"
-                    disabled={bulk.busy}
-                    onClick={() => saveAll(wrong)}
-                  >
-                    {bulk.busy
-                      ? t("Saving…")
-                      : "Save all mistakes (" + unsaved.length + ")"}
-                  </button>
-                ) : (
-                  <span className="lq-saveall-msg">{t("lessonquiz.all_mistakes_saved")}</span>
-                )}
-              </div>
+            {wrong.length > 0 && (
+              <Link className="lq-btn is-ghost" to="/mistakes">
+                {t("mistakes.view")}
+              </Link>
             )}
           </div>
           <ul>
@@ -300,23 +205,6 @@ export default function LessonQuiz({
                   <div className="lq-missed-q">
                     {i + 1}. {renderQuestion(r.q)}
                   </div>
-                  {!r.ok && savedKeys && (
-                    <SaveButton
-                      itemType="mistake"
-                      itemId={r.key}
-                      title={plain(r.q)}
-                      description={"Correct answer: " + r.correct}
-                      link={window.location.pathname}
-                      payload={{
-                        q: r.q,
-                        options: r.options,
-                        answer: r.answerIdx,
-                        why: r.why,
-                      }}
-                      saved={savedKeys.has(r.key)}
-                      onChange={(on) => markSaved(r.key, on)}
-                    />
-                  )}
                 </div>
                 {!r.ok && (
                   <p>
