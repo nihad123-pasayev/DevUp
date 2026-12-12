@@ -4,7 +4,7 @@ import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
 import "./Community.css";
 import { useT } from "../../i18n/useT";
-import { TeamIdeas, TeamRoleFields } from "./community/TeamForm";
+import { TeamRoleFields } from "./community/TeamForm";
 import TeamSummary from "./community/TeamSummary";
 import TeamPanel from "./community/TeamPanel";
 import { EMPTY_TEAM } from "./community/teamData";
@@ -1504,15 +1504,6 @@ export default function Community() {
                 </div>
                 <p className="community-type-hint">{t(TYPE_HINTS[postType])}</p>
               </>
-            )}
-            {formTeam && (
-              <TeamIdeas
-                onPick={(idea) => {
-                  setForm({ ...form, title: t(idea.title), body: t(idea.body) });
-                  setTeam({ ...team, roles: Object.fromEntries(idea.roles.map((r) => [r, 1])) });
-                  setFormError("");
-                }}
-              />
             )}
             <label htmlFor="post-field">{t("community.field")}</label>
             <select
