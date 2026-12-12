@@ -122,7 +122,7 @@ def run(cmd, code, suffix, timeout=10):
             return None
         return o
 
-def verify(task, lang, level):
+def verify(task, lang, level, bug=False):
     """returns list of problems (empty = OK)"""
     pr = []
     need = ["title", "stage", "text", "starter", "solution", "hint", "tests"]
@@ -130,11 +130,11 @@ def verify(task, lang, level):
     sol, st, tests = task["solution"], task["starter"], task["tests"]
     if not isinstance(tests, list) or not 3 <= len(tests) <= 8: return ["need 3-8 tests"]
     if nz(sol) < MIN_LINES[level]: pr.append(f"solution has {nz(sol)} non-empty lines, needs at least {MIN_LINES[level]}")
-    if "TODO" not in st: pr.append("starter has no TODO")
+    if not bug and "TODO" not in st: pr.append("starter has no TODO")
     if st.strip() == sol.strip(): pr.append("starter equals solution")
     if (BAD_JS if lang == "js" else BAD_PY).search(sol + st): pr.append("forbidden API used")
     if len(task["text"]) < 60: pr.append("text too short")
-    pr += stub_problems(st, lang, tests)
+    if not bug: pr += stub_problems(st, lang, tests)
     if pr: return pr
     if lang == "js":
         probe = lambda code: "\n".join(f"try{{console.log('@@', !!({t['test']}));}}catch(e){{console.log('@@ false');}}" for t in tests)

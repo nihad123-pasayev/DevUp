@@ -12,3 +12,17 @@ export const APP_ICONS = {
   linux: icon("#222b3a", "M8 11l5 5-5 5M16 22h8"),
   settings: icon("#5b667a", "M8 11h10M22 11h2M8 21h2M14 21h10M20 8.500v5M12 18.500v5"),
 };
+
+const line = (d) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className="os-line">
+    <path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+export const SYS_ICONS = {
+  search: line("M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4"),
+  wifi: line("M2.5 9a15 15 0 0119 0M6 12.5a10 10 0 0112 0M9.5 16a5 5 0 015 0M12 19.5h.01"),
+  volume: line("M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"),
+  battery: line("M3 8h16v8H3zM21 11v2M6 11v2M9 11v2M12 11v2"),
+  power: line("M12 3v9M7 6.5a8 8 0 1010 0"),
+};
