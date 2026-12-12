@@ -137,7 +137,7 @@ def page_prompts(level, category, stages, avoid, problems):
         user += "\n\nYour previous attempt was rejected. Fix these problems:\n- " + "\n- ".join(problems[:8])
     return system, user
 
-def check_page(task, category):
+def check_page(task, category, level):
     missing = [k for k in MAIL_KEYS + ["title", "stage", "text", "hint", "files", "tests"] if not task.get(k)]
     if missing: return ["missing fields: " + ", ".join(missing)]
     if "{name}" not in task["body"]: return ["body must greet {name}"]
@@ -210,7 +210,7 @@ def one(field, level, category, stages, avoid, mock, log, page=False):
             log(f"  attempt {attempt} ({used}) mechanical: {problems[0]}"); continue
         if str(task.get("title", "")).lower() in (a.lower() for a in avoid):
             problems = ["title already exists, choose another idea"]; continue
-        problems = check_page(task, category) if page else check(task, lang, level, category)
+        problems = check_page(task, category, level) if page else check(task, lang, level, category)
         if problems: log(f"  attempt {attempt} ({used}) mechanical: {problems[0][:140]}"); continue
         if mock: return task
         shown = {**task, "files": [{"name": f["name"], "content": f["starter"]} for f in task["files"]]}
