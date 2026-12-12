@@ -112,7 +112,7 @@ function highlight(code, lang) {
 
 function StaticCode({ lang, code }) {
   return (
-    <div className="lc-static">
+    <div className="lc-static" data-lang={lang}>
       <pre tabIndex={0}>
         <code dangerouslySetInnerHTML={{ __html: highlight(code, lang) }} />
       </pre>
@@ -240,7 +240,7 @@ function Playground({ lang, initial }) {
   }
 
   return (
-    <div className="lc-play">
+    <div className="lc-play" data-lang={lang}>
       <div className="lc-play-bar">
         <span className="lc-play-lang">{LANG_LABEL[lang] || lang}</span>
         <div className="lc-play-actions">

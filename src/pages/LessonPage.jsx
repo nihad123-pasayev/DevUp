@@ -16,6 +16,7 @@ import UnitQuiz from "./UnitQuiz.jsx";
 import ResourceLesson from "./ResourceLesson.jsx"; // YENİ
 import { playCelebration } from "./UnitCelebration.js";
 import SaveButton from "./SaveButton.jsx";
+import TheoryPdfButton from "./TheoryPdfButton.jsx";
 import LessonFeedback from "./LessonFeedback.jsx";
 import { recordMistakes } from "./mistakes.js";
 import { react as botReact } from "./devbot/bus.js";
@@ -686,6 +687,7 @@ export default function LessonPage() {
                         <p>{t("lesson.lesson_text_will_be_added")}</p>
                       </>
                     )}
+                    {partText && <TheoryPdfButton key={id} fallbackTitle={title} />}
                   </article>
                 </>
               ))}

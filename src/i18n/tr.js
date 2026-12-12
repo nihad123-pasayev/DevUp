@@ -1575,6 +1575,7 @@ const tr = {
   "Game Development": "Oyun geliştirme",
   "Project Management": "Proje yönetimi",
   "Remove": "Kaldır",
+  "Download as PDF": "PDF olarak indir",
 };
 
 export default tr;

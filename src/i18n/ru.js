@@ -1598,6 +1598,7 @@ const ru = {
   "Game Development": "Разработка игр",
   "Project Management": "Управление проектами",
   "Remove": "Удалить",
+  "Download as PDF": "Скачать PDF",
 };
 
 export default ru;

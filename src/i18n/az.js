@@ -1601,6 +1601,7 @@ const az = {
   "Game Development": "Oyun hazırlanması",
   "Project Management": "Layihə idarəetməsi",
   "Remove": "Sil",
+  "Download as PDF": "PDF kimi yüklə",
 };
 
 export default az;
