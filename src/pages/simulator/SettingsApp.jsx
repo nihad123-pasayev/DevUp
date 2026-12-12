@@ -125,7 +125,7 @@ export default function SettingsApp({ profile, prefs, setPref, onChanged }) {
             <dt>Field</dt>
             <dd>{profile.field}</dd>
             <dt>Tasks</dt>
-            <dd>3 to 5 tasks at a time; new ones arrive when all are solved or past their deadline. Deadline: Easy 2 days, Medium 3 days, Hard 4 days. Urgent incidents: 30 minutes.</dd>
+            <dd>3 to 5 tasks at a time; new ones arrive when all are solved or past their deadline. Deadline: Easy 2 days, Medium 3 days, Hard 4 days. Urgent incidents: 30 minutes. Every 10 days a big bug job with several bugs: 7 days, +150 reputation and 40 coins.</dd>
             <dt>Reputation and coins</dt>
             <dd>On time: Easy +30 and 10 coins, Medium +50 and 15, Hard +80 and 20, incident +100 and 25. Late: +10. Missed deadline: -60 and -10 coins. Code review of 8 or more: +20 and 5 coins. Below 300 reputation a performance plan starts. 50 coins move one deadline by 24 hours.</dd>
             <dt>Editor shortcuts</dt>

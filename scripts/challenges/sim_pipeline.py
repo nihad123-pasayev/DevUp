@@ -264,6 +264,8 @@ def main():
             if not task: failed += 1; log("  -> no task this time"); continue
             row = {"field": field, "difficulty": level, **{k: task[k] for k in MAIL_KEYS}, "title": task["title"],
                    "step": to_project_step(task, LANG[field], page)}
+            # bug tasks are the big repair jobs: one every 10 days, outside the normal batch
+            if category == "bug": row["step"]["big"] = True
             if not a.dry: sb("sim_task_bank", row, "POST", "return=minimal")
             avoid.append(task["title"]); added += 1; count += 1
             log(f"  -> {'(dry) ' if a.dry else ''}added '{task['title']}'")
