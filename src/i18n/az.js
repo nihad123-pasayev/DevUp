@@ -1510,6 +1510,15 @@ const az = {
   "Your robot buddy in the corner of the screen.": "Ekranın küncündəki robot yoldaşın.",
   "Robot name": "Robotun adı",
   "Give your robot a name.": "Robotuna ad ver.",
+  "I'm the DevUp assistant. I answer questions about lessons, quizzes, certificates and your account.": "Mən DevUp köməkçisiyəm. Dərslər, quizlər, sertifikatlar və hesabınla bağlı suallara cavab verirəm.",
+  "I'm {name}, your robot buddy on DevUp. I answer questions and cheer you on while you learn.": "Mən {name}, DevUp-dakı robot yoldaşınam. Suallarına cavab verirəm və öyrənərkən sənə dəstək oluram.",
+  "I'm great, thanks for asking! Ready to learn with you. How are you?": "Əlayam, soruşduğun üçün sağ ol! Səninlə öyrənməyə hazıram. Sən necəsən?",
+  "I can explain how lessons, quizzes, projects, certificates and your account work. Just ask.": "Dərslərin, quizlərin, layihələrin, sertifikatların və hesabın necə işlədiyini izah edə bilərəm. Sadəcə soruş.",
+  "You're welcome! Anything else I can help with?": "Dəyməz! Başqa nəyəsə kömək edim?",
+  "Goodbye! See you at the next lesson.": "Hələlik! Növbəti dərsdə görüşərik.",
+  "Thank you! You're doing great too. Keep going!": "Sağ ol! Sən də əla gedirsən. Davam et!",
+  "Glad to hear that! Shall we learn something today?": "Sevindim! Bu gün nəsə öyrənək?",
+  "Sorry to hear that. A short break can help. I'm here when you're ready.": "Təəssüf etdim. Qısa fasilə kömək edə bilər. Hazır olanda mən buradayam.",
 };
 
 export default az;

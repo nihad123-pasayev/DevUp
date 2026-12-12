@@ -90,7 +90,7 @@ async function loadFacts(uid) {
   return { uid, streak, units, level: 1 + Math.floor(units / 3), mood };
 }
 
-function Chat({ t }) {
+function Chat({ t, name }) {
   const [list, setList] = useState([]);
   const [text, setText] = useState("");
   const box = useRef(null);
@@ -102,7 +102,7 @@ function Chat({ t }) {
   function ask(question) {
     const q = question.trim();
     if (!q) return;
-    setList((l) => [...l, { me: true, text: q }, { me: false, ...botReply(q) }]);
+    setList((l) => [...l, { me: true, text: q }, { me: false, ...botReply(q, name) }]);
     setText("");
   }
 
@@ -112,7 +112,7 @@ function Chat({ t }) {
         <div className="db-msgs" ref={box}>
           {list.map((m, i) => (
             <div key={i} className={"db-msg" + (m.me ? " is-me" : "")}>
-              {m.me ? m.text : t(m.text)}
+              {m.me ? m.text : t(m.text, m.vars)}
               {m.contact && (
                 <Link className="db-link" to="/help?tab=contact">
                   {t("Contact us")}
@@ -290,7 +290,7 @@ export default function DevBot() {
               {t("Ask about this lesson")}
             </button>
           ) : (
-            <Chat t={t} />
+            <Chat t={t} name={botName} />
           )}
           <Link className="db-settings" to="/settings#appearance" onClick={() => setOpen(false)}>
             {t("Robot settings")}

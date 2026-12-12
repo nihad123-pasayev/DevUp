@@ -1484,6 +1484,15 @@ const tr = {
   "Your robot buddy in the corner of the screen.": "Ekranın köşesindeki robot arkadaşın.",
   "Robot name": "Robotun adı",
   "Give your robot a name.": "Robotuna bir ad ver.",
+  "I'm the DevUp assistant. I answer questions about lessons, quizzes, certificates and your account.": "Ben DevUp asistanıyım. Dersler, testler, sertifikalar ve hesabınla ilgili soruları yanıtlarım.",
+  "I'm {name}, your robot buddy on DevUp. I answer questions and cheer you on while you learn.": "Ben {name}, DevUp'taki robot arkadaşınım. Sorularını yanıtlar, öğrenirken seni desteklerim.",
+  "I'm great, thanks for asking! Ready to learn with you. How are you?": "Harikayım, sorduğun için teşekkürler! Seninle öğrenmeye hazırım. Sen nasılsın?",
+  "I can explain how lessons, quizzes, projects, certificates and your account work. Just ask.": "Derslerin, testlerin, projelerin, sertifikaların ve hesabın nasıl çalıştığını anlatabilirim. Sadece sor.",
+  "You're welcome! Anything else I can help with?": "Rica ederim! Başka bir konuda yardım edeyim mi?",
+  "Goodbye! See you at the next lesson.": "Hoşça kal! Sonraki derste görüşürüz.",
+  "Thank you! You're doing great too. Keep going!": "Teşekkürler! Sen de harika gidiyorsun. Devam et!",
+  "Glad to hear that! Shall we learn something today?": "Buna sevindim! Bugün bir şeyler öğrenelim mi?",
+  "Sorry to hear that. A short break can help. I'm here when you're ready.": "Bunu duyduğuma üzüldüm. Kısa bir mola iyi gelebilir. Hazır olduğunda buradayım.",
 };
 
 export default tr;

@@ -193,14 +193,59 @@ function findAnswers(text) {
     .sort((x, y) => y.score - x.score);
 }
 
-export function botReply(text) {
-  const low = text.toLowerCase().trim();
-  if (/^(hi|hello|hey|salam|good (morning|afternoon|evening))\b/.test(low) && low.split(/\s+/).length <= 3) {
-    return { text: "Hi! Ask me anything about lessons, quizzes, certificates or your account." };
-  }
-  if (/(thank|thanks|thx|sag ol|təşəkkür)/.test(low)) {
-    return { text: "You're welcome! Anything else I can help with?" };
-  }
+/* ---------- small talk ---------- */
+// lower case, no punctuation, Azerbaijani/Turkish letters as plain ones
+function plain(text) {
+  const map = { "ə": "e", "ı": "i", "ş": "s", "ç": "c", "ğ": "g", "ö": "o", "ü": "u" };
+  return text
+    .toLowerCase()
+    .replace(/\u0307/g, "")
+    .replace(/[əışçğöü]/g, (c) => map[c])
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// checked in this order, so "hi, how are you" gets the "how are you" answer
+const TALK = [
+  [/\b(who (are|r) (you|u)|what are you|whats your name|what is your name|your name|sen kimsen|kimsen|adin (ne|nedir))\b/, "who"],
+  [/\b(how (are|r) (you|u)|how do you do|hows it going|how is it going|whats up|sup|necesen|necesiniz|nasilsin|ne var ne yox)\b/, "how"],
+  [/\b(what can you do|can you help( me)?$|help me$|ne ede bilirsen)\b/, "can"],
+  [/\b(thank you|thank u|thanks|thank|thx|sag ol|sagol|tesekkur|tesekkurler|cox sag ol)\b/, "thanks"],
+  [/\b(goodbye|good bye|goodbay|good bay|bye|see you|see ya|cya|good night|helelik|gorusenedek|xudahafiz|gule gule)\b/, "bye"],
+  [/\b(youre (great|cool|awesome|the best)|you are (great|cool|awesome|the best)|good job|well done|love you|superson|afersen)\b/, "praise"],
+  [/^(hi|hii|hello|hey|yo|salam|selam|merhaba|good (morning|afternoon|evening))\b/, "hi"],
+];
+
+const REPLIES = {
+  who: "I'm the DevUp assistant. I answer questions about lessons, quizzes, certificates and your account.",
+  how: "I'm great, thanks for asking! Ready to learn with you. How are you?",
+  can: "I can explain how lessons, quizzes, projects, certificates and your account work. Just ask.",
+  thanks: "You're welcome! Anything else I can help with?",
+  bye: "Goodbye! See you at the next lesson.",
+  praise: "Thank you! You're doing great too. Keep going!",
+  hi: "Hi! Ask me anything about lessons, quizzes, certificates or your account.",
+  good: "Glad to hear that! Shall we learn something today?",
+  bad: "Sorry to hear that. A short break can help. I'm here when you're ready.",
+};
+
+function smallTalk(text, name) {
+  const p = plain(text);
+  // long messages are real questions, not small talk
+  if (!p || p.split(" ").length > 6) return null;
+  let kind = TALK.find(([re]) => re.test(p))?.[1];
+  if (!kind && /^(im |i am )?(fine|good|great|ok|okay|yaxsiyam|yaxsi)( thanks| too)?$/.test(p)) kind = "good";
+  if (!kind && /^(im |i am )?(bad|sad|tired|not good|pisem|yorgunam)$/.test(p)) kind = "bad";
+  if (!kind) return null;
+  if (kind === "who" && name)
+    return { text: "I'm {name}, your robot buddy on DevUp. I answer questions and cheer you on while you learn.", vars: { name } };
+  return { text: REPLIES[kind] };
+}
+
+export function botReply(text, name) {
+  const talk = smallTalk(text, name);
+  if (talk) return talk;
   const found = findAnswers(text);
   if (found.length === 0) {
     return {

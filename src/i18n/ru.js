@@ -1507,6 +1507,15 @@ const ru = {
   "Your robot buddy in the corner of the screen.": "Твой робот-помощник в углу экрана.",
   "Robot name": "Имя робота",
   "Give your robot a name.": "Дай роботу имя.",
+  "I'm the DevUp assistant. I answer questions about lessons, quizzes, certificates and your account.": "Я помощник DevUp. Отвечаю на вопросы об уроках, тестах, сертификатах и аккаунте.",
+  "I'm {name}, your robot buddy on DevUp. I answer questions and cheer you on while you learn.": "Я {name}, твой робот-помощник в DevUp. Отвечаю на вопросы и поддерживаю, пока ты учишься.",
+  "I'm great, thanks for asking! Ready to learn with you. How are you?": "Отлично, спасибо, что спросил! Готов учиться вместе. А ты как?",
+  "I can explain how lessons, quizzes, projects, certificates and your account work. Just ask.": "Могу объяснить, как работают уроки, тесты, проекты, сертификаты и аккаунт. Просто спроси.",
+  "You're welcome! Anything else I can help with?": "Пожалуйста! Чем ещё помочь?",
+  "Goodbye! See you at the next lesson.": "Пока! Увидимся на следующем уроке.",
+  "Thank you! You're doing great too. Keep going!": "Спасибо! У тебя тоже отлично получается. Продолжай!",
+  "Glad to hear that! Shall we learn something today?": "Рад это слышать! Выучим что-нибудь сегодня?",
+  "Sorry to hear that. A short break can help. I'm here when you're ready.": "Жаль это слышать. Короткий перерыв может помочь. Я здесь, когда будешь готов.",
 };
 
 export default ru;
