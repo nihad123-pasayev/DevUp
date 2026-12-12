@@ -15,6 +15,9 @@ MAIL_KEYS = ["category", "sender_name", "sender_role", "subject", "body"]
 
 # Total lines of the solved project and number of files per difficulty
 SIZE = {1: (25, 2), 2: (40, 3), 3: (55, 4)}
+# `bug` tasks are bigger: several separate bugs in a longer code base
+BUG_LINES = {1: 60, 2: 90, 3: 120}
+MIN_BUGS = 4
 EXT = {"js": "js", "py": "py"}
 SIM_REVIEW = (
     "You review a work task for a company simulator. Reply with ONE JSON object only: "
@@ -25,6 +28,7 @@ SIM_REVIEW = (
 
 def prompts(field, level, lang, category, stages, avoid, problems):
     lines, count = SIZE[level]
+    if category == "bug": lines, count = BUG_LINES[level], max(count, 3)
     ext = EXT[lang]
     fmt = ('tests=[{"test":"<JS expression that is true when correct>","fail":"<message>"}]' if lang == "js" else
            'tests=[{"expr":"<Python expression>","expect":"<repr() of the result>","fail":"<message>"}]')
@@ -33,10 +37,10 @@ def prompts(field, level, lang, category, stages, avoid, problems):
                "Python 3 standard library only: split the code into modules and import them. No file access, no network, no input()")
     system = open(os.path.join(HERE, "sim_instructions.md"), encoding="utf-8").read() + (
         f"\n## This task\nField: {field}. Category: {category}. Difficulty: {LEVEL[level]}.\nLanguage: {runtime}.\n"
-        f"The project has at least {count} files and the solved project at least {lines} non-empty lines in total (aim for about {lines * 3 // 2} lines). "
+        f"The project has at least {count} files and the solved project at least {lines} non-empty lines in total (aim for about {lines * 7 // 5} lines). "
         f"The first file is main.{ext}: it loads the other modules, has every function or name the tests use in its scope "
         f"and prints a demo of at least 3 lines. Put data in its own module.\n"
-        f"Write 5-7 tests; they run at the end of main.{ext}. {fmt}\nChoose `stage` from: {', '.join(stages)}.\n"
+        f"Write {'7-10' if category == 'bug' else '5-7'} tests; they run at the end of main.{ext}. {fmt}\nChoose `stage` from: {', '.join(stages)}.\n"
         f"Do NOT reuse these titles or ideas: {', '.join(avoid[-60:]) or 'none yet'}.")
     user = f"Write one new {LEVEL[level]} {category} task for the field {field}."
     if problems:
@@ -73,6 +77,7 @@ def check(task, lang, level, category):
     task["category"] = category
     files, tests = task["files"], task["tests"]
     lines, count = SIZE[level]
+    if category == "bug": lines, count = BUG_LINES[level], max(count, 3)
     name_ok = re.compile(r"^(?!.*\.\.)[\w-]+(/[\w-]+)*\.(js|py|json|md)$")
     if not isinstance(files, list) or not all(isinstance(f, dict) and name_ok.match(str(f.get("name", ""))) and isinstance(f.get("starter"), str) for f in files):
         return ["files must be a list of {name, starter, solution}"]
@@ -82,7 +87,7 @@ def check(task, lang, level, category):
     if len(files) < count: return [f"needs at least {count} files"]
     total = sum(nz(f["solution"]) for f in files)
     if total < lines: return [f"the solved project has {total} non-empty lines, needs at least {lines}"]
-    if not isinstance(tests, list) or not 3 <= len(tests) <= 8: return ["need 3-8 tests"]
+    if not isinstance(tests, list) or not 3 <= len(tests) <= 10: return ["need 3-10 tests"]
     if all(f["starter"].strip() == f["solution"].strip() for f in files): return ["starter equals solution"]
     for f in files:
         code = f["starter"] + "\n" + f["solution"]
@@ -95,6 +100,10 @@ def check(task, lang, level, category):
     problems += [f"test fails on the solution: {t.get('test') or t.get('expr')}"[:200] for t, ok in zip(tests, passed) if not ok]
     error, _, passed = run_project(lang, files, "starter", tests)
     if not error and passed and all(passed): problems.append("starter already passes all tests")
+    if category == "bug":
+        if error: problems.append("in a bug task the starter must run without crashing: " + error)
+        elif passed.count(False) < MIN_BUGS:
+            problems.append(f"the starter fails only {passed.count(False)} tests: put 4-5 separate bugs in it, each one breaking its own test")
     return problems
 
 def to_project_step(task, lang, page=False):
@@ -116,8 +125,9 @@ def page_prompts(level, category, stages, avoid, problems):
         "This is a WEB PAGE task (HTML, CSS and a little JavaScript), like a ticket for a company website or dashboard. "
         "`files` is a LIST of exactly three objects {\"name\",\"starter\",\"solution\"} named index.html (first), styles.css and script.js. index.html (links styles.css with <link rel=\"stylesheet\" href=\"styles.css\"> and script.js with <script src=\"script.js\"></script> at the end of body), "
         "styles.css and script.js. No frameworks, no external images, fonts or links to other sites. "
-        f"The finished page has about {SIZE[level][0] * 3} lines in total.\n"
-        "Write 5-7 tests: tests=[{\"test\":\"<JavaScript expression evaluated in the loaded page, true when correct>\",\"fail\":\"<message>\"}]. "
+        f"The finished page has about {BUG_LINES[level] * 3 // 2 if category == 'bug' else SIZE[level][0] * 3} lines in total.\n"
+        f"Write {'7-10' if category == 'bug' else '5-7'} "
+        "tests: tests=[{\"test\":\"<JavaScript expression evaluated in the loaded page, true when correct>\",\"fail\":\"<message>\"}]. "
         "They check structure and accessibility (document.querySelector), styles (getComputedStyle, a 1000px wide window) and behaviour "
         "(call element.click() and then read the result, inside one expression such as (document.querySelector('#x').click(), ...)). "
         "Never require an exact color string or pixel value the e-mail does not give.\n"
@@ -139,10 +149,15 @@ def check_page(task, category):
     for f in files:
         f["solution"] = f.get("solution") or f["starter"]
         if re.search(r"https?://|//[\w-]+\.\w{2,}/", f["starter"] + f["solution"]): return ["no links to other sites"]
-    if not isinstance(tests, list) or not 4 <= len(tests) <= 8: return ["need 4-8 tests"]
+    if not isinstance(tests, list) or not 4 <= len(tests) <= 10: return ["need 4-10 tests"]
     failed = run_page({f["name"]: f["solution"] for f in files}, tests)
     if failed: return ["tests fail on the solution: " + failed[:200]]
-    if not run_page({f["name"]: f["starter"] for f in files}, tests): return ["starter already passes all tests"]
+    broken = run_page({f["name"]: f["starter"] for f in files}, tests)
+    if not broken: return ["starter already passes all tests"]
+    if category == "bug":
+        if sum(t["fail"] in broken for t in tests) < MIN_BUGS:
+            return ["put 4-5 separate bugs in the starter, each one breaking its own test"]
+        if sum(nz(f["solution"]) for f in files) < BUG_LINES[level]: return [f"the finished page needs at least {BUG_LINES[level]} non-empty lines"]
     return []
 
 def ask(provider, system, user, log):
@@ -164,7 +179,7 @@ def mock_task(lang):
     test = {"test": "total([1,2]) === 3", "expr": "total([1,2])", "expect": "3", "fail": "Wrong sum."}
     return {"title": f"Mock task {random.randint(1000, 9999)}", "stage": "Mock stage", "text": "t", "hint": "h", "category": "bug",
             "sender_name": "Emma Carter", "sender_role": "Engineering Manager", "subject": "Mock request",
-            "body": "Hi {name},\n\n" + "We need this fixed at {company} before the release. " * 8, "tests": [test] * 3,
+            "body": "Hi {name},\n\n" + "We need this fixed at {company} before the release. " * 8, "tests": [test] * 6,
             "files": [{"name": f"main.{EXT[lang]}", "starter": main}, {"name": f"cart.{EXT[lang]}", "starter": bad + filler, "solution": good + filler},
                       {"name": f"a.{EXT[lang]}", "starter": ""}, {"name": f"b.{EXT[lang]}", "starter": ""}]}
 

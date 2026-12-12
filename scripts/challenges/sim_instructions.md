@@ -9,9 +9,12 @@ Reply with ONE JSON object only, no markdown.
   The work needs reading more than one file and touches several functions with realistic business rules (limits, rounding,
   statuses, permissions, empty input). Not a one-function puzzle, and not a huge system either.
 - Categories:
-  - `bug`: every file is complete, working-looking code; 2-4 real bugs hide in the logic modules (wrong condition,
-    off-by-one, missing edge case, wrong key, mutation, rounding). No TODO, no comment that points at a bug. The e-mail
-    describes the symptoms the way a person would report them.
+  - `bug`: a longer, complete, working-looking code base with 4 or 5 SEPARATE real bugs (never fewer), spread over
+    different functions and files (wrong condition, off-by-one, missing edge case, wrong key, mutation, rounding, wrong
+    order of steps). Each bug has its own symptom and breaks at least one test of its own, and fixing one does not fix
+    another. Most of the code is correct, so the learner has to read and search. The code runs without crashing. No TODO,
+    no comment that points at a bug. The e-mail lists the symptoms the way people would report them, without saying
+    where the bugs are, and may be up to 300 words.
   - `feature`: existing modules work; the new functions are stubs with only a `TODO: your code` comment
     (Python: followed by `pass`).
   - `incident`: a production problem that needs new or fixed code to stop it (logs, orders, users, servers).
