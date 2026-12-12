@@ -125,7 +125,7 @@ export default function SettingsApp({ profile, prefs, setPref, onChanged }) {
             <dt>Field</dt>
             <dd>{profile.field}</dd>
             <dt>Tasks</dt>
-            <dd>3 to 5 new tasks every day. Deadline: Easy 2 days, Medium 3 days, Hard 4 days. Urgent incidents: 30 minutes.</dd>
+            <dd>3 to 5 tasks at a time; new ones arrive when all are solved or past their deadline. Deadline: Easy 2 days, Medium 3 days, Hard 4 days. Urgent incidents: 30 minutes.</dd>
             <dt>Editor shortcuts</dt>
             <dd>Ctrl+Enter runs the code, Ctrl+Shift+Enter submits it.</dd>
           </dl>
