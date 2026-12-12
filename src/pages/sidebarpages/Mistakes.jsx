@@ -103,10 +103,22 @@ export default function Mistakes() {
       .eq("item_type", "mistake")
       .eq("status", "todo")
       .order("created_at", { ascending: false })
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
         if (off) return;
         if (error) setFailed(true);
-        setItems((data || []).filter((i) => Array.isArray(i.payload?.options)));
+        const list = (data || []).filter((i) => Array.isArray(i.payload?.options));
+        // older saved mistakes have no lesson name: take it from their link
+        const idOf = (i) => !i.payload.unit && i.link?.match(/\/lessons\/lesson\/([0-9a-f-]{36})/)?.[1];
+        const ids = [...new Set(list.map(idOf).filter(Boolean))];
+        if (ids.length) {
+          const { data: lessons } = await supabase.from("lessons").select("id, title").in("id", ids);
+          const titles = Object.fromEntries((lessons || []).map((l) => [l.id, l.title]));
+          list.forEach((i) => {
+            const id = idOf(i);
+            if (id) i.payload = { ...i.payload, unit: titles[id] };
+          });
+        }
+        if (!off) setItems(list);
       });
     return () => {
       off = true;

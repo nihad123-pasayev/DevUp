@@ -6,7 +6,8 @@
   padding: 28px 18px 60px;
   color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
 }
-.mk h1 { margin: 0 0 6px; }
+.mk h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.2; letter-spacing: -0.02em; }
+.mk section { margin: 0; padding: 0; min-height: 0; border: 0; }
 .mk-sub, .mk-empty { color: var(--mk-muted); }
 .mk h2 { margin: 30px 0 12px; font-size: 18px; }
 .mk h2 span {
