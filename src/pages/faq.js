@@ -8,7 +8,7 @@ export const FAQ = [
   {
     q: "What is a roadmap and how do I add one?",
     a: "A roadmap is a step-by-step path through one field, such as Web or Backend. Open Lessons, pick a roadmap and choose Add roadmap. It then appears on your Dashboard.",
-    k: "field start begin",
+    k: "field start begin web backend mobile cybersecurity data devops",
   },
   {
     q: "Which Mobile track should I choose?",
@@ -113,7 +113,7 @@ export const FAQ = [
   {
     q: "Where can I find the things I bookmarked?",
     a: "Everything you bookmark appears under Saved in the sidebar. Use the tabs there to filter by type.",
-    k: "bookmark saved save",
+    k: "bookmark saved save items",
   },
   {
     q: "How do I ask a question in the community?",
@@ -156,50 +156,146 @@ export const FAQ = [
     k: "progress save sync device phone",
   },
   {
+    q: "How do I add a profile photo?",
+    a: "Open Settings, go to Profile and choose Upload photo. To take it away, use Remove next to it.",
+    k: "photo picture avatar upload profile",
+  },
+  {
+    q: "How many times can I take the Final Exam?",
+    a: "You have 5 attempts in 24 hours. If you use them all, wait and try again later.",
+    k: "exam attempts tries retry again fail failed limit",
+  },
+  {
+    q: "What is My Mistakes?",
+    a: "Questions you answer wrong in a quiz are saved under My Mistakes in the sidebar. You can try them again there; a question leaves the list once you get it right.",
+    k: "mistake mistakes wrong answers review errors",
+  },
+  {
+    q: "What are Daily challenges?",
+    a: "Three small coding tasks every day. Solving them earns XP and coins, and finishing all three gives a bonus.",
+    k: "daily challenge challenges coin coins task",
+  },
+  {
+    q: "What is the Simulator?",
+    a: "The Simulator is a company workspace where you practise real job tasks: they arrive by mail with a deadline and you solve them on a virtual computer. Open it from the sidebar.",
+    k: "simulator company job work computer manager tasks",
+  },
+  {
+    q: "How do I hide, rename or move the robot?",
+    a: "Open Settings, go to Appearance to turn DevBot off or give it a name. To move it, drag it anywhere on the screen.",
+    k: "robot devbot bot hide off disable rename name move drag remove",
+  },
+  {
+    q: "How do I take notes on a lesson?",
+    a: "On a lesson's theory page press Take a note. All your notes are collected under Notes in the sidebar.",
+    k: "note notes write lesson",
+  },
+  {
     q: "How do I contact the DevUp team?",
     a: "Open the Contact us tab. Send ideas and suggestions to devup.team.az@gmail.com, and problems or bugs to devup.support.az@gmail.com.",
     k: "contact email support team bug problem",
   },
 ];
 
-/* ---------- assistant: simple FAQ matching ---------- */
+/* ---------- assistant: FAQ matching ---------- */
 const STOP = new Set(
-  "a an the i me my to do does did how can could is are was it its of in on for what where when why which who and or you your be with this that there get use will should would have has from at by about work works".split(" "),
+  "a an the i me my we to do does did how can could would should is are was am be it its of in on for at by from with about what where when why which who and or you your there this that these will has have get got want need please some any not dont cant if so just work works".split(" "),
 );
+// different words for the same thing
+const SYNONYM = {
+  picture: "photo", pic: "photo", image: "photo", avatar: "photo", foto: "photo",
+  remove: "delete", erase: "delete",
+  edit: "change", update: "change", modify: "change", rename: "change",
+  cert: "certificate", diploma: "certificate",
+  pwd: "password", passwd: "password", mail: "email",
+  lecture: "lesson", course: "roadmap", log: "login", signin: "login",
+  night: "dark",
+};
 
-function stems(text) {
+const stem = (w) => w.replace(/(ing|ed|es|s|e)$/, "");
+
+function rawWords(text) {
   return text
     .toLowerCase()
+    .replace(/\be-?mail\b/g, "email")
+    .replace(/\b(sign|log) in\b/g, "login")
     .replace(/[^a-z0-9\s]/g, " ")
     .split(/\s+/)
-    .filter((w) => w.length > 1 && !STOP.has(w))
-    .map((w) => w.replace(/(ing|ed|es|s|e)$/, ""));
+    .filter((w) => w.length > 1 && !STOP.has(w));
 }
 
-function same(a, b) {
-  if (a === b) return true;
-  if (a.length < 4 || b.length < 4 || Math.abs(a.length - b.length) > 2) return false;
-  return a.startsWith(b) || b.startsWith(a);
+// every word the FAQ knows: used to repair typos ("prifle" -> "profile")
+const VOCAB = [...new Set(FAQ.flatMap((f) => rawWords(f.q + " " + f.k + " " + f.a)))];
+
+// edit distance, a swap of two neighbours counts as one
+function distance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
 }
+
+function repair(word) {
+  if (SYNONYM[word] || word.length < 4 || VOCAB.includes(word) || VOCAB.some((v) => stem(v) === stem(word))) return word;
+  let best = word;
+  let score = 3;
+  for (const v of VOCAB) {
+    if (Math.abs(v.length - word.length) > 2 || v[0] !== word[0]) continue;
+    const d = distance(word, v);
+    const allowed = Math.max(v.length, word.length) >= 6 ? 2 : 1;
+    if (d <= allowed && d < score) {
+      best = v;
+      score = d;
+    }
+  }
+  return best;
+}
+
+const stems = (text) => [...new Set(rawWords(text).map((w) => stem(SYNONYM[w] || w)))];
 
 const FAQ_INDEX = FAQ.map((f) => ({
   item: f,
-  strong: stems(f.q + " " + (f.k || "")),
+  title: stems(f.q),
+  strong: stems(f.q + " " + f.k),
   weak: stems(f.a),
 }));
 
+// common verbs say little about the subject
+const GENERIC = new Set(
+  "add chang mak find us see open new choos put set start turn page button lesson devup account show giv tak many".split(" ").map(stem),
+);
+
+function weight(w) {
+  if (GENERIC.has(w)) return 0.5;
+  const n = FAQ_INDEX.filter((e) => e.strong.includes(w)).length;
+  return n ? Math.log(1 + FAQ_INDEX.length / n) : 1;
+}
+
 function findAnswers(text) {
-  const words = stems(text);
+  const words = [...new Set(rawWords(text).map(repair).map((w) => stem(SYNONYM[w] || w)))];
   if (words.length === 0) return [];
+  // "what is devup" has only common words: let them count then
+  const onlyGeneric = words.every((w) => GENERIC.has(w));
   return FAQ_INDEX.map((entry) => {
     let score = 0;
+    let topic = false;
     words.forEach((w) => {
-      if (entry.strong.some((s) => same(s, w))) score += 3;
-      else if (entry.weak.some((s) => same(s, w))) score += 1;
+      const value = weight(w);
+      if (entry.strong.includes(w)) {
+        score += value + (entry.title.includes(w) ? 0.3 * value : 0);
+        if (onlyGeneric || !GENERIC.has(w)) topic = true;
+      } else if (entry.weak.includes(w)) score += 0.25 * value;
     });
-    return { item: entry.item, score };
+    // between equals, prefer the question with fewer unrelated words
+    if (topic) score -= 0.01 * entry.title.length;
+    return { item: entry.item, score: topic ? score : 0 };
   })
-    .filter((r) => r.score >= 3)
+    .filter((r) => r.score > 0)
     .sort((x, y) => y.score - x.score);
 }
 

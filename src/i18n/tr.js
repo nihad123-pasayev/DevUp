@@ -1502,6 +1502,20 @@ const tr = {
   "Open Settings and go to Profile. There you can change your username (3 to 20 characters: letters, numbers and _), full name, bio, country, links and photo, then save.": "Ayarlar → Profil bölümünü aç. Orada kullanıcı adını (3–20 karakter: harf, rakam ve _), tam adını, biyografini, ülkeni, bağlantılarını ve fotoğrafını değiştirip kaydedebilirsin.",
   "How do I change my email?": "E-postamı nasıl değiştiririm?",
   "Open Settings, go to Account and choose to change your email. We send a confirmation link to the new address; your current email stays active until you confirm.": "Ayarlar → Hesap bölümünde e-postayı değiştirmeyi seç. Yeni adrese onay bağlantısı gönderilir; onaylayana kadar eski e-postan geçerli kalır.",
+  "How do I add a profile photo?": "Profil fotoğrafı nasıl eklerim?",
+  "Open Settings, go to Profile and choose Upload photo. To take it away, use Remove next to it.": "Ayarlar → Profil bölümünde fotoğraf yüklemeyi seç. Kaldırmak için yanındaki kaldır düğmesini kullan.",
+  "How many times can I take the Final Exam?": "Final Sınavına kaç kez girebilirim?",
+  "You have 5 attempts in 24 hours. If you use them all, wait and try again later.": "24 saat içinde 5 hakkın var. Hepsini kullanırsan bir süre bekleyip tekrar dene.",
+  "What is My Mistakes?": "Hatalarım bölümü nedir?",
+  "Questions you answer wrong in a quiz are saved under My Mistakes in the sidebar. You can try them again there; a question leaves the list once you get it right.": "Testte yanlış yanıtladığın sorular yan menüdeki Hatalarım bölümüne kaydedilir. Orada tekrar deneyebilirsin; doğru yanıtlayınca soru listeden çıkar.",
+  "What are Daily challenges?": "Günlük görevler nedir?",
+  "Three small coding tasks every day. Solving them earns XP and coins, and finishing all three gives a bonus.": "Her gün üç küçük kod görevi. Çözdükçe XP ve coin kazanırsın, üçünü de bitirince bonus gelir.",
+  "What is the Simulator?": "Simülatör nedir?",
+  "The Simulator is a company workspace where you practise real job tasks: they arrive by mail with a deadline and you solve them on a virtual computer. Open it from the sidebar.": "Simülatör, gerçek iş görevleriyle pratik yaptığın bir şirket ortamıdır: görevler son tarihle e-postayla gelir ve sanal bilgisayarda çözersin. Yan menüden açılır.",
+  "How do I hide, rename or move the robot?": "Robotu nasıl gizler, adını veya yerini değiştiririm?",
+  "Open Settings, go to Appearance to turn DevBot off or give it a name. To move it, drag it anywhere on the screen.": "Ayarlar → Görünüm bölümünde DevBot'u kapatabilir veya ona ad verebilirsin. Yerini değiştirmek için ekranda sürükle.",
+  "How do I take notes on a lesson?": "Derste nasıl not alırım?",
+  "On a lesson's theory page press Take a note. All your notes are collected under Notes in the sidebar.": "Dersin teori sayfasında not alma düğmesine bas. Tüm notların yan menüdeki Notlar bölümünde toplanır.",
 };
 
 export default tr;

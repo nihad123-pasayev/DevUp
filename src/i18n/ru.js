@@ -1525,6 +1525,20 @@ const ru = {
   "Open Settings and go to Profile. There you can change your username (3 to 20 characters: letters, numbers and _), full name, bio, country, links and photo, then save.": "Откройте Настройки → Профиль. Там можно изменить имя пользователя (3–20 символов: буквы, цифры и _), полное имя, описание, страну, ссылки и фото, затем сохранить.",
   "How do I change my email?": "Как изменить email?",
   "Open Settings, go to Account and choose to change your email. We send a confirmation link to the new address; your current email stays active until you confirm.": "Откройте Настройки → Аккаунт и выберите смену email. Мы отправим ссылку подтверждения на новый адрес; до подтверждения действует старый.",
+  "How do I add a profile photo?": "Как добавить фото профиля?",
+  "Open Settings, go to Profile and choose Upload photo. To take it away, use Remove next to it.": "Откройте Настройки → Профиль и выберите загрузку фото. Чтобы убрать фото, нажмите удалить рядом.",
+  "How many times can I take the Final Exam?": "Сколько раз можно сдавать финальный экзамен?",
+  "You have 5 attempts in 24 hours. If you use them all, wait and try again later.": "У вас 5 попыток за 24 часа. Если они закончились, попробуйте позже.",
+  "What is My Mistakes?": "Что такое раздел «Мои ошибки»?",
+  "Questions you answer wrong in a quiz are saved under My Mistakes in the sidebar. You can try them again there; a question leaves the list once you get it right.": "Вопросы с неверными ответами сохраняются в «Моих ошибках» в боковом меню. Их можно пройти снова; после верного ответа вопрос исчезает.",
+  "What are Daily challenges?": "Что такое ежедневные задания?",
+  "Three small coding tasks every day. Solving them earns XP and coins, and finishing all three gives a bonus.": "Три небольших задания по коду каждый день. За решение даются XP и монеты, а за все три — бонус.",
+  "What is the Simulator?": "Что такое симулятор?",
+  "The Simulator is a company workspace where you practise real job tasks: they arrive by mail with a deadline and you solve them on a virtual computer. Open it from the sidebar.": "Симулятор — это рабочая среда компании с настоящими рабочими задачами: они приходят по почте со сроком, а решаются на виртуальном компьютере. Откройте его в боковом меню.",
+  "How do I hide, rename or move the robot?": "Как скрыть, переименовать или переместить робота?",
+  "Open Settings, go to Appearance to turn DevBot off or give it a name. To move it, drag it anywhere on the screen.": "В Настройках → Внешний вид можно выключить DevBot или дать ему имя. Чтобы переместить, перетащите его по экрану.",
+  "How do I take notes on a lesson?": "Как делать заметки к уроку?",
+  "On a lesson's theory page press Take a note. All your notes are collected under Notes in the sidebar.": "На странице теории нажмите кнопку заметки. Все заметки собраны в разделе «Заметки» в боковом меню.",
 };
 
 export default ru;
