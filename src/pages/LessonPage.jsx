@@ -851,7 +851,7 @@ export default function LessonPage() {
                         : t("Mark the lesson as completed to continue.")}
                   </p>
                 )}
-                <LessonFeedback key={id} lessonId={id} />
+                <LessonFeedback key={id} lessonId={id} hasVideo={!!videoSrc} />
               </>
             )}
           </div>

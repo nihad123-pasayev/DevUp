@@ -6,7 +6,7 @@ import "./LessonFeedback.css";
 const KINDS = ["text", "code", "video", "other"];
 
 /* Give it key={lessonId} so the state resets on another lesson */
-export default function LessonFeedback({ lessonId }) {
+export default function LessonFeedback({ lessonId, hasVideo }) {
   const { t } = useT();
   const [vote, setVote] = useState(null); // true | false | null
   const [panel, setPanel] = useState(""); // "" | "down" | "report"
@@ -121,7 +121,7 @@ export default function LessonFeedback({ lessonId }) {
       {panel === "report" && (
         <form className="lf-form" onSubmit={report}>
           <div className="lf-kinds">
-            {KINDS.map((k) => (
+            {KINDS.filter((k) => k !== "video" || hasVideo).map((k) => (
               <button
                 key={k}
                 type="button"
