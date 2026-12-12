@@ -17,7 +17,8 @@ export default function TheoryPdfButton({ fallbackTitle }) {
       const { downloadTheoryPdf } = await import("./theoryPdf.js");
       // the heading on screen is already in the chosen language
       const title = card.parentElement.querySelector("h1")?.textContent || fallbackTitle || "";
-      await downloadTheoryPdf({ root, title, label: t("Theory") });
+      const section = card.parentElement.querySelector(".lp-stage")?.textContent || "";
+      await downloadTheoryPdf({ root, title, section, label: t("Theory") });
     } catch (error) {
       console.error(error);
       setFailed(true);

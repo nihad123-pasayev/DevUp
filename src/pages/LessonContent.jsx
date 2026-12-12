@@ -240,7 +240,7 @@ function Playground({ lang, initial }) {
   }
 
   return (
-    <div className="lc-play" data-lang={lang}>
+    <div className="lc-play" data-lang={lang} data-code={initial}>
       <div className="lc-play-bar">
         <span className="lc-play-lang">{LANG_LABEL[lang] || lang}</span>
         <div className="lc-play-actions">

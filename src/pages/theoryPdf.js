@@ -194,7 +194,7 @@ function block(el, images) {
   if (el.nodeType !== 1 || el.matches(".dict-pop, button, svg")) return [];
   if (el.matches(".lc-static")) return [codeBlock(el.textContent, el.dataset.lang || "")];
   if (el.matches(".lc-play")) {
-    return [codeBlock(el.querySelector("textarea")?.value || "", el.dataset.lang || "")];
+    return [codeBlock(el.dataset.code || "", el.dataset.lang || "")];
   }
   const tag = el.tagName;
   if (/^H[1-6]$/.test(tag)) {
@@ -298,7 +298,7 @@ async function imageData(url) {
   }
 }
 
-export async function downloadTheoryPdf({ root, title, label }) {
+export async function downloadTheoryPdf({ root, title, section, label }) {
   await loadFonts();
   const images = new Map();
   await Promise.all(
@@ -306,6 +306,8 @@ export async function downloadTheoryPdf({ root, title, label }) {
   );
   const logo = await imageData(logoUrl);
   const heading = clean(title).trim();
+
+  const unit = clean(section || "").trim();
 
   const doc = {
     info: { title: heading, author: "DevUp" },
@@ -315,7 +317,7 @@ export async function downloadTheoryPdf({ root, title, label }) {
     header: (page) =>
       page === 1
         ? null
-        : { text: heading, alignment: "right", fontSize: 8.5, color: MUTED, margin: [40, 24, 40, 0] },
+        : { text: unit ? `${unit} · ${heading}` : heading, alignment: "right", fontSize: 8.5, color: MUTED, margin: [40, 24, 40, 0] },
     footer: (page, pages) => ({
       margin: [40, 18, 40, 0],
       columns: [
@@ -333,6 +335,7 @@ export async function downloadTheoryPdf({ root, title, label }) {
         ],
         margin: [0, -8, 0, 18],
       },
+      ...(unit ? [{ text: runs(unit, {}), fontSize: 11.5, bold: true, color: BLUE, margin: [0, 0, 0, 4] }] : []),
       { text: runs(heading, {}), fontSize: 23, bold: true, lineHeight: 1.15, margin: [0, 0, 0, 10] },
       { canvas: [{ type: "rect", x: 0, y: 0, w: 56, h: 4, r: 2, color: BLUE }], margin: [0, 0, 0, 16] },
       ...[...root.childNodes].flatMap((child) => block(child, images)),

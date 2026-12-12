@@ -637,7 +637,7 @@ export default function LessonPage() {
                 </span>
                 {stageName && idx >= 0 && (
                   <span className="lp-count">
-                    {t(stageName)} · {t("common.n_of", { n: idx + 1, total: list.length })}
+                    <span className="lp-stage">{t(stageName)}</span> · {t("common.n_of", { n: idx + 1, total: list.length })}
                   </span>
                 )}
               </div>
