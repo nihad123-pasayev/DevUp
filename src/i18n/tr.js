@@ -1493,6 +1493,11 @@ const tr = {
   "Thank you! You're doing great too. Keep going!": "Teşekkürler! Sen de harika gidiyorsun. Devam et!",
   "Glad to hear that! Shall we learn something today?": "Buna sevindim! Bugün bir şeyler öğrenelim mi?",
   "Sorry to hear that. A short break can help. I'm here when you're ready.": "Bunu duyduğuma üzüldüm. Kısa bir mola iyi gelebilir. Hazır olduğunda buradayım.",
+  "Hi, I'm {name}. Ask me anything about using DevUp.": "Merhaba, ben {name}. DevUp hakkında istediğini sor.",
+  "No results. Try other words or ask DevBot.": "Sonuç yok. Başka kelimelerle dene veya DevBot'a sor.",
+  "{name} is typing": "{name} yazıyor",
+  "Message {name}": "{name} için yaz",
+  "DevBot": "DevBot",
 };
 
 export default tr;

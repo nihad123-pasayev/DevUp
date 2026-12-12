@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Sidebar from "../Sidebar";
 import "./Help.css";
 import { FAQ, botReply } from "../faq.js";
 import { useT } from "../../i18n/useT";
+import { getState, subscribe } from "../devbot/bus.js";
+import BotSvg from "../devbot/BotSvg.jsx";
 import { supabase } from "../../supabaseclient";
 
 const TABS = [
   { id: "faq", label: "FAQ" },
-  { id: "assistant", label: "Assistant" },
+  { id: "assistant", label: "DevBot" },
   { id: "contact", label: "Contact us" },
   { id: "feedback", label: "Feedback" },
 ];
@@ -48,7 +50,7 @@ const CONTACTS = [
   },
 ];
 
-const WELCOME = [{ id: 0, from: "bot", text: "Hi, I'm the DevUp assistant. Ask me anything about using DevUp." }];
+const WELCOME = [{ id: 0, from: "bot", text: "Hi, I'm {name}. Ask me anything about using DevUp." }];
 
 const RATINGS = [
   { label: "Poor", face: "😞" },
@@ -101,6 +103,7 @@ function highlight(text, query) {
 
 export default function Help() {
   const { t } = useT();
+  const botName = useSyncExternalStore(subscribe, getState).name || "DevBot";
 
   // FAQ search
   const [query, setQuery] = useState("");
@@ -135,7 +138,7 @@ export default function Help() {
     setDraft("");
     setTyping(true);
     timer.current = setTimeout(() => {
-      const reply = { id: nextId.current++, from: "bot", ...botReply(clean) };
+      const reply = { id: nextId.current++, from: "bot", ...botReply(clean, botName) };
       setMessages((m) => [...m, reply]);
       setTyping(false);
     }, 600);
@@ -334,7 +337,7 @@ export default function Help() {
                     </details>
                   ))}
                   {shownFaq.length === 0 && (
-                    <p className="help-empty">{t("No results. Try other words or ask the Assistant.")}</p>
+                    <p className="help-empty">{t("No results. Try other words or ask DevBot.")}</p>
                   )}
                 </div>
               </section>
@@ -343,9 +346,11 @@ export default function Help() {
               <section id="help-panel-assistant" className="help-panel">
                 <div className="help-chat">
                   <div className="help-chat-head">
-                    <span className="help-bot" aria-hidden="true">💬</span>
+                    <span className="help-bot" aria-hidden="true">
+                      <BotSvg head size={38} />
+                    </span>
                     <div className="help-chat-title">
-                      <h2>{t("help.devup_assistant")}</h2>
+                      <h2>{botName}</h2>
                       <p>{t("help.ask_anything_about_using_devup")}</p>
                     </div>
                     <button
@@ -362,10 +367,10 @@ export default function Help() {
                     {messages.map((m) => (
                       <div key={m.id} className={"help-msg" + (m.from === "user" ? " is-user" : "")}>
                         {m.from === "bot" && (
-                          <span className="help-bot is-small" aria-hidden="true">💬</span>
+                          <span className="help-bot is-small" aria-hidden="true"><BotSvg head size={28} /></span>
                         )}
                         <div className="help-bubble">
-                          {t(m.text)}
+                          {t(m.text, { name: botName, ...m.vars })}
                           {m.related && m.related.length > 0 && (
                             <div className="help-related">
                               <span>{t("Related:")}</span>
@@ -386,8 +391,8 @@ export default function Help() {
                     ))}
                     {typing && (
                       <div className="help-msg">
-                        <span className="help-bot is-small" aria-hidden="true">💬</span>
-                        <div className="help-bubble help-typing" aria-label="Assistant is typing">
+                        <span className="help-bot is-small" aria-hidden="true"><BotSvg head size={28} /></span>
+                        <div className="help-bubble help-typing" aria-label={t("{name} is typing", { name: botName })}>
                           <i />
                           <i />
                           <i />
@@ -413,7 +418,7 @@ export default function Help() {
                   >
                     <input
                       type="text"
-                      aria-label={t("help.message_the_assistant")}
+                      aria-label={t("Message {name}", { name: botName })}
                       placeholder={t("help.type_your_question")}
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}

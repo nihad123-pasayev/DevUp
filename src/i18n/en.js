@@ -795,6 +795,11 @@ const en = {
   "settings.show_on_board_text": "When off, other learners see you as “Anonymous learner”, and your profile, posts and followers are hidden from them. Your rank and XP still count.",
   "hero.before": "Learn",
   "hero.after": "from zero. Level up every day.",
+  "Hi, I'm {name}. Ask me anything about using DevUp.": "Hi, I'm {name}. Ask me anything about using DevUp.",
+  "No results. Try other words or ask DevBot.": "No results. Try other words or ask DevBot.",
+  "{name} is typing": "{name} is typing",
+  "Message {name}": "Message {name}",
+  "DevBot": "DevBot",
 };
 
 export default en;

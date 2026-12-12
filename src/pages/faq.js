@@ -219,7 +219,6 @@ const TALK = [
 ];
 
 const REPLIES = {
-  who: "I'm the DevUp assistant. I answer questions about lessons, quizzes, certificates and your account.",
   how: "I'm great, thanks for asking! Ready to learn with you. How are you?",
   can: "I can explain how lessons, quizzes, projects, certificates and your account work. Just ask.",
   thanks: "You're welcome! Anything else I can help with?",
@@ -238,8 +237,8 @@ function smallTalk(text, name) {
   if (!kind && /^(im |i am )?(fine|good|great|ok|okay|yaxsiyam|yaxsi)( thanks| too)?$/.test(p)) kind = "good";
   if (!kind && /^(im |i am )?(bad|sad|tired|not good|pisem|yorgunam)$/.test(p)) kind = "bad";
   if (!kind) return null;
-  if (kind === "who" && name)
-    return { text: "I'm {name}, your robot buddy on DevUp. I answer questions and cheer you on while you learn.", vars: { name } };
+  if (kind === "who")
+    return { text: "I'm {name}, your robot buddy on DevUp. I answer questions and cheer you on while you learn.", vars: { name: name || "DevBot" } };
   return { text: REPLIES[kind] };
 }
 

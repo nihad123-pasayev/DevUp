@@ -23,10 +23,16 @@ function Eyes({ mood }) {
   );
 }
 
-export default function BotSvg({ mood = "normal", level = 1, wave = false, size = 72 }) {
+export default function BotSvg({ mood = "normal", level = 1, wave = false, size = 72, head = false }) {
   const mouth = mood === "sad" ? "M-11 123 Q0 113 11 123" : mood === "happy" || mood === "stars" ? "M-12 111 Q0 128 12 111" : "M-9 115 Q0 123 9 115";
   return (
-    <svg className="db-svg" width={size} height={(size * 250) / 170} viewBox="-85 14 170 250" aria-hidden="true">
+    <svg
+      className={head ? "db-head-svg" : "db-svg"}
+      width={size}
+      height={head ? (size * 140) / 164 : (size * 250) / 170}
+      viewBox={head ? "-82 18 164 140" : "-85 14 170 250"}
+      aria-hidden="true"
+    >
       {/* hood behind the head */}
       <path d="M-56 150 Q0 120 56 150 Q34 176 0 176 Q-34 176 -56 150 Z" fill="#0A4FB0" />
       <rect x="-30" y="230" width="22" height="20" fill="#24324A" />

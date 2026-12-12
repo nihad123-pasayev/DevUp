@@ -1519,6 +1519,11 @@ const az = {
   "Thank you! You're doing great too. Keep going!": "Sağ ol! Sən də əla gedirsən. Davam et!",
   "Glad to hear that! Shall we learn something today?": "Sevindim! Bu gün nəsə öyrənək?",
   "Sorry to hear that. A short break can help. I'm here when you're ready.": "Təəssüf etdim. Qısa fasilə kömək edə bilər. Hazır olanda mən buradayam.",
+  "Hi, I'm {name}. Ask me anything about using DevUp.": "Salam, mən {name}. DevUp haqqında istədiyini soruş.",
+  "No results. Try other words or ask DevBot.": "Nəticə yoxdur. Başqa sözlərlə yoxla və ya DevBot-dan soruş.",
+  "{name} is typing": "{name} yazır",
+  "Message {name}": "{name} üçün yaz",
+  "DevBot": "DevBot",
 };
 
 export default az;

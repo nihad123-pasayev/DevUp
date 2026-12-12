@@ -1516,6 +1516,11 @@ const ru = {
   "Thank you! You're doing great too. Keep going!": "Спасибо! У тебя тоже отлично получается. Продолжай!",
   "Glad to hear that! Shall we learn something today?": "Рад это слышать! Выучим что-нибудь сегодня?",
   "Sorry to hear that. A short break can help. I'm here when you're ready.": "Жаль это слышать. Короткий перерыв может помочь. Я здесь, когда будешь готов.",
+  "Hi, I'm {name}. Ask me anything about using DevUp.": "Привет, я {name}. Спрашивай что угодно о DevUp.",
+  "No results. Try other words or ask DevBot.": "Ничего не найдено. Попробуй другие слова или спроси DevBot.",
+  "{name} is typing": "{name} печатает",
+  "Message {name}": "Сообщение для {name}",
+  "DevBot": "DevBot",
 };
 
 export default ru;

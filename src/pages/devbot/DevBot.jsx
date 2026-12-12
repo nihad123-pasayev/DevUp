@@ -90,6 +90,83 @@ async function loadFacts(uid) {
   return { uid, streak, units, level: 1 + Math.floor(units / 3), mood };
 }
 
+// where the user left the robot: the two nearest screen edges and the distance to them
+const PLACE_KEY = "devbot-place";
+
+function savedPlace() {
+  try {
+    const p = JSON.parse(read(PLACE_KEY));
+    if (p && Number.isFinite(p.dx) && Number.isFinite(p.dy)) return p;
+  } catch {
+    /* broken value: use the default corner */
+  }
+  return null;
+}
+
+// drag the robot anywhere; a short press without moving is still a click
+function useDrag(onStart) {
+  const [place, setPlace] = useState(savedPlace);
+  const dragged = useRef(false);
+
+  function onPointerDown(e) {
+    if (e.button !== 0) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const from = { x: e.clientX, y: e.clientY };
+    let next = null;
+    dragged.current = false;
+
+    function move(ev) {
+      const mx = ev.clientX - from.x;
+      const my = ev.clientY - from.y;
+      if (!dragged.current) {
+        if (Math.hypot(mx, my) < 6) return;
+        dragged.current = true;
+        onStart();
+      }
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      const left = Math.min(Math.max(box.left + mx, 0), vw - box.width);
+      const top = Math.min(Math.max(box.top + my, 0), vh - box.height);
+      const h = left + box.width / 2 > vw / 2 ? "right" : "left";
+      const v = top + box.height / 2 > vh / 2 ? "bottom" : "top";
+      next = {
+        h,
+        v,
+        dx: Math.round(h === "right" ? vw - left - box.width : left),
+        dy: Math.round(v === "bottom" ? vh - top - box.height : top),
+      };
+      setPlace(next);
+    }
+    function up() {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      if (next) write(PLACE_KEY, JSON.stringify(next));
+    }
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  }
+
+  return { place, dragged, onPointerDown };
+}
+
+// min() keeps the robot on screen after the window gets smaller
+function placeStyle(p) {
+  if (!p) return undefined;
+  return {
+    left: "auto",
+    right: "auto",
+    top: "auto",
+    bottom: "auto",
+    [p.h]: `min(${p.dx}px, calc(100vw - 80px))`,
+    [p.v]: `min(${p.dy}px, calc(100vh - 100px))`,
+    alignItems: p.h === "left" ? "flex-start" : "flex-end",
+    flexDirection: p.v === "top" ? "column-reverse" : "column",
+    "--db-used": p.dy + "px",
+  };
+}
+
 function Chat({ t, name }) {
   const [list, setList] = useState([]);
   const [text, setText] = useState("");
@@ -158,6 +235,7 @@ export default function DevBot() {
   const [open, setOpen] = useState(false);
   const [seenId, setSeenId] = useState(0); // the last reaction that has already faded
   const root = useRef(null);
+  const { place, dragged, onPointerDown } = useDrag(() => setOpen(false));
   const hidden = HIDDEN.test(pathname);
 
   // the user's switch and robot name
@@ -249,7 +327,7 @@ export default function DevBot() {
   const botName = name || "DevBot";
 
   return (
-    <div className="db" ref={root}>
+    <div className="db" ref={root} style={placeStyle(place)}>
       {reaction && !open && (
         <p className="db-bubble" role="status">
           {t(reaction.text)}
@@ -302,7 +380,12 @@ export default function DevBot() {
         type="button"
         className={"db-bot" + (reaction?.move ? " db-" + reaction.move : "")}
         key={reaction ? event.id : "idle"}
-        onClick={() => setOpen((v) => !v)}
+        onPointerDown={onPointerDown}
+        onClick={(e) => {
+          // a drag ends with a click too; keyboard clicks have detail 0
+          if (e.detail && dragged.current) return;
+          setOpen((v) => !v);
+        }}
         aria-label={botName}
         aria-expanded={open}
       >
