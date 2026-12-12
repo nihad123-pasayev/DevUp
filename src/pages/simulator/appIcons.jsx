@@ -9,6 +9,10 @@ export const APP_ICONS = {
   mail: icon("#0b72f5", "M7 10h18v12H7zM7 11l9 7 9-7"),
   tasks: icon("#1f9d6b", "M9 11l2 2 3-4M9 21l2 2 3-4M17 11h7M17 21h7"),
   editor: icon("#6b4fd8", "M12 10l-5 6 5 6M20 10l5 6-5 6"),
+  chat: icon("#c0567a", "M8 9h16v11H15l-5 4v-4H8z"),
+  calendar: icon("#d9534f", "M8 11h16v13H8zM8 15h16M12 8v5M20 8v5"),
+  report: icon("#c07a12", "M10 7h9l4 4v14H10zM13 15h7M13 19h7"),
+  career: icon("#0f8a8a", "M9 23v-6M16 23V12M23 23V8"),
   linux: icon("#222b3a", "M8 11l5 5-5 5M16 22h8"),
   settings: icon("#5b667a", "M8 11h10M22 11h2M8 21h2M14 21h10M20 8.500v5M12 18.500v5"),
 };

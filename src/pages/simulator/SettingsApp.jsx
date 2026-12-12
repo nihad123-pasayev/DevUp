@@ -87,6 +87,8 @@ export default function SettingsApp({ profile, prefs, setPref, onChanged }) {
           <>
             <Choice label="Clock" value={prefs.clock24} options={[[false, "12-hour"], [true, "24-hour"]]} onPick={(v) => setPref("clock24", v)} />
             <Choice label="New mail sound" value={prefs.sound} options={onOff} onPick={(v) => setPref("sound", v)} />
+            <Choice label="Hand in tasks with Git (branch, commit, pull request)" value={prefs.git} options={onOff} onPick={(v) => setPref("git", v)} />
+            <Choice label="Urgent incidents (30 minute deadline)" value={prefs.incidents} options={onOff} onPick={(v) => setPref("incidents", v)} />
           </>
         )}
         {page === "company" && (
@@ -123,7 +125,7 @@ export default function SettingsApp({ profile, prefs, setPref, onChanged }) {
             <dt>Field</dt>
             <dd>{profile.field}</dd>
             <dt>Tasks</dt>
-            <dd>3 to 5 new tasks every day. Deadline: Easy 24 h, Medium 48 h, Hard 72 h.</dd>
+            <dd>3 to 5 new tasks every day. Deadline: Easy 24 h, Medium 48 h, Hard 72 h. Urgent incidents: 30 minutes.</dd>
             <dt>Editor shortcuts</dt>
             <dd>Ctrl+Enter runs the code, Ctrl+Shift+Enter submits it.</dd>
           </dl>

@@ -7,6 +7,10 @@ import LockScreen from "./LockScreen";
 import PowerScreen from "./PowerScreen";
 import Mail from "./Mail";
 import Ide from "./Ide";
+import ChatApp from "./ChatApp";
+import ReportApp from "./ReportApp";
+import CalendarApp from "./CalendarApp";
+import CareerApp from "./CareerApp";
 import SettingsApp from "./SettingsApp";
 import { Tasks, Terminal } from "./SimApps";
 import { DEFAULT_PREFS, osProps, chime } from "./prefs";
@@ -18,6 +22,10 @@ const APPS = [
   { id: "mail", title: "Mail", w: 960, h: 580 },
   { id: "tasks", title: "Tasks", w: 640, h: 440 },
   { id: "editor", title: "Code Editor", w: 1180, h: 680, max: true },
+  { id: "chat", title: "Chat", w: 800, h: 520 },
+  { id: "calendar", title: "Calendar", w: 860, h: 520 },
+  { id: "report", title: "Daily Report", w: 640, h: 540 },
+  { id: "career", title: "Career", w: 660, h: 560 },
   { id: "linux", title: "Linux Terminal", only: "Cybersecurity", w: 700, h: 460 },
   { id: "settings", title: "Settings", w: 720, h: 500 },
 ];
@@ -81,6 +89,7 @@ function Desktop({ profile, prefs, setPref, name, locked, onLock, onPower, onCha
   const [shell, setShell] = useState(null);
   const [selected, setSelected] = useState(null);
   const [taskId, setTaskId] = useState(null);
+  const [chatId, setChatId] = useState(null);
   const [toast, setToast] = useState(null);
   const top = useRef(1);
   const newMail = useCallback(
@@ -93,7 +102,7 @@ function Desktop({ profile, prefs, setPref, name, locked, onLock, onPower, onCha
   const box = useMailbox(newMail);
 
   useEffect(() => {
-    if (!toast || locked) return undefined;
+    if (!toast || toast.urgent || locked) return undefined;
     const t = setTimeout(() => setToast(null), 8000);
     return () => clearTimeout(t);
   }, [toast, locked]);
@@ -139,6 +148,10 @@ function Desktop({ profile, prefs, setPref, name, locked, onLock, onPower, onCha
     setTaskId(id);
     open("editor");
   };
+  const openChat = (id) => {
+    setChatId(id);
+    open("chat");
+  };
   const readToast = () => {
     setSelected(toast.id);
     box.act(toast.id, "read");
@@ -147,9 +160,13 @@ function Desktop({ profile, prefs, setPref, name, locked, onLock, onPower, onCha
   };
 
   const body = (id) => {
-    if (id === "mail") return <Mail box={box} selected={selected} onSelect={setSelected} onOpenTask={openTask} />;
+    if (id === "mail") return <Mail box={box} selected={selected} onSelect={setSelected} onOpenTask={openTask} onChat={openChat} />;
     if (id === "tasks") return <Tasks box={box} onOpenTask={openTask} />;
-    if (id === "editor") return <Ide box={box} taskId={taskId} onPick={setTaskId} />;
+    if (id === "editor") return <Ide box={box} taskId={taskId} onPick={setTaskId} useGit={prefs.git} onChat={openChat} />;
+    if (id === "chat") return <ChatApp box={box} taskId={chatId} onPick={setChatId} />;
+    if (id === "calendar") return <CalendarApp box={box} onOpenTask={openTask} onOpen={open} />;
+    if (id === "report") return <ReportApp onSent={box.reload} />;
+    if (id === "career") return <CareerApp box={box} company={profile.company} />;
     if (id === "linux") return <Terminal shell={shell} setShell={setShell} />;
     return (
       <SettingsApp
@@ -199,7 +216,7 @@ function Desktop({ profile, prefs, setPref, name, locked, onLock, onPower, onCha
       )}
 
       {toast && !locked && !box.mails?.some((m) => m.id === toast.id && m.is_read) && (
-        <button type="button" className="os-toast" onClick={readToast}>
+        <button type="button" className={`os-toast${toast.urgent ? " is-urgent" : ""}`} onClick={readToast}>
           {APP_ICONS.mail}
           <span>
             <b>{toast.from_name}</b>

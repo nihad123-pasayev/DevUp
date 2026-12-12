@@ -20,7 +20,7 @@ export function useMailbox(onNew) {
         setMails(data);
         const inbox = data.filter((m) => m.folder === "inbox");
         const fresh = inbox.filter((m) => !m.is_read && (!known.current || !known.current.has(m.id)));
-        if (fresh.length) notify.current(fresh[0]);
+        if (fresh.length) notify.current(fresh.find((m) => m.urgent) || fresh[0]);
         known.current = new Set(data.map((m) => m.id));
       }),
     [],

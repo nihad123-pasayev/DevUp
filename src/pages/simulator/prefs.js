@@ -1,4 +1,4 @@
-export const DEFAULT_PREFS = { theme: "light", wallpaper: "bloom", accent: "#005fb8", align: "center", clock24: false, icons: true, sound: true };
+export const DEFAULT_PREFS = { theme: "light", wallpaper: "bloom", accent: "#005fb8", align: "center", clock24: false, icons: true, sound: true, git: true, incidents: true };
 export const WALLPAPERS = [["bloom", "Bloom"], ["sunset", "Sunset"], ["forest", "Forest"], ["night", "Night"]];
 export const ACCENTS = ["#005fb8", "#7b4fd6", "#0f7b4f", "#c0392b", "#b85c00"];
 

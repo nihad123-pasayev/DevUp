@@ -238,3 +238,77 @@ body.os-on { overflow: hidden; }
 .os.os-power-screen { color: #fff; }
 .os[data-theme="dark"] .os-startbtn img { filter: brightness(0) invert(1); }
 .os-taskbar.is-left ~ .os-start, .os:has(.os-taskbar.is-left) .os-start { left: 8px; transform: none; }
+
+.os-toast.is-urgent { border: 2px solid #c42b1c; box-shadow: 0 0 0 4px rgba(196, 43, 28, 0.25); }
+.ml-task > div { margin-right: auto; }
+.os .ml-task button.ml-ask { background: none; color: inherit; border: 1px solid #b9c2d0; }
+
+.ide-side p { margin: 6px 4px; font-size: 13px; line-height: 1.5; }
+.os .ide-side button.ide-cmd { display: block; padding: 8px; background: #1e1e1e; color: #d4d4d4; font: 12px/1.5 "JetBrains Mono", Consolas, ui-monospace, monospace; overflow-wrap: anywhere; }
+.ide-pr { display: flex; flex-direction: column; gap: 6px; max-width: 520px; }
+.os .ide .ide-pr :is(input, textarea) { padding: 6px 8px; background: #2b2b2b; border: 1px solid #4a4a4a; border-radius: 5px; color: #eee; font: inherit; }
+.os .ide-pr button { align-self: flex-start; padding: 6px 14px; border: 0; border-radius: 5px; background: var(--accent, #005fb8); color: #fff; }
+.os .ide-pr button:disabled { opacity: 0.45; cursor: default; }
+.ide-review { margin-bottom: 12px; }
+.ide-review p { white-space: pre-wrap; font-size: 13px; line-height: 1.6; margin: 4px 0; }
+.ch-error { color: #c42b1c; margin: 6px 12px; }
+
+.ch { display: grid; grid-template-columns: 220px minmax(0, 1fr); height: 100%; }
+.ch-side { overflow: auto; padding: 8px; background: #f5f6f9; border-right: 1px solid #e1e4ea; }
+.os .ch-side button { display: flex; flex-direction: column; width: 100%; padding: 8px 10px; text-align: left; background: none; border: 0; border-radius: 6px; }
+.os .ch-side button.is-on { background: #e3e8f2; }
+.ch small { color: #6b7280; }
+.ch-thread { display: flex; flex-direction: column; min-height: 0; }
+.ch-head { display: flex; flex-direction: column; padding: 10px 14px; border-bottom: 1px solid #e1e4ea; }
+.ch-list { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px; }
+.ch-list p { align-self: flex-start; max-width: 78%; margin: 0; padding: 8px 12px; border-radius: 12px; background: #eceff5; white-space: pre-wrap; line-height: 1.5; }
+.ch-list p.is-mine { align-self: flex-end; background: var(--accent, #005fb8); color: #fff; }
+.ch-list p.os-empty, .ch-list p.ch-typing { align-self: center; background: none; color: #6b7280; }
+.ch-form { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid #e1e4ea; }
+.os .ch-form input { flex: 1; padding: 8px 14px; border: 1px solid #cfd4dd; border-radius: 18px; }
+.os .ch-form button, .os .ap-btn { padding: 8px 18px; border: 0; border-radius: 6px; background: var(--accent, #005fb8); color: #fff; font-weight: 700; }
+.os .ch-form button:disabled { opacity: 0.5; }
+
+.ap { height: 100%; overflow: auto; padding: 18px 22px; }
+.os .ap h3 { margin: 14px 0 8px; font-size: 15px; }
+.ap .os-form textarea { width: 100%; }
+.os .ap-card { display: flex; flex-direction: column; gap: 4px; width: 100%; margin: 10px 0; padding: 10px 14px; text-align: left; background: #fff; border: 1px solid #dfe3ea; border-radius: 8px; }
+.ap-card p { margin: 0; white-space: pre-wrap; line-height: 1.5; }
+.ap-stars { color: #c07a12; letter-spacing: 2px; }
+.ap-feedback { padding: 8px 10px; border-radius: 6px; background: rgba(0, 95, 184, 0.09); }
+
+.cal { display: grid; grid-template-columns: minmax(0, 1fr) 260px; height: 100%; }
+.cal-main { display: flex; flex-direction: column; min-height: 0; padding: 12px 14px; }
+.cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.os .cal-head button { width: 34px; border: 1px solid #cfd4dd; border-radius: 6px; background: #fff; font-size: 18px; }
+.cal-grid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: 20px repeat(6, 1fr); gap: 4px; }
+.cal-grid small { text-align: center; color: #6b7280; }
+.os .cal-grid button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; background: #fff; border: 1px solid #e4e7ed; border-radius: 6px; }
+.os .cal-grid button.is-out { opacity: 0.4; }
+.os .cal-grid button.is-today { font-weight: 700; color: var(--accent, #005fb8); }
+.os .cal-grid button.is-on { border-color: var(--accent, #005fb8); box-shadow: 0 0 0 1px var(--accent, #005fb8); }
+.cal-grid span { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.cal-grid i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent, #005fb8); }
+.cal-grid i.is-done { background: #14804a; }
+.cal-grid i.is-late { background: #c42b1c; }
+.cal-day { overflow: auto; padding: 12px 14px; border-left: 1px solid #e1e4ea; }
+.os .cal-day h3 { margin: 0; font-size: 15px; }
+
+.cr-rank { display: flex; gap: 4px; margin-bottom: 8px; }
+.cr-rank span { flex: 1; padding: 7px 4px; text-align: center; border-radius: 6px; background: #eceff5; color: #6b7280; font-size: 13px; }
+.cr-rank span.is-on { background: var(--accent, #005fb8); color: #fff; font-weight: 700; }
+.cr-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cr-tiles div { display: flex; flex-direction: column; padding: 10px 12px; border: 1px solid #dfe3ea; border-radius: 8px; }
+.cr-tiles b { font-size: 20px; }
+.cr-tiles small { color: #6b7280; }
+.cr-bars { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; height: 100px; }
+.cr-bars div { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; border-bottom: 0; }
+.cr-bars i { width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--accent, #005fb8); }
+.cr-bars small { font-size: 10px; color: #6b7280; }
+
+.os[data-theme="dark"] :is(.ch-side) { background: #272727; border-color: #3d3d3d; }
+.os[data-theme="dark"] :is(.ch-head, .ch-form, .cal-day) { border-color: #3d3d3d; }
+.os[data-theme="dark"] :is(.ch-list p:not(.is-mine, .os-empty, .ch-typing), .os-form textarea, .ch-form input, .cal-head button, .cal-grid button, .ap-card, .cr-rank span:not(.is-on), .ml-ask) { background: #333; border-color: #4a4a4a; color: #eee; }
+.os[data-theme="dark"] .ch-side button.is-on { background: #3a3a3a; }
+.os[data-theme="dark"] .cr-tiles div { border-color: #444; }
+.os .ide-doc > button { display: block; margin: 8px 0; }

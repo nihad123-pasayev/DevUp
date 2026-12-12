@@ -12,7 +12,7 @@ const FOLDERS = [
 
 const inFolder = (m, f) => (f === "starred" ? m.starred && m.folder !== "trash" : m.folder === f);
 
-export default function Mail({ box, selected, onSelect, onOpenTask }) {
+export default function Mail({ box, selected, onSelect, onOpenTask, onChat }) {
   const [folder, setFolder] = useState("inbox");
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState(null);
@@ -149,6 +149,7 @@ export default function Mail({ box, selected, onSelect, onOpenTask }) {
                   <small>{CATEGORIES[mail.task.category]} &middot; {LEVELS[mail.task.difficulty]}</small>
                   <Countdown mail={mail} full />
                 </div>
+                <button type="button" className="ml-ask" onClick={() => onChat(mail.id)}>Ask {mail.from_name.split(" ")[0]}</button>
                 <button type="button" onClick={() => onOpenTask(mail.id)}>{mail.solved_at ? "View solution" : "Open in Code Editor"}</button>
               </div>
             )}
