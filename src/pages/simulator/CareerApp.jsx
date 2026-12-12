@@ -1,39 +1,9 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabaseclient";
+import { certificatePdf } from "./certificate";
 
 const RANKS = [["Intern", 0, 0], ["Junior", 5, 0], ["Middle", 20, 60], ["Senior", 50, 70], ["Lead", 100, 80]];
-const CERT_AT = 20;
-
-// Drawn on a canvas so names in any alphabet print correctly
-async function certificatePdf(c, company) {
-  const { jsPDF } = await import("jspdf");
-  const canvas = document.createElement("canvas");
-  canvas.width = 1684;
-  canvas.height = 1190;
-  const g = canvas.getContext("2d");
-  g.fillStyle = "#fff";
-  g.fillRect(0, 0, 1684, 1190);
-  g.strokeStyle = "#005fb8";
-  g.lineWidth = 8;
-  g.strokeRect(56, 56, 1572, 1078);
-  g.textAlign = "center";
-  const line = (text, y, size, style = "", color = "#282828") => {
-    g.font = `${style} ${size}px Arial, Helvetica, sans-serif`;
-    g.fillStyle = color;
-    g.fillText(text, 842, y, 1440);
-  };
-  line("DevUp Simulator", 200, 32, "bold", "#5a5a5a");
-  line("Certificate of Simulated Work Experience", 300, 56, "bold");
-  line("This certifies that", 400, 26);
-  line(c.name, 480, 60, "bold");
-  line(`completed ${c.solved} practice work tasks in ${c.field} in a simulated company environment (${company}),`, 570, 26);
-  line(`reaching the ${c.rank} level with ${c.rate}% of tasks delivered on time.`, 610, 26);
-  line("This is a training record. It does not confirm employment at a real company.", 720, 22, "italic", "#6e6e6e");
-  line(`${c.date}   |   ${c.code}`, 840, 24, "", "#5a5a5a");
-  const pdf = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4", compress: true });
-  pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, pdf.internal.pageSize.getWidth(), pdf.internal.pageSize.getHeight());
-  pdf.save("DevUp - Simulator certificate.pdf");
-}
+const CERT_AT = 50;
 
 export default function CareerApp({ box, company }) {
   const [c, setC] = useState(null);
@@ -52,7 +22,7 @@ export default function CareerApp({ box, company }) {
     setError("");
     const { data, error: e } = await supabase.rpc("sim_certificate");
     if (e) return setError(e.message);
-    await certificatePdf(data, company).catch(() => setError("Could not create the PDF."));
+    await certificatePdf({ ...data, review: c.review }, company).catch(() => setError("Could not create the PDF."));
   };
 
   return (
