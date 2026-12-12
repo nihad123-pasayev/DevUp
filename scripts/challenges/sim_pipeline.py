@@ -114,7 +114,7 @@ def page_prompts(level, category, stages, avoid, problems):
     system = open(os.path.join(HERE, "sim_instructions.md"), encoding="utf-8").read() + (
         f"\n## This task\nField: Web. Category: {category}. Difficulty: {LEVEL[level]}.\n"
         "This is a WEB PAGE task (HTML, CSS and a little JavaScript), like a ticket for a company website or dashboard. "
-        "Files: index.html (links styles.css with <link rel=\"stylesheet\" href=\"styles.css\"> and script.js with <script src=\"script.js\"></script> at the end of body), "
+        "`files` is a LIST of exactly three objects {\"name\",\"starter\",\"solution\"} named index.html (first), styles.css and script.js. index.html (links styles.css with <link rel=\"stylesheet\" href=\"styles.css\"> and script.js with <script src=\"script.js\"></script> at the end of body), "
         "styles.css and script.js. No frameworks, no external images, fonts or links to other sites. "
         f"The finished page has about {SIZE[level][0] * 3} lines in total.\n"
         "Write 5-7 tests: tests=[{\"test\":\"<JavaScript expression evaluated in the loaded page, true when correct>\",\"fail\":\"<message>\"}]. "
@@ -168,6 +168,14 @@ def mock_task(lang):
             "files": [{"name": f"main.{EXT[lang]}", "starter": main}, {"name": f"cart.{EXT[lang]}", "starter": bad + filler, "solution": good + filler},
                       {"name": f"a.{EXT[lang]}", "starter": ""}, {"name": f"b.{EXT[lang]}", "starter": ""}]}
 
+def tidy(task):
+    """Models sometimes wrap the task in a list, or send files as an object keyed by name."""
+    if isinstance(task, list) and len(task) == 1: task = task[0]
+    if isinstance(task, dict) and isinstance(task.get("files"), dict):
+        task["files"] = [{"name": n, **(f if isinstance(f, dict) else {"starter": f})} for n, f in task["files"].items()]
+        task["files"].sort(key=lambda f: f["name"] != "index.html")
+    return task
+
 def one(field, level, category, stages, avoid, mock, log, page=False):
     lang, problems = LANG[field], []
     for attempt in range(1, 5):
@@ -181,6 +189,10 @@ def one(field, level, category, stages, avoid, mock, log, page=False):
             except Exception as e:
                 log(f"  {p} failed: {str(e)[:160]}")
         if task is None: return None
+        task = tidy(task)
+        if not isinstance(task, dict):
+            problems = ["answer with ONE JSON object, not a list"]
+            log(f"  attempt {attempt} ({used}) mechanical: {problems[0]}"); continue
         if str(task.get("title", "")).lower() in (a.lower() for a in avoid):
             problems = ["title already exists, choose another idea"]; continue
         problems = check_page(task, category) if page else check(task, lang, level, category)
@@ -192,7 +204,8 @@ def one(field, level, category, stages, avoid, mock, log, page=False):
         for p in sorted([p for p in REV_ORDER if have(p)], key=lambda p: p == used):
             try:
                 verdict = ask(p, PAGE_REVIEW if page else SIM_REVIEW, f"Field: {field}. Difficulty: {LEVEL[level]}. Category: {category}.\n\n" + json.dumps(shown, ensure_ascii=False), log)
-                break
+                if isinstance(verdict, dict): break
+                verdict = None
             except Exception as e:
                 log(f"  reviewer {p} failed: {str(e)[:120]}")
         if verdict is None: log("  no reviewer available"); return None
@@ -227,7 +240,12 @@ def main():
             # every other Web task is a page task (needs playwright)
             page = field == "Web" and count % 2 == 1 and not a.mock
             log(f"{field} / {LEVEL[level]} / {category}{' / page' if page else ''}")
-            task = one(field, level, category, stages, avoid, a.mock, log, page)
+            try:
+                task = one(field, level, category, stages, avoid, a.mock, log, page)
+            except Exception as e:
+                # a malformed answer must not stop the remaining tasks
+                log(f"  error: {type(e).__name__}: {str(e)[:160]}")
+                task = None
             if not task: failed += 1; log("  -> no task this time"); continue
             row = {"field": field, "difficulty": level, **{k: task[k] for k in MAIL_KEYS}, "title": task["title"],
                    "step": to_project_step(task, LANG[field], page)}
