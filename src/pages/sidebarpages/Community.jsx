@@ -1,8 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
 import "./Community.css";
 import { useT } from "../../i18n/useT";
+import { TeamIdeas, TeamRoleFields } from "./community/TeamForm";
+import TeamSummary from "./community/TeamSummary";
+import TeamPanel from "./community/TeamPanel";
+import { EMPTY_TEAM } from "./community/teamData";
 
 const TABS = [
   { id: "question", label: "community.tab_questions" },
@@ -34,10 +39,12 @@ const STATUSES = [
   { id: "unanswered", label: "community.st_unanswered" },
   { id: "solved", label: "community.solved" },
   { id: "polls", label: "community.st_polls" },
+  { id: "teams", label: "Teams" },
 ];
 const TYPE_HINTS = {
   question: "community.type_question",
   poll: "community.type_poll",
+  team: "Pick the roles you need. People apply, you accept them, and a group chat opens for the team.",
 };
 const ADD_LABELS = {
   question: "community.add_question",
@@ -45,6 +52,9 @@ const ADD_LABELS = {
 };
 const MAX_OPTIONS = 6;
 const EMPTY_FORM = { field: "Web", title: "", body: "", tags: "", options: ["", ""] };
+
+const POST_COLUMNS =
+  "id, user_id, kind, title, body, field, tags, views, solved, author_name, created_at, answers_count, likes, images, edited_at, poll_options(id, position, label, votes), team:team_posts(owner_role, closed, team_roles(role, spots, filled))";
 
 const BUCKET = "community-images";
 const MAX_IMAGES = 3;
@@ -76,7 +86,7 @@ function initials(name) {
 
 function words(kind) {
   if (kind === "question") return ["answer", "answers"];
-  if (kind === "poll") return ["comment", "comments"];
+  if (kind === "poll" || kind === "team") return ["comment", "comments"];
   return ["reply", "replies"];
 }
 
@@ -507,6 +517,8 @@ export default function Community() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState("");
   const [posting, setPosting] = useState(false);
+  const [team, setTeam] = useState(EMPTY_TEAM);
+  const [params, setParams] = useSearchParams();
 
   const [selected, setSelected] = useState(null);
   const [answers, setAnswers] = useState([]);
@@ -555,10 +567,8 @@ export default function Community() {
     let cancelled = false;
     supabase
       .from("posts")
-      .select(
-        "id, user_id, kind, title, body, field, tags, views, solved, author_name, created_at, answers_count, likes, images, edited_at, poll_options(id, position, label, votes)",
-      )
-      .in("kind", tab === "question" ? ["question", "poll"] : [tab])
+      .select(POST_COLUMNS)
+      .in("kind", tab === "question" ? ["question", "poll", "team"] : [tab])
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
         if (cancelled) return;
@@ -571,6 +581,31 @@ export default function Community() {
   }, [tab, refreshKey]);
 
   const userId = user?.id;
+  const wanted = params.get("post");
+  useEffect(() => {
+    if (!wanted) return;
+    let cancelled = false;
+    Promise.all([
+      supabase.from("posts").select(POST_COLUMNS).eq("id", wanted).maybeSingle(),
+      supabase
+        .from("answers")
+        .select("id, user_id, body, author_name, is_accepted, votes, images, edited_at, created_at")
+        .eq("post_id", wanted)
+        .order("created_at", { ascending: true }),
+    ]).then(([post, list]) => {
+      if (cancelled) return;
+      if (post.data) {
+        setSelected(normalizePost(post.data));
+        setAnswers(list.data || []);
+        setEditing(null);
+      }
+      setParams({}, { replace: true });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [wanted, setParams]);
+
   useEffect(() => {
     if (!userId || tab !== "question") return;
     let cancelled = false;
@@ -676,6 +711,7 @@ export default function Community() {
     setStatus("all");
     setPostType("question");
     setFormError("");
+    setTeam(EMPTY_TEAM);
     postPicker.clear();
   }
 
@@ -735,6 +771,23 @@ export default function Community() {
       .filter(Boolean)
       .slice(0, 5);
 
+    const isTeam = tab === "question" && postType === "team";
+    const roles = Object.entries(team.roles).map(([role, spots]) => ({ role, spots }));
+    if (isTeam) {
+      if (form.title.trim().length < 5) {
+        setFormError(t("The project name must be 5 to 150 characters"));
+        return;
+      }
+      if (form.body.trim().length < 20) {
+        setFormError(t("Describe the idea in 20 to 3000 characters"));
+        return;
+      }
+      if (!roles.length) {
+        setFormError(t("Choose at least one role"));
+        return;
+      }
+    }
+
     let options = [];
     if (isPoll) {
       options = form.options.map((o) => o.trim()).filter(Boolean);
@@ -763,7 +816,17 @@ export default function Community() {
     }
 
     let error;
-    if (isPoll) {
+    if (isTeam) {
+      ({ error } = await supabase.rpc("create_team_post", {
+        p_title: form.title.trim(),
+        p_body: form.body.trim(),
+        p_field: form.field,
+        p_tags: tags,
+        p_images: paths,
+        p_owner_role: team.ownerRole,
+        p_roles: roles,
+      }));
+    } else if (isPoll) {
       ({ error } = await supabase.rpc("create_poll", {
         p_title: form.title.trim(),
         p_body: form.body.trim(),
@@ -793,6 +856,7 @@ export default function Community() {
       return;
     }
     setForm(EMPTY_FORM);
+    setTeam(EMPTY_TEAM);
     setFormError("");
     setAskOpen(false);
     postPicker.clear();
@@ -1055,6 +1119,7 @@ export default function Community() {
   const inQuestions = tab === "question";
   const formPoll = inQuestions && postType === "poll";
   const formQuestion = inQuestions && postType === "question";
+  const formTeam = inQuestions && postType === "team";
 
   const visible = posts
     .filter((p) => {
@@ -1067,6 +1132,7 @@ export default function Community() {
       const okStatus =
         status === "all" ||
         (status === "polls" && p.kind === "poll") ||
+        (status === "teams" && p.kind === "team") ||
         (status === "solved" && isQ && p.solved) ||
         (status === "unanswered" && isQ && !p.solved && answerCount(p) === 0);
       return okField && okQuery && okStatus;
@@ -1116,6 +1182,7 @@ export default function Community() {
             <div className="community-card-top">
               <span className="community-field">{t(selected.field)}</span>
               {selected.kind === "poll" && <span className="community-kind">{t("community.poll")}</span>}
+              {selected.kind === "team" && <span className="community-kind">{t("Find team")}</span>}
               {selected.solved && <span className="community-solved">{t("community.solved")}</span>}
             </div>
             {postEditing ? (
@@ -1196,6 +1263,10 @@ export default function Community() {
                 onClick={() => setDeleteTarget({ type: "post", item: selected })}
               >{t("community.delete_post")}</button>
             </div>
+          )}
+
+          {selected.kind === "team" && (
+            <TeamPanel key={selected.id} postId={selected.id} userId={user?.id} isOwner={!!isOwner} />
           )}
 
           <h2 className="community-subtitle">{countLabel(answers.length, selected.kind)}</h2>
@@ -1281,7 +1352,7 @@ export default function Community() {
             <label htmlFor="answer-text">
               {selected.kind === "question"
                 ? t("Your answer")
-                : selected.kind === "poll"
+                : selected.kind === "poll" || selected.kind === "team"
                   ? t("Your comment")
                   : t("Your reply")}
             </label>
@@ -1303,7 +1374,7 @@ export default function Community() {
                 ? t("Posting…")
                 : selected.kind === "question"
                   ? t("Post answer")
-                  : selected.kind === "poll"
+                  : selected.kind === "poll" || selected.kind === "team"
                     ? t("Post comment")
                     : t("Post reply")}
             </button>
@@ -1415,6 +1486,7 @@ export default function Community() {
                   {[
                     ["question", "Question"],
                     ["poll", "Poll (multiple choice)"],
+                    ["team", "Find team"],
                   ].map(([id, label]) => (
                     <button
                       key={id}
@@ -1433,6 +1505,15 @@ export default function Community() {
                 <p className="community-type-hint">{t(TYPE_HINTS[postType])}</p>
               </>
             )}
+            {formTeam && (
+              <TeamIdeas
+                onPick={(idea) => {
+                  setForm({ ...form, title: t(idea.title), body: t(idea.body) });
+                  setTeam({ ...team, roles: Object.fromEntries(idea.roles.map((r) => [r, 1])) });
+                  setFormError("");
+                }}
+              />
+            )}
             <label htmlFor="post-field">{t("community.field")}</label>
             <select
               id="post-field"
@@ -1444,7 +1525,7 @@ export default function Community() {
               ))}
             </select>
 
-            <label htmlFor="post-title">{formPoll ? t("Your question") : t("Title")}</label>
+            <label htmlFor="post-title">{formPoll ? t("Your question") : formTeam ? t("Project name") : t("Title")}</label>
             <input
               id="post-title"
               type="text"
@@ -1459,12 +1540,20 @@ export default function Community() {
                   ? t("How do I center a div with Flexbox?")
                   : formPoll
                     ? t("React or Vue: which should I learn first?")
-                    : t("How I learned React")
+                    : formTeam
+                      ? t("Cafe ordering website")
+                      : t("How I learned React")
               }
             />
 
             <label htmlFor="post-body">
-              {formPoll ? t("Details (optional)") : formQuestion ? t("Details") : t("Your experience")}
+              {formPoll
+                ? t("Details (optional)")
+                : formQuestion
+                  ? t("Details")
+                  : formTeam
+                    ? t("Describe the idea")
+                    : t("Your experience")}
             </label>
             <textarea
               id="post-body"
@@ -1480,11 +1569,23 @@ export default function Community() {
                   ? t("Tell people what you are choosing for")
                   : formQuestion
                     ? t("Wrap code in three backticks to format it")
-                    : t("What did you do, what worked, and what would you tell someone starting today?")
+                    : formTeam
+                      ? t("What will you build, and what is already done?")
+                      : t("What did you do, what worked, and what would you tell someone starting today?")
               }
             />
 
             <ImageField picker={postPicker} id="post-images" />
+
+            {formTeam && (
+              <TeamRoleFields
+                team={team}
+                onChange={(next) => {
+                  setTeam(next);
+                  setFormError("");
+                }}
+              />
+            )}
 
             {formPoll && (
               <>
@@ -1634,9 +1735,23 @@ export default function Community() {
         ) : (
           <div className="community-list">
             {visible.map((p) => {
-              const count = p.kind === "poll" ? pollTotal(p) : answerCount(p);
-              const sideWord =
+              const openSpots = p.team
+                ? p.team.team_roles.reduce((sum, r) => sum + r.spots - r.filled, 0)
+                : 0;
+              const count =
                 p.kind === "poll"
+                  ? pollTotal(p)
+                  : p.kind === "team"
+                    ? p.team?.closed
+                      ? "✓"
+                      : openSpots
+                    : answerCount(p);
+              const sideWord =
+                p.kind === "team"
+                  ? p.team?.closed
+                    ? "closed"
+                    : "open spots"
+                  : p.kind === "poll"
                   ? count === 1
                     ? "vote"
                     : "votes"
@@ -1669,6 +1784,7 @@ export default function Community() {
                     <div className="community-card-top">
                       <span className="community-field">{t(p.field)}</span>
                       {p.kind === "poll" && <span className="community-kind">{t("community.poll")}</span>}
+                      {p.kind === "team" && <span className="community-kind">{t("Find team")}</span>}
                       {p.solved && <span className="community-solved">{t("community.solved")}</span>}
                     </div>
                     <h3>
@@ -1683,6 +1799,7 @@ export default function Community() {
                         {p.body.replace(/```[\s\S]*?```/g, " [code] ").replace(/```/g, "")}
                       </p>
                     )}
+                    {p.kind === "team" && <TeamSummary team={p.team} />}
                     <ImageGrid paths={p.images} onOpen={openLightbox} small />
                     {(p.tags || []).length > 0 && (
                       <div className="community-tags">

@@ -1,0 +1,195 @@
+/* Team posts in Community */
+.tm-ideas,
+.tm-roles,
+.tm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tm-idea,
+.tm-role {
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
+  border-radius: 999px;
+  background: transparent;
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
+}
+
+.tm-idea {
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tm-idea:hover {
+  border-color: #0b72f5;
+}
+
+.tm-role {
+  display: flex;
+  align-items: center;
+}
+
+.tm-role.is-on {
+  border-color: #0b72f5;
+  background: light-dark(#eaf3ff, hsl(213 60% 16%));
+}
+
+.tm-role-name,
+.tm-step button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tm-role-name {
+  padding: 9px 14px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tm-step {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+}
+
+.tm-step button {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  font-weight: 800;
+}
+
+.tm-chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid #0b72f5;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tm-chip.is-full {
+  border-color: light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
+  opacity: 0.6;
+}
+
+.tm-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
+  border-radius: 18px;
+  background: light-dark(#fff, hsl(222 28% 13%));
+}
+
+.tm-panel h2,
+.tm-panel h3,
+.tm-panel p {
+  margin: 0;
+}
+
+.tm-panel h2 {
+  font-size: 20px;
+}
+
+.tm-panel h3 {
+  font-size: 16px;
+}
+
+.tm-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tm-state {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: light-dark(#e3f7ea, hsl(143 40% 13%));
+  color: light-dark(#17723b, hsl(143 50% 60%));
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.tm-state.is-closed {
+  background: light-dark(#eef1f6, hsl(216 20% 18%));
+  color: light-dark(#5a6680, hsl(215 12% 65%));
+}
+
+.tm-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tm-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid light-dark(#e6ecf5, hsl(216.5 20.7% 20%));
+  font-weight: 700;
+}
+
+.tm-muted {
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.tm-free {
+  font-size: 13px;
+  color: light-dark(#0b72f5, hsl(213.6 92.1% 68%));
+}
+
+.tm-chat {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+.tm-apply {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.tm-app {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid light-dark(#e6ecf5, hsl(216.5 20.7% 20%));
+}
+
+.tm-app-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tm-app-main a {
+  color: inherit;
+}
+
+.tm-app-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.tm-panel .community-link-btn {
+  align-self: flex-start;
+}
