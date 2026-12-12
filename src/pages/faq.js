@@ -66,6 +66,16 @@ export const FAQ = [
     k: "certificate pdf download",
   },
   {
+    q: "How do I change my username or profile details?",
+    a: "Open Settings and go to Profile. There you can change your username (3 to 20 characters: letters, numbers and _), full name, bio, country, links and photo, then save.",
+    k: "username user name nickname profile edit rename bio photo avatar picture",
+  },
+  {
+    q: "How do I change my email?",
+    a: "Open Settings, go to Account and choose to change your email. We send a confirmation link to the new address; your current email stays active until you confirm.",
+    k: "email mail address change",
+  },
+  {
     q: "The name on my certificate is wrong. What should I do?",
     a: "The name is taken from your account when the certificate is issued and can't be edited by users. Write to devup.support.az@gmail.com and we will fix it.",
     k: "certificate name wrong change",

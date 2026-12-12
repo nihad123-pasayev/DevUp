@@ -1498,6 +1498,10 @@ const tr = {
   "{name} is typing": "{name} yazıyor",
   "Message {name}": "{name} için yaz",
   "DevBot": "DevBot",
+  "How do I change my username or profile details?": "Kullanıcı adımı veya profil bilgilerimi nasıl değiştiririm?",
+  "Open Settings and go to Profile. There you can change your username (3 to 20 characters: letters, numbers and _), full name, bio, country, links and photo, then save.": "Ayarlar → Profil bölümünü aç. Orada kullanıcı adını (3–20 karakter: harf, rakam ve _), tam adını, biyografini, ülkeni, bağlantılarını ve fotoğrafını değiştirip kaydedebilirsin.",
+  "How do I change my email?": "E-postamı nasıl değiştiririm?",
+  "Open Settings, go to Account and choose to change your email. We send a confirmation link to the new address; your current email stays active until you confirm.": "Ayarlar → Hesap bölümünde e-postayı değiştirmeyi seç. Yeni adrese onay bağlantısı gönderilir; onaylayana kadar eski e-postan geçerli kalır.",
 };
 
 export default tr;

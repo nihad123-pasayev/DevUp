@@ -1521,6 +1521,10 @@ const ru = {
   "{name} is typing": "{name} печатает",
   "Message {name}": "Сообщение для {name}",
   "DevBot": "DevBot",
+  "How do I change my username or profile details?": "Как изменить имя пользователя или профиль?",
+  "Open Settings and go to Profile. There you can change your username (3 to 20 characters: letters, numbers and _), full name, bio, country, links and photo, then save.": "Откройте Настройки → Профиль. Там можно изменить имя пользователя (3–20 символов: буквы, цифры и _), полное имя, описание, страну, ссылки и фото, затем сохранить.",
+  "How do I change my email?": "Как изменить email?",
+  "Open Settings, go to Account and choose to change your email. We send a confirmation link to the new address; your current email stays active until you confirm.": "Откройте Настройки → Аккаунт и выберите смену email. Мы отправим ссылку подтверждения на новый адрес; до подтверждения действует старый.",
 };
 
 export default ru;

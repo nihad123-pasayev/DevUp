@@ -1524,6 +1524,10 @@ const az = {
   "{name} is typing": "{name} yazır",
   "Message {name}": "{name} üçün yaz",
   "DevBot": "DevBot",
+  "How do I change my username or profile details?": "Username-imi və ya profil məlumatlarımı necə dəyişim?",
+  "Open Settings and go to Profile. There you can change your username (3 to 20 characters: letters, numbers and _), full name, bio, country, links and photo, then save.": "Ayarlar → Profil bölməsini aç. Orada istifadəçi adını (3–20 simvol: hərf, rəqəm və _), tam adını, bio, ölkə, linklər və şəklini dəyişib yadda saxlaya bilərsən.",
+  "How do I change my email?": "E-poçtumu necə dəyişim?",
+  "Open Settings, go to Account and choose to change your email. We send a confirmation link to the new address; your current email stays active until you confirm.": "Ayarlar → Hesab bölməsində e-poçtu dəyişməyi seç. Yeni ünvana təsdiq linki göndərilir; təsdiq edənə qədər köhnə e-poçtun qalır.",
 };
 
 export default az;
