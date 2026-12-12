@@ -1,0 +1,39 @@
+.lf {
+  --lf-line: light-dark(#e1e7f0, hsl(216 18.3% 25.2%));
+  --lf-muted: light-dark(#5b667a, hsl(218.7 8% 64%));
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--lf-line);
+  color: var(--lf-muted);
+  font-size: 14px;
+}
+.lf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.lf button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--lf-line);
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+.lf button:disabled { opacity: 0.55; cursor: not-allowed; }
+.lf .lf-vote { font-size: 17px; }
+.lf button.is-on { border-color: #0b72f5; background: rgba(11, 114, 245, 0.14); color: #0b72f5; }
+.lf .lf-link { border-color: transparent; font-weight: 600; }
+.lf .lf-link:hover { border-color: var(--lf-line); }
+.lf-note { font-style: normal; font-weight: 700; color: light-dark(#0e8a4e, hsl(150 60% 55%)); }
+.lf-form { display: grid; gap: 10px; margin-top: 12px; max-width: 560px; justify-items: start; }
+.lf-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.lf textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--lf-line);
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
+  resize: vertical;
+}
+.lf .lf-send { background: #0b72f5; border-color: #0b72f5; color: #fff; font-weight: 700; }

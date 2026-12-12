@@ -16,6 +16,7 @@ import UnitQuiz from "./UnitQuiz.jsx";
 import ResourceLesson from "./ResourceLesson.jsx"; // YENİ
 import { playCelebration } from "./UnitCelebration.js";
 import SaveButton from "./SaveButton.jsx";
+import LessonFeedback from "./LessonFeedback.jsx";
 import { useT } from "../i18n/useT";
 
 const PARTS = [
@@ -850,6 +851,7 @@ export default function LessonPage() {
                         : t("Mark the lesson as completed to continue.")}
                   </p>
                 )}
+                <LessonFeedback key={id} lessonId={id} />
               </>
             )}
           </div>
