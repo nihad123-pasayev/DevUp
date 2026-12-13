@@ -344,7 +344,8 @@ class AsyncNotifierProvider<N extends AsyncNotifier<T>, T> extends ProviderBase<
 class ProviderScope extends StatefulWidget {
   final Widget child;
   final List<Override> overrides;
-  const ProviderScope({super.key, required this.child, this.overrides = const []});
+  final Duration? Function(int retryCount, Object error)? retry;
+  const ProviderScope({super.key, required this.child, this.overrides = const [], this.retry});
   @override
   State<ProviderScope> createState() => _ProviderScopeState();
 }
