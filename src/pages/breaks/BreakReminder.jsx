@@ -13,8 +13,6 @@ const SITES = [
   { name: "Poki", url: "https://poki.com", text: "Thousands of quick browser games", color: "#0ea5e9" },
   { name: "CrazyGames", url: "https://www.crazygames.com", text: "Racing, puzzle and arcade games", color: "#8b5cf6" },
   { name: "neal.fun", url: "https://neal.fun", text: "Strange and funny mini games", color: "#f59e0b" },
-  { name: "slither.io", url: "https://slither.io", text: "Grow the longest snake", color: "#22c55e" },
-  { name: "Little Alchemy 2", url: "https://littlealchemy2.com", text: "Mix things and discover new ones", color: "#ec4899" },
   { name: "Lichess", url: "https://lichess.org", text: "Free chess", color: "#64748b" },
 ];
 
@@ -65,7 +63,7 @@ function BreakWindow({ onClose, onLater }) {
         ) : (
           <>
             <h2>{t("Time for a break")}</h2>
-            <p>{t("You've been here for a while. Five minutes will help you focus.")}</p>
+            <p>{t("You've been here for a while. Take some time off: grab a coffee, watch some reels or play a game.")}</p>
             <CoffeeCup />
             <div className="br-actions">
               <button type="button" className="br-main" onClick={() => setGames(true)}>{t("Play game")}</button>

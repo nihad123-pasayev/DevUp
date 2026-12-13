@@ -1604,7 +1604,7 @@ const az = {
   "Download as PDF": "PDF kimi yüklə",
   "You": "Sən",
   "Robot": "Robot",
-  "You've been here for a while. Five minutes will help you focus.": "Bir müddətdir buradasan. 5 dəqiqə diqqətini toplamağa kömək edər.",
+  "You've been here for a while. Take some time off: grab a coffee, watch some reels or play a game.": "Bir müddətdir buradasan. Biraz istirahət et: kofe iç, reels izlə və ya oyun oyna.",
   "Remind me in {n} minutes": "{n} dəqiqə sonra xatırlat",
   "I'm back": "Qayıtdım",
   "Break reminder": "Fasilə xatırlatması",
@@ -1620,8 +1620,6 @@ const az = {
   "Thousands of quick browser games": "Minlərlə qısa brauzer oyunu",
   "Racing, puzzle and arcade games": "Yarış, tapmaca və arkada oyunları",
   "Strange and funny mini games": "Qəribə və gülməli mini oyunlar",
-  "Grow the longest snake": "Ən uzun ilanı böyüt",
-  "Mix things and discover new ones": "Əşyaları qarışdır, yenilərini kəşf et",
   "Free chess": "Pulsuz şahmat",
   "Suggests a short break with coffee or a game.": "Kofe və ya oyunla qısa fasilə təklif edir.",
 };

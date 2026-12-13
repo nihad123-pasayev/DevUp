@@ -1601,7 +1601,7 @@ const ru = {
   "Download as PDF": "Скачать PDF",
   "You": "Ты",
   "Robot": "Робот",
-  "You've been here for a while. Five minutes will help you focus.": "Ты здесь уже давно. Пять минут помогут сосредоточиться.",
+  "You've been here for a while. Take some time off: grab a coffee, watch some reels or play a game.": "Ты здесь уже давно. Отдохни немного: выпей кофе, посмотри рилсы или сыграй в игру.",
   "Remind me in {n} minutes": "Напомнить через {n} мин",
   "I'm back": "Я вернулся",
   "Break reminder": "Напоминание о перерыве",
@@ -1617,8 +1617,6 @@ const ru = {
   "Thousands of quick browser games": "Тысячи быстрых браузерных игр",
   "Racing, puzzle and arcade games": "Гонки, головоломки и аркады",
   "Strange and funny mini games": "Странные и смешные мини-игры",
-  "Grow the longest snake": "Вырасти самую длинную змею",
-  "Mix things and discover new ones": "Смешивай и открывай новое",
   "Free chess": "Бесплатные шахматы",
   "Suggests a short break with coffee or a game.": "Предлагает короткий перерыв с кофе или игрой.",
 };

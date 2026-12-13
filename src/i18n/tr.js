@@ -1578,7 +1578,7 @@ const tr = {
   "Download as PDF": "PDF olarak indir",
   "You": "Sen",
   "Robot": "Robot",
-  "You've been here for a while. Five minutes will help you focus.": "Bir süredir buradasın. Beş dakika odaklanmana yardım eder.",
+  "You've been here for a while. Take some time off: grab a coffee, watch some reels or play a game.": "Bir süredir buradasın. Biraz mola ver: kahve iç, reels izle veya oyun oyna.",
   "Remind me in {n} minutes": "{n} dakika sonra hatırlat",
   "I'm back": "Döndüm",
   "Break reminder": "Mola hatırlatıcısı",
@@ -1594,8 +1594,6 @@ const tr = {
   "Thousands of quick browser games": "Binlerce kısa tarayıcı oyunu",
   "Racing, puzzle and arcade games": "Yarış, bulmaca ve arcade oyunları",
   "Strange and funny mini games": "Tuhaf ve eğlenceli mini oyunlar",
-  "Grow the longest snake": "En uzun yılanı büyüt",
-  "Mix things and discover new ones": "Karıştır ve yenilerini keşfet",
   "Free chess": "Ücretsiz satranç",
   "Suggests a short break with coffee or a game.": "Kahve veya oyunla kısa bir mola önerir.",
 };
