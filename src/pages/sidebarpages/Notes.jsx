@@ -503,18 +503,12 @@ export default function Notes() {
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <select
-            className="notes-sort"
-            aria-label={t("notes.sort_notes")}
+          <FilterSelect
+            label={t("notes.sort_notes")}
             value={sort}
-            onChange={(e) => setSort(e.target.value)}
-          >
-            {SORTS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {t(s.label)}
-              </option>
-            ))}
-          </select>
+            onChange={setSort}
+            options={SORTS.map((o) => ({ value: o.value, label: t(o.label) }))}
+          />
           <div className="notes-view" role="group" aria-label={t("notes.view")}>
             <button
               type="button"

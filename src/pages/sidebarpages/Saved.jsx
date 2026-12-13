@@ -642,47 +642,37 @@ export default function Saved() {
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </div>
-              <select
-                className="saved-select"
-                aria-label={t("saved.type")}
+              <FilterSelect
+                label={t("saved.type")}
                 value={type}
-                onChange={(e) => setType(e.target.value)}
-              >
-                <option value="all">{t("saved.all_types")}</option>
-                {TYPES.map((tx) => (
-                  <option key={tx.id} value={tx.id}>
-                    {t(tx.label)}
-                  </option>
-                ))}
-              </select>
+                onChange={setType}
+                options={[
+                  { value: "all", label: t("saved.all_types") },
+                  ...TYPES.map((tx) => ({ value: tx.id, label: t(tx.label) })),
+                ]}
+              />
               <FilterSelect
                 label={t("saved.field")}
                 value={field}
                 onChange={setField}
                 options={FIELDS.map((f) => ({ value: f, label: t(f) }))}
               />
-              <select
-                className="saved-select"
-                aria-label={t("saved.status")}
+              <FilterSelect
+                label={t("saved.status")}
                 value={status}
-                onChange={(e) => setStatus(e.target.value)}
-              >
-                <option value="all">{t("saved.any_status")}</option>
-                <option value="todo">{t("saved.to_do")}</option>
-                <option value="done">{t("saved.done")}</option>
-              </select>
-              <select
-                className="saved-select"
-                aria-label={t("saved.sort")}
+                onChange={setStatus}
+                options={[
+                  { value: "all", label: t("saved.any_status") },
+                  { value: "todo", label: t("saved.to_do") },
+                  { value: "done", label: t("saved.done") },
+                ]}
+              />
+              <FilterSelect
+                label={t("saved.sort")}
                 value={sort}
-                onChange={(e) => setSort(e.target.value)}
-              >
-                {SORTS.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {t(s.label)}
-                  </option>
-                ))}
-              </select>
+                onChange={setSort}
+                options={SORTS.map((o) => ({ value: o.value, label: t(o.label) }))}
+              />
             </div>
 
             {actionError && (

@@ -90,15 +90,3 @@
   left: auto;
   right: 0;
 }
-
-@media (max-width: 600px) {
-  .fsel.is-right .fsel-list {
-    left: 0;
-    right: auto;
-  }
-
-  .fsel.is-right + .fsel.is-right .fsel-list {
-    left: auto;
-    right: 0;
-  }
-}

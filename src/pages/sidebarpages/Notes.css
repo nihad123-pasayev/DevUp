@@ -239,18 +239,6 @@
   flex: 1 1 320px;
   max-width: 650px;
 }
-.notes-sort {
-  height: 56px;
-  padding: 0 14px;
-  border: 1px solid light-dark(#dbe3f0, hsl(217.1 22.6% 25%));
-  border-radius: 14px;
-  background: light-dark(#fff, hsl(222 28% 13%));
-  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
 .notes-view {
   margin-left: auto;
   display: flex;
@@ -992,10 +980,6 @@
   .notes-drawer-title {
     font-size: 22px;
   }
-  .notes-sort {
-    height: 48px;
-    width: 100%;
-  }
   .notes-view {
     margin-left: 0;
   }
@@ -1022,4 +1006,18 @@
   background: light-dark(#eef2f9, hsl(218.2 31.1% 11.2%));
   font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
   font-size: 12.5px;
+}
+
+.notes-toolbar .fsel-button {
+  height: 56px;
+}
+
+@media (max-width: 600px) {
+  .notes-toolbar .fsel {
+    width: 100%;
+  }
+
+  .notes-toolbar .fsel-button {
+    height: 48px;
+  }
 }

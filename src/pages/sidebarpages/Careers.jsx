@@ -40,6 +40,7 @@ const SORT = [
   ["new", "Newest first"],
   ["match", "Best match first"],
 ];
+const toOptions = (pairs) => pairs.map(([value, label]) => ({ value, label }));
 const VERDICT = {
   good: ["Good fit", "is-high"],
   partial: ["Partial fit", "is-mid"],
@@ -365,21 +366,6 @@ function CheckJob({ mySkills, loggedIn }) {
   );
 }
 
-function Select({ value, onChange, options, label }) {
-  return (
-    <label className="cr-select">
-      <span className="cr-sr">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        {options.map(([v, l]) => (
-          <option key={v} value={v}>
-            {l}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
 export default function Careers() {
   const [tab, setTab] = useState("jobs");
   const [search, setSearch] = useState("");
@@ -647,14 +633,14 @@ export default function Careers() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
-              <FilterSelect label="Field" value={field} onChange={resetPaging(setField)} options={FIELDS.map(([value, label]) => ({ value, label }))} />
-              <Select label="Work type" value={work} onChange={resetPaging(setWork)} options={WORK} />
-              {tab === "jobs" && <Select label="Level" value={level} onChange={resetPaging(setLevel)} options={LEVELS} />}
-              <Select label="Posted" value={posted} onChange={resetPaging(setPosted)} options={POSTED} />
+              <FilterSelect label="Field" value={field} onChange={resetPaging(setField)} options={toOptions(FIELDS)} />
+              <FilterSelect label="Work type" value={work} onChange={resetPaging(setWork)} options={toOptions(WORK)} />
+              {tab === "jobs" && <FilterSelect label="Level" value={level} onChange={resetPaging(setLevel)} options={toOptions(LEVELS)} />}
+              <FilterSelect label="Posted" value={posted} onChange={resetPaging(setPosted)} options={toOptions(POSTED)} />
               {mySkills.size > 0 && (
                 <>
-                  <Select label="Match" value={minMatch} onChange={resetPaging(setMinMatch)} options={MATCH} />
-                  <Select label="Sort" value={sort} onChange={resetPaging(setSort)} options={SORT} />
+                  <FilterSelect label="Match" value={minMatch} onChange={resetPaging(setMinMatch)} options={toOptions(MATCH)} />
+                  <FilterSelect label="Sort" value={sort} onChange={resetPaging(setSort)} options={toOptions(SORT)} />
                 </>
               )}
             </div>

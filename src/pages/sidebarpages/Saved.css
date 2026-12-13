@@ -315,23 +315,6 @@
   font: inherit;
   font-size: 16px;
 }
-.saved-select {
-  height: 56px;
-  padding: 0 14px;
-  border: 1px solid light-dark(#dbe3f0, hsl(217.1 22.6% 25%));
-  border-radius: 14px;
-  background: light-dark(#fff, hsl(222 28% 13%));
-  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.saved-select:focus-visible {
-  outline: 2px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
-  outline-offset: 2px;
-}
-
 .saved-error {
   margin: 0 0 16px;
   font-size: 13.5px;
@@ -752,10 +735,6 @@
 }
 
 @media (max-width: 600px) {
-  .saved-select {
-    flex: 1 1 140px;
-    height: 48px;
-  }
   .saved-search {
     height: 48px;
   }

@@ -1667,14 +1667,12 @@ export default function Community() {
             />
           </div>
           <FilterSelect
-            align="right"
             label={t("Field")}
             value={field}
             onChange={setField}
             options={FIELDS.map((f) => ({ value: f, label: t(f) }))}
           />
           <FilterSelect
-            align="right"
             label={t("community.sort_posts")}
             value={sort}
             onChange={setSort}

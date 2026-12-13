@@ -918,28 +918,18 @@ export default function Resources() {
             options={FIELDS.map((f) => ({ value: f, label: t(f) }))}
           />
           <div className="resources-selects">
-            <select
-              aria-label={t("resources.language")}
+            <FilterSelect
+              label={t("resources.language")}
               value={lang}
-              onChange={(e) => changeLang(e.target.value)}
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {t(l.label)}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label={t("resources.sort")}
+              onChange={changeLang}
+              options={LANGUAGES.map((l) => ({ value: l.id, label: t(l.label) }))}
+            />
+            <FilterSelect
+              label={t("resources.sort")}
               value={sort}
-              onChange={(e) => changeSort(e.target.value)}
-            >
-              {SORTS.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {t(s.label)}
-                </option>
-              ))}
-            </select>
+              onChange={changeSort}
+              options={SORTS.map((o) => ({ value: o.id, label: t(o.label) }))}
+            />
             {sameBase && !showError ? (
               <span className="resources-count" aria-live="polite">
                 {result.total.toLocaleString()}{" "}

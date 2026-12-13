@@ -504,17 +504,6 @@
   margin-top: 12px;
 }
 
-.resources-selects select {
-  padding: 8px 12px;
-  border: 1px solid light-dark(#e3e7ee, hsl(218.2 13.4% 25.2%));
-  border-radius: 8px;
-  background: light-dark(#ffffff, hsl(222 28% 13%));
-  color: light-dark(#162136, hsl(219.4 23.2% 85.1%));
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-
 .resources-count {
   margin-left: auto;
   color: light-dark(#5b6678, hsl(217.2 7.6% 64%));

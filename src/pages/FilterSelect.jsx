@@ -1,14 +1,23 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import "./FilterSelect.css";
 
-// Dropdown for page filters. options: [{ value, label }]; align="right" opens the list leftwards
-export default function FilterSelect({ label, value, options, onChange, align }) {
+// Dropdown for page filters. options: [{ value, label }]
+export default function FilterSelect({ label, value, options, onChange }) {
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(0);
   const rootRef = useRef(null);
   const listRef = useRef(null);
   const id = useId();
   const selected = Math.max(0, options.findIndex((o) => o.value === value));
+
+  // open leftwards when the list would run past the right edge of the screen
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const list = listRef.current;
+    if (!open || !list) return;
+    const left = root.getBoundingClientRect().left;
+    root.classList.toggle("is-right", left + list.offsetWidth > document.documentElement.clientWidth - 8);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -62,7 +71,7 @@ export default function FilterSelect({ label, value, options, onChange, align })
   }
 
   return (
-    <div className={"fsel" + (align === "right" ? " is-right" : "") + (open ? " is-open" : "")} ref={rootRef}>
+    <div className={"fsel" + (open ? " is-open" : "")} ref={rootRef}>
       <button
         type="button"
         className="fsel-button"
