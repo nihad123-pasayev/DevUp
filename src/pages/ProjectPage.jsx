@@ -261,7 +261,7 @@ export default function ProjectPage() {
   );
   const logs = logState.key === runId ? logState.items : [];
 
-  const milestones = data?.milestones ?? [];
+  const milestones = useMemo(() => data?.milestones ?? [], [data]);
   const language = data?.language || "html";
   const isHtml = language === "html";
   const canRun = !isHtml && data?.run === true;
