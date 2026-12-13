@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabaseclient.js";
 import { useT } from "../../i18n/useT";
+import { forgetRestRows } from "./restCalendar.js";
 import "./RestDays.css";
 
 const MAX = 3;
@@ -28,6 +29,7 @@ export default function RestDays() {
       setNote("Could not save. Please try again.");
       return;
     }
+    forgetRestRows();
     setDays(next);
     setNote("Saved. The change applies from tomorrow.");
   };
