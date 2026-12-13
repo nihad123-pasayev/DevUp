@@ -12,6 +12,33 @@
   animation: br-in 0.35s ease;
 }
 
+/* leaving: the content lifts away and the screen closes into a circle, uncovering the site */
+.br-screen.br-leaving {
+  pointer-events: none;
+  animation: br-out 0.8s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+}
+
+.br-leaving .br-center,
+.br-leaving .br-x {
+  animation: br-lift 0.4s ease-in forwards;
+}
+
+@keyframes br-out {
+  0% {
+    clip-path: circle(150% at 50% 50%);
+  }
+  100% {
+    clip-path: circle(0% at 50% 50%);
+  }
+}
+
+@keyframes br-lift {
+  to {
+    opacity: 0;
+    transform: translateY(-26px) scale(0.94);
+  }
+}
+
 .br-screen button {
   font: inherit;
   cursor: pointer;

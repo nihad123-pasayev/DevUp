@@ -6,6 +6,8 @@ import { LATER_MINUTES, askBreak, getState, postpone, restartTime, subscribe, ti
 import CoffeeCup from "./CoffeeCup.jsx";
 import "./BreakReminder.css";
 
+const LEAVE_MS = 800;
+
 // never during the exam, the Simulator or on the public pages
 const QUIET = /^\/($|login|signup|secondsignup|forgot-password|exam|simulator|verify)/i;
 
@@ -29,15 +31,26 @@ function useSignedIn() {
 function BreakWindow({ onClose, onLater }) {
   const { t } = useT();
   const [games, setGames] = useState(false);
+  const [leaving, setLeaving] = useState(null); // what to do once the screen is gone
   const box = useRef(null);
+
+  // play the exit animation first, then really close
+  const leave = (done) => setLeaving(() => done);
+
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const id = setTimeout(leaving, still ? 0 : LEAVE_MS);
+    return () => clearTimeout(id);
+  }, [leaving]);
 
   useEffect(() => {
     box.current?.focus();
   }, [games]);
 
   return (
-    <div className="br-screen" role="dialog" aria-modal="true" aria-label={t("Time for a break")} ref={box} tabIndex={-1}>
-      <button type="button" className="br-x" aria-label={t("Close")} onClick={onClose}>
+    <div className={leaving ? "br-screen br-leaving" : "br-screen"} role="dialog" aria-modal="true" aria-label={t("Time for a break")} ref={box} tabIndex={-1}>
+      <button type="button" className="br-x" aria-label={t("Close")} onClick={() => leave(onClose)}>
         ×
       </button>
 
@@ -57,7 +70,7 @@ function BreakWindow({ onClose, onLater }) {
             </div>
             <div className="br-actions">
               <button type="button" className="br-ghost" onClick={() => setGames(false)}>← {t("Back")}</button>
-              <button type="button" className="br-main" onClick={onClose}>{t("I'm back")}</button>
+              <button type="button" className="br-main" onClick={() => leave(onClose)}>{t("I'm back")}</button>
             </div>
           </>
         ) : (
@@ -67,9 +80,9 @@ function BreakWindow({ onClose, onLater }) {
             <CoffeeCup />
             <div className="br-actions">
               <button type="button" className="br-main" onClick={() => setGames(true)}>{t("Play game")}</button>
-              <button type="button" className="br-ghost" onClick={onClose}>{t("I'm back")}</button>
+              <button type="button" className="br-ghost" onClick={() => leave(onClose)}>{t("I'm back")}</button>
             </div>
-            <button type="button" className="br-later" onClick={onLater}>
+            <button type="button" className="br-later" onClick={() => leave(onLater)}>
               {t("Remind me in {n} minutes", { n: LATER_MINUTES })}
             </button>
           </>
