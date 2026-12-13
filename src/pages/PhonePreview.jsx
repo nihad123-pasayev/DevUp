@@ -5,6 +5,7 @@ import * as RNWeb from "react-native-web";
 import { transform } from "sucrase";
 import "./PhonePreview.css";
 import { useT } from "../i18n/useT";
+import { applyShims } from "./dartShims.js";
 
 // Compiles the lesson's TypeScript/JSX and runs it with react-native-web, right in the page.
 function compile(code) {
@@ -131,7 +132,7 @@ function DartPadFrame({ code }) {
   function send() {
     const w = frameRef.current && frameRef.current.contentWindow;
     if (!w) return;
-    w.postMessage({ type: "sourceCode", sourceCode: codeRef.current }, "*");
+    w.postMessage({ type: "sourceCode", sourceCode: applyShims(codeRef.current) }, "*");
   }
 
   // Every time the learner edits the code, push it into the frame.
