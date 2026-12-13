@@ -301,10 +301,10 @@ body.os-on { overflow: hidden; }
 .cr-tiles div { display: flex; flex-direction: column; padding: 10px 12px; border: 1px solid #dfe3ea; border-radius: 8px; }
 .cr-tiles b { font-size: 20px; }
 .cr-tiles small { color: #6b7280; }
-.cr-bars { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; height: 100px; }
-.cr-bars div { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; border-bottom: 0; }
-.cr-bars i { width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--accent, #005fb8); }
-.cr-bars small { font-size: 10px; color: #6b7280; }
+.os .cr-bars { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; height: 100px; }
+.os .cr-bars div { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; border-bottom: 0; }
+.os .cr-bars i { width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--accent, #005fb8); }
+.os .cr-bars small { font-size: 10px; color: #6b7280; }
 
 .os[data-theme="dark"] :is(.ch-side) { background: #272727; border-color: #3d3d3d; }
 .os[data-theme="dark"] :is(.ch-head, .ch-form, .cal-day) { border-color: #3d3d3d; }
@@ -365,9 +365,9 @@ body.os-on { overflow: hidden; }
 .bd-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .bd-col { overflow: auto; padding: 8px; border-radius: 8px; background: #eef0f5; }
 .bd-title { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 700; font-size: 13px; }
-.bd-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 8px; padding: 10px; border: 1px solid #dfe3ea; border-radius: 8px; background: #fff; }
+.os .bd-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 8px; padding: 10px; border: 1px solid #dfe3ea; border-radius: 8px; background: #fff; }
 .os .bd-card > button:first-child { padding: 0; border: 0; background: none; text-align: left; font-weight: 700; }
-.bd-card small { color: #6b7280; }
+.os .bd-card small { color: #6b7280; }
 .os .bd-card button.bd-move { align-self: flex-end; padding: 2px 8px; border: 1px solid #cfd4dd; border-radius: 5px; background: none; font-size: 12px; }
 
 .tool { display: grid; grid-template-columns: 230px minmax(0, 1fr); height: 100%; }

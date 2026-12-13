@@ -109,15 +109,19 @@ export async function sqlRun(pg, p) {
 const workerSrc = `import { PGlite } from "${PG_URL}";
 const ready = PGlite.create();
 const sqlRun = ${sqlRun.toString()};
-onmessage = async (e) => {
-  const { id, p } = e.data;
-  try {
-    const pg = await ready;
-    if (!p) return postMessage({ id, ready: true });
-    postMessage({ id, ...(await sqlRun(pg, p)) });
-  } catch (err) {
-    postMessage({ id, main: null, info: [], tables: [], failed: [], error: String(err) });
-  }
+// one request at a time: they share one database, so overlapping runs would rebuild it under each other
+let queue = Promise.resolve();
+onmessage = (e) => {
+  queue = queue.then(async () => {
+    const { id, p } = e.data;
+    try {
+      const pg = await ready;
+      if (!p) return postMessage({ id, ready: true });
+      postMessage({ id, ...(await sqlRun(pg, p)) });
+    } catch (err) {
+      postMessage({ id, main: null, info: [], tables: [], failed: [], error: String(err) });
+    }
+  });
 };`;
 
 let worker = null;
