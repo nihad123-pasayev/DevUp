@@ -181,6 +181,7 @@ export default function ProjectPage() {
   const [results, setResults] = useState(null); // { title, items }
   const [finishing, setFinishing] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [solutionOpen, setSolutionOpen] = useState(false);
   const [ghCode] = useState(() => readGithubCallback(lessonId));
   const [gh, setGh] = useState({
     status: ghCode ? "pushing" : "idle",
@@ -384,16 +385,6 @@ export default function ProjectPage() {
     }
   }
 
-  function showSolution() {
-    if (
-      window.confirm(
-        t("Replace your code with the reference solution? Your code will be lost."),
-      )
-    ) {
-      setCode(data.solution);
-    }
-  }
-
   // Kodu fayl kimi endirir
   function downloadCode() {
     const a = document.createElement("a");
@@ -558,7 +549,9 @@ export default function ProjectPage() {
               <span>{t(fileName)}</span>
               <div className="pp-actions">
                 <button type="button" onClick={resetCode}>{t("project.reset")}</button>
-                <button type="button" onClick={showSolution}>{t("project.show_solution")}</button>
+                {finished && data.solution && (
+                  <button type="button" onClick={() => setSolutionOpen(true)}>{t("project.show_solution")}</button>
+                )}
                 {finished && (
                   <button type="button" onClick={downloadCode}>{t("project.download")}</button>
                 )}
@@ -771,6 +764,18 @@ export default function ProjectPage() {
           </div>
         </aside>
       </div>
+
+      {solutionOpen && (
+        <div className="pp-sol" role="dialog" aria-modal="true" onClick={() => setSolutionOpen(false)}>
+          <div className="pp-sol-box" onClick={(e) => e.stopPropagation()}>
+            <div className="pp-sol-top">
+              <strong>{t("project.show_solution")}</strong>
+              <button type="button" onClick={() => setSolutionOpen(false)}>{t("Close")}</button>
+            </div>
+            <pre>{data.solution}</pre>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
