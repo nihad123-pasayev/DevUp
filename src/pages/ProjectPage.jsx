@@ -5,7 +5,7 @@ import remarkGfm from "remark-gfm";
 import { supabase } from "../supabaseclient.js";
 import SimView from "./sims/SimView.jsx";
 import { evaluateSim } from "./sims/registry.js";
-import { markLessonComplete } from "../progress.js";
+import { getProgress, markLessonComplete } from "../progress.js";
 import "./ProjectPage.css";
 import PhonePreview from "../pages/PhonePreview.jsx";
 import { useT } from "../i18n/useT";
@@ -218,6 +218,20 @@ export default function ProjectPage() {
       }
       setLoading(false);
     })();
+    return () => {
+      alive = false;
+    };
+  }, [lessonId]); // eslint-disable-line
+
+  /* finished on another device: read it from the database */
+  useEffect(() => {
+    let alive = true;
+    getProgress().then((progress) => {
+      if (!alive || progress[lessonId] !== "completed") return;
+      // stored too, so the project loading later does not reset it
+      localStorage.setItem(doneKey, "1");
+      setFinished(true);
+    });
     return () => {
       alive = false;
     };
