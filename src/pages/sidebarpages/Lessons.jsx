@@ -15,7 +15,6 @@ import {
   lessonKind,
   unlockedStageIds,
   LOCK_MESSAGE,
-  selectAll,
 } from "../../progress.js";
 import { useT } from "../../i18n/useT";
 
