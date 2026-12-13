@@ -122,7 +122,7 @@ export function nextLesson(roadmap, progress) {
   return lessonsOf(roadmap).find((l) => progress[l.id] !== "completed") || null;
 }
 
-// Ardıcıl gün sayı. İstirahət günləri (rest days) seriyanı qırmır; hesablama bazadadır.
+// Ardıcıl XP qazanılan günlər (profildəki ilə eyni). İstirahət günləri (rest days) seriyanı qırmır; hesablama bazadadır.
 export async function getStreakInfo() {
   const { data } = await supabase.rpc("get_my_streak");
   return data || { current: 0, rest_used: false, rest_today: false };
