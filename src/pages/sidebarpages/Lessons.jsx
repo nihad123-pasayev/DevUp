@@ -1,7 +1,8 @@
 import "./Lessons.css";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Sidebar from "../Sidebar";
 import MobilePicker from "../MobilePicker";
+import { readPlace, savePlace } from "../lastPlace.js";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../../supabaseclient";
 import {
@@ -509,21 +510,25 @@ function LessonsPage() {
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
-  const [field, setField] = useState(null);
-  const [selected, setSelected] = useState({}); // roadmapId -> stageId
+  const location = useLocation();
+  const [saved] = useState(readPlace);
+  // Dashboard-dakı "Continue" hansı sahəni və dərsi açmaq istədiyini göndərir
+  const [wanted] = useState(() => location.state ?? {});
+  const [field, setField] = useState(wanted.field ?? saved.field ?? null);
+  const [selected, setSelected] = useState(saved.stages ?? {}); // roadmapId -> stageId
   const tabsRef = useRef(null);
   const indRef = useRef(null);
-  const [openLesson, setOpenLesson] = useState(null);
+  const [openLesson, setOpenLesson] = useState(saved.openLesson ?? null);
+  const restored = useRef(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [track, setTrack] = useState(null);
-  const location = useLocation();
   const navigate = useNavigate();
   const [toast, setToast] = useState(location.state?.locked ? LOCK_MESSAGE : "");
   const showLock = () => setToast(LOCK_MESSAGE);
 
   // dərs səhifəsindən qıfıla görə qayıdanda bildirişi göstər, yenilənəndə təkrarlanmasın
   useEffect(() => {
-    if (location.state?.locked) {
+    if (location.state) {
       navigate(location.pathname, { replace: true, state: null });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -543,6 +548,14 @@ function LessonsPage() {
       .then(({ data }) => new Set((data ?? []).map((x) => x.lesson_id)));
     Promise.all([getMyRoadmaps(), getFullProgress(), getMobileTrack(), quizzes]).then(
       ([r, p, tr, qp]) => {
+        if (wanted.lessonId) {
+          for (const rm of r) {
+            const stage = rm.stages.find((s) => s.lessons.some((l) => l.id === wanted.lessonId));
+            if (!stage) continue;
+            setSelected((prev) => ({ ...prev, [rm.id]: stage.id }));
+            setOpenLesson(wanted.lessonId);
+          }
+        }
         setRoadmaps(r);
         setProgress(p);
         setTrack(tr);
@@ -550,7 +563,7 @@ function LessonsPage() {
         setLoading(false);
       },
     );
-  }, []);
+  }, [wanted]);
 
   // Mobile yolunu dəyiş (React Native <-> Flutter)
   const pickTrack = async (id) => {
@@ -585,6 +598,40 @@ function LessonsPage() {
   const fieldsKey = fields.join("|");
   const activeField = fields.includes(field) ? field : fields[0];
   const filtering = q.trim() !== "" || status !== "all";
+
+  // seçimi yadda saxla: yeniləyəndə və dərsdən qayıdanda eyni yer açılsın
+  useEffect(() => {
+    if (loading || !activeField) return;
+    savePlace({ field: activeField, stages: selected, openLesson });
+  }, [loading, activeField, selected, openLesson]);
+
+  // sürüşməni bir dəfə bərpa et, sonra izlə
+  useLayoutEffect(() => {
+    if (loading || !activeField || filtering) return undefined;
+    let raf = 0;
+    if (!restored.current) {
+      raf = requestAnimationFrame(() => {
+        restored.current = true;
+        const y = wanted.lessonId ? null : readPlace().scroll?.[activeField];
+        if (y != null) window.scrollTo({ top: y, behavior: "instant" });
+        const id = wanted.lessonId ?? readPlace().openLesson;
+        const row = id && document.querySelector(`[data-lesson="${id}"]`);
+        const box = row?.getBoundingClientRect();
+        if (box && (wanted.lessonId || box.bottom < 0 || box.top > window.innerHeight)) {
+          row.scrollIntoView({ block: "center", behavior: "instant" });
+        }
+      });
+    }
+    const onScroll = () => {
+      if (!restored.current) return;
+      savePlace({ scroll: { ...readPlace().scroll, [activeField]: Math.round(window.scrollY) } });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [loading, activeField, filtering, wanted]);
 
   // sürüşən alt xətt
   useEffect(() => {
@@ -715,7 +762,7 @@ function LessonsPage() {
         </>
       );
       return (
-        <li key={l.id} style={{ "--i": Math.min(li, 14) }}>
+        <li key={l.id} data-lesson={l.id} style={{ "--i": Math.min(li, 14) }}>
           {locked ? (
             <button type="button" className={cls} aria-disabled="true" onClick={showLock}>
               {inner}
@@ -731,7 +778,7 @@ function LessonsPage() {
 
     // Adi dərs: bağlıdırsa bildiriş çıxır, açıqdırsa 3 hissə açılır
     return (
-      <li key={l.id} style={{ "--i": Math.min(li, 14) }}>
+      <li key={l.id} data-lesson={l.id} style={{ "--i": Math.min(li, 14) }}>
         <button
           type="button"
           className={cls}
@@ -890,7 +937,7 @@ function LessonsPage() {
           const unlocked = unlockedStageIds(r, progress);
           const infos = r.stages.map((s, i) => stageInfo(s, i, unlocked));
           const selId =
-            selected[r.id] ??
+            infos.find((s) => s.id === selected[r.id] && !s.locked)?.id ??
             infos.find((s) => s.isCurrent)?.id ??
             infos.find((s) => !s.locked)?.id ??
             infos[0]?.id;

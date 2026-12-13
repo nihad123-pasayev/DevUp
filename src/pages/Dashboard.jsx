@@ -17,6 +17,7 @@ import {
   getMobileTrack,
   setMobileTrack,
 } from "../progress.js";
+import { readPlace } from "./lastPlace.js";
 import MobilePicker from "./MobilePicker";
 import NotificationBell from "./NotificationBell";
 import Wrapped from "./Wrapped";
@@ -246,7 +247,8 @@ function HelloTitle({ text }) {
 }
 function ContinueCarousel({ slides }) {
   const { t } = useT();
-  const [index, setIndex] = useState(0);
+  // istifadəçi slaydı dəyişənə qədər sonuncu baxılan sahə göstərilir
+  const [index, setIndex] = useState(null);
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
   const viewport = useRef(null);
@@ -260,7 +262,11 @@ function ContinueCarousel({ slides }) {
   });
 
   const count = slides.length;
-  const idx = Math.min(index, count - 1);
+  const [lastField] = useState(() => readPlace().field);
+  const idx = Math.min(
+    index ?? Math.max(0, slides.findIndex((s) => s.key === lastField)),
+    count - 1,
+  );
   const go = (i) => setIndex(Math.max(0, Math.min(count - 1, i)));
 
   const onDown = (e) => {
@@ -603,7 +609,7 @@ export default function DashboardPage() {
           pct,
           cta: t("dashboard.go_to_lessons"),
           disabled: false,
-          onGo: () => navigate("/lessons"),
+          onGo: () => navigate("/lessons", { state: { field: f.name, lessonId: nxt?.id } }),
         };
       })
     : [

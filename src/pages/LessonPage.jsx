@@ -1,6 +1,7 @@
 import "./LessonPage.css";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { readPlace, savePlace } from "./lastPlace.js";
 import { supabase } from "../supabaseclient.js";
 import {
   getMyRoadmaps,
@@ -330,6 +331,18 @@ export default function LessonPage() {
   // Əvvəlki bölmə bitməyibsə bu dərs bağlıdır
   const locked =
     !!stage && !unlockedStageIds(roadmap, course.progress).has(stage.id);
+
+  // Lessons səhifəsinə qayıdanda bu dərsin yeri açılsın
+  useEffect(() => {
+    if (!stage || locked) return;
+    const item = stage.lessons.find((l) => String(l.id) === String(id));
+    const plain = lessonKind(item) === "lesson" && item.kind !== "resource";
+    savePlace({
+      field: roadmap.field,
+      stages: { ...readPlace().stages, [roadmap.id]: stage.id },
+      openLesson: plain ? item.id : null,
+    });
+  }, [roadmap, stage, locked, id]);
 
   useEffect(() => {
     if (locked)
