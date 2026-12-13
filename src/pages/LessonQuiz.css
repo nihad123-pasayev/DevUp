@@ -349,7 +349,11 @@
   font-size: 0.9rem;
   line-height: 1.5;
   overflow-x: auto;
-  white-space: pre;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   text-align: left;
   font-weight: 400;
 }

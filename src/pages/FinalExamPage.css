@@ -31,7 +31,7 @@
 .fx-qtext{font-size:18px;line-height:1.5;margin:0 0 18px}
 .fx-qtext p{margin:0 0 12px;white-space:pre-wrap}
 .fx-code{margin:0 0 12px;padding:14px 16px;background:light-dark(#0f1a2e, hsl(218.7 50.8% 19%));color:#e6edf7;border-radius:10px;overflow-x:auto;font:13.5px/1.6 ui-monospace,Menlo,Consolas,monospace}
-.fx-code code{font:inherit;white-space:pre}
+.fx-code code{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
 .fx-opts{display:flex;flex-direction:column;gap:10px}
 .fx-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px 14px;border:1.5px solid light-dark(#d3dbe8, hsl(217.1 17.2% 24.4%));border-radius:10px;background:light-dark(#fff, hsl(222 28% 13%));font:500 15px/1.45 Inter,system-ui,sans-serif;color:light-dark(#162136, hsl(219.4 23.2% 85.1%));cursor:pointer}
 .fx-opt:hover{border-color:light-dark(#0b6be8, hsl(213.9 90.9% 60%))}

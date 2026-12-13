@@ -26,7 +26,7 @@
   background: light-dark(#fff, hsl(222 28% 13%));
 }
 .mk-card p { margin: 0 0 10px; }
-.mk-card pre { overflow-x: auto; padding: 12px; border-radius: 10px; background: #0f1729; color: #e6edf7; }
+.mk-card pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border-radius: 10px; background: #0f1729; color: #e6edf7; }
 .mk-line.is-wrong { color: light-dark(#c4320a, hsl(16 90% 65%)); }
 .mk-line.is-right { color: light-dark(#0e8a4e, hsl(150 60% 55%)); }
 .mk-why { color: var(--mk-muted); font-size: 14px; }
