@@ -56,6 +56,12 @@ async function verify(id, files) {
 }
 
 function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) {
+  // seeing an urgent task in the editor counts as opening it: its 30 minutes start
+  const { act } = box;
+  const waiting = task.urgent && !task.due_at && !task.solved_at;
+  useEffect(() => {
+    if (waiting) act(task.id, "read");
+  }, [waiting, task.id, act]);
   const step = task.task.step;
   const py = step.sim === "python";
   const web = step.type === "web";

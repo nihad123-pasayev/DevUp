@@ -23,6 +23,8 @@ export default function Countdown({ mail, full }) {
     return () => clearInterval(t);
   }, [mail.solved_at]);
 
+  // an urgent task has no due time until its mail is opened
+  if (!mail.due_at && !mail.solved_at) return <span className="os-timer is-soon">Urgent · not opened · 30 min</span>;
   const due = new Date(mail.due_at).getTime();
   if (mail.solved_at) {
     const late = new Date(mail.solved_at).getTime() > due;
