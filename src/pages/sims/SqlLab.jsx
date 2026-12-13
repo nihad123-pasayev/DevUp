@@ -126,6 +126,20 @@ export default function SqlLab({ step, value, onChange }) {
         <button type="button" className="sim-btn" onClick={() => onChange({ code: step.starter || "-- Write your SQL here and press Run\n", ran: false })}>
           Reset code
         </button>
+        {step.solution && (
+          <button
+            type="button"
+            className="sim-btn"
+            onClick={() => {
+              if (window.confirm("Replace your code with the reference solution?")) {
+                setPrev(null);
+                onChange({ code: step.solution, ran: false });
+              }
+            }}
+          >
+            Show solution
+          </button>
+        )}
         <button type="button" className="sim-btn is-pri" onClick={run} disabled={busy}>
           {busy ? "Running..." : "Run"}
         </button>
