@@ -49,3 +49,33 @@ export async function recordMistakes(results, { unit, link }) {
       .in("item_id", right);
   }
 }
+
+/* A lab step: a failed check goes to My Mistakes, passing the step clears it. */
+export async function recordLabMistake({ lessonId, unit, link, step, problems }) {
+  const { data } = await supabase.auth.getSession();
+  const user = data?.session?.user;
+  if (!user) return;
+  const key = mistakeKey("lab|" + lessonId + "|" + step);
+  if (!problems.length) {
+    await supabase
+      .from("saved_items")
+      .update({ status: "done" })
+      .eq("item_type", "mistake")
+      .eq("item_id", key);
+    return;
+  }
+  const { error } = await supabase.from("saved_items").upsert(
+    {
+      user_id: user.id,
+      item_type: "mistake",
+      item_id: key,
+      title: plainText(step),
+      description: plainText(problems[0]),
+      link,
+      status: "todo",
+      payload: { kind: "lab", step, problems, unit },
+    },
+    { onConflict: "user_id,item_type,item_id" },
+  );
+  if (error) console.error("recordLabMistake:", error.code, error.message);
+}

@@ -18,7 +18,7 @@ import { playCelebration } from "./UnitCelebration.js";
 import SaveButton from "./SaveButton.jsx";
 import TheoryPdfButton from "./TheoryPdfButton.jsx";
 import LessonFeedback from "./LessonFeedback.jsx";
-import { recordMistakes } from "./mistakes.js";
+import { recordMistakes, recordLabMistake } from "./mistakes.js";
 import { react as botReact } from "./devbot/bus.js";
 import { useT } from "../i18n/useT";
 
@@ -705,6 +705,15 @@ export default function LessonPage() {
                 key={id}
                 data={content.lab_data}
                 done={labPassed}
+                onResult={(step, problems) =>
+                  recordLabMistake({
+                    lessonId: id,
+                    unit: lesson?.title,
+                    link: `/lessons/lesson/${id}/lab`,
+                    step,
+                    problems,
+                  })
+                }
                 onComplete={() => {
                   if (!labPassed) setCelebrate(String(id));
                   markPassed("lab:" + id);

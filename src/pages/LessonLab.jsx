@@ -236,7 +236,7 @@ function hashStr(str) {
   return (h >>> 0).toString(36);
 }
 
-export default function LessonLab({ data, done, onComplete, saveKey: saveKeyProp, noSolution }) {
+export default function LessonLab({ data, done, onComplete, saveKey: saveKeyProp, noSolution, onResult }) {
   const { t } = useT();
   const navigate = useNavigate();
   const location = useLocation();
@@ -426,6 +426,11 @@ export default function LessonLab({ data, done, onComplete, saveKey: saveKeyProp
     if (aliveRef.current) setOut({ lines: r.lines, error: r.error || "" });
   }
 
+  // My Mistakes: [] means the step was passed
+  function report(problems) {
+    onResult?.(step.title || "Step " + (index + 1), problems);
+  }
+
   // ==== TERMINAL MƏNTİQİ ====
   function finishTerminalTask(task, cmdTyped, output = "") {
     const newHistory = [
@@ -439,6 +444,7 @@ export default function LessonLab({ data, done, onComplete, saveKey: saveKeyProp
     setTermTaskIdx(nextTaskIdx);
 
     if (nextTaskIdx >= step.tasks.length) {
+      report([]);
       const nextPassed = passed.map((p, i) => (i === index ? true : p));
       setPassed(nextPassed);
       const finished = nextPassed.every(Boolean);
@@ -512,6 +518,7 @@ export default function LessonLab({ data, done, onComplete, saveKey: saveKeyProp
           errorOutput = unknownCommandMessage(baseCmd, { extra: knownCommands, available: expectedBase });
         }
 
+        report([currentTask?.instruction || errorOutput]);
         setTermHistory((prev) => [
           ...prev,
           { in: cmd, out: errorOutput, err: true },
@@ -570,6 +577,7 @@ export default function LessonLab({ data, done, onComplete, saveKey: saveKeyProp
     }
 
     setBusy(false);
+    report(problems);
 
     if (problems.length === 0) {
       const nextPassed = passed.map((p, i) => (i === index ? true : p));

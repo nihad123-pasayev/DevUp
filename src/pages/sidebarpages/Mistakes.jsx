@@ -90,6 +90,27 @@ function Card({ item, onSolved }) {
   );
 }
 
+// a lab step: what the check said; it leaves the list when the step is passed
+function LabCard({ item }) {
+  const { t } = useT();
+  const { step, problems } = item.payload;
+  return (
+    <article className="mk-card">
+      <p>{t(step)}</p>
+      {problems.map((p, i) => (
+        <p key={i} className="mk-line is-wrong">
+          {t(p)}
+        </p>
+      ))}
+      <div className="mk-actions">
+        <Link className="mk-btn is-primary" to={item.link}>
+          {t("mistakes.open_lesson")}
+        </Link>
+      </div>
+    </article>
+  );
+}
+
 export default function Mistakes() {
   const { t } = useT();
   const [items, setItems] = useState(null);
@@ -106,7 +127,9 @@ export default function Mistakes() {
       .then(async ({ data, error }) => {
         if (off) return;
         if (error) setFailed(true);
-        const list = (data || []).filter((i) => Array.isArray(i.payload?.options));
+        const list = (data || []).filter(
+          (i) => Array.isArray(i.payload?.options) || i.payload?.kind === "lab",
+        );
         // older saved mistakes have no lesson name: take it from their link
         const idOf = (i) => !i.payload.unit && i.link?.match(/\/lessons\/lesson\/([0-9a-f-]{36})/)?.[1];
         const ids = [...new Set(list.map(idOf).filter(Boolean))];
@@ -148,9 +171,13 @@ export default function Mistakes() {
             <h2>
               {unit || t("mistakes.other")} <span>{list.length}</span>
             </h2>
-            {list.map((i) => (
-              <Card key={i.id} item={i} onSolved={solved} />
-            ))}
+            {list.map((i) =>
+              i.payload.kind === "lab" ? (
+                <LabCard key={i.id} item={i} />
+              ) : (
+                <Card key={i.id} item={i} onSolved={solved} />
+              ),
+            )}
           </section>
         ))}
       </div>
