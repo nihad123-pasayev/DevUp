@@ -188,6 +188,14 @@ export default function LessonPage() {
   });
   const [passedIds, setPassedIds] = useState(readPassed);
   const [quizActive, setQuizActive] = useState(false);
+  // the break reminder waits while a quiz is running
+  useEffect(() => {
+    if (!quizActive) return undefined;
+    document.body.dataset.quiz = "1";
+    return () => {
+      delete document.body.dataset.quiz;
+    };
+  }, [quizActive]);
   const [userName, setUserName] = useState("");
   const [celebrate, setCelebrate] = useState("");
   const [unitDone, setUnitDone] = useState(false);

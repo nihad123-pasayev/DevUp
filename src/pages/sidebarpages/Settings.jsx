@@ -6,6 +6,7 @@ import { removeAllPostImages, removeMyChatFiles } from "../../uploads";
 import "./Settings.css";
 import LegalModal from "../LegalModal";
 import DevBotSettings from "../devbot/DevBotSettings.jsx";
+import BreakSettings from "../breaks/BreakSettings.jsx";
 import { LEGAL_DOCS } from "../legalDocuments";
 import { useT } from "../../i18n/useT";
 import { useTheme } from "../../theme/useTheme";
@@ -1514,6 +1515,7 @@ export default function Settings() {
                 </div>
               </div>
               <DevBotSettings />
+              <BreakSettings />
             </section>
 
             {/* ---------------- Notifications ---------------- */}

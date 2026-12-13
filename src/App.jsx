@@ -29,6 +29,7 @@ import Simulator from "./pages/sidebarpages/Simulator.jsx";
 import DictionaryModal from "./pages/Dictionary.jsx";
 import DailyChallengesModal from "./pages/DailyChallenges.jsx";
 import DevBot from "./pages/devbot/DevBot.jsx";
+import BreakReminder from "./pages/breaks/BreakReminder.jsx";
 export default function App() {
   return (
     <BrowserRouter>
@@ -67,6 +68,7 @@ export default function App() {
       <DictionaryModal />
       <DailyChallengesModal />
       <DevBot />
+      <BreakReminder />
     </BrowserRouter>
   );
 }
