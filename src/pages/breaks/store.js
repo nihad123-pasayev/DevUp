@@ -3,7 +3,6 @@ const PREFS_KEY = "devup-break-prefs";
 const TIME_KEY = "devup-break-time";
 
 export const INTERVALS = [30, 45, 60, 90];
-export const BREAK_MINUTES = 5;
 export const LATER_MINUTES = 15;
 // a longer silence than this means the computer slept or the site was closed
 const AWAY_MS = 10 * 60 * 1000;

@@ -12,7 +12,7 @@ export default function BreakSettings() {
       <div className="settings-row">
         <div className="settings-row-text">
           <h4>{t("Break reminder")}</h4>
-          <p>{t("Suggests a short break with coffee, breathing or a game.")}</p>
+          <p>{t("Suggests a short break with coffee or a game.")}</p>
         </div>
         <label className="settings-switch">
           <input

@@ -2,29 +2,20 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { useLocation } from "react-router-dom";
 import { supabase } from "../../supabaseclient.js";
 import { useT } from "../../i18n/useT";
-import BotSvg from "../devbot/BotSvg.jsx";
-import { BREAK_MINUTES, LATER_MINUTES, askBreak, getState, postpone, restartTime, subscribe, tick } from "./store.js";
-import BubbleGame from "./games/BubbleGame.jsx";
-import MergeGame from "./games/MergeGame.jsx";
-import SnakeGame from "./games/SnakeGame.jsx";
-import XoGame from "./games/XoGame.jsx";
+import { LATER_MINUTES, askBreak, getState, postpone, restartTime, subscribe, tick } from "./store.js";
+import CoffeeCup from "./CoffeeCup.jsx";
 import "./BreakReminder.css";
 
 // never during the exam, the Simulator or on the public pages
 const QUIET = /^\/($|login|signup|secondsignup|forgot-password|exam|simulator|verify)/i;
 
-const GAMES = [
-  { id: "bubbles", label: "Bubble pop", Game: BubbleGame },
-  { id: "merge", label: "2048", Game: MergeGame },
-  { id: "snake", label: "Snake", Game: SnakeGame },
-  { id: "xo", label: "Tic-tac-toe", Game: XoGame },
-];
-
 const SITES = [
-  { name: "neal.fun", url: "https://neal.fun" },
-  { name: "Poki", url: "https://poki.com" },
-  { name: "CrazyGames", url: "https://www.crazygames.com" },
-  { name: "Lichess (chess)", url: "https://lichess.org" },
+  { name: "Poki", url: "https://poki.com", text: "Thousands of quick browser games", color: "#0ea5e9" },
+  { name: "CrazyGames", url: "https://www.crazygames.com", text: "Racing, puzzle and arcade games", color: "#8b5cf6" },
+  { name: "neal.fun", url: "https://neal.fun", text: "Strange and funny mini games", color: "#f59e0b" },
+  { name: "slither.io", url: "https://slither.io", text: "Grow the longest snake", color: "#22c55e" },
+  { name: "Little Alchemy 2", url: "https://littlealchemy2.com", text: "Mix things and discover new ones", color: "#ec4899" },
+  { name: "Lichess", url: "https://lichess.org", text: "Free chess", color: "#64748b" },
 ];
 
 function useSignedIn() {
@@ -37,116 +28,52 @@ function useSignedIn() {
   return signedIn;
 }
 
-function useCountdown(active) {
-  const [left, setLeft] = useState(BREAK_MINUTES * 60);
-  useEffect(() => {
-    if (!active) return undefined;
-    const end = Date.now() + BREAK_MINUTES * 60 * 1000;
-    const id = setInterval(() => setLeft(Math.max(0, Math.round((end - Date.now()) / 1000))), 500);
-    return () => {
-      clearInterval(id);
-      setLeft(BREAK_MINUTES * 60);
-    };
-  }, [active]);
-  return left;
-}
-
-const clock = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-
-function Breathe() {
-  const { t } = useT();
-  const [phase, setPhase] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setPhase((p) => (p + 1) % 2), 4000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <div className="br-breathe">
-      <div className={"br-ring" + (phase === 0 ? " is-in" : "")} />
-      <p aria-live="polite">{phase === 0 ? t("Breathe in…") : t("Breathe out…")}</p>
-    </div>
-  );
-}
-
 function BreakWindow({ onClose, onLater }) {
   const { t } = useT();
-  const [view, setView] = useState("ask"); // ask | coffee | breathe | play
-  const [game, setGame] = useState("bubbles");
+  const [games, setGames] = useState(false);
   const box = useRef(null);
-  const left = useCountdown(view !== "ask");
-  const over = view !== "ask" && left === 0;
-  const Game = GAMES.find((g) => g.id === game).Game;
 
   useEffect(() => {
     box.current?.focus();
-  }, [view]);
+  }, [games]);
 
   return (
-    <div className="br-shade">
-      <div className="br-box" role="dialog" aria-modal="true" aria-label={t("Break time")} ref={box} tabIndex={-1}>
-        <button type="button" className="br-x" aria-label={t("Close")} onClick={view === "ask" ? onLater : onClose}>
-          ×
-        </button>
+    <div className="br-screen" role="dialog" aria-modal="true" aria-label={t("Time for a break")} ref={box} tabIndex={-1}>
+      <button type="button" className="br-x" aria-label={t("Close")} onClick={onClose}>
+        ×
+      </button>
 
-        {view !== "ask" && !over && (
-          <div className="br-top">
-            <button type="button" className="br-back" onClick={() => setView("ask")}>← {t("Back")}</button>
-            <span className="br-clock" role="timer">{clock(left)}</span>
-          </div>
-        )}
-
-        {over ? (
-          <div className="br-center">
-            <BotSvg mood="happy" size={110} wave />
-            <h2>{t("Break's over!")}</h2>
-            <p>{t("Refreshed? Let's keep going.")}</p>
-            <button type="button" className="br-main" onClick={onClose}>{t("Back to work")}</button>
-          </div>
-        ) : view === "ask" ? (
-          <div className="br-center">
-            <div className="br-bot">
-              <BotSvg mood="happy" size={110} />
-              <span aria-hidden="true">☕</span>
+      <div className="br-center">
+        {games ? (
+          <>
+            <h2>{t("Pick a game")}</h2>
+            <p>{t("The site opens in a new tab.")}</p>
+            <div className="br-sites">
+              {SITES.map((s) => (
+                <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" style={{ "--c": s.color }}>
+                  <span className="br-mark" aria-hidden="true">{s.name[0].toUpperCase()}</span>
+                  <strong>{s.name}</strong>
+                  <span>{t(s.text)}</span>
+                </a>
+              ))}
             </div>
-            <h2>{t("Time for a short break?")}</h2>
+            <div className="br-actions">
+              <button type="button" className="br-ghost" onClick={() => setGames(false)}>← {t("Back")}</button>
+              <button type="button" className="br-main" onClick={onClose}>{t("I'm back")}</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2>{t("Time for a break")}</h2>
             <p>{t("You've been here for a while. Five minutes will help you focus.")}</p>
-            <div className="br-choices">
-              <button type="button" onClick={() => setView("coffee")}><span aria-hidden="true">☕</span>{t("Coffee")}</button>
-              <button type="button" onClick={() => setView("breathe")}><span aria-hidden="true">🌬️</span>{t("Breathe")}</button>
-              <button type="button" onClick={() => setView("play")}><span aria-hidden="true">🎮</span>{t("Play")}</button>
+            <CoffeeCup />
+            <div className="br-actions">
+              <button type="button" className="br-main" onClick={() => setGames(true)}>{t("Play game")}</button>
+              <button type="button" className="br-ghost" onClick={onClose}>{t("I'm back")}</button>
             </div>
             <button type="button" className="br-later" onClick={onLater}>
               {t("Remind me in {n} minutes", { n: LATER_MINUTES })}
             </button>
-          </div>
-        ) : view === "coffee" ? (
-          <div className="br-center">
-            <div className="br-cup" aria-hidden="true">☕</div>
-            <h2>{t("Enjoy your coffee")}</h2>
-            <p>{t("Stand up, pour a coffee or a glass of water and look away from the screen.")}</p>
-            <button type="button" className="br-main" onClick={onClose}>{t("I'm back")}</button>
-          </div>
-        ) : view === "breathe" ? (
-          <div className="br-center">
-            <Breathe />
-            <button type="button" className="br-main" onClick={onClose}>{t("I'm back")}</button>
-          </div>
-        ) : (
-          <>
-            <div className="br-tabs" role="tablist">
-              {GAMES.map((g) => (
-                <button key={g.id} type="button" role="tab" aria-selected={game === g.id} onClick={(e) => { setGame(g.id); e.currentTarget.blur(); }}>
-                  {t(g.label)}
-                </button>
-              ))}
-            </div>
-            <Game />
-            <div className="br-sites">
-              <span>{t("More games on other sites")}</span>
-              {SITES.map((s) => (
-                <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">{s.name} ↗</a>
-              ))}
-            </div>
           </>
         )}
       </div>
