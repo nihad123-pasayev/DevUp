@@ -4,6 +4,7 @@ import Sidebar from "../Sidebar";
 import SaveButton from "../SaveButton";
 import { supabase } from "../../supabaseclient";
 import "./Resources.css";
+import FilterSelect from "../FilterSelect";
 import { useT } from "../../i18n/useT";
 
 const PAGE_SIZE = 24;
@@ -910,19 +911,12 @@ export default function Resources() {
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <div className="resources-fields">
-            {FIELDS.map((f) => (
-              <button
-                key={f}
-                className={
-                  "resources-field" + (field === f ? " is-active" : "")
-                }
-                onClick={() => changeField(f)}
-              >
-                {t(f)}
-              </button>
-            ))}
-          </div>
+          <FilterSelect
+            label={t("Field")}
+            value={field}
+            onChange={changeField}
+            options={FIELDS.map((f) => ({ value: f, label: t(f) }))}
+          />
           <div className="resources-selects">
             <select
               aria-label={t("resources.language")}

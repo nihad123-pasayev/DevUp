@@ -4,6 +4,7 @@ import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
 import "./Projects.css";
 import SaveButton from "../SaveButton";
+import FilterSelect from "../FilterSelect";
 import { useT } from "../../i18n/useT";
 
 const TABS = [
@@ -623,19 +624,14 @@ export default function Projects() {
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <div className="projects-fields">
-            {FIELDS.map((f) => (
-              <button
-                key={f}
-                className={"projects-field" + (field === f ? " is-active" : "")}
-                onClick={() => setField(f)}
-              >
-                {t(f)}
-              </button>
-            ))}
-          </div>
+          <FilterSelect
+            label={t("Field")}
+            value={field}
+            onChange={setField}
+            options={FIELDS.map((f) => ({ value: f, label: t(f) }))}
+          />
           {tab === "ideas" && (
-            <div className="projects-fields" style={{ marginTop: 8 }}>
+            <div className="projects-fields" style={{ flexBasis: "100%" }}>
               {LEVELS.map((l) => (
                 <button
                   key={l}

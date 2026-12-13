@@ -1053,3 +1053,13 @@
 .community-like-count.is-plain {
   cursor: default;
 }
+.community-toolbar .fsel {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .community-toolbar .fsel {
+    flex: 1 1 0;
+    min-width: 140px;
+  }
+}

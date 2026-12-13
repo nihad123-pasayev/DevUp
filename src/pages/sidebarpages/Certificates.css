@@ -466,29 +466,8 @@
   font-size: 12px;
 }
 
-.certs-fields {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+.certs-filter {
   margin-top: 16px;
-}
-
-.certs-field {
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid light-dark(#d6deeb, hsl(217.1 18.9% 24.6%));
-  background: light-dark(#ffffff, hsl(222 28% 13%));
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  color: light-dark(#33425c, hsl(218 15.8% 72%));
-  cursor: pointer;
-}
-
-.certs-field.is-active {
-  background: light-dark(#132039, hsl(219.5 50% 19%));
-  border-color: light-dark(#132039, hsl(219.5 27.5% 85.1%));
-  color: #ffffff;
 }
 
 .certs-grid {
@@ -604,7 +583,6 @@
 .certs-page .cf-head p { font-size: 17px; }
 .certs-tab { font-size: 17px; padding: 12px 18px; }
 .certs-count { font-size: 13px; }
-.certs-field { font-size: 15px; padding: 9px 18px; }
 .certs-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
 .certs-grid .certs-earned { grid-column: auto; }
 .certs-card { padding: 24px; gap: 14px; }

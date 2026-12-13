@@ -170,33 +170,6 @@
   color: light-dark(#5b6678, hsl(217.2 7.6% 64%));
 }
 
-.notes-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  border-bottom: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
-  padding-bottom: 16px;
-}
-
-.notes-tab {
-  padding: 0 20px;
-  min-height: 44px;
-  border-radius: 12px;
-  border: 0;
-  background: transparent;
-  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.notes-tab.is-active {
-  background: light-dark(#e7f0fe, hsl(216.5 39% 11%));
-  color: light-dark(#0b5fd0, hsl(214.4 90% 64%));
-  font-weight: 800;
-}
-
 .notes-field {
   align-self: flex-start;
   padding: 4px 12px;
@@ -309,16 +282,6 @@
 }
 
 /* Tab counts */
-.notes-count {
-  margin-left: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  color: light-dark(#6b7a93, hsl(217.5 8.7% 64%));
-}
-.notes-tab.is-active .notes-count {
-  color: light-dark(#0b72f5, hsl(213.6 92.1% 64%));
-}
-
 /* Field label: small dot + text (color comes from --field) */
 .notes-field {
   display: inline-flex;

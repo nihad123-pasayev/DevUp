@@ -878,3 +878,22 @@
   outline: 2px solid light-dark(#0b72f5, hsl(213.6 92.1% 60%));
   outline-offset: 2px;
 }
+
+.saved-toolbar .fsel {
+  min-width: 170px;
+}
+
+.saved-toolbar .fsel-button {
+  height: 56px;
+}
+
+@media (max-width: 640px) {
+  .saved-toolbar .fsel {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  .saved-toolbar .fsel-button {
+    height: 48px;
+  }
+}

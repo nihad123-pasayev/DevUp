@@ -1,6 +1,8 @@
 .fsel {
   position: relative;
   flex: 0 0 auto;
+  width: max-content;
+  min-width: 190px;
 }
 
 .fsel-button {
@@ -46,7 +48,7 @@
   position: absolute;
   z-index: 30;
   top: calc(100% + 8px);
-  right: 0;
+  left: 0;
   min-width: max(100%, 230px);
   max-height: 340px;
   overflow-y: auto;
@@ -84,18 +86,18 @@
   font-weight: 800;
 }
 
+.fsel.is-right .fsel-list {
+  left: auto;
+  right: 0;
+}
+
 @media (max-width: 600px) {
-  .fsel {
-    flex: 1 1 0;
-    min-width: 140px;
-  }
-
-  .fsel-list {
-    right: auto;
+  .fsel.is-right .fsel-list {
     left: 0;
+    right: auto;
   }
 
-  .fsel + .fsel .fsel-list {
+  .fsel.is-right + .fsel.is-right .fsel-list {
     left: auto;
     right: 0;
   }

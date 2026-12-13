@@ -230,3 +230,12 @@
   .cr-select { flex: 1 1 45%; }
   .cr-select select { width: 100%; }
 }
+
+.cr-filters .fsel { min-width: 170px; }
+.cr-filters .fsel-button {
+  min-height: 0; height: 100%; padding: 11px 12px; border-color: var(--cr-line2); border-radius: 8px;
+  font-size: 15px; font-weight: 400; color: var(--cr-text); background: var(--cr-surface);
+}
+@media (max-width: 640px) {
+  .cr-filters .fsel { flex: 1 1 45%; min-width: 0; }
+}

@@ -7,6 +7,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
 import "./Notes.css";
+import FilterSelect from "../FilterSelect";
 import { useT } from "../../i18n/useT";
 import { autoFenceCode } from "../autoCode";
 
@@ -553,22 +554,15 @@ export default function Notes() {
           </div>
         )}
 
-        <div className="notes-tabs" role="tablist">
-          {FIELDS.map((f) => (
-            <button
-              key={f}
-              role="tab"
-              aria-selected={field === f}
-              className={"notes-tab" + (field === f ? " is-active" : "")}
-              onClick={() => setField(f)}
-            >
-              {t(f)}
-              {counts[f] > 0 && (
-                <span className="notes-count">{counts[f]}</span>
-              )}
-            </button>
-          ))}
-        </div>
+        <FilterSelect
+          label={t("Field")}
+          value={field}
+          onChange={setField}
+          options={FIELDS.map((f) => ({
+              value: f,
+              label: counts[f] > 0 ? `${t(f)} (${counts[f]})` : t(f),
+            }))}
+        />
 
         {loading ? (
           <div

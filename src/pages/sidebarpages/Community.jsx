@@ -8,7 +8,7 @@ import { TeamRoleFields } from "./community/TeamForm";
 import TeamSummary from "./community/TeamSummary";
 import TeamPanel from "./community/TeamPanel";
 import { EMPTY_TEAM } from "./community/teamData";
-import FilterSelect from "./community/FilterSelect";
+import FilterSelect from "../FilterSelect";
 
 const TABS = [
   { id: "question", label: "community.tab_questions" },
@@ -1667,12 +1667,14 @@ export default function Community() {
             />
           </div>
           <FilterSelect
+            align="right"
             label={t("Field")}
             value={field}
             onChange={setField}
             options={FIELDS.map((f) => ({ value: f, label: t(f) }))}
           />
           <FilterSelect
+            align="right"
             label={t("community.sort_posts")}
             value={sort}
             onChange={setSort}

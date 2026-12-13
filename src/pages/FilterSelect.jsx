@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import "./FilterSelect.css";
 
-// Dropdown used in the Community toolbar. options: [{ value, label }]
-export default function FilterSelect({ label, value, options, onChange }) {
+// Dropdown for page filters. options: [{ value, label }]; align="right" opens the list leftwards
+export default function FilterSelect({ label, value, options, onChange, align }) {
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(0);
   const rootRef = useRef(null);
@@ -62,7 +62,7 @@ export default function FilterSelect({ label, value, options, onChange }) {
   }
 
   return (
-    <div className={"fsel" + (open ? " is-open" : "")} ref={rootRef}>
+    <div className={"fsel" + (align === "right" ? " is-right" : "") + (open ? " is-open" : "")} ref={rootRef}>
       <button
         type="button"
         className="fsel-button"

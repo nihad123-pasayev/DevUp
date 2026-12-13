@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
 import "./Saved.css";
+import FilterSelect from "../FilterSelect";
 import { useT } from "../../i18n/useT";
 
 const TYPES = [
@@ -654,16 +655,12 @@ export default function Saved() {
                   </option>
                 ))}
               </select>
-              <select
-                className="saved-select"
-                aria-label={t("saved.field")}
+              <FilterSelect
+                label={t("saved.field")}
                 value={field}
-                onChange={(e) => setField(e.target.value)}
-              >
-                {FIELDS.map((f) => (
-                  <option key={f}>{t(f)}</option>
-                ))}
-              </select>
+                onChange={setField}
+                options={FIELDS.map((f) => ({ value: f, label: t(f) }))}
+              />
               <select
                 className="saved-select"
                 aria-label={t("saved.status")}

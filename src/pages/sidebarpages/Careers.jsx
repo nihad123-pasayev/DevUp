@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient";
 import { selectAll } from "../../progress.js";
+import FilterSelect from "../FilterSelect";
 import "./Careers.css";
 
 const PAGE_SIZE = 30;
@@ -646,7 +647,7 @@ export default function Careers() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
-              <Select label="Field" value={field} onChange={resetPaging(setField)} options={FIELDS} />
+              <FilterSelect label="Field" value={field} onChange={resetPaging(setField)} options={FIELDS.map(([value, label]) => ({ value, label }))} />
               <Select label="Work type" value={work} onChange={resetPaging(setWork)} options={WORK} />
               {tab === "jobs" && <Select label="Level" value={level} onChange={resetPaging(setLevel)} options={LEVELS} />}
               <Select label="Posted" value={posted} onChange={resetPaging(setPosted)} options={POSTED} />

@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import Sidebar from "../Sidebar";
 import { supabase } from "/src/supabaseclient.js";
+import FilterSelect from "../FilterSelect";
 import { useT } from "../../i18n/useT";
 
 const ORG = "DevUp";
@@ -643,17 +644,13 @@ export default function Certificates() {
           ))}
         </div>
 
-        <div className="certs-fields">
-          {FIELDS.map((f) => (
-            <button
-              key={f}
-              type="button"
-              className={"certs-field" + (field === f ? " is-active" : "")}
-              onClick={() => setField(f)}
-            >
-              {t(f)}
-            </button>
-          ))}
+        <div className="certs-filter">
+          <FilterSelect
+            label={t("Field")}
+            value={field}
+            onChange={setField}
+            options={FIELDS.map((f) => ({ value: f, label: t(f) }))}
+          />
         </div>
 
         {loading ? (
