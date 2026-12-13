@@ -408,6 +408,11 @@
 
 @media (max-width: 900px) {
   .theory-with-ai {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* a long code line must scroll inside its box, not widen the whole lesson */
+.theory-main {
+  min-width: 0;
 }
