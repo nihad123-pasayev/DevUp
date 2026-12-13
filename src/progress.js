@@ -122,27 +122,14 @@ export function nextLesson(roadmap, progress) {
   return lessonsOf(roadmap).find((l) => progress[l.id] !== "completed") || null;
 }
 
-// Ardıcıl gün sayı (user_progress.completed_at-a görə)
-export async function getStreak() {
-  const uid = await getUserId();
-  if (!uid) return 0;
-  const { data } = await supabase
-    .from("user_progress")
-    .select("completed_at")
-    .eq("user_id", uid)
-    .not("completed_at", "is", null);
+// Ardıcıl gün sayı. İstirahət günləri (rest days) seriyanı qırmır; hesablama bazadadır.
+export async function getStreakInfo() {
+  const { data } = await supabase.rpc("get_my_streak");
+  return data || { current: 0, rest_used: false, rest_today: false };
+}
 
-  const days = new Set(
-    (data || []).map((r) => new Date(r.completed_at).toDateString()),
-  );
-  const d = new Date();
-  if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
-  let streak = 0;
-  while (days.has(d.toDateString())) {
-    streak++;
-    d.setDate(d.getDate() - 1);
-  }
-  return streak;
+export async function getStreak() {
+  return (await getStreakInfo()).current;
 }
 
 export async function getMobileTrack() {

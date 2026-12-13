@@ -82,7 +82,7 @@ export const FAQ = [
   },
   {
     q: "What are XP, streaks and the leaderboard?",
-    a: "You earn XP by completing lessons, quizzes and labs. Your streak grows each day you study. The leaderboard under Achievements shows you with the learners just ahead of and behind you.",
+    a: "You earn XP by completing lessons, quizzes and labs. Your streak grows each day you study. You can choose up to 3 rest days a week in Settings > Notifications, and missing those days does not break it. The leaderboard under Achievements shows you with the learners just ahead of and behind you.",
     k: "xp streak leaderboard rank achievements flame points",
   },
   {

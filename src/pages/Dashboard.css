@@ -561,3 +561,10 @@ body { margin: 0; }
 .dash .dpage .news-head .sec { margin-bottom: 18px; }
 .dash .dpage .news-grid { gap: 24px; }
 .dash .dpage .news-more { padding: 20px 0 40px; }
+
+.stat-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  opacity: 0.65;
+}

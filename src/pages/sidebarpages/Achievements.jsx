@@ -111,6 +111,11 @@ function Achievements() {
   const [boards, setBoards] = useState({})
   const [showInfo, setShowInfo] = useState(false)
   const [monthOffset, setMonthOffset] = useState(0)
+  const [restToday, setRestToday] = useState(false)
+
+  useEffect(() => {
+    supabase.rpc("get_my_streak").then(({ data }) => setRestToday(!!data?.rest_today))
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -240,7 +245,7 @@ function Achievements() {
               <span className="ach-sub">{t("achievements.days")}</span>
             </div>
             <span className="ach-note">
-              {s.today_xp > 0 ? t("Streak is safe for today") : t("Finish one lesson today to keep it")}
+              {s.today_xp > 0 ? t("Streak is safe for today") : restToday ? t("Rest day today") : t("Finish one lesson today to keep it")}
             </span>
           </div>
         </div>

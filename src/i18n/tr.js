@@ -1596,6 +1596,11 @@ const tr = {
   "Strange and funny mini games": "Tuhaf ve eğlenceli mini oyunlar",
   "Free chess": "Ücretsiz satranç",
   "Suggests a short break with coffee or a game.": "Kahve veya oyunla kısa bir mola önerir.",
+  "Rest days": "Dinlenme günleri",
+  "Choose up to 3 days a week. Missing them will not break your streak.": "Haftada en fazla 3 gün seç. Bu günleri kaçırmak serini bozmaz.",
+  "Saved. The change applies from tomorrow.": "Kaydedildi. Değişiklik yarından itibaren geçerli.",
+  "Rest day today": "Bugün dinlenme günü",
+  "Rest day used": "Dinlenme günü kullanıldı",
 };
 
 export default tr;

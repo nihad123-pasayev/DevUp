@@ -1622,6 +1622,11 @@ const az = {
   "Strange and funny mini games": "Qəribə və gülməli mini oyunlar",
   "Free chess": "Pulsuz şahmat",
   "Suggests a short break with coffee or a game.": "Kofe və ya oyunla qısa fasilə təklif edir.",
+  "Rest days": "İstirahət günləri",
+  "Choose up to 3 days a week. Missing them will not break your streak.": "Həftədə 3 günə qədər seç. Bu günləri buraxsan, seriyan qırılmayacaq.",
+  "Saved. The change applies from tomorrow.": "Saxlanıldı. Dəyişiklik sabahdan qüvvəyə minir.",
+  "Rest day today": "Bu gün istirahət günüdür",
+  "Rest day used": "İstirahət günü istifadə olundu",
 };
 
 export default az;

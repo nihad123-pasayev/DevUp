@@ -1619,6 +1619,11 @@ const ru = {
   "Strange and funny mini games": "Странные и смешные мини-игры",
   "Free chess": "Бесплатные шахматы",
   "Suggests a short break with coffee or a game.": "Предлагает короткий перерыв с кофе или игрой.",
+  "Rest days": "Дни отдыха",
+  "Choose up to 3 days a week. Missing them will not break your streak.": "Выбери до 3 дней в неделю. Пропуск этих дней не прервёт серию.",
+  "Saved. The change applies from tomorrow.": "Сохранено. Изменение действует с завтрашнего дня.",
+  "Rest day today": "Сегодня день отдыха",
+  "Rest day used": "Использован день отдыха",
 };
 
 export default ru;

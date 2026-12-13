@@ -10,7 +10,7 @@ import "./Dashboard.css";
 import {
   getMyRoadmaps,
   getFullProgress,
-  getStreak,
+  getStreakInfo,
   fieldStats,
   nextLesson,
   roadmapStats,
@@ -516,7 +516,7 @@ export default function DashboardPage() {
   const [saving, setSaving] = useState(false);
   const [roadmaps, setRoadmaps] = useState([]);
   const [progress, setProgress] = useState({});
-  const [streak, setStreak] = useState(0);
+  const [streak, setStreak] = useState({ current: 0 });
   const [mobilePick, setMobilePick] = useState(false);
   const [mobileTrack, setTrack] = useState(null);
   useEffect(() => {
@@ -552,7 +552,7 @@ export default function DashboardPage() {
   }, [toDelete, saving]);
   useEffect(() => {
     if (!user) return;
-    Promise.all([getMyRoadmaps(), getFullProgress(), getStreak()]).then(
+    Promise.all([getMyRoadmaps(), getFullProgress(), getStreakInfo()]).then(
       ([r, p, s]) => {
         setRoadmaps(r);
         setProgress(p);
@@ -620,7 +620,7 @@ export default function DashboardPage() {
   const stats = {
     lessons: roadmaps.reduce((n, r) => n + roadmapStats(r, progress).done, 0),
     time: "0h 0m",
-    streak,
+    streak: streak.current,
   };
 
   const statusOf = (p) =>
@@ -696,6 +696,9 @@ export default function DashboardPage() {
             <b>
               {stats.streak} {stats.streak === 1 ? "day" : "days"}
             </b>
+            {(streak.rest_today || streak.rest_used) && (
+              <small className="stat-note">{t(streak.rest_today ? "Rest day today" : "Rest day used")}</small>
+            )}
           </div>
         </div>
 
