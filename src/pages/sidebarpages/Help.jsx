@@ -450,7 +450,12 @@ export default function Help() {
                         <div className="help-contact-actions">
                           <a
                             className="help-primary"
-                            href={"mailto:" + c.email + "?subject=" + encodeURIComponent(c.subject)}
+                            href={
+                              "https://mail.google.com/mail/?" +
+                              new URLSearchParams({ view: "cm", fs: "1", to: c.email, su: c.subject }).toString()
+                            }
+                            target="_blank"
+                            rel="noopener noreferrer"
                           >
                             {t("Write an email")}
                           </a>
