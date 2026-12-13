@@ -431,7 +431,7 @@ const tr = {
   "mistakes.empty": "Burada hata yok. Testlerdeki yanlış cevaplar bu sayfada görünecek.",
   "mistakes.failed": "Bir şeyler ters gitti. Tekrar dene.",
   "studygoal.label": "Hedefin",
-  "studygoal.days_left": "gün kaldı",
+  "studygoal.study_days_left": "çalışma günü kaldı",
   "studygoal.per_week": "ders / hafta",
   "studygoal.lessons_left": "ders kaldı",
   "studygoal.plan_mark": "Plana göre bugün olman gereken yer",

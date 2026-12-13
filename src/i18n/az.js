@@ -434,7 +434,7 @@ const az = {
   "mistakes.empty": "Burada səhv yoxdur. Quiz-də səhv etdiyin suallar bu səhifədə görünəcək.",
   "mistakes.failed": "Nəsə alınmadı. Yenidən cəhd et.",
   "studygoal.label": "Sənin hədəfin",
-  "studygoal.days_left": "gün qalıb",
+  "studygoal.study_days_left": "dərs günü qalıb",
   "studygoal.per_week": "dərs / həftə",
   "studygoal.lessons_left": "dərs qalıb",
   "studygoal.plan_mark": "Plana görə bu gün olmalı olduğun yer",

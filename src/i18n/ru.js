@@ -431,7 +431,7 @@ const ru = {
   "mistakes.empty": "Ошибок нет. Неверные ответы из тестов появятся здесь.",
   "mistakes.failed": "Что-то пошло не так. Попробуйте ещё раз.",
   "studygoal.label": "Ваша цель",
-  "studygoal.days_left": "дней осталось",
+  "studygoal.study_days_left": "учебных дней осталось",
   "studygoal.per_week": "уроков в неделю",
   "studygoal.lessons_left": "уроков осталось",
   "studygoal.plan_mark": "Где вы должны быть сегодня по плану",

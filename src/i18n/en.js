@@ -434,7 +434,7 @@ const en = {
   "mistakes.empty": "No mistakes here. Wrong quiz answers will appear on this page.",
   "mistakes.failed": "Something went wrong. Try again.",
   "studygoal.label": "Your goal",
-  "studygoal.days_left": "days left",
+  "studygoal.study_days_left": "study days left",
   "studygoal.per_week": "lessons a week",
   "studygoal.lessons_left": "lessons left",
   "studygoal.plan_mark": "Where the plan expects you today",

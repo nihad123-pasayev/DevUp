@@ -9,6 +9,14 @@ const DAY = 86400000;
 const iso = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const days = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY);
+// days from `from` up to (not including) `to`, without the weekly rest days (0 = Sunday)
+function studyDays(from, to, rest) {
+  let n = 0;
+  for (const d = new Date(from + "T12:00"); iso(d) < to; d.setDate(d.getDate() + 1)) {
+    if (!rest.includes(d.getDay())) n++;
+  }
+  return n;
+}
 const nameOf = (r) => (r.track ? `${r.field} (${r.track})` : r.field);
 
 const Flag = () => (
@@ -27,6 +35,11 @@ export default function StudyGoal({ userId, roadmaps, progress }) {
   const [date, setDate] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [rest, setRest] = useState([]);
+
+  useEffect(() => {
+    supabase.rpc("get_my_streak").then(({ data }) => setRest(data?.days || []));
+  }, [userId]);
 
   useEffect(() => {
     let off = false;
@@ -88,8 +101,10 @@ export default function StudyGoal({ userId, roadmaps, progress }) {
     const { done, total } = roadmapStats(rm, progress);
     const left = Math.max(0, total - done);
     const daysLeft = days(today, goal.target_date);
-    const span = Math.max(1, days(goal.start_date, goal.target_date));
-    const passed = Math.min(span, Math.max(0, days(goal.start_date, today)));
+    // the plan is spread over study days only, so a rest day never puts you behind
+    const studyLeft = studyDays(today, goal.target_date, rest);
+    const span = Math.max(1, studyDays(goal.start_date, goal.target_date, rest));
+    const passed = Math.min(span, studyDays(goal.start_date, today, rest));
     const expected = goal.start_done + Math.floor(((total - goal.start_done) * passed) / span);
     const behind = expected - done;
     const late = left > 0 && (daysLeft <= 0 || behind > 0);
@@ -103,7 +118,7 @@ export default function StudyGoal({ userId, roadmaps, progress }) {
           ? t("studygoal.behind", { n: behind })
           : t("studygoal.on_track");
     // lessons a week; in the last week it is simply what is left
-    const pace = daysLeft > 0 ? Math.min(left, Math.ceil((left * 7) / daysLeft)) : left;
+    const pace = studyLeft > 0 ? Math.min(left, Math.ceil((left * (7 - rest.length)) / studyLeft)) : left;
     body = (
       <div className={"sg-goal" + (late ? " is-late" : "")}>
         <div
@@ -137,8 +152,8 @@ export default function StudyGoal({ userId, roadmaps, progress }) {
           <div className="sg-foot">
             <div className="sg-stats">
               <span>
-                <b>{Math.max(0, daysLeft)}</b>
-                {t("studygoal.days_left")}
+                <b>{studyLeft}</b>
+                {t("studygoal.study_days_left")}
               </span>
               <span>
                 <b>{pace}</b>
