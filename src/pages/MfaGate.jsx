@@ -65,7 +65,8 @@ export default function MfaGate({ children }) {
   }
 
   async function cancel() {
-    await supabase.auth.signOut();
+    // yalnız bu cihazdan çıx; "hər yerdən çıx" Settings-dədir
+    await supabase.auth.signOut({ scope: "local" });
     window.location.assign("/");
   }
 

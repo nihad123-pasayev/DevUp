@@ -503,7 +503,8 @@ function EntryPage() {
   }, []);
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    // yalnız bu cihazdan çıx; "hər yerdən çıx" Settings-dədir
+    await supabase.auth.signOut({ scope: "local" });
     localStorage.removeItem("lp-quiz-passed");
     localStorage.removeItem("lp-owner");
     setConfirmLogout(false);
