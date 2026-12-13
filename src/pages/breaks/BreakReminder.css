@@ -9,7 +9,7 @@
   outline: none;
   background: radial-gradient(circle at 50% 38%, light-dark(#fff7ea, #3a2a1c), light-dark(#f4f7fd, #0f1624) 68%);
   color: light-dark(#162136, hsl(221.1 20% 88%));
-  animation: br-in 0.35s ease;
+  animation: br-in 0.9s cubic-bezier(0.55, 0, 0.2, 1) both;
 }
 
 /* leaving: the content lifts away and the screen closes into a circle, uncovering the site */
@@ -119,9 +119,45 @@
   }
 }
 
+/* opening: the screen grows out of a circle, then the content rises in line by line */
 @keyframes br-in {
   from {
     opacity: 0;
+    clip-path: circle(0% at 50% 50%);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    clip-path: circle(150% at 50% 50%);
+  }
+}
+
+.br-center > * {
+  animation: br-rise 0.6s ease-out both;
+  animation-delay: 0.45s;
+}
+
+.br-center > :nth-child(2) {
+  animation-delay: 0.55s;
+}
+
+.br-center > :nth-child(3) {
+  animation-delay: 0.65s;
+}
+
+.br-center > :nth-child(4) {
+  animation-delay: 0.75s;
+}
+
+.br-center > :nth-child(5) {
+  animation-delay: 0.85s;
+}
+
+@keyframes br-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
   }
 }
 
@@ -233,6 +269,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .br-screen,
+  .br-center > *,
   .br-steam path {
     animation: none;
   }
