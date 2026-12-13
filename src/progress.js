@@ -52,11 +52,23 @@ export async function getMyRoadmaps() {
   return filterByTrack(sorted, await getMobileTrack());
 }
 
+// Supabase bir sorğuda ən çox 1000 sətir qaytarır — hamısını hissə-hissə oxuyur
+const PAGE = 1000;
+export async function selectAll(query) {
+  const rows = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await query().range(from, from + PAGE - 1);
+    if (error) return { data: null, error };
+    rows.push(...data);
+    if (data.length < PAGE) return { data: rows, error: null };
+  }
+}
+
 // { [lessonId]: "completed" } — dərs + keçilmiş quiz + layihə (my_completed_items view-su)
 export async function getProgress() {
-  const { data, error } = await supabase
-    .from("my_completed_items")
-    .select("lesson_id");
+  const { data, error } = await selectAll(() =>
+    supabase.from("my_completed_items").select("lesson_id").order("lesson_id"),
+  );
   if (error) {
     console.error("progress error:", error.code, error.message);
     return {};

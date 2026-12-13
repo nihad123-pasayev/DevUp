@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient";
+import { selectAll } from "../../progress.js";
 import "./Careers.css";
 
 const PAGE_SIZE = 30;
@@ -443,11 +444,14 @@ export default function Careers() {
           .select("notification_prefs, fields, github_url, linkedin_url, career_checklist")
           .eq("id", uid)
           .maybeSingle(),
-        supabase
-          .from("user_progress")
-          .select("lesson_id, lessons(stage_id, stages(title))")
-          .eq("user_id", uid)
-          .not("completed_at", "is", null),
+        selectAll(() =>
+          supabase
+            .from("user_progress")
+            .select("lesson_id, lessons(stage_id, stages(title))")
+            .eq("user_id", uid)
+            .not("completed_at", "is", null)
+            .order("lesson_id"),
+        ),
         supabase.from("certificates").select("id", { count: "exact", head: true }).eq("user_id", uid).is("revoked_at", null),
         supabase.from("project_submissions").select("id", { count: "exact", head: true }).eq("user_id", uid),
       ]);

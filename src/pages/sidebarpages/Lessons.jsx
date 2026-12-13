@@ -8,12 +8,14 @@ import { supabase } from "../../supabaseclient";
 import {
   getMyRoadmaps,
   getFullProgress,
+  selectAll,
   getMobileTrack,
   setMobileTrack,
   roadmapStats,
   lessonKind,
   unlockedStageIds,
   LOCK_MESSAGE,
+  selectAll,
 } from "../../progress.js";
 import { useT } from "../../i18n/useT";
 
@@ -541,11 +543,9 @@ function LessonsPage() {
   }, [toast]);
 
   useEffect(() => {
-    const quizzes = supabase
-      .from("quiz_attempts")
-      .select("lesson_id")
-      .eq("passed", true)
-      .then(({ data }) => new Set((data ?? []).map((x) => x.lesson_id)));
+    const quizzes = selectAll(() =>
+      supabase.from("quiz_attempts").select("lesson_id").eq("passed", true).order("id"),
+    ).then(({ data }) => new Set((data ?? []).map((x) => x.lesson_id)));
     Promise.all([getMyRoadmaps(), getFullProgress(), getMobileTrack(), quizzes]).then(
       ([r, p, tr, qp]) => {
         if (wanted.lessonId) {
