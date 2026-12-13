@@ -1,0 +1,102 @@
+.fsel {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.fsel-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px 0 18px;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
+  border-radius: 14px;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#2a3650, hsl(221.1 17.1% 82%));
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.fsel-button:hover {
+  border-color: light-dark(#a9bbdb, hsl(216.5 20.7% 38%));
+}
+
+.fsel-button:focus-visible,
+.fsel.is-open .fsel-button {
+  outline: none;
+  border-color: light-dark(#0b72f5, hsl(213.6 92.1% 60%));
+}
+
+.fsel-button svg {
+  opacity: 0.65;
+  transition: transform 0.15s;
+}
+
+.fsel.is-open .fsel-button svg {
+  transform: rotate(180deg);
+}
+
+.fsel-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: max(100%, 230px);
+  max-height: 340px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 24.6%));
+  border-radius: 14px;
+  background: light-dark(#fff, hsl(222 28% 15%));
+  box-shadow: 0 16px 40px light-dark(rgb(22 33 54 / 0.14), rgb(0 0 0 / 0.45));
+}
+
+.fsel-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: light-dark(#2a3650, hsl(221.1 17.1% 76.1%));
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fsel-option.is-cursor {
+  background: light-dark(#eef3fc, hsl(219.4 30% 22%));
+}
+
+.fsel-option[aria-selected="true"] {
+  color: light-dark(#0b72f5, hsl(213.6 92.1% 68%));
+  font-weight: 800;
+}
+
+@media (max-width: 600px) {
+  .fsel {
+    flex: 1 1 0;
+    min-width: 140px;
+  }
+
+  .fsel-list {
+    right: auto;
+    left: 0;
+  }
+
+  .fsel + .fsel .fsel-list {
+    left: auto;
+    right: 0;
+  }
+}

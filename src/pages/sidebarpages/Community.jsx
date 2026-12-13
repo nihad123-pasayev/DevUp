@@ -8,6 +8,7 @@ import { TeamRoleFields } from "./community/TeamForm";
 import TeamSummary from "./community/TeamSummary";
 import TeamPanel from "./community/TeamPanel";
 import { EMPTY_TEAM } from "./community/teamData";
+import FilterSelect from "./community/FilterSelect";
 
 const TABS = [
   { id: "question", label: "community.tab_questions" },
@@ -1665,18 +1666,18 @@ export default function Community() {
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <select
-            className="community-sort"
-            aria-label={t("community.sort_posts")}
+          <FilterSelect
+            label={t("Field")}
+            value={field}
+            onChange={setField}
+            options={FIELDS.map((f) => ({ value: f, label: t(f) }))}
+          />
+          <FilterSelect
+            label={t("community.sort_posts")}
             value={sort}
-            onChange={(e) => setSort(e.target.value)}
-          >
-            {SORTS.map((s) => (
-              <option key={s.id} value={s.id}>
-                {t(s.label)}
-              </option>
-            ))}
-          </select>
+            onChange={setSort}
+            options={SORTS.map((o) => ({ value: o.id, label: t(o.label) }))}
+          />
         </div>
 
         {inQuestions && (
@@ -1694,18 +1695,6 @@ export default function Community() {
             ))}
           </div>
         )}
-
-        <div className="community-fields">
-          {FIELDS.map((f) => (
-            <button
-              key={f}
-              className={"community-pill" + (field === f ? " is-active" : "")}
-              onClick={() => setField(f)}
-            >
-              {t(f)}
-            </button>
-          ))}
-        </div>
 
         {loading ? (
           <div className="community-list" aria-busy="true">
