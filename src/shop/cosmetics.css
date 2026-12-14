@@ -23,6 +23,10 @@ html[data-editor-theme] :is(.ll-editor, .lc-play-editor, .ide-code) :is(.token.p
 .cz-banner.banner_aurora { background: linear-gradient(115deg, #0b1f4d, #0f9b8e 35%, #6a5cff 65%, #0b1f4d); background-size: 250% 100%; animation: cz-slide 9s ease-in-out infinite alternate; }
 .cz-banner.banner_circuit { background: linear-gradient(90deg, transparent 23px, #2f6bff55 24px) 0 0 / 24px 24px, linear-gradient(transparent 23px, #2f6bff55 24px) 0 0 / 24px 24px, #0c1730; }
 .cz-banner.banner_sunset { background: linear-gradient(100deg, #3b1d60, #d6456f 55%, #ffb454); }
+.cz-banner.banner_galaxy { background: radial-gradient(circle, #fff 1px, transparent 1.6px) 0 0 / 46px 38px, radial-gradient(circle, #cdd6ff 1px, transparent 1.4px) 23px 17px / 31px 29px, radial-gradient(ellipse at 70% 40%, #6a3fd0, #1a1040 55%, #07061a); }
+.cz-banner.banner_waves { background: repeating-radial-gradient(circle at 50% 160%, #0b4f8a 0 14px, #1479c9 14px 28px, #35a6e8 28px 42px); }
+.cz-banner.banner_matrix { background: repeating-linear-gradient(90deg, transparent 0 11px, #35ff6a22 11px 13px, transparent 13px 27px), repeating-linear-gradient(180deg, #020b04 0 6px, #0d3a18 6px 16px, #35ff6a66 16px 18px); background-size: 100% 100%, 100% 36px; animation: cz-rain 2.4s linear infinite; }
+@keyframes cz-rain { to { background-position: 0 0, 0 36px; } }
 @keyframes cz-slide { to { background-position: 100% 0; } }
 
 /* avatar frames */
@@ -30,6 +34,11 @@ html[data-editor-theme] :is(.ll-editor, .lc-play-editor, .ide-code) :is(.token.p
 .cz-frame::before { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1; }
 .cz-frame.frame_pulse::before { background: #0b72f5; animation: cz-pulse 1.6s ease-in-out infinite; }
 .cz-frame.frame_rainbow::before { background: conic-gradient(#ff5f6d, #ffc371, #47e08a, #3aa8ff, #a95cff, #ff5f6d); animation: cz-spin 4s linear infinite; }
+.cz-frame.frame_gold::before { background: conic-gradient(#ffe27a, #b8860b, #fff3bd, #e59a00, #ffe27a); animation: cz-spin 3s linear infinite; }
+.cz-frame.frame_neon::before { background: #ff4fd8; animation: cz-neon 1.4s ease-in-out infinite alternate; }
+.cz-frame.frame_fire::before { background: conic-gradient(#ff3d00, #ffc400, #ff6d00, #ffea00, #ff3d00); animation: cz-spin 1.8s linear infinite, cz-fire .9s ease-in-out infinite alternate; }
+@keyframes cz-neon { from { box-shadow: 0 0 4px 1px #ff4fd8; } to { box-shadow: 0 0 10px 4px #39f5e2; } }
+@keyframes cz-fire { from { box-shadow: 0 0 5px 1px #ff6d00aa; } to { box-shadow: 0 -4px 12px 4px #ffc400aa; } }
 @keyframes cz-pulse { 50% { box-shadow: 0 0 0 7px #0b72f533; } }
 @keyframes cz-spin { to { transform: rotate(360deg); } }
 

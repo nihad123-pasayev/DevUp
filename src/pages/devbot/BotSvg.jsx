@@ -25,6 +25,87 @@ function Eyes({ mood }) {
   );
 }
 
+function Glasses({ id }) {
+  if (id === "glasses_dark")
+    return (
+      <g fill="#6cb2ff22" stroke="#FFD25A" strokeWidth="4">
+        <circle cx="-23" cy="96" r="18" />
+        <circle cx="23" cy="96" r="18" />
+        <path d="M-5 94 Q0 89 5 94 M-41 94 L-55 90 M41 94 L55 90" fill="none" />
+      </g>
+    );
+  if (id === "glasses_sun")
+    return (
+      <g fill="#05070d" stroke="#8da2c0" strokeWidth="3">
+        <path d="M-45 84 H-5 Q-6 112 -25 112 Q-44 112 -45 84 Z" />
+        <path d="M5 84 H45 Q44 112 25 112 Q6 112 5 84 Z" />
+        <path d="M-5 87 H5 M-45 86 L-56 84 M45 86 L56 84" fill="none" />
+        <path d="M-37 90 L-29 90 M13 90 L21 90" stroke="#fff" fill="none" />
+      </g>
+    );
+  if (id === "glasses_visor")
+    return (
+      <g>
+        <rect x="-52" y="82" width="104" height="27" rx="13" fill="#39f5e2" opacity="0.45" />
+        <rect x="-52" y="82" width="104" height="27" rx="13" fill="none" stroke="#ff4fd8" strokeWidth="4" />
+        <path d="M-40 90 H-12" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+      </g>
+    );
+  return null;
+}
+
+function Phones({ id }) {
+  if (!id) return null;
+  const gamer = id === "phones_gamer";
+  const shell = gamer ? "#12121a" : "#2b3a55";
+  const light = gamer ? "#ff4fd8" : EYE;
+  return (
+    <g>
+      <path d="M-70 94 C-70 22 70 22 70 94" fill="none" stroke={shell} strokeWidth="9" />
+      <rect x="-81" y="78" width="22" height="46" rx="11" fill={shell} />
+      <rect x="59" y="78" width="22" height="46" rx="11" fill={shell} />
+      <rect x="-77" y="88" width="6" height="26" rx="3" fill={light} />
+      <rect x="71" y="88" width="6" height="26" rx="3" fill={light} />
+      {gamer && (
+        <g>
+          <path d="M-70 120 Q-68 146 -28 140" fill="none" stroke={shell} strokeWidth="5" strokeLinecap="round" />
+          <circle cx="-26" cy="140" r="6" fill={light} />
+        </g>
+      )}
+    </g>
+  );
+}
+
+function Hat({ id }) {
+  if (id === "hat_cap")
+    return (
+      <g>
+        <path d="M-48 62 C-46 16 46 16 48 62 Q0 46 -48 62 Z" fill="#E5484D" />
+        <path d="M14 52 Q52 46 76 62 Q50 68 40 60 Z" fill="#B4262B" />
+        <circle cx="0" cy="28" r="6" fill="#B4262B" />
+      </g>
+    );
+  if (id === "hat_grad")
+    return (
+      <g>
+        <path d="M-34 44 V58 Q0 46 34 58 V44 Z" fill="#1b2440" />
+        <path d="M0 22 L62 40 L0 58 L-62 40 Z" fill="#24324A" stroke="#8da2c0" strokeWidth="2" />
+        <path d="M0 40 L48 44 V66" fill="none" stroke="#FFD25A" strokeWidth="3" />
+        <circle cx="48" cy="68" r="5" fill="#FFD25A" />
+      </g>
+    );
+  if (id === "hat_crown")
+    return (
+      <g>
+        <path d="M-36 58 L-42 24 L-18 40 L0 20 L18 40 L42 24 L36 58 Q0 46 -36 58 Z" fill="#FFD25A" stroke="#E59A00" strokeWidth="3" strokeLinejoin="round" />
+        <circle cx="0" cy="42" r="5" fill="#E5484D" />
+        <circle cx="-22" cy="47" r="3.5" fill="#4fc3ff" />
+        <circle cx="22" cy="47" r="3.5" fill="#4fc3ff" />
+      </g>
+    );
+  return null;
+}
+
 export default function BotSvg({ mood = "normal", level = 1, wave = false, size = 72, head = false, wear }) {
   const own = useCosmetics();
   const { hat, glasses, phones } = wear || own;
@@ -74,29 +155,9 @@ export default function BotSvg({ mood = "normal", level = 1, wave = false, size 
       <rect x="-52" y="66" width="104" height="70" rx="30" fill="#101B33" />
       <Eyes mood={mood} />
       <path d={mouth} fill="none" stroke={EYE} strokeWidth="4" strokeLinecap="round" />
-      {glasses && (
-        <g fill="#6cb2ff22" stroke="#FFD25A" strokeWidth="4">
-          <circle cx="-23" cy="96" r="18" />
-          <circle cx="23" cy="96" r="18" />
-          <path d="M-5 94 Q0 89 5 94 M-41 94 L-55 90 M41 94 L55 90" fill="none" />
-        </g>
-      )}
-      {phones && (
-        <g>
-          <path d="M-70 94 C-70 22 70 22 70 94" fill="none" stroke="#2b3a55" strokeWidth="9" />
-          <rect x="-81" y="78" width="22" height="46" rx="11" fill="#2b3a55" />
-          <rect x="59" y="78" width="22" height="46" rx="11" fill="#2b3a55" />
-          <rect x="-77" y="88" width="6" height="26" rx="3" fill={EYE} />
-          <rect x="71" y="88" width="6" height="26" rx="3" fill={EYE} />
-        </g>
-      )}
-      {hat && (
-        <g>
-          <path d="M-48 62 C-46 16 46 16 48 62 Q0 46 -48 62 Z" fill="#E5484D" />
-          <path d="M14 52 Q52 46 76 62 Q50 68 40 60 Z" fill="#B4262B" />
-          <circle cx="0" cy="28" r="6" fill="#B4262B" />
-        </g>
-      )}
+      <Glasses id={glasses} />
+      <Phones id={phones} />
+      <Hat id={hat} />
     </svg>
   );
 }
