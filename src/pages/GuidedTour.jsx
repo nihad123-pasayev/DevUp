@@ -1,12 +1,13 @@
 import "./GuidedTour.css";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "../i18n/useT";
+import { startTour, tourPending } from "./tour";
 
 /*
   Tur Dashboard-un öz bloklarını və Sidebar linklərini avtomatik tapır.
   İstənilən elementə data-tour="..." qoyub onu dəqiq hədəfləmək də olar.
   Səhifədə tapılmayan (və ya gizli olan) addım avtomatik ötürülür.
-  Turu açmaq: import { startTour, tourPending } from "./tour";  →  startTour()
+  Turu açmaq: import { startTour } from "./tour";  →  startTour()
 */
 
 const STORAGE_KEY = "devup_tour_done_v1";
