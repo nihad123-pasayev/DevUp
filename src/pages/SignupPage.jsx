@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import logo from "/photos/logo.png";
+import Logo from "../Logo";
 import "./SignupPage.css";
 import { supabase } from "../supabaseclient";
 import LegalModal from "./LegalModal";
@@ -119,7 +119,7 @@ export default function Signup() {
       <aside className="side">
         <Link className="brand" to="/">
           <span className="chip">
-            <img src={logo} alt="" />
+            <Logo />
           </span>
           <BrandText />
         </Link>
@@ -152,7 +152,7 @@ export default function Signup() {
         <div className="card">
           <Link className="brand mobile" to="/">
             <span className="chip">
-              <img src={logo} alt="" />
+              <Logo />
             </span>
             <BrandText />
           </Link>

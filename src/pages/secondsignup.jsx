@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import logo from "/photos/logo.png";
+import Logo from "../Logo";
 import { supabase } from "../supabaseclient";
 import "./secondsignup.css";
 import { useT } from "../i18n/useT";
@@ -221,7 +221,7 @@ export default function Secondsignup() {
     <div className="onboarding">
       <div className="top">
         <div className="brand">
-          <img src={logo} alt="" />
+          <Logo />
           <span>
             Dev
             <b>

@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { supabase } from "../supabaseclient";
-import logo from "/photos/logo.png";
+import Logo from "../Logo";
 import "./LoginPage.css";
 import { OAUTH_INTENT } from "./OnboardingGate";
 import { isDesktop, desktopOAuth } from "../desktop.js";
@@ -87,7 +87,7 @@ export default function Login() {
       <aside className="side">
         <Link className="brand" to="/">
           <span className="chip">
-            <img src={logo} alt="" />
+            <Logo />
           </span>
           <BrandText />
         </Link>
@@ -122,7 +122,7 @@ export default function Login() {
         <div className="card">
           <Link className="brand mobile" to="/">
             <span className="chip">
-              <img src={logo} alt="" />
+              <Logo />
             </span>
             <BrandText />
           </Link>

@@ -1,7 +1,7 @@
 import "./SimDesktop.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import logo from "/photos/logo.png";
+import Logo from "../../Logo";
 import { supabase } from "../../supabaseclient";
 import LockScreen from "./LockScreen";
 import PowerScreen from "./PowerScreen";
@@ -280,7 +280,7 @@ function Desktop({ profile, prefs, setPref, name, locked, onLock, onPower, onCha
       <div className={`os-taskbar${prefs.align === "left" ? " is-left" : ""}`}>
         <div className="os-tasks">
           <button type="button" className="os-startbtn" aria-label="Start" aria-expanded={menu} onClick={() => (menu ? closeMenu() : setMenu(true))}>
-            <img src={logo} alt="" />
+            <Logo onDark={prefs.theme === "dark"} />
           </button>
           <button type="button" className="os-searchbox" onClick={() => setMenu(true)}>
             {SYS_ICONS.search}

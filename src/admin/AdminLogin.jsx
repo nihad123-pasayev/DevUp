@@ -1,5 +1,5 @@
 import { useState } from "react";
-import logo from "/photos/logo.png";
+import Logo from "../Logo";
 import { supabase } from "../supabaseclient";
 
 export default function AdminLogin() {
@@ -32,7 +32,7 @@ export default function AdminLogin() {
     <div className="ad-gate">
       <form className="ad-login" onSubmit={submit}>
         <div className="ad-login-brand">
-          <img src={logo} alt="" />
+          <Logo />
           <span>
             Dev<b>Up</b>
           </span>

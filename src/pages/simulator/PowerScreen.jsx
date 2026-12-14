@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import logo from "/photos/logo.png";
+import Logo from "../../Logo";
 
 const TEXT = { restart: "Restarting", shutdown: "Shutting down" };
 
@@ -17,7 +17,7 @@ export default function PowerScreen({ mode, onDone }) {
   if (mode === "sleep") return <button type="button" className="os os-power-screen is-sleep" aria-label="Wake up" onClick={onDone} />;
   return (
     <div className="os os-power-screen" role="status">
-      <img src={logo} alt="" />
+      <Logo onDark />
       <div className="os-spinner" />
       <p>{TEXT[mode]}</p>
     </div>

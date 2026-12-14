@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import logo from "/photos/logo.png";
+import Logo from "../Logo";
 import { supabase } from "../supabaseclient.js";
 import { startPresence, stopPresence } from "../presence.js";
 import "./Sidebar.css";
@@ -355,7 +355,7 @@ export default function DashboardLayout({ children }) {
     <div className={"dash" + (open ? " open" : "")}>
       <aside className="side">
         <Link className="brand" to="/">
-          <img src={logo} alt="" />
+          <Logo />
           <BrandText />
         </Link>
 
@@ -444,7 +444,7 @@ export default function DashboardLayout({ children }) {
             </Icon>
           </button>
           <Link className="brand" to="/">
-            <img src={logo} alt="" />
+            <Logo />
             <BrandText />
           </Link>
         </div>

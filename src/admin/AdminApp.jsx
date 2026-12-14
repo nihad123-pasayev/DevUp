@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
-import logo from "/photos/logo.png";
+import Logo from "../Logo";
 import { supabase } from "../supabaseclient";
 import { startPresence, stopPresence } from "../presence";
 import {
@@ -43,7 +43,7 @@ function Shell({ user }) {
 
   const brand = (
     <span className="ad-brand">
-      <img src={logo} alt="" />
+      <Logo />
       <span>
         Dev<b>Up</b> <small>Admin</small>
       </span>

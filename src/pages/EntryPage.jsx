@@ -2,7 +2,7 @@ import "./EntryPage.css";
 import { Link } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "../supabaseclient.js";
-import logo from "/photos/logo.png";
+import Logo from "../Logo";
 import { DOWNLOAD_URL, canDownload } from "../desktop.js";
 import EntryFooter from "./EntryFooter";
 import { useT } from "../i18n/useT";
@@ -547,7 +547,7 @@ function EntryPage() {
         <div className="wrap">
           <nav>
             <a className="brand" href="#">
-              <img src={logo} alt="" />
+              <Logo />
               <BrandText />
             </a>
             <div className="links">

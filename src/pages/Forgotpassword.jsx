@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import logo from "/photos/logo.png";
+import Logo from "../Logo";
 import { supabase } from "../supabaseclient";
 import "./Forgotpassword.css";
 import { useT } from "../i18n/useT";
@@ -109,7 +109,7 @@ export default function ForgotPassword() {
       <aside className="side">
         <Link className="brand" to="/">
           <span className="chip">
-            <img src={logo} alt="" />
+            <Logo />
           </span>
           <BrandText />
         </Link>
@@ -128,7 +128,7 @@ export default function ForgotPassword() {
         <div className="card">
           <Link className="brand mobile" to="/">
             <span className="chip">
-              <img src={logo} alt="" />
+              <Logo />
             </span>
             <BrandText />
           </Link>
