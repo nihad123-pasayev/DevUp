@@ -15,7 +15,7 @@ import { cssTools } from "./cssTools";
 const QUIET = { log() {}, info() {}, warn() {}, error() {} };
 
 /* GitHub OAuth App "DevUp Repos" Client ID (public, not the secret) */
-const GITHUB_CLIENT_ID = "BURA_CLIENT_ID_YAZ";
+const GITHUB_CLIENT_ID = "Ov23lisVxvptOscjDD40";
 const GH_KEY = "devup-github-oauth";
 
 function readGithubCallback(lessonId) {
@@ -60,6 +60,14 @@ function repoSlug(text) {
 
 /* runtime = true: the learner's code is executed and each test runs next to it.
    runtime = false: the test only reads the code text (regex checks). */
+// A test written as a bare /pattern/ (or !/pattern/) is matched against the code.
+// Run as JavaScript it would always pass (or, with "!", always fail).
+const BARE_REGEX = /^\s*(!?)\s*\/((?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\[\n])+)\/([a-z]*)\s*$/;
+
+function matchBare([, not, pattern, flags], code) {
+  return new RegExp(pattern, flags).test(code) !== Boolean(not);
+}
+
 function runChecks(checks, code, runtime) {
   if (runtime) {
     try {
@@ -71,6 +79,8 @@ function runChecks(checks, code, runtime) {
     }
     return checks.map((c) => {
       try {
+        const bare = c.test.match(BARE_REGEX);
+        if (bare) return { ok: matchBare(bare, code), fail: c.fail };
         const ok = !!new Function(
           "doc",
           "code",
@@ -87,6 +97,8 @@ function runChecks(checks, code, runtime) {
   const { css, prop, has } = cssTools(doc);
   return checks.map((c) => {
     try {
+      const bare = c.test.match(BARE_REGEX);
+      if (bare) return { ok: matchBare(bare, code), fail: c.fail };
       const ok = !!new Function(
         "doc",
         "code",
