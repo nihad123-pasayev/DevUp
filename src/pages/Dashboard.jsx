@@ -14,6 +14,7 @@ import {
   fieldStats,
   nextLesson,
   roadmapStats,
+  lessonsOf,
   getMobileTrack,
   setMobileTrack,
 } from "../progress.js";
@@ -624,7 +625,10 @@ export default function DashboardPage() {
         },
       ];
   const stats = {
-    lessons: roadmaps.reduce((n, r) => n + roadmapStats(r, progress).done, 0),
+    lessons: roadmaps.reduce(
+      (n, r) => n + lessonsOf(r).filter((l) => progress[l.id] === "completed").length,
+      0,
+    ),
     time: "0h 0m",
     streak: streak.current,
   };
