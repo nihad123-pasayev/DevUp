@@ -337,3 +337,9 @@
   text-align: left;
   cursor: pointer;
 }
+
+/* bought frame and name colour in the user card */
+.dash .user .me-frame { flex: none; }
+.dash .user .me-frame:not(.cz-frame) { display: contents; }
+.dash .user .me-frame.cz-frame { padding: 3px; margin: -3px; }
+.dash .user b .cz-name { font-size: inherit; }

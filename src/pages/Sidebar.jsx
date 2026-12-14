@@ -4,6 +4,9 @@ import logo from "/photos/logo.png";
 import { supabase } from "../supabaseclient.js";
 import { startPresence, stopPresence } from "../presence.js";
 import "./Sidebar.css";
+import { useCosmetics } from "../shop/cosmetics.js";
+import Badge from "../shop/Badge.jsx";
+import Name from "../shop/Name.jsx";
 import { useT } from "../i18n/useT";
 import { openDaily, loadDaily, DAILY_CHANGED } from "./dailyApi.js";
 
@@ -237,6 +240,7 @@ export default function DashboardLayout({ children }) {
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [open, setOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState(null);
+  const worn = useCosmetics();
   const [unread, setUnread] = useState(0);
   const [dailyLeft, setDailyLeft] = useState(0);
 
@@ -401,11 +405,16 @@ export default function DashboardLayout({ children }) {
 
         <div className="me">
           <Link className="user" to="/profile" onClick={() => setOpen(false)}>
-            <div className="av">
-              {avatarUrl ? <img src={avatarUrl} alt="" /> : firstName[0].toUpperCase()}
-            </div>
+            <span className={worn.frame ? "cz-frame me-frame " + worn.frame : "me-frame"}>
+              <div className="av">
+                {avatarUrl ? <img src={avatarUrl} alt="" /> : firstName[0].toUpperCase()}
+              </div>
+            </span>
             <div>
-              <b>{t(firstName)}</b>
+              <b>
+                <Name color={worn.namecolor}>{t(firstName)}</Name>
+                <Badge id={worn.badge} size={16} />
+              </b>
               <span>{t("sidebar.learner")}</span>
             </div>
           </Link>
