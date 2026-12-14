@@ -17,11 +17,9 @@ export default function AdminLogin() {
       body: { username, code },
     });
     if (err) {
-      setError(
-        err.context?.status === 401
-          ? "Wrong username or code. After 5 wrong tries, wait 15 minutes."
-          : "Could not log in. Please try again.",
-      );
+      // the function answers with "error"; anything else comes from the gateway (e.g. a bad API key)
+      const body = await err.context?.json?.().catch(() => null);
+      setError(body?.error ?? `Could not log in: ${body?.message ?? "no answer from the server"}`);
       setBusy(false);
       return;
     }
