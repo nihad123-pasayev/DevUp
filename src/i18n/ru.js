@@ -1629,6 +1629,17 @@ const ru = {
   "Saved. The change applies from tomorrow.": "Сохранено. Изменение действует с завтрашнего дня.",
   "Rest day today": "Сегодня день отдыха",
   "Rest day used": "Использован день отдыха",
+  "What do you already know?": "Что вы уже знаете?",
+  "Tick only the topics you know well. They become optional, not locked.": "Отметьте только темы, которые хорошо знаете. Они станут необязательными, а не закрытыми.",
+  "I'm starting from zero": "Я начинаю с нуля",
+  "You can change these choices in Settings. The certificate still needs the final exam and project.": "Выбор можно изменить в настройках. Для сертификата всё равно нужны финальный экзамен и проект.",
+  "Optional": "Необязательно",
+  "Topics": "Темы",
+  "Topics you already know": "Темы, которые вы уже знаете",
+  "Marked topics are optional and never block the next one.": "Отмеченные темы необязательны и не блокируют следующие.",
+  "Your topics": "Ваши темы",
+  "Tick or untick the units you know well.": "Отметьте или снимите разделы, которые хорошо знаете.",
+  "Change": "Изменить",
 };
 
 export default ru;

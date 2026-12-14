@@ -36,12 +36,12 @@ body {
 .onboarding .wrap { width: 100%; max-width: 640px; margin: 0 auto; padding: 12px 24px 48px; flex: 1; }
 
 /* Progress */
-.onboarding .progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.onboarding .progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
 .onboarding .progress i { height: 6px; border-radius: 99px; background: light-dark(#E1E7F0, hsl(216 21.7% 9.5%)); transition: background .25s; }
 .onboarding .progress i.on { background: var(--blue); }
 .onboarding .count { color: light-dark(#5B667A, hsl(218.7 8% 64%)); font-size: 14px; font-weight: 700; margin: 0 0 28px; }
 .onboarding h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.12; letter-spacing: -.02em; margin: 0 0 8px; }
-.onboarding .sub { color: light-dark(#5B667A, hsl(218.7 8% 64%)); margin-left:75px; margin-bottom: 20px; }
+.onboarding .sub { color: light-dark(#5B667A, hsl(218.7 8% 64%)); margin-bottom: 20px; }
 
 
 .onboarding .opts { display: grid; gap: 12px; margin-bottom: 32px; }
@@ -163,3 +163,33 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .onboarding .opt, .onboarding .btn, .onboarding .progress i { transition: none; }
 }
+
+/* Topics you already know */
+.onboarding .known-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.onboarding .known-tab {
+  padding: 9px 16px;
+  border-radius: 99px;
+  border: 1px solid light-dark(#D5DEEC, hsl(216 18% 28%));
+  background: none;
+  font: 700 14px Manrope, system-ui, sans-serif;
+  color: light-dark(#5B667A, hsl(219 12% 68%));
+  cursor: pointer;
+}
+.onboarding .known-tab.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.onboarding .known-zero {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 13px;
+  border-radius: 14px;
+  border: 2px dashed light-dark(#C3CFE2, hsl(216 25% 34%));
+  background: none;
+  font: 700 15px Manrope, system-ui, sans-serif;
+  color: inherit;
+  cursor: pointer;
+}
+.onboarding .opts.units { gap: 8px; margin-bottom: 14px; }
+.onboarding .units .opt { padding: 11px 16px; border-radius: 14px; }
+.onboarding .units .opt::after { border-radius: 7px; }
+.onboarding .units b { font-size: 15px; }
+.onboarding .units span { font-size: 13px; }
+.onboarding .known-note { margin: 0 0 24px; font-size: 14px; color: light-dark(#5B667A, hsl(218.7 8% 64%)); }

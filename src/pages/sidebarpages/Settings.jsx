@@ -16,6 +16,7 @@ import { LANGUAGE_ENABLED } from "../../i18n/config";
 const ALL_NAV = [
   { id: "profile", label: "Profile" },
   { id: "account", label: "Account" },
+  { id: "topics", label: "Topics" },
   { id: "language", label: "Language" },
   { id: "appearance", label: "Appearance" },
   { id: "notifications", label: "Notifications" },
@@ -1441,6 +1442,21 @@ export default function Settings() {
                   >{t("settings.delete_account")}</button>
                 </div>
                 <Notice notice={notice} area="danger" />
+              </div>
+            </section>
+
+            {/* ---------------- Known topics ---------------- */}
+            <section id="topics" className="settings-section">
+              <h2>{t("Topics you already know")}</h2>
+              <p className="settings-section-text">{t("Marked topics are optional and never block the next one.")}</p>
+              <div className="settings-card">
+                <div className="settings-row">
+                  <div className="settings-row-text">
+                    <h4>{t("Your topics")}</h4>
+                    <p>{t("Tick or untick the units you know well.")}</p>
+                  </div>
+                  <a className="settings-link" href="/secondsignup?edit=known">{t("Change")}</a>
+                </div>
               </div>
             </section>
 

@@ -23,6 +23,14 @@ export async function getMyFieldNames() {
   return data?.fields ?? [];
 }
 
+// Units the learner marked as already known: optional, they never block the next one
+async function getKnownStageIds() {
+  const uid = await getUserId();
+  if (!uid) return new Set();
+  const { data } = await supabase.from("user_known_stages").select("stage_id").eq("user_id", uid);
+  return new Set((data || []).map((r) => r.stage_id));
+}
+
 // Seçilmiş field-lərin roadmap-ları, mərhələləri və dərsləri ilə (Mobile üçün iki dənə)
 export async function getMyRoadmaps() {
   const names = await getMyFieldNames();
@@ -37,6 +45,7 @@ export async function getMyRoadmaps() {
     return [];
   }
 
+  const known = await getKnownStageIds();
   const sorted = (data || [])
     .sort((a, b) => names.indexOf(a.field) - names.indexOf(b.field))
     .map((r) => ({
@@ -45,6 +54,7 @@ export async function getMyRoadmaps() {
         .sort((a, b) => ord(a) - ord(b))
         .map((s) => ({
           ...s,
+          known: known.has(s.id),
           lessons: (s.lessons || []).sort((a, b) => ord(a) - ord(b)),
         })),
     }));
@@ -131,7 +141,9 @@ export function fieldStats(roadmaps, progress) {
 
 // Roadmap-dakı ilk tamamlanmamış dərs
 export function nextLesson(roadmap, progress) {
-  return lessonsOf(roadmap).find((l) => progress[l.id] !== "completed") || null;
+  const undone = (l) => progress[l.id] !== "completed";
+  const wanted = roadmap.stages.filter((s) => !s.known).flatMap((s) => s.lessons);
+  return wanted.find(undone) || lessonsOf(roadmap).find(undone) || null;
 }
 
 // Ardıcıl XP qazanılan günlər (profildəki ilə eyni). İstirahət günləri (rest days) seriyanı qırmır; hesablama bazadadır.
@@ -189,7 +201,7 @@ export function unlockedStageIds(roadmap, progress) {
   const open = new Set();
   for (const s of roadmap.stages) {
     open.add(s.id);
-    const allDone = s.lessons.every((l) => progress[l.id] === "completed");
+    const allDone = s.known || s.lessons.every((l) => progress[l.id] === "completed");
     if (!allDone) break;
   }
   return open;

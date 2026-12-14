@@ -1632,6 +1632,17 @@ const az = {
   "Saved. The change applies from tomorrow.": "Saxlanıldı. Dəyişiklik sabahdan qüvvəyə minir.",
   "Rest day today": "Bu gün istirahət günüdür",
   "Rest day used": "İstirahət günü istifadə olundu",
+  "What do you already know?": "Artıq nələri bilirsən?",
+  "Tick only the topics you know well. They become optional, not locked.": "Yalnız yaxşı bildiyin mövzuları işarələ. Onlar istəyə bağlı olur, kilidlənmir.",
+  "I'm starting from zero": "Sıfırdan başlayıram",
+  "You can change these choices in Settings. The certificate still needs the final exam and project.": "Bu seçimi Ayarlardan dəyişə bilərsən. Sertifikat üçün yenə final imtahanı və layihə lazımdır.",
+  "Optional": "İstəyə bağlı",
+  "Topics": "Mövzular",
+  "Topics you already know": "Artıq bildiyin mövzular",
+  "Marked topics are optional and never block the next one.": "İşarələnmiş mövzular istəyə bağlıdır və növbətini kilidləmir.",
+  "Your topics": "Sənin mövzuların",
+  "Tick or untick the units you know well.": "Yaxşı bildiyin bölmələri işarələ və ya işarəni götür.",
+  "Change": "Dəyiş",
 };
 
 export default az;

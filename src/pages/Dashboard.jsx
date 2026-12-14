@@ -675,9 +675,6 @@ export default function DashboardPage() {
           <span className="chip">
             {t("Daily goal:")} <b>{profile?.daily_time ?? t("Not set")}</b>
           </span>
-          <span className="chip">
-            {t("Goal:")} <b>{profile?.goal ?? t("Not set")}</b>
-          </span>
         </div>
 
         {error && <p className="form-error">{t(error)}</p>}

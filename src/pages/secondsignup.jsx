@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import logo from "/photos/logo.png";
 import { supabase } from "../supabaseclient";
 import "./secondsignup.css";
@@ -56,25 +56,10 @@ const steps = [
     ],
   },
   {
-    key: "level",
-    q: "What is your current level?",
-    s: "Be honest, there is no wrong answer.",
-    opts: [
-      { label: "Complete beginner", desc: "I am starting from zero" },
-      { label: "I know the basics", desc: "I have tried a few things" },
-      { label: "Experienced", desc: "I want to go deeper" },
-    ],
-  },
-  {
-    key: "goal",
-    q: "What is your goal?",
-    s: "We will shape your roadmap around it.",
-    opts: [
-      { label: "Get a job", desc: "Build skills for a career in IT" },
-      { label: "Learn for fun", desc: "Explore at my own pace" },
-      { label: "University studies", desc: "Support what I learn at school" },
-      { label: "Build my own project", desc: "Learn what I need to ship it" },
-    ],
+    key: "known",
+    q: "What do you already know?",
+    s: "Tick only the topics you know well. They become optional, not locked.",
+    opts: [],
   },
   {
     key: "time",
@@ -90,17 +75,23 @@ const steps = [
   },
 ];
 
+const unitsOf = (roadmap) =>
+  (roadmap.stages || [])
+    .filter((x) => x.kind === "learning" && !/^additional/i.test(x.title))
+    .sort((a, b) => a.position - b.position);
+
 export default function Secondsignup() {
   const { t } = useT();
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState({
-    fields: [],
-    level: [],
-    goal: [],
-    time: [],
-  });
+  // Settings opens this page as ?edit=known to change only the ticked topics
+  const [params] = useSearchParams();
+  const editing = params.get("edit") === "known";
+  const [step, setStep] = useState(editing ? 1 : 0);
+  const [answers, setAnswers] = useState({ fields: [], time: [] });
+  const [loaded, setLoaded] = useState({ key: "", list: [] });
+  const [tab, setTab] = useState(null);
+  const [known, setKnown] = useState(() => new Set());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -112,11 +103,82 @@ export default function Secondsignup() {
     });
   }, [navigate]);
 
+  useEffect(() => {
+    if (!user) return;
+    let off = false;
+    (async () => {
+      const [profile, saved] = await Promise.all([
+        supabase.from("profiles").select("fields").eq("id", user.id).maybeSingle(),
+        supabase.from("user_known_stages").select("stage_id").eq("user_id", user.id),
+      ]);
+      if (off) return;
+      if (profile.data?.fields?.length) setAnswers((a) => ({ ...a, fields: profile.data.fields }));
+      setKnown(new Set((saved.data ?? []).map((r) => r.stage_id)));
+    })();
+    return () => {
+      off = true;
+    };
+  }, [user]);
+
+  const fieldsKey = answers.fields.join("|");
+  useEffect(() => {
+    if (!user || !fieldsKey) return;
+    let off = false;
+    const names = fieldsKey.split("|");
+    supabase
+      .from("roadmaps")
+      .select("id, field, title, stages(id, title, kind, position, lessons(id))")
+      .in("field", names)
+      .then(({ data, error: loadError }) => {
+        if (off) return;
+        if (loadError) return setError(loadError.message);
+        data.sort(
+          (a, b) => names.indexOf(a.field) - names.indexOf(b.field) || a.title.localeCompare(b.title),
+        );
+        setLoaded({ key: fieldsKey, list: data });
+      });
+    return () => {
+      off = true;
+    };
+  }, [user, fieldsKey]);
+
+  // null while the roadmaps of the chosen fields are loading
+  const roadmaps = fieldsKey && loaded.key === fieldsKey ? loaded.list : null;
+
   if (!user) return null;
 
   const current = steps[step];
   const selected = answers[current.key];
-  const canContinue = current.optional || selected.length > 0;
+  const isKnown = current.key === "known";
+  const canContinue = current.optional || isKnown || selected.length > 0;
+  const shown = roadmaps?.find((r) => r.id === tab) ?? roadmaps?.[0];
+  const tabName = (r) =>
+    roadmaps.filter((x) => x.field === r.field).length > 1
+      ? r.title.replace(" Roadmap", "")
+      : r.field;
+
+  const toggleKnown = (id) =>
+    setKnown((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
+  // replaces the ticks of the listed roadmaps only
+  const saveKnown = async () => {
+    if (!roadmaps) return null;
+    const ids = roadmaps.flatMap(unitsOf).map((u) => u.id);
+    const { error: clearError } = await supabase
+      .from("user_known_stages")
+      .delete()
+      .eq("user_id", user.id)
+      .in("stage_id", ids);
+    if (clearError) return clearError;
+    const rows = ids.filter((id) => known.has(id)).map((id) => ({ user_id: user.id, stage_id: id }));
+    if (!rows.length) return null;
+    const { error: addError } = await supabase.from("user_known_stages").insert(rows);
+    return addError;
+  };
 
   const choose = (label) => {
     setAnswers((prev) => {
@@ -136,30 +198,46 @@ export default function Secondsignup() {
   const finish = async () => {
     setSaving(true);
     setError("");
-    const { error: saveError } = await supabase.from("profiles").upsert({
-      id: user.id,
-      full_name: user.user_metadata?.full_name ?? null,
-      fields: answers.fields,
-      level: answers.level[0] ?? null,
-      goal: answers.goal[0] ?? null,
-      daily_time: answers.time[0] ?? null,
-      onboarded: true,
-    });
+    let saveError = await saveKnown();
+    if (!saveError && !editing) {
+      ({ error: saveError } = await supabase.from("profiles").upsert({
+        id: user.id,
+        full_name: user.user_metadata?.full_name ?? null,
+        // "Skip" must not wipe what an older account already had
+        ...(answers.fields.length && { fields: answers.fields }),
+        ...(answers.time.length && { daily_time: answers.time[0] }),
+        onboarded: true,
+      }));
+    }
     setSaving(false);
     if (saveError) setError(saveError.message);
+    else if (editing) navigate("/settings");
     else setDone(true);
   };
 
-  const next = () => (step === steps.length - 1 ? finish() : setStep(step + 1));
+  const next = () => (editing || step === steps.length - 1 ? finish() : setStep(step + 1));
 
   return (
     <div className="onboarding">
       <div className="top">
         <div className="brand">
           <img src={logo} alt="" />
-          Dev<b>Up</b>
+          <span>
+            Dev
+            <b>
+              <svg
+                viewBox="0 -20 68 120"
+                aria-hidden="true"
+                style={{ height: "1.2em", verticalAlign: "0", margin: "0 0.02em 0 0.03em", overflow: "visible" }}
+              >
+                <path d="M10 28V70.5A21 21 0 0 0 52 70.5V10" fill="none" stroke="currentColor" strokeWidth="19" />
+                <path d="M30 12L52 -16L74 12Z" fill="currentColor" />
+              </svg>
+              p
+            </b>
+          </span>
         </div>
-        {!done && (
+        {!done && !editing && (
           <button
             className="skip"
             type="button"
@@ -184,16 +262,73 @@ export default function Secondsignup() {
           </div>
         ) : (
           <>
-            <div className="progress">
-              {steps.map((_, i) => (
-                <i key={i} className={i <= step ? "on" : ""} />
-              ))}
-            </div>
-            <p className="count">
-              {t("onboarding.step_of", { n: step + 1, total: steps.length })}
-            </p>
+            {!editing && (
+              <>
+                <div className="progress">
+                  {steps.map((_, i) => (
+                    <i key={i} className={i <= step ? "on" : ""} />
+                  ))}
+                </div>
+                <p className="count">
+                  {t("onboarding.step_of", { n: step + 1, total: steps.length })}
+                </p>
+              </>
+            )}
             <h1>{t(current.q)}</h1>
             <p className="sub">{t(current.s)}</p>
+
+            {isKnown && (
+              <>
+                {!roadmaps && !error && <p className="sub">{t("Loading...")}</p>}
+                {roadmaps?.length > 1 && (
+                  <div className="known-tabs">
+                    {roadmaps.map((r) => {
+                      const count = unitsOf(r).filter((u) => known.has(u.id)).length;
+                      return (
+                        <button
+                          key={r.id}
+                          type="button"
+                          className={r.id === shown.id ? "known-tab on" : "known-tab"}
+                          aria-pressed={r.id === shown.id}
+                          onClick={() => setTab(r.id)}
+                        >
+                          {t(tabName(r))}
+                          {count > 0 && ` · ${count}`}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {roadmaps && (
+                  <>
+                    <button type="button" className="known-zero" onClick={() => setKnown(new Set())}>
+                      {t("I'm starting from zero")}
+                    </button>
+                    <div className="opts units">
+                      {unitsOf(shown ?? {}).map((u) => (
+                        <button
+                          key={u.id}
+                          type="button"
+                          className={known.has(u.id) ? "opt sel" : "opt"}
+                          aria-pressed={known.has(u.id)}
+                          onClick={() => toggleKnown(u.id)}
+                        >
+                          <div>
+                            <b>{t(u.title)}</b>
+                            <span>
+                              {u.lessons.length} {t("lessons")}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="known-note">
+                      {t("You can change these choices in Settings. The certificate still needs the final exam and project.")}
+                    </p>
+                  </>
+                )}
+              </>
+            )}
 
             <div className={current.grid ? "opts grid" : "opts"}>
               {current.opts.map((o) => (
@@ -224,19 +359,19 @@ export default function Secondsignup() {
                 <button
                   className="btn"
                   type="button"
-                  onClick={() => setStep(step - 1)}
+                  onClick={() => (editing ? navigate("/settings") : setStep(step - 1))}
                 >{t("secondsignup.back")}</button>
               )}
               <button
                 className="btn primary"
                 type="button"
                 onClick={next}
-                disabled={!canContinue || saving}
+                disabled={!canContinue || saving || (isKnown && !roadmaps)}
               >
-                {step === steps.length - 1
+                {editing || step === steps.length - 1
                   ? saving
                     ? t("Saving...")
-                    : t("Finish")
+                    : t(editing ? "Save" : "Finish")
                   : t("Continue")}
               </button>
             </div>

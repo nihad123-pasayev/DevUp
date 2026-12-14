@@ -348,7 +348,9 @@ function StagePath({ stages, selectedId, onSelect, t }) {
       ? t("Completed")
       : s.locked
         ? t("Locked")
-        : s.done > 0
+        : s.known
+          ? t("Optional")
+          : s.done > 0
           ? `${s.pct}% · ${s.done}/${s.total}`
           : t("Not started");
 
@@ -469,7 +471,9 @@ function StagePath({ stages, selectedId, onSelect, t }) {
                         ? t("Completed")
                         : s.locked
                           ? t("Locked")
-                          : s.done > 0
+                          : s.known
+                            ? t("Optional")
+                            : s.done > 0
                             ? t("In progress")
                             : t("Not started")}
                     </small>
@@ -580,6 +584,7 @@ function LessonsPage() {
     const stages = new Set();
     roadmaps.forEach((r) => {
       for (const s of r.stages) {
+        if (s.known) continue;
         const l = s.lessons.find((x) => progress[x.id] !== "completed");
         if (l) {
           lessons.add(l.id);
@@ -700,6 +705,7 @@ function LessonsPage() {
       isDone: total > 0 && done === total,
       isCurrent: current.stages.has(s.id),
       locked: !unlocked.has(s.id),
+      known: s.known,
       next: next ? next.title || next.name : null,
       parts: {
         theory: [finished, plain.length],

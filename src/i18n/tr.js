@@ -1606,6 +1606,17 @@ const tr = {
   "Saved. The change applies from tomorrow.": "Kaydedildi. Değişiklik yarından itibaren geçerli.",
   "Rest day today": "Bugün dinlenme günü",
   "Rest day used": "Dinlenme günü kullanıldı",
+  "What do you already know?": "Neleri zaten biliyorsun?",
+  "Tick only the topics you know well. They become optional, not locked.": "Yalnızca iyi bildiğin konuları işaretle. Bunlar kilitlenmez, isteğe bağlı olur.",
+  "I'm starting from zero": "Sıfırdan başlıyorum",
+  "You can change these choices in Settings. The certificate still needs the final exam and project.": "Bu seçimi Ayarlardan değiştirebilirsin. Sertifika için yine final sınavı ve proje gerekir.",
+  "Optional": "İsteğe bağlı",
+  "Topics": "Konular",
+  "Topics you already know": "Zaten bildiğin konular",
+  "Marked topics are optional and never block the next one.": "İşaretli konular isteğe bağlıdır ve sonrakini kilitlemez.",
+  "Your topics": "Konuların",
+  "Tick or untick the units you know well.": "İyi bildiğin üniteleri işaretle veya işareti kaldır.",
+  "Change": "Değiştir",
 };
 
 export default tr;
