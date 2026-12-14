@@ -1208,37 +1208,24 @@ h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.02em; margin: 0 0 12px
     height: 20px;
   }
 }
-/* desktop app strip under the header: one long line, text left, button right */
-.dl-strip {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 0;
-}
-.dl-strip::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 100vw;
-  translate: -50% 0;
-  border-top: 1px solid light-dark(#e1e7f0, hsl(216 18.3% 25.2%));
-}
-.dl-strip p { margin: 0; font-size: 16px; font-weight: 700; }
-.dl-strip a {
+/* desktop app badge above the headline */
+.hero-new {
   display: inline-flex;
-  flex-shrink: 0;
   align-items: center;
-  gap: 8px;
-  padding: 10px 22px;
-  border-radius: 12px;
-  background: light-dark(#000, #fff);
-  color: light-dark(#fff, #000);
-  font-weight: 700;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 6px 16px 6px 6px;
+  border: 1px solid #0b72f555;
+  border-radius: 99px;
+  background: light-dark(#eef5ff, #0c1a33);
+  color: light-dark(#0b4fb8, #cfe3ff);
+  font-size: 14px;
+  font-weight: 600;
   text-decoration: none;
-  transition: transform 0.2s ease;
+  transition: border-color 0.2s ease, color 1.8s ease, background-color 1.8s ease;
 }
-.dl-strip a:hover { transform: translateY(-2px); }
-.dl-strip svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-new b { padding: 3px 10px; border-radius: 99px; background: #0b72f5; color: #fff; font-size: 12px; }
+.hero-new span { transition: translate 0.2s ease; }
+.hero-new:hover { border-color: #0b72f5; }
+.hero-new:hover span { translate: 3px 0; }
+.hero-zone.dark .hero-new { background: #0c1a33; color: #cfe3ff; }

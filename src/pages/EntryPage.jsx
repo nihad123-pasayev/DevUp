@@ -398,7 +398,7 @@ function EntryPage() {
 
   useEffect(() => {
     const zone = zoneRef.current;
-    const nav = zone?.querySelector(".site-head"); // the white area
+    const nav = zone?.querySelector("nav");
     if (!zone || !nav) return;
     const set = () =>
       zone.style.setProperty("--nav-h", nav.offsetHeight + "px");
@@ -545,75 +545,69 @@ function EntryPage() {
       <div ref={zoneRef} className={"hero-zone" + (dark ? " dark" : "")}>
         <CodeRain />
         <div className="wrap">
-          <div className="site-head">
-            <nav>
-              <a className="brand" href="#">
-                <img src={logo} alt="" />
-                <BrandText />
-              </a>
-              <div className="links">
-                <a href="#fields">{t("entry.fields")}</a>
-                <a href="#how">{t("entry.how_it_works")}</a>
-                <a href="#about">{t("entry.about")}</a>
-              </div>
-              <div className="nav-cta">
-                {!checking &&
-                  (user ? (
-                    <button
-                      className="btn ghost"
-                      type="button"
-                      onClick={() => setConfirmLogout(true)}
-                    >{t("entry.log_out")}</button>
-                  ) : (
-                    <Link className="animated-button" to="/login">
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="arr-2"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path>
-                      </svg>
-                      <span className="text">{t("entry.log_in")}</span>
-                      <span className="circle"></span>
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="arr-1"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path>
-                      </svg>
-                    </Link>
-                  ))}
-                <Link
-                  className="cssbuttons-io"
-                  to={user ? "/dashboard" : "/login"}
-                >
-                  <span>
-                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M0 0h24v24H0z" fill="none"></path>
-                      <path
-                        d="M24 12l-5.657 5.657-1.414-1.414L21.172 12l-4.243-4.243 1.414-1.414L24 12zM2.828 12l4.243 4.243-1.414 1.414L0 12l5.657-5.657L7.07 7.757 2.828 12zm6.96 9H7.66l6.552-18h2.128L9.788 21z"
-                        fill="currentColor"
-                      ></path>
-                    </svg>{t("entry.get_started")}</span>
-                </Link>
-              </div>
-            </nav>
-            {canDownload && (
-              <div className="dl-strip">
-                <p>{t("Download desktop app")}</p>
-                <a href={DOWNLOAD_URL}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 3v12M7 11l5 5 5-5M5 21h14" />
-                  </svg>
-                  {t("Download")}
-                </a>
-              </div>
-            )}
-          </div>
+          <nav>
+            <a className="brand" href="#">
+              <img src={logo} alt="" />
+              <BrandText />
+            </a>
+            <div className="links">
+              <a href="#fields">{t("entry.fields")}</a>
+              <a href="#how">{t("entry.how_it_works")}</a>
+              <a href="#about">{t("entry.about")}</a>
+            </div>
+            <div className="nav-cta">
+              {!checking &&
+                (user ? (
+                  <button
+                    className="btn ghost"
+                    type="button"
+                    onClick={() => setConfirmLogout(true)}
+                  >{t("entry.log_out")}</button>
+                ) : (
+                  <Link className="animated-button" to="/login">
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="arr-2"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path>
+                    </svg>
+                    <span className="text">{t("entry.log_in")}</span>
+                    <span className="circle"></span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="arr-1"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path>
+                    </svg>
+                  </Link>
+                ))}
+              <Link
+                className="cssbuttons-io"
+                to={user ? "/dashboard" : "/login"}
+              >
+                <span>
+                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 0h24v24H0z" fill="none"></path>
+                    <path
+                      d="M24 12l-5.657 5.657-1.414-1.414L21.172 12l-4.243-4.243 1.414-1.414L24 12zM2.828 12l4.243 4.243-1.414 1.414L0 12l5.657-5.657L7.07 7.757 2.828 12zm6.96 9H7.66l6.552-18h2.128L9.788 21z"
+                      fill="currentColor"
+                    ></path>
+                  </svg>{t("entry.get_started")}</span>
+              </Link>
+            </div>
+          </nav>
 
           <header className="hero">
             <div>
+              {canDownload && (
+                <a className="hero-new" href={DOWNLOAD_URL}>
+                  <b>{t("NEW")}</b>
+                  {t("Desktop app for Windows")}
+                  <span aria-hidden="true">→</span>
+                </a>
+              )}
               <h1>
                 <span className="h1-top">
                   {t("hero.before") && <><span>{t("hero.before")}</span>{" "}</>}
