@@ -4,7 +4,7 @@ import { supabase } from "./supabaseclient";
 
 // dərs, layihə və imtahan səhifələrində keçən aktiv vaxt sayılır
 const STUDY = /^\/(lessons\/lesson|project|capstone|exam)\//;
-const IDLE = 10 * 60 * 1000; // bu qədər toxunulmayıbsa sayılmır (video baxmaq üçün uzun saxlanılıb)
+const IDLE = 30 * 60 * 1000; // bu qədər toxunulmayıbsa sayılmır (video baxmaq üçün uzun saxlanılıb)
 const SEND_EVERY = 30; // saniyə
 
 export default function StudyTimer() {
