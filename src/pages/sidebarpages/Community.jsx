@@ -1183,7 +1183,7 @@ export default function Community() {
     user && item.user_id === user.id ? "You can't like your own post" : undefined;
 
   async function boost(post) {
-    if (!window.confirm(t("Spend 150 coins to keep this question at the top for 24 hours?"))) return;
+    if (!window.confirm(t("Spend 250 coins to keep this question at the top for 24 hours?"))) return;
     const { error } = await supabase.rpc("boost_post", { p_post: post.id });
     if (error) return window.alert(t(shopError(error)));
     setBoosted((set) => new Set([...set, post.id]));
@@ -1288,7 +1288,7 @@ export default function Community() {
                 (boosted.has(selected.id) ? (
                   <span className="community-boosted">{t("Boosted to the top")}</span>
                 ) : (
-                  <button className="community-link-btn" onClick={() => boost(selected)}>{t("Boost for 24h · 150 coins")}</button>
+                  <button className="community-link-btn" onClick={() => boost(selected)}>{t("Boost for 24h · 250 coins")}</button>
                 ))}
               {!editing && (
                 <button className="community-link-btn" onClick={() => startEdit("post", selected)}>{t("community.edit_post")}</button>

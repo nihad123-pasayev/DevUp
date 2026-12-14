@@ -116,7 +116,7 @@ export default function Shop() {
                       ? t(`You missed ${r.days} day(s), but only ${r.left} restore(s) are left this week.`)
                       : t(`You missed ${r.days} day(s). Restore them to get your streak back.`)}
                 </p>
-                <small>{t(`${r.left} of 3 restores left this week · price goes 100, 200, 400`)}</small>
+                <small>{t(`${r.left} of 3 restores left this week · price goes 150, 300, 600`)}</small>
               </div>
               {r.days > 0 && !tooMany && (
                 <button type="button" className="shop-btn is-primary" onClick={restore} disabled={!!busy || state.coins < r.cost}>
@@ -168,7 +168,7 @@ export default function Shop() {
               </section>
             ))}
 
-            <p className="shop-note">{t("You can also boost your own question in Community to the top for 24 hours (150 coins).")}</p>
+            <p className="shop-note">{t("You can also boost your own question in Community to the top for 24 hours (250 coins).")}</p>
           </>
         )}
       </div>
