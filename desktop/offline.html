@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>DevUp</title>
+<style>
+  body { font: 16px system-ui, sans-serif; display: grid; place-content: center; height: 100vh; margin: 0; text-align: center; color: #162136; }
+  a { display: inline-block; margin-top: 12px; padding: 10px 22px; border-radius: 10px; background: #0b72f5; color: #fff; text-decoration: none; font-weight: 700; }
+</style>
+<div>
+  <h1>You are offline</h1>
+  <p>DevUp needs an internet connection.</p>
+  <a id="retry" href="#">Try again</a>
+</div>
+<script>
+  document.getElementById("retry").href = new URLSearchParams(location.search).get("site") + "/dashboard";
+</script>

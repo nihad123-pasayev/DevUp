@@ -3,6 +3,7 @@ import { useT } from "../i18n/useT";
 import { LEGAL_DOCS } from "./legalDocuments";
 import LegalModal from "./LegalModal";
 import "./EntryFooter.css";
+import { DOWNLOAD_URL, canDownload } from "../desktop.js";
 
 const EMAILS = ["devup.support.az@gmail.com", "devup.team.az@gmail.com"];
 const INSTAGRAM = "https://www.instagram.com/devup_2026";
@@ -37,6 +38,7 @@ export default function EntryFooter({ brand }) {
             <a href="#fields">{t("entry.fields")}</a>
             <a href="#how">{t("entry.how_it_works")}</a>
             <a href="#about">{t("entry.about")}</a>
+            {canDownload && <a href={DOWNLOAD_URL}>{t("Download for Windows")}</a>}
           </nav>
 
           <nav>

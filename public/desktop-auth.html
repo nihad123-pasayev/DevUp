@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>DevUp sign-in</title>
+<style>
+  body { font: 16px system-ui, sans-serif; display: grid; place-content: center; min-height: 100vh; margin: 0; padding: 16px; text-align: center; color: #162136; }
+  a { display: inline-block; margin-top: 12px; padding: 10px 22px; border-radius: 10px; background: #0b72f5; color: #fff; text-decoration: none; font-weight: 700; }
+</style>
+</head>
+<body>
+<div>
+  <h1 id="title">Returning to DevUp…</h1>
+  <p id="note">If nothing happens, press the button.</p>
+  <a id="open" href="#" hidden>Open DevUp</a>
+</div>
+<script>
+  // Google / GitHub send the browser here; the code only works inside the app that asked for it.
+  var code = new URLSearchParams(location.search).get("code");
+  if (code) {
+    var link = "devup://auth?code=" + encodeURIComponent(code);
+    var button = document.getElementById("open");
+    button.href = link;
+    button.hidden = false;
+    location.href = link;
+  } else {
+    document.getElementById("title").textContent = "Sign-in did not finish";
+    document.getElementById("note").textContent = "Go back to the DevUp app and try again.";
+  }
+</script>
+</body>
+</html>

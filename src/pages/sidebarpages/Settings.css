@@ -846,3 +846,5 @@ button.settings-link {
 .settings-row select:disabled {
   opacity: 0.6;
 }
+
+.dl-app { flex: none; padding: 10px 18px; border-radius: 10px; background: #0b72f5; color: #fff; font-weight: 700; text-decoration: none; }

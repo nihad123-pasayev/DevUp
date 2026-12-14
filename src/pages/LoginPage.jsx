@@ -6,6 +6,7 @@ import { supabase } from "../supabaseclient";
 import logo from "/photos/logo.png";
 import "./LoginPage.css";
 import { OAUTH_INTENT } from "./OnboardingGate";
+import { isDesktop, desktopOAuth } from "../desktop.js";
 import { useT } from "../i18n/useT";
 
 function BrandText() {
@@ -72,10 +73,12 @@ export default function Login() {
 
   const handleOAuth = async (provider) => {
     localStorage.setItem(OAUTH_INTENT, "login");
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: `${window.location.origin}/` },
-    });
+    const { error } = isDesktop
+      ? await desktopOAuth(provider)
+      : await supabase.auth.signInWithOAuth({
+          provider,
+          options: { redirectTo: `${window.location.origin}/` },
+        });
     if (error) setError(error.message);
   };
 

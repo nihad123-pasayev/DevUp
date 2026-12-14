@@ -1,0 +1,44 @@
+{
+  "name": "devup-desktop",
+  "productName": "DevUp",
+  "version": "1.0.0",
+  "description": "DevUp desktop app for Windows",
+  "author": "DevUp",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "com.devup.desktop",
+    "productName": "DevUp",
+    "files": [
+      "main.js",
+      "preload.cjs",
+      "offline.html",
+      "build/icon.png"
+    ],
+    "protocols": [
+      {
+        "name": "DevUp",
+        "schemes": [
+          "devup"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "artifactName": "DevUp-Setup.exe",
+      "shortcutName": "DevUp"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}
