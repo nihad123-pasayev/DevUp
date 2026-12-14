@@ -7,18 +7,16 @@ import LanguageProvider from "./i18n/LanguageProvider";
 import ThemeProvider from "./theme/ThemeProvider";
 import { protectCode } from "./i18n/protectCode";
 import { warnConsole } from "./consoleWarning.js";
+import { isAdminSite } from "./admin/isAdmin.js";
 protectCode();
 warnConsole();
-// The admin panel is the same code on its own address (the devup-admin Vercel project)
-const isAdmin =
-  import.meta.env.VITE_ADMIN_APP === "1" || window.location.hostname.startsWith("devup-admin");
 // eslint-disable-next-line react-refresh/only-export-components
 const AdminApp = lazy(() => import("./admin/AdminApp.jsx"));
 createRoot(document.getElementById('root')).render(
   <ThemeProvider>
     <LanguageProvider>
       <MfaGate>
-        {isAdmin ? (
+        {isAdminSite ? (
           <Suspense fallback={null}>
             <AdminApp />
           </Suspense>

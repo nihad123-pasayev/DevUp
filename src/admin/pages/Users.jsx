@@ -1,54 +1,53 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import Page from "../Page";
-import { useRpc, when } from "../useRpc";
-
-const FILTERS = [
-  ["all", "All users"],
-  ["new", "Joined this week"],
-  ["inactive7", "Inactive 7+ days"],
-  ["inactive30", "Inactive 30+ days"],
-  ["blocked", "Blocked"],
-];
+import { when } from "../useRpc";
+import { FILTERS, nameOf, useAllUsers, useOnline } from "../useAllUsers";
+import { Avatar, Chips } from "../ui";
 
 export default function Users() {
   const [params, setParams] = useSearchParams();
-  const filter = params.get("filter") ?? "all";
+  const navigate = useNavigate();
+  const users = useAllUsers();
+  const online = useOnline();
   const [search, setSearch] = useState("");
-  const [offset, setOffset] = useState(0);
-  const state = useRpc("admin_users", { p_search: search, p_filter: filter, p_offset: offset });
-  const rows = state.data?.rows ?? [];
-  const total = state.data?.total ?? 0;
+  const [page, setPage] = useState(0);
+  const current = FILTERS.find((f) => f[0] === params.get("filter")) ?? FILTERS[0];
+  const [filter, title, test] = current;
+
+  const q = search.trim().toLowerCase();
+  const rows = users.data.filter(
+    (u) => test(u, online) && `${u.full_name ?? ""} ${u.username ?? ""} ${u.email ?? ""}`.toLowerCase().includes(q),
+  );
+  const shown = rows.slice(page * 50, page * 50 + 50);
 
   return (
-    <Page title="Users" text={`${total} found`} state={{ error: state.error }}>
-      <div className="ad-tools">
-        <input
-          type="search"
-          placeholder="Name, username or email"
-          aria-label="Search users"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setOffset(0);
-          }}
-        />
-        <select
-          aria-label="Filter"
-          value={filter}
-          onChange={(e) => {
-            setParams({ filter: e.target.value });
-            setOffset(0);
-          }}
-        >
-          {FILTERS.map(([v, label]) => (
-            <option value={v} key={v}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="ad-card ad-scroll">
+    <Page
+      title={filter === "all" ? "Users" : title}
+      text={users.loading ? "" : `${rows.length} ${rows.length === 1 ? "person" : "people"}`}
+      state={users}
+    >
+      <Chips
+        label="Filter"
+        value={filter}
+        items={FILTERS.map(([v, text, t]) => [v, text, users.data.filter((u) => t(u, online)).length])}
+        onChange={(v) => {
+          setParams(v === "all" ? {} : { filter: v });
+          setPage(0);
+        }}
+      />
+      <input
+        className="ad-search"
+        type="search"
+        placeholder="Search by name, username or email"
+        aria-label="Search users"
+        value={search}
+        onChange={(e) => {
+          setSearch(e.target.value);
+          setPage(0);
+        }}
+      />
+      <div className="ad-card ad-scroll ad-flush">
         <table>
           <thead>
             <tr>
@@ -60,32 +59,43 @@ export default function Users() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((u) => (
-              <tr key={u.id}>
+            {shown.map((u) => (
+              <tr key={u.id} className="ad-click" onClick={() => navigate(`/users/${u.id}`)}>
                 <td>
-                  <Link to={`/users/${u.id}`}>{u.full_name || u.username || "No name"}</Link>
-                  <small>
-                    {u.email}
-                    {u.blocked && " · blocked"}
-                  </small>
+                  <div className="ad-person">
+                    <Avatar name={nameOf(u)} online={online.has(u.id)} />
+                    <div>
+                      <Link to={`/users/${u.id}`} onClick={(e) => e.stopPropagation()}>
+                        {nameOf(u)}
+                      </Link>
+                      <small>{u.email}</small>
+                    </div>
+                  </div>
                 </td>
                 <td>{u.fields?.join(", ") || "-"}</td>
-                <td>{u.onboarded ? "Done" : "Not finished"}</td>
+                <td>
+                  <span className={"ad-badge" + (u.blocked ? " bad" : u.onboarded ? " good" : "")}>
+                    {u.blocked ? "Blocked" : u.onboarded ? "Done" : "Not finished"}
+                  </span>
+                </td>
                 <td>{when(u.created_at)}</td>
-                <td>{when(u.last_active)}</td>
+                <td>{online.has(u.id) ? "Online now" : when(u.last_active)}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        {!shown.length && <p className="ad-empty">No users match this.</p>}
       </div>
-      <div className="ad-tools">
-        <button type="button" disabled={offset === 0} onClick={() => setOffset(offset - 50)}>
-          Previous
-        </button>
-        <button type="button" disabled={offset + 50 >= total} onClick={() => setOffset(offset + 50)}>
-          Next
-        </button>
-      </div>
+      {rows.length > 50 && (
+        <div className="ad-tools">
+          <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>
+            Previous
+          </button>
+          <button type="button" disabled={(page + 1) * 50 >= rows.length} onClick={() => setPage(page + 1)}>
+            Next
+          </button>
+        </div>
+      )}
     </Page>
   );
 }

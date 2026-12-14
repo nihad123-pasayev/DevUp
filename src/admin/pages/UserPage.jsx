@@ -16,9 +16,14 @@ export default function UserPage() {
 
   return (
     <Page title={u.full_name || u.username || "No name"} text={u.email} state={state}>
-      <Link className="ad-mute" to="/users">
-        Back to users
-      </Link>
+      <div className="ad-tools">
+        <Link className="ad-mute" to="/users">
+          Back to users
+        </Link>
+        <Link className="ad-mute" to={`/mails?to=${u.id}`}>
+          Send an email
+        </Link>
+      </div>
       <div className="ad-stats">
         {[
           ["Lessons done", u.completed],

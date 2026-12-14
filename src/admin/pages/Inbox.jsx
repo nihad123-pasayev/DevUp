@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Page from "../Page";
 import { runRpc, useRpc, when } from "../useRpc";
+import { Chips } from "../ui";
 
 const KINDS = [
   ["all", "Everything"],
@@ -34,20 +35,18 @@ export default function Inbox() {
 
   return (
     <Page title="Inbox" text="Reports, feedback and suggestions in one place." state={state}>
-      <div className="ad-tools">
-        <select aria-label="Type" value={kind} onChange={(e) => setKind(e.target.value)}>
-          {KINDS.map(([v, l]) => (
-            <option value={v} key={v}>
-              {l}
-            </option>
-          ))}
-        </select>
-        {STATUS.map(([v, l]) => (
-          <button type="button" key={v} className={status === v ? "on" : ""} onClick={() => setStatus(v)}>
-            {l}
-          </button>
-        ))}
-      </div>
+      <Chips
+        label="Status"
+        value={status}
+        onChange={setStatus}
+        items={STATUS.map(([v, l]) => [v, l, (state.data ?? []).filter((r) => r.status === v).length])}
+      />
+      <Chips
+        label="Type"
+        value={kind}
+        onChange={setKind}
+        items={KINDS.map(([v, l]) => [v, l, (state.data ?? []).filter((r) => r.status === status && (v === "all" || r.kind === v)).length])}
+      />
       {rows.map((r) => (
         <article className="ad-card" key={r.kind + r.ref}>
           <h2>{r.title}</h2>
