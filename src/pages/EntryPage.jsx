@@ -353,7 +353,7 @@ const FIELD_LIST = [
   {
     id: "mobile",
     name: "Mobile",
-    desc: "Ship apps for iOS and Android.",
+    desc: "Build apps for iOS and Android.",
     img: "/photos/fields/mobile.jpg",
   },
   {

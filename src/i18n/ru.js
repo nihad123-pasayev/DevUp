@@ -811,7 +811,7 @@ const ru = {
   "Building the Project": "Создание проекта",
   "HTML, CSS, JavaScript, React. Build what users see.": "HTML, CSS, JavaScript, React. Создавай то, что видят пользователи.",
   "Servers, databases, APIs. Build what makes apps work.": "Серверы, базы данных, API. Создавай то, что заставляет приложения работать.",
-  "Ship apps for iOS and Android.": "Выпускай приложения для iOS и Android.",
+  "Build apps for iOS and Android.": "Выпускай приложения для iOS и Android.",
   "Networking basics, help desk, and how to defend systems.": "Основы сетей, help desk и защита систем.",
   "Collect, analyze and visualize data to find insights.": "Собирай, анализируй и визуализируй данные, чтобы находить закономерности.",
   "Learn how machine learning and AI models work and build smart apps.": "Узнай, как работают машинное обучение и ИИ-модели, и создавай умные приложения.",

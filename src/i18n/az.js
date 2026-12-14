@@ -814,7 +814,7 @@ const az = {
   "Building the Project": "Layihənin yaradılması",
   "HTML, CSS, JavaScript, React. Build what users see.": "HTML, CSS, JavaScript, React. İstifadəçilərin gördüyünü yarat.",
   "Servers, databases, APIs. Build what makes apps work.": "Serverlər, verilənlər bazaları, API-lər. Tətbiqləri işlədən hissəni yarat.",
-  "Ship apps for iOS and Android.": "iOS və Android üçün tətbiqlər yarat və yayımla.",
+  "Build apps for iOS and Android.": "iOS və Android üçün tətbiqlər yarat və yayımla.",
   "Networking basics, help desk, and how to defend systems.": "Şəbəkənin əsasları, help desk və sistemləri necə qorumaq.",
   "Collect, analyze and visualize data to find insights.": "Datanı topla, təhlil et və vizuallaşdır, nəticələr tap.",
   "Learn how machine learning and AI models work and build smart apps.": "Maşın öyrənməsi və Sİ modellərinin necə işlədiyini öyrən və ağıllı tətbiqlər yarat.",

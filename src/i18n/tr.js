@@ -811,7 +811,7 @@ const tr = {
   "Building the Project": "Projenin oluşturulması",
   "HTML, CSS, JavaScript, React. Build what users see.": "HTML, CSS, JavaScript, React. Kullanıcıların gördüğünü yap.",
   "Servers, databases, APIs. Build what makes apps work.": "Sunucular, veritabanları, API'ler. Uygulamaları çalıştıran kısmı yap.",
-  "Ship apps for iOS and Android.": "iOS ve Android için uygulamalar yayınla.",
+  "Build apps for iOS and Android.": "iOS ve Android için uygulamalar yayınla.",
   "Networking basics, help desk, and how to defend systems.": "Ağ temelleri, help desk ve sistemleri koruma.",
   "Collect, analyze and visualize data to find insights.": "Veriyi topla, analiz et ve görselleştir, içgörüler bul.",
   "Learn how machine learning and AI models work and build smart apps.": "Makine öğrenmesi ve YZ modellerinin nasıl çalıştığını öğren, akıllı uygulamalar yap.",

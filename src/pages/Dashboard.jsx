@@ -42,7 +42,7 @@ const FIELDS = [
   },
   {
     name: "Mobile",
-    desc: "Ship apps for iOS and Android.",
+    desc: "Build apps for iOS and Android.",
     icon: (
       <>
         <rect x="7" y="2" width="10" height="20" rx="2" />
