@@ -56,6 +56,8 @@ export const SHOP_ERRORS = {
   NOTHING_TO_RESTORE: "There is nothing to restore.",
   ALREADY: "This question is already boosted.",
   OWNED: "You already own this.",
+  THEY_OWN: "They already have this.",
+  CANNOT_GIFT: "You cannot send a gift to this learner.",
 };
 
 export const shopError = (e) => SHOP_ERRORS[e?.message] || "Something went wrong. Please try again.";

@@ -29,3 +29,11 @@
 .shop-page section.shop-section { margin: 30px 0 0; padding: 0; border: 0; min-height: 0; }
 .shop-page section.shop-restore { margin: 24px 0 0; padding: 16px; min-height: 0; border: 1px solid light-dark(#e3e8f0, hsl(216.9 16.6% 25.3%)); }
 .shop-name { font-size: 26px; }
+
+/* gift window */
+.gift-bg { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(8, 12, 22, 0.7); }
+.gift-box { width: min(880px, 100%); max-height: 86vh; overflow: auto; padding: 20px; border-radius: 18px; background: light-dark(#f4f6fc, hsl(222 30% 10%)); color: light-dark(#132039, hsl(219.5 27.5% 85.1%)); }
+.gift-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.gift-head h2 { margin: 0; font-size: 20px; }
+.gift-head p { margin: 4px 0 0; }
+.gift-message { font-weight: 600; }

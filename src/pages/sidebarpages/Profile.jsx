@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Badge from "../../shop/Badge.jsx";
 import Name from "../../shop/Name.jsx";
+import GiftModal from "../../shop/GiftModal.jsx";
 import { cosmeticsFor, useCosmetics } from "../../shop/cosmetics.js";
 import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient.js";
@@ -1058,6 +1059,8 @@ export default function Profile() {
     setViewing(null);
   }
 
+  const [giftTo, setGiftTo] = useState(null);
+  const closeGift = useCallback(() => setGiftTo(null), []);
   const profileId = profile?.id;
   const ownWorn = useCosmetics();
   const [theirs, setTheirs] = useState({});
@@ -1156,6 +1159,9 @@ export default function Profile() {
                       aria-pressed={profile.is_following || !!profile.follow_requested}
                     >
                       {profile.is_following ? t("Following") : profile.follow_requested ? t("Requested") : t("Follow")}
+                    </button>
+                    <button type="button" className="pf-btn" onClick={() => setGiftTo(profile.id)}>
+                      {t("Send a gift")}
                     </button>
                     <Link className="pf-btn" to={`/messages?to=${profile.username}`}>
                       {t("Message")}
@@ -1309,6 +1315,7 @@ export default function Profile() {
           onClose={() => setList(null)}
         />
       )}
+      {giftTo && giftTo === profile?.id && <GiftModal to={giftTo} name={name} onClose={closeGift} />}
       {avatarOpen && profile?.avatar_url && <AvatarViewer url={profile.avatar_url} name={name} onClose={() => setAvatarOpen(false)} />}
       {requestsOpen && (
         <FollowRequests
