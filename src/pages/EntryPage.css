@@ -350,16 +350,6 @@ h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.02em; margin: 0 0 12px
 .cta h2 { font-size: clamp(30px, 5vw, 48px); }
 .cta p { color: light-dark(#B7C2D6, hsl(218.7 15.1% 64%)); margin: 0 auto 28px; }
 
-/* Footer */
-footer {
-  padding: 28px 0;
-  display: flex;
-  justify-content: space-between;
-  color: light-dark(#5B667A, hsl(218.7 8% 64%));
-  font-size: 14px;
-  flex-wrap: wrap;
-  gap: 12px;
-}
 .lo-bg {
   position: fixed;
   inset: 0;

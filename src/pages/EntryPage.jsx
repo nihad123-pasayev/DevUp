@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "../supabaseclient.js";
 import logo from "/photos/logo.png";
+import EntryFooter from "./EntryFooter";
 import { useT } from "../i18n/useT";
 
 function BrandText() {
@@ -759,12 +760,7 @@ function EntryPage() {
         </div>
       </section>
 
-      <div className="wrap">
-        <footer>
-          <span>© 2026 DevUp</span>
-          <span>{t("entry.contact_github_terms")}</span>
-        </footer>
-      </div>
+      <EntryFooter brand={<BrandText />} />
 
       <div
         className={"rm-overlay" + (openField ? " open" : "")}
