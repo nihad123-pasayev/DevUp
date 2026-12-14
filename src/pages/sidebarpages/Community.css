@@ -1063,3 +1063,5 @@
     min-width: 140px;
   }
 }
+
+.community-boosted { display: inline-block; align-self: center; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #ffc83d33; color: light-dark(#8a5a00, #ffd26a); }

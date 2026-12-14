@@ -9,6 +9,9 @@ import TeamSummary from "./community/TeamSummary";
 import TeamPanel from "./community/TeamPanel";
 import { EMPTY_TEAM } from "./community/teamData";
 import FilterSelect from "../FilterSelect";
+import Badge from "../../shop/Badge.jsx";
+import { cosmeticsFor, useCosmetics } from "../../shop/cosmetics.js";
+import { shopError } from "../../shop/catalog.js";
 
 const TABS = [
   { id: "question", label: "community.tab_questions" },
@@ -563,6 +566,20 @@ export default function Community() {
     supabase.auth.getUser().then(({ data }) => setUser(data?.user ?? null));
     return () => clearTimeout(noticeTimer.current);
   }, []);
+
+  const ownWorn = useCosmetics();
+  const [worn, setWorn] = useState({});
+  const [boosted, setBoosted] = useState(() => new Set());
+
+  useEffect(() => {
+    supabase.rpc("active_boosts").then(({ data }) => setBoosted(new Set(data || [])));
+  }, [refreshKey]);
+
+  // badges of everyone whose name is on screen
+  const authorIds = [...new Set([...posts, ...answers].map((x) => x.user_id).filter(Boolean))].sort().join();
+  useEffect(() => {
+    if (authorIds) cosmeticsFor(authorIds.split(",")).then(setWorn);
+  }, [authorIds]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1139,6 +1156,8 @@ export default function Community() {
       return okField && okQuery && okStatus;
     })
     .sort((a, b) => {
+      const top = Number(boosted.has(b.id)) - Number(boosted.has(a.id));
+      if (top) return top;
       if (sort === "likes") return (b.likes || 0) - (a.likes || 0);
       if (sort === "answers") return answerCount(b) - answerCount(a);
       if (sort === "views") return b.views - a.views;
@@ -1162,6 +1181,15 @@ export default function Community() {
 
   const likeTitle = (item) =>
     user && item.user_id === user.id ? "You can't like your own post" : undefined;
+
+  async function boost(post) {
+    if (!window.confirm(t("Spend 150 coins to keep this question at the top for 24 hours?"))) return;
+    const { error } = await supabase.rpc("boost_post", { p_post: post.id });
+    if (error) return window.alert(t(shopError(error)));
+    setBoosted((set) => new Set([...set, post.id]));
+  }
+
+  const badgeOf = (id) => <Badge id={(id === userId ? ownWorn : worn[id])?.badge} size={16} />;
 
   if (selected) {
     const isOwner = user && selected.user_id === user.id;
@@ -1225,7 +1253,7 @@ export default function Community() {
                 <div className="community-meta">
                   <span className="community-avatar">{initials(selected.author_name)}</span>
                   <span>
-                    {t(selected.author_name)} · {timeAgo(selected.created_at)}
+                    {t(selected.author_name)}{badgeOf(selected.user_id)} · {timeAgo(selected.created_at)}
                     {selected.edited_at ? " · " + t("community.edited") : ""} · {t("community.views_n", { n: selected.views })}
                   </span>
                 </div>
@@ -1256,6 +1284,12 @@ export default function Community() {
           </article>
           {isOwner && (
             <div className="community-owner-actions">
+              {!editing && selected.kind === "question" &&
+                (boosted.has(selected.id) ? (
+                  <span className="community-boosted">{t("Boosted to the top")}</span>
+                ) : (
+                  <button className="community-link-btn" onClick={() => boost(selected)}>{t("Boost for 24h · 150 coins")}</button>
+                ))}
               {!editing && (
                 <button className="community-link-btn" onClick={() => startEdit("post", selected)}>{t("community.edit_post")}</button>
               )}
@@ -1284,7 +1318,7 @@ export default function Community() {
                   <div className="community-meta">
                     <span className="community-avatar">{initials(a.author_name)}</span>
                     <span>
-                      {t(a.author_name)} · {timeAgo(a.created_at)}
+                      {t(a.author_name)}{badgeOf(a.user_id)} · {timeAgo(a.created_at)}
                       {a.edited_at ? " · edited" : ""}
                     </span>
                     {a.is_accepted && <span className="community-solved">{t("community.best_answer")}</span>}
@@ -1766,6 +1800,7 @@ export default function Community() {
                       {p.kind === "poll" && <span className="community-kind">{t("community.poll")}</span>}
                       {p.kind === "team" && <span className="community-kind">{t("Find team")}</span>}
                       {p.solved && <span className="community-solved">{t("community.solved")}</span>}
+                      {boosted.has(p.id) && <span className="community-boosted">{t("Boosted")}</span>}
                     </div>
                     <h3>
                       <button type="button" className="community-title-btn" onClick={() => openPost(p)}>
@@ -1792,7 +1827,7 @@ export default function Community() {
                       <div className="community-meta">
                         <span className="community-avatar">{initials(p.author_name)}</span>
                         <span>
-                          {t(p.author_name)} · {timeAgo(p.created_at)}
+                          {t(p.author_name)}{badgeOf(p.user_id)} · {timeAgo(p.created_at)}
                         </span>
                       </div>
                       <div className="community-stats">

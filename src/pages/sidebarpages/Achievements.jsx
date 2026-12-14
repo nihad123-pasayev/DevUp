@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from "react"
+import Badge from "../../shop/Badge.jsx";
 import Sidebar from "../Sidebar"
 import { supabase } from "../../supabaseclient"
 import "./Achievements.css"
@@ -331,6 +332,7 @@ function Achievements() {
                       </div>
                       <div className="ach-name-wrap">
                         <span className="ach-name">{t(p.display_name)}</span>
+                        <Badge id={p.badge} />
                         {p.is_you && <span className="ach-you">{t("achievements.you")}</span>}
                       </div>
                       <div className="ach-streak" aria-label={`Streak ${p.streak} days`}>

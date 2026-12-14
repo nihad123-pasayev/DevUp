@@ -1,0 +1,42 @@
+/* editor themes (colours are set on <html> by cosmetics.js) */
+html[data-editor-theme] :is(.ll-editor, .lc-play-editor, .pp-editor textarea, .ide-code) {
+  background: var(--ed-bg) !important;
+  color: var(--ed-text) !important;
+  caret-color: var(--ed-text);
+}
+html[data-editor-theme] :is(.ll-editor, .lc-play-editor, .ide-code) .token.comment { color: var(--ed-comment); }
+html[data-editor-theme] :is(.ll-editor, .lc-play-editor, .ide-code) :is(.token.keyword, .token.boolean, .token.tag, .token.atrule) { color: var(--ed-keyword); }
+html[data-editor-theme] :is(.ll-editor, .lc-play-editor, .ide-code) :is(.token.string, .token.template-string, .token.attr-value, .token.char) { color: var(--ed-string); }
+html[data-editor-theme] :is(.ll-editor, .lc-play-editor, .ide-code) :is(.token.number, .token.constant) { color: var(--ed-number); }
+html[data-editor-theme] :is(.ll-editor, .lc-play-editor, .ide-code) :is(.token.function, .token.class-name, .token.builtin, .token.property, .token.selector, .token.attr-name) { color: var(--ed-func); }
+html[data-editor-theme] :is(.ll-editor, .lc-play-editor, .ide-code) :is(.token.punctuation, .token.operator) { color: var(--ed-text); }
+
+.cz-badge { flex: none; vertical-align: -3px; margin-left: 5px; }
+.cz-badge.badge_180 { animation: cz-glow 1.8s ease-in-out infinite alternate; }
+@keyframes cz-glow {
+  from { filter: drop-shadow(0 0 1px #ffb300); }
+  to { filter: drop-shadow(0 0 6px #ffb300); }
+}
+
+/* profile banners */
+.cz-banner { height: 96px; border-radius: 12px; }
+.cz-banner.banner_aurora { background: linear-gradient(115deg, #0b1f4d, #0f9b8e 35%, #6a5cff 65%, #0b1f4d); background-size: 250% 100%; animation: cz-slide 9s ease-in-out infinite alternate; }
+.cz-banner.banner_circuit { background: linear-gradient(90deg, transparent 23px, #2f6bff55 24px) 0 0 / 24px 24px, linear-gradient(transparent 23px, #2f6bff55 24px) 0 0 / 24px 24px, #0c1730; }
+.cz-banner.banner_sunset { background: linear-gradient(100deg, #3b1d60, #d6456f 55%, #ffb454); }
+@keyframes cz-slide { to { background-position: 100% 0; } }
+
+/* avatar frames */
+.cz-frame { position: relative; display: inline-grid; place-items: center; flex: none; padding: 5px; border-radius: 50%; isolation: isolate; }
+.cz-frame::before { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1; }
+.cz-frame.frame_pulse::before { background: #0b72f5; animation: cz-pulse 1.6s ease-in-out infinite; }
+.cz-frame.frame_rainbow::before { background: conic-gradient(#ff5f6d, #ffc371, #47e08a, #3aa8ff, #a95cff, #ff5f6d); animation: cz-spin 4s linear infinite; }
+@keyframes cz-pulse { 50% { box-shadow: 0 0 0 7px #0b72f533; } }
+@keyframes cz-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cz-badge.badge_180, .cz-banner, .cz-frame::before { animation: none !important; }
+}
+
+.pf-banner { margin-bottom: 12px; height: 130px; }
+.pf-noframe { display: contents; }
+.pf-head > .cz-frame { align-self: center; }

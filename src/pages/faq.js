@@ -197,6 +197,11 @@ export const FAQ = [
     k: "daily challenge challenges coin coins earn task",
   },
   {
+    q: "What can I buy with coins?",
+    a: "Open the Shop in the sidebar: streak badges, code editor themes, DevBot accessories, profile banners, avatar frames and streak restore. You can also boost your own Community question for 24 hours. Coins never buy lessons, exams or certificates.",
+    k: "shop store buy spend coins badge theme restore streak boost accessory banner frame",
+  },
+  {
     q: "What is My Mistakes?",
     a: "Questions you answer wrong in a quiz are saved under My Mistakes in the sidebar. You can try them again there; a question leaves the list once you get it right.",
     k: "mistake mistakes wrong answers review errors",

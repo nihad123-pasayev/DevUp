@@ -1,4 +1,6 @@
 // DevBot: soft screen head and a blue hoodie. level adds details, mood changes the eyes.
+import { useCosmetics } from "../../shop/cosmetics.js";
+
 const EYE = "#6FF0D0";
 
 function Eyes({ mood }) {
@@ -23,7 +25,9 @@ function Eyes({ mood }) {
   );
 }
 
-export default function BotSvg({ mood = "normal", level = 1, wave = false, size = 72, head = false }) {
+export default function BotSvg({ mood = "normal", level = 1, wave = false, size = 72, head = false, wear }) {
+  const own = useCosmetics();
+  const { hat, glasses, phones } = wear || own;
   const mouth = mood === "sad" ? "M-11 123 Q0 113 11 123" : mood === "happy" || mood === "stars" ? "M-12 111 Q0 128 12 111" : "M-9 115 Q0 123 9 115";
   return (
     <svg
@@ -55,7 +59,7 @@ export default function BotSvg({ mood = "normal", level = 1, wave = false, size 
           <path d="M28 170 l2 4 4 .5 -3 3 1 4.5 -4 -2.5 -4 2.5 1 -4.5 -3 -3 4 -.5z" fill="#8A5A00" />
         </g>
       )}
-      {level >= 4 ? (
+      {hat ? null : level >= 4 ? (
         <path d="M-28 50 L-32 22 L-14 36 L0 18 L14 36 L32 22 L28 50 Z" fill="#FFD25A" />
       ) : (
         <g>
@@ -70,6 +74,29 @@ export default function BotSvg({ mood = "normal", level = 1, wave = false, size 
       <rect x="-52" y="66" width="104" height="70" rx="30" fill="#101B33" />
       <Eyes mood={mood} />
       <path d={mouth} fill="none" stroke={EYE} strokeWidth="4" strokeLinecap="round" />
+      {glasses && (
+        <g fill="#6cb2ff22" stroke="#FFD25A" strokeWidth="4">
+          <circle cx="-23" cy="96" r="18" />
+          <circle cx="23" cy="96" r="18" />
+          <path d="M-5 94 Q0 89 5 94 M-41 94 L-55 90 M41 94 L55 90" fill="none" />
+        </g>
+      )}
+      {phones && (
+        <g>
+          <path d="M-70 94 C-70 22 70 22 70 94" fill="none" stroke="#2b3a55" strokeWidth="9" />
+          <rect x="-81" y="78" width="22" height="46" rx="11" fill="#2b3a55" />
+          <rect x="59" y="78" width="22" height="46" rx="11" fill="#2b3a55" />
+          <rect x="-77" y="88" width="6" height="26" rx="3" fill={EYE} />
+          <rect x="71" y="88" width="6" height="26" rx="3" fill={EYE} />
+        </g>
+      )}
+      {hat && (
+        <g>
+          <path d="M-48 62 C-46 16 46 16 48 62 Q0 46 -48 62 Z" fill="#E5484D" />
+          <path d="M14 52 Q52 46 76 62 Q50 68 40 60 Z" fill="#B4262B" />
+          <circle cx="0" cy="28" r="6" fill="#B4262B" />
+        </g>
+      )}
     </svg>
   );
 }

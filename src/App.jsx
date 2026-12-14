@@ -32,6 +32,8 @@ import DevBot from "./pages/devbot/DevBot.jsx";
 import OnboardingGate from "./pages/OnboardingGate.jsx";
 import BreakReminder from "./pages/breaks/BreakReminder.jsx";
 import StudyTimer from "./StudyTimer.jsx";
+import Shop from "./pages/sidebarpages/Shop.jsx";
+import "./shop/cosmetics.js";
 export default function App() {
   return (
     <BrowserRouter>
@@ -52,6 +54,7 @@ export default function App() {
         <Route path="/notes" element={<Notes />} />
         <Route path="/achievements" element={<Achievements />} />
         <Route path="/certificates" element={<Certificates />} />
+        <Route path="/shop" element={<Shop />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/help" element={<Help />} />
         <Route path="/lessons/lesson/:id" element={<LessonPage />} />

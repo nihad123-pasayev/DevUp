@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import Badge from "../../shop/Badge.jsx";
+import { cosmeticsFor, useCosmetics } from "../../shop/cosmetics.js";
 import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient.js";
 import { postImageUrl, removePostImages, uploadPostImage } from "../../uploads.js";
@@ -1055,6 +1057,13 @@ export default function Profile() {
     setViewing(null);
   }
 
+  const profileId = profile?.id;
+  const ownWorn = useCosmetics();
+  const [theirs, setTheirs] = useState({});
+  useEffect(() => {
+    if (profileId) cosmeticsFor([profileId]).then((map) => setTheirs({ id: profileId, ...map[profileId] }));
+  }, [profileId]);
+  const worn = profile?.is_me ? ownWorn : theirs.id === profileId ? theirs : {};
   const name = profile ? profile.full_name || profile.username : "";
   const joined = profile ? new Date(profile.joined_at).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "";
 
@@ -1096,7 +1105,9 @@ export default function Profile() {
   } else if (profile) {
     body = (
       <>
+        {worn.banner && <div className={"cz-banner pf-banner " + worn.banner} />}
         <section className="pf-card pf-head">
+          <span className={worn.frame ? "cz-frame " + worn.frame : "pf-noframe"}>
           {profile.avatar_url ? (
             <button type="button" className="pf-avatar-btn" onClick={() => setAvatarOpen(true)} aria-label={t("View profile photo")}>
               <Avatar url={profile.avatar_url} name={name} />
@@ -1104,10 +1115,11 @@ export default function Profile() {
           ) : (
             <Avatar url={profile.avatar_url} name={name} />
           )}
+          </span>
           <div className="pf-info">
             <div className="pf-namerow">
               <div className="pf-names">
-                <h2>{name}</h2>
+                <h2>{name}<Badge id={worn.badge} size={22} /></h2>
                 <span className="pf-handle">@{profile.username}</span>
                 {profile.follows_me && !profile.is_me && <span className="pf-badge">{t("Follows you")}</span>}
               </div>

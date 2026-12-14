@@ -538,6 +538,10 @@ export default function DashboardPage() {
   const [progress, setProgress] = useState({});
   const [streak, setStreak] = useState({ current: 0 });
   const [studySeconds, setStudySeconds] = useState(0);
+  const [restore, setRestore] = useState(null);
+  useEffect(() => {
+    supabase.rpc("shop_state").then(({ data }) => setRestore(data?.restore ?? null));
+  }, []);
   useEffect(() => {
     let off = false;
     const load = () =>
@@ -713,6 +717,12 @@ export default function DashboardPage() {
         <Wrapped variant="banner" />
 
         <ContinueCarousel slides={slides} />
+
+        {restore?.days > 0 && restore.days <= restore.left && (
+          <button type="button" className="restore-banner" onClick={() => navigate("/shop")}>
+            <b>{t("Your streak has a gap.")}</b> {t(`Restore it for ${restore.cost} coins in the Shop.`)}
+          </button>
+        )}
 
         <div className="stats">
           <div className="stat" onMouseMove={spot}>

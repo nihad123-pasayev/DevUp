@@ -148,6 +148,13 @@ const MENU = [
         ),
       },
       {
+        label: "Shop",
+        to: "/shop",
+        icon: (
+          <path d="M5 8h14l-1 12a1 1 0 01-1 1H7a1 1 0 01-1-1zM9 8V7a3 3 0 016 0v1" />
+        ),
+      },
+      {
         label: "Certificates",
         to: "/certificates",
         icon: (

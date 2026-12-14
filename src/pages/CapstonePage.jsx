@@ -15,6 +15,9 @@ import { playCelebration } from "./UnitCelebration.js";
 import PhonePreview from "./PhonePreview.jsx";
 import { useT } from "../i18n/useT";
 
+import { THEMES } from "../shop/catalog.js";
+import { useCosmetics } from "../shop/cosmetics.js";
+
 const THEME = {
   colors: {
     surface1: "#0f1a2e",
@@ -46,6 +49,26 @@ const THEME = {
     lineHeight: "22px",
   },
 };
+
+function editorTheme(id) {
+  const c = THEMES[id];
+  if (!c) return THEME;
+  return {
+    ...THEME,
+    colors: { ...THEME.colors, surface1: c.bg, base: c.text },
+    syntax: {
+      plain: c.text,
+      comment: { color: c.comment, fontStyle: "italic" },
+      keyword: c.keyword,
+      tag: c.keyword,
+      punctuation: c.text,
+      definition: c.func,
+      property: c.func,
+      static: c.number,
+      string: c.string,
+    },
+  };
+}
 
 const storeKey = (id) => "capstone:" + id;
 function readStore(id) {
@@ -1051,6 +1074,8 @@ function CapstoneInner({ id }) {
     [part],
   );
 
+  const worn = useCosmetics();
+
   // Sabit obyekt: hər renderdə yeni olsa, Sandpack faylları sıfırlayır
   const setup = useMemo(
     () => (part && part.deps ? { dependencies: part.deps } : undefined),
@@ -1073,7 +1098,7 @@ function CapstoneInner({ id }) {
     <SandpackProvider
       key={id + "-" + partIdx + "-" + resetKey}
       template={part.template || "static"}
-      theme={THEME}
+      theme={editorTheme(worn.editor)}
       files={current}
       options={options}
       customSetup={setup}
