@@ -98,6 +98,10 @@ body { margin: 0; }
 .dash .dpage .stat { background: light-dark(#fff, hsl(222 28% 13%)); border: 1px solid light-dark(#E1E7F0, hsl(216 18.3% 25.2%)); border-radius: 16px; padding: 18px 20px; }
 .dash .dpage .stat span { display: block; color: light-dark(#5B667A, hsl(218.7 8% 64%)); font-size: 14px; font-weight: 600; }
 .dash .dpage .stat b { font-size: 28px; letter-spacing: -.02em; line-height: 1.3; }
+/* rəqəm və "days" bir sətirdə qalsın (.stat span onları bloka çevirirdi) */
+.dash .dpage .stat b span { display: inline; font: inherit; color: inherit; }
+.dash .dpage .stat-flame { width: .95em; height: .95em; margin-right: 6px; vertical-align: -.12em; fill: none; stroke: currentColor; stroke-width: 2; opacity: .4; }
+.dash .dpage .stat-flame.is-lit { opacity: 1; stroke: light-dark(#c2410c, hsl(17.5 88.3% 64%)); fill: light-dark(#f97316, hsl(24.6 95% 64%)); }
 
 /* Roadmap cards */
 .dash .dpage .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 40px; }
@@ -567,4 +571,9 @@ body { margin: 0; }
   margin-top: 4px;
   font-size: 12px;
   opacity: 0.65;
+}
+/* telefonda "15 days" iki sətrə bölünməsin */
+@media (max-width: 480px) {
+  .dash .dpage .stat b:has(.stat-flame) { font-size: 16px; white-space: nowrap; }
+  .dash .dpage .stat-flame { margin-right: 3px; }
 }
