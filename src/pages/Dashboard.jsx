@@ -537,6 +537,16 @@ export default function DashboardPage() {
   const [roadmaps, setRoadmaps] = useState([]);
   const [progress, setProgress] = useState({});
   const [streak, setStreak] = useState({ current: 0 });
+  const [studySeconds, setStudySeconds] = useState(0);
+  useEffect(() => {
+    let off = false;
+    supabase.rpc("my_study_seconds").then(({ data }) => {
+      if (!off) setStudySeconds(Number(data) || 0);
+    });
+    return () => {
+      off = true;
+    };
+  }, []);
   const [mobilePick, setMobilePick] = useState(false);
   const [mobileTrack, setTrack] = useState(null);
   useEffect(() => {
@@ -642,7 +652,7 @@ export default function DashboardPage() {
       (n, r) => n + lessonsOf(r).filter((l) => progress[l.id] === "completed").length,
       0,
     ),
-    time: "0h 0m",
+    time: `${Math.floor(studySeconds / 3600)}h ${Math.floor((studySeconds % 3600) / 60)}m`,
     streak: streak.current,
   };
 
@@ -709,7 +719,7 @@ export default function DashboardPage() {
           </div>
           <div className="stat" onMouseMove={spot}>
             <span>{t("dashboard.learning_time")}</span>
-            <b>{t(stats.time)}</b>
+            <b translate="no" key={stats.time}>{stats.time}</b>
           </div>
           <div className="stat" onMouseMove={spot}>
             <span>{t("dashboard.day_streak")}</span>

@@ -122,7 +122,7 @@ export const LEGAL_DOCS = [
           "Account data: email address, sign-in method, and your password (stored only as a secure hash, never as plain text). If you sign in with Google or GitHub, we receive your email and basic profile details from them.",
           "Profile data you choose to add: full name, username, bio, country, profile photo, and links to GitHub, LinkedIn or a website. Your time zone is saved so streaks and daily goals use your local day.",
           "Learning setup: the fields you picked, the topics you marked as known and your daily time from onboarding.",
-          "Learning activity: lessons completed, quiz attempts and results, projects, certificates, XP, streaks and badges (these are calculated from your activity).",
+          "Learning activity: lessons completed, quiz attempts and results, projects, certificates, XP, streaks and badges (these are calculated from your activity), and the time you spend actively on lesson, project and exam pages.",
           "Your content: notes, saved items, collections, community posts, answers, likes and votes.",
           "Notifications and preferences: the in-app notifications we send you and your notification settings.",
           "Technical data: basic logs such as IP address, browser type and time of requests, created by our hosting and security systems.",

@@ -31,6 +31,7 @@ import DailyChallengesModal from "./pages/DailyChallenges.jsx";
 import DevBot from "./pages/devbot/DevBot.jsx";
 import OnboardingGate from "./pages/OnboardingGate.jsx";
 import BreakReminder from "./pages/breaks/BreakReminder.jsx";
+import StudyTimer from "./StudyTimer.jsx";
 export default function App() {
   return (
     <BrowserRouter>
@@ -72,6 +73,7 @@ export default function App() {
       <DailyChallengesModal />
       <DevBot />
       <BreakReminder />
+      <StudyTimer />
     </BrowserRouter>
   );
 }
