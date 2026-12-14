@@ -8,7 +8,7 @@ export const FAQ = [
   {
     q: "What is a roadmap and how do I add one?",
     a: "A roadmap is a step-by-step path through one field, such as Web or Backend. Open Lessons, pick a roadmap and choose Add roadmap. It then appears on your Dashboard.",
-    k: "field start begin web backend mobile cybersecurity data devops",
+    k: "field start begin web backend mobile cybersecurity data devops second another new add",
   },
   {
     q: "Which Mobile track should I choose?",
@@ -153,7 +153,7 @@ export const FAQ = [
   {
     q: "Is my progress saved on every device?",
     a: "Yes. Your progress is stored in your account, so you can continue on any device after you sign in.",
-    k: "progress save sync device phone",
+    k: "progress save sync device phone study computer",
   },
   {
     q: "How do I add a profile photo?",
@@ -239,6 +239,42 @@ export const FAQ = [
     q: "Is DevUp free?",
     a: "Right now, creating an account and learning on DevUp is free.",
     k: "free price pay payment money cost much premium subscription",
+  },
+  {
+    q: "How does the site work?",
+    a: "Take the guided tour: it walks you through every part of the site. Press Start guided tour below, or use How it works on your Dashboard.",
+    k: "guidedtour tour guide walkthrough tutorial instruction instructions manual around navigate",
+    tour: true,
+  },
+  {
+    q: "Where can I see my progress?",
+    a: "Your Dashboard shows lessons completed, learning time, your day streak and the percentage of each roadmap. Lessons shows progress inside every unit.",
+    k: "progress percent percentage stats statistics completed far track see",
+  },
+  {
+    q: "How do I set a study goal?",
+    a: "Use the Set a target date card on your Dashboard: pick a roadmap and a date, and it shows how many lessons a week you need.",
+    k: "goal daily target date plan schedule pace deadline",
+  },
+  {
+    q: "How do I remove a roadmap?",
+    a: "Open your Dashboard, choose the remove button on the roadmap card and confirm. Your lesson progress is kept.",
+    k: "remove delete roadmap field drop leave stop",
+  },
+  {
+    q: "How long does it take to finish a roadmap?",
+    a: "It depends on your pace. Set a target date on your Dashboard to see how many lessons a week you need.",
+    k: "long time duration months weeks hours take finish course roadmap",
+  },
+  {
+    q: "What happens when I finish a unit?",
+    a: "The next unit unlocks and you can continue with its lessons. Your progress percentage goes up on your Dashboard.",
+    k: "finish complete done unit next after happens",
+  },
+  {
+    q: "Which fields are there?",
+    a: "Web, Backend, Mobile, Cybersecurity, Data, AI and DevOps & Cloud.",
+    k: "list courses directions available offer",
   },
   {
     q: "How do I contact the DevUp team?",
@@ -328,6 +364,11 @@ function weight(w) {
 
 function findAnswers(text) {
   text = text.replace(/\b(this|the|your) (web ?)?(site|website|platform|app)\b|\blearn here\b/gi, "devup");
+  // "how does the site work", "how to use devup", "working principle" mean the guided tour
+  text = text.replace(
+    /\bhow (does |do )?(devup|it|everything|all this) works?\b|\bhow (to|do i|can i|should i) use (devup|it)\b|\bwor?k(ing)? principles?\b|\bprinciples? of (work|devup)\w*|\bshow me around\b/gi,
+    "guidedtour",
+  );
   const words = [...new Set(rawWords(text).map(repair).map((w) => stem(SYNONYM[w] || w)))];
   if (words.length === 0) return [];
   // "what is devup" has only common words: let them count then
@@ -411,6 +452,7 @@ export function botReply(text, name) {
   }
   return {
     text: found[0].item.a,
+    tour: found[0].item.tour,
     related: found.slice(1, 3).map((r) => r.item.q),
   };
 }

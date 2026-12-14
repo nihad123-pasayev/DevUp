@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../../supabaseclient.js";
 import { getMyRoadmaps, getProgress, getStreak } from "../../progress.js";
 import { useT } from "../../i18n/useT";
 import { botReply } from "../faq.js";
+import { requestTour, startTour } from "../tour.js";
 import { getState, react, setPrefs, subscribe } from "./bus.js";
 import BotSvg from "./BotSvg.jsx";
 import "./DevBot.css";
@@ -167,7 +168,7 @@ function placeStyle(p) {
   };
 }
 
-function Chat({ t, name }) {
+function Chat({ t, name, onTour }) {
   const [list, setList] = useState([]);
   const [text, setText] = useState("");
   const box = useRef(null);
@@ -190,6 +191,11 @@ function Chat({ t, name }) {
           {list.map((m, i) => (
             <div key={i} className={"db-msg" + (m.me ? " is-me" : "")}>
               {m.me ? m.text : t(m.text, m.vars)}
+              {m.tour && (
+                <button type="button" className="db-link" onClick={onTour}>
+                  {t("Start guided tour")}
+                </button>
+              )}
               {m.contact && (
                 <Link className="db-link" to="/help?tab=contact">
                   {t("Contact us")}
@@ -229,6 +235,7 @@ function Chat({ t, name }) {
 export default function DevBot() {
   const { t } = useT();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const uid = useUser();
   const { enabled, name, event, lessonChat, chatOpen } = useSyncExternalStore(subscribe, getState);
   const [facts, setFacts] = useState(null);
@@ -368,7 +375,16 @@ export default function DevBot() {
               {t("Ask about this lesson")}
             </button>
           ) : (
-            <Chat t={t} name={botName} />
+            <Chat
+              t={t}
+              name={botName}
+              onTour={() => {
+                setOpen(false);
+                if (pathname === "/dashboard") return startTour();
+                requestTour();
+                navigate("/dashboard");
+              }}
+            />
           )}
           <Link className="db-settings" to="/settings#devbot" onClick={() => setOpen(false)}>
             {t("Robot settings")}
