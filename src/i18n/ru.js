@@ -3,6 +3,7 @@ const ru = {
   "nav.profile": "Профиль",
   "nav.account": "Аккаунт",
   "nav.language": "Язык",
+  "nav.topics": "Темы",
   "nav.appearance": "Оформление",
   "nav.notifications": "Уведомления",
   "nav.privacy": "Конфиденциальность",

@@ -3,6 +3,7 @@ const tr = {
   "nav.profile": "Profil",
   "nav.account": "Hesap",
   "nav.language": "Dil",
+  "nav.topics": "Konular",
   "nav.appearance": "Görünüm",
   "nav.notifications": "Bildirimler",
   "nav.privacy": "Gizlilik",

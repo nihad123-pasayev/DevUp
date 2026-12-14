@@ -3,6 +3,7 @@ const en = {
   "nav.profile": "Profile",
   "nav.account": "Account",
   "nav.language": "Language",
+  "nav.topics": "Topics",
   "nav.appearance": "Appearance",
   "nav.notifications": "Notifications",
   "nav.privacy": "Privacy",

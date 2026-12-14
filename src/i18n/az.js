@@ -3,6 +3,7 @@ const az = {
   "nav.profile": "Profil",
   "nav.account": "Hesab",
   "nav.language": "Dil",
+  "nav.topics": "Mövzular",
   "nav.appearance": "Görünüş",
   "nav.notifications": "Bildirişlər",
   "nav.privacy": "Məxfilik",
