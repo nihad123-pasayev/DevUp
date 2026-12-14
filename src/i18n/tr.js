@@ -1609,7 +1609,6 @@ const tr = {
   "What do you already know?": "Neleri zaten biliyorsun?",
   "Tick only the topics you know well. They become optional, not locked.": "Yalnızca iyi bildiğin konuları işaretle. Bunlar kilitlenmez, isteğe bağlı olur.",
   "I'm starting from zero": "Sıfırdan başlıyorum",
-  "You can change these choices in Settings. The certificate still needs the final exam and project.": "Bu seçimi Ayarlardan değiştirebilirsin. Sertifika için yine final sınavı ve proje gerekir.",
   "Optional": "İsteğe bağlı",
   "Topics": "Konular",
   "Topics you already know": "Zaten bildiğin konular",
@@ -1619,6 +1618,13 @@ const tr = {
   "Change": "Değiştir",
   "Finish the certification project first.": "Önce sertifika projesini bitir.",
   "Go to the project": "Projeye git",
+  "You can change these choices in Settings. For the certificate you still pass every unit quiz, the project and the final exam.": "Bu seçimi Ayarlardan değiştirebilirsin. Sertifika için yine her ünitenin testini, projeyi ve final sınavını geçmelisin.",
+  "Pass these unit quizzes first:": "Önce şu ünite testlerini geç:",
+  "Copying is turned off during the exam.": "Sınav sırasında kopyalama kapalıdır.",
+  "Leaving this tab more than 10 times cancels the attempt.": "Bu sekmeden 10 kereden fazla ayrılırsan deneme iptal edilir.",
+  "Copying was detected. Please try again.": "Kopya tespit edildiği için lütfen tekrar deneyin.",
+  "Don't switch to other tabs. This is so that you really learn the material.": "Başka sekmeye geçmeyin. Bu, konuyu tam öğrenmeniz içindir.",
+  "Tab switches: {n}/10": "Sekme geçişi: {n}/10",
 };
 
 export default tr;

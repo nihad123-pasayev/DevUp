@@ -323,7 +323,7 @@ export default function Secondsignup() {
                       ))}
                     </div>
                     <p className="known-note">
-                      {t("You can change these choices in Settings. The certificate still needs the final exam and project.")}
+                      {t("You can change these choices in Settings. For the certificate you still pass every unit quiz, the project and the final exam.")}
                     </p>
                   </>
                 )}

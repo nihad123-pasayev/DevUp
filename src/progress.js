@@ -200,10 +200,11 @@ export function lessonKind(l) {
 // Açıq bölmələr: ilk bölmə həmişə açıqdır, növbəti yalnız əvvəlkinin bütün mövzuları bitəndə açılır
 export function unlockedStageIds(roadmap, progress) {
   const open = new Set();
+  let reached = true;
   for (const s of roadmap.stages) {
-    open.add(s.id);
-    const allDone = s.known || s.lessons.every((l) => progress[l.id] === "completed");
-    if (!allDone) break;
+    // a unit marked as known is always open, so its quiz can be taken at any time
+    if (reached || s.known) open.add(s.id);
+    if (!s.known && !s.lessons.every((l) => progress[l.id] === "completed")) reached = false;
   }
   return open;
 }

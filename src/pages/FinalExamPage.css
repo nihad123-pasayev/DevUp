@@ -75,4 +75,4 @@
 
 .fx-hint{margin:-6px 0 12px;font-size:13px;font-weight:600;color:light-dark(#0b6be8, hsl(213.9 90.9% 64%))}
 .fx-opt.is-multi .fx-letter{border-radius:6px;border:1.5px solid light-dark(#b9c4d6, hsl(217.2 14.4% 22.6%));background:light-dark(#fff, hsl(222 28% 13%));color:#fff}
-.fx-opt.is-multi.is-sel .fx-letter{background:#0b6be8;border-color:light-dark(#0b6be8, hsl(213.9 90.9% 60%));color:#fff}
+.fx-opt.is-multi.is-sel .fx-letter{background:#0b6be8;border-color:light-dark(#0b6be8, hsl(213.9 90.9% 60%));color:#fff}.fx-rules a{color:light-dark(#0b6be8,#5aa2ff);font-weight:700}

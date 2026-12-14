@@ -1,10 +1,11 @@
 import "./FinalExamPage.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../supabaseclient.js";
 import { playCelebration } from "./UnitCelebration.js";
 import { useT } from "../i18n/useT";
 
+const MAX_LEAVES = 10; // tab switches allowed during one attempt
 const CERT_PATH = "/certificates"; // Certificates bölməsinin yolu
 const LESSONS_PATH = "/lessons";
 const CONFETTI_COLORS = ["#f5b82e", "#0b6be8", "#2e9e6b", "#e5484d", "#8b5cf6", "#14b8c4"];
@@ -110,7 +111,8 @@ export default function FinalExamPage() {
   const [confirm, setConfirm] = useState(false);
   const [confetti, setConfetti] = useState(false);
   const [sendError, setSendError] = useState("");
-  const [projectId, setProjectId] = useState(null); // certification project that is still open
+  const [missing, setMissing] = useState([]); // project and unit quizzes that are still open
+  const [leaves, setLeaves] = useState(saved?.leaves || 0);
   const finishing = useRef(false);
   const failed = useRef(false); // stops the timer from resending every second
 
@@ -128,35 +130,19 @@ export default function FinalExamPage() {
     };
   }, [id]);
 
-  // the exam opens only after the certification project (the server checks this too)
-  const stageId = res.lesson?.stage_id;
+  // the exam opens only after the unit quizzes and the project (grade_exam checks this too)
   useEffect(() => {
-    if (!stageId) return;
     let off = false;
-    (async () => {
-      const stage = await supabase.from("stages").select("roadmap_id").eq("id", stageId).maybeSingle();
-      if (!stage.data) return;
-      const project = await supabase
-        .from("lessons")
-        .select("id, stages!inner(roadmap_id, kind)")
-        .eq("kind", "project")
-        .eq("stages.kind", "project")
-        .eq("stages.roadmap_id", stage.data.roadmap_id);
-      const ids = (project.data || []).map((l) => l.id);
-      if (!ids.length) return;
-      const done = await supabase
-        .from("user_progress")
-        .select("lesson_id")
-        .eq("status", "completed")
-        .in("lesson_id", ids);
-      if (off || done.error) return;
-      const finished = new Set(done.data.map((r) => r.lesson_id));
-      setProjectId(ids.find((x) => !finished.has(x)) ?? null);
-    })();
+    supabase.rpc("exam_missing", { p_lesson: id }).then(({ data }) => {
+      if (!off) setMissing(data || []);
+    });
     return () => {
       off = true;
     };
-  }, [stageId]);
+  }, [id]);
+  const project = missing.find((m) => m.kind === "project");
+  const quizzes = missing.filter((m) => m.kind === "quiz");
+  const caught = phase === "exam" && leaves > MAX_LEAVES; // the attempt is thrown away
 
   const questions = useMemo(
     () => (Array.isArray(res.content?.quiz) ? res.content.quiz : []),
@@ -188,6 +174,8 @@ export default function FinalExamPage() {
             ? "You've used all 5 attempts for today. Try again tomorrow."
             : error?.message?.includes("PROJECT_REQUIRED")
               ? "Finish the certification project first."
+              : error?.message?.includes("UNIT_QUIZ_REQUIRED")
+              ? "Pass these unit quizzes first:"
               : "Couldn't submit the exam. Check your connection and try again.",
         );
         return;
@@ -212,7 +200,7 @@ export default function FinalExamPage() {
 
   // Taymer (state yalnız callback daxilində yenilənir)
   useEffect(() => {
-    if (phase !== "exam" || !ready) return undefined;
+    if (phase !== "exam" || !ready || caught) return undefined;
     const tick = () => {
       const t = Date.now();
       setNow(t);
@@ -224,12 +212,34 @@ export default function FinalExamPage() {
       clearTimeout(first);
       clearInterval(t);
     };
-  }, [phase, ready, start, limitSec, finish]);
+  }, [phase, ready, caught, start, limitSec, finish]);
 
   // Cavabları saxla
   useEffect(() => {
-    if (phase === "exam") saveState(id, { start, answers, cur });
-  }, [phase, id, start, answers, cur]);
+    if (phase === "exam") saveState(id, caught ? null : { start, answers, cur, leaves });
+  }, [phase, id, start, answers, cur, leaves, caught]);
+
+  // count how often the learner leaves this tab during the exam
+  useEffect(() => {
+    if (phase !== "exam") return undefined;
+    let away = false;
+    const leave = () => {
+      if (!away) setLeaves((n) => n + 1);
+      away = true;
+    };
+    const back = () => {
+      away = false;
+    };
+    const visibility = () => (document.hidden ? leave() : back());
+    window.addEventListener("blur", leave);
+    window.addEventListener("focus", back);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      window.removeEventListener("blur", leave);
+      window.removeEventListener("focus", back);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, [phase]);
 
   // Səhifədən çıxmaqdan qoru
   useEffect(() => {
@@ -249,6 +259,7 @@ export default function FinalExamPage() {
     setAnswers({});
     setCur(0);
     setResult(null);
+    setLeaves(0);
     const t = Date.now();
     setStart(t);
     setNow(t);
@@ -285,15 +296,53 @@ export default function FinalExamPage() {
             <li>{t("finalexam.you_can_move_between_questions")}</li>
             <li>{t("finalexam.when_time_runs_out_the")}</li>
             <li>{t("finalexam.passing_completes_the_whole_field")}</li>
+            <li>{t("Copying is turned off during the exam.")}</li>
+            <li>{t("Leaving this tab more than 10 times cancels the attempt.")}</li>
           </ul>
-          {projectId && <p className="fx-muted" role="alert">{t("Finish the certification project first.")}</p>}
+          {project && <p className="fx-muted" role="alert">{t("Finish the certification project first.")}</p>}
+          {quizzes.length > 0 && (
+            <div role="alert">
+              <p className="fx-muted">{t("Pass these unit quizzes first:")}</p>
+              <ul className="fx-rules">
+                {quizzes.map((m) => (
+                  <li key={m.lesson_id}>
+                    <Link to={`/lessons/lesson/${m.lesson_id}`}>{t(m.unit)}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="fx-actions">
             <button className="fx-btn" onClick={() => navigate(LESSONS_PATH)}>{t("finalexam.back")}</button>
-            {projectId ? (
-              <button className="fx-btn is-primary" onClick={() => navigate(`/capstone/${projectId}`)}>{t("Go to the project")}</button>
+            {project && !quizzes.length ? (
+              <button className="fx-btn is-primary" onClick={() => navigate(`/capstone/${project.lesson_id}`)}>{t("Go to the project")}</button>
             ) : (
-              <button className="fx-btn is-primary" onClick={begin}>{t("finalexam.start_exam")}</button>
+              <button className="fx-btn is-primary" onClick={begin} disabled={missing.length > 0}>{t("finalexam.start_exam")}</button>
             )}
+          </div>
+        </div>
+      </div>
+    );
+
+  /* ---------- TOO MANY TAB SWITCHES ---------- */
+  if (caught)
+    return (
+      <div className="fx-page">
+        <div className="fx-card" role="alert">
+          <h1>{t("Copying was detected. Please try again.")}</h1>
+          <p className="fx-muted">{t("Don't switch to other tabs. This is so that you really learn the material.")}</p>
+          <div className="fx-actions is-center">
+            <button
+              className="fx-btn is-primary"
+              onClick={() => {
+                setLeaves(0);
+                setAnswers({});
+                setCur(0);
+                setPhase("intro");
+              }}
+            >
+              {t("Try again")}
+            </button>
           </div>
         </div>
       </div>
@@ -305,11 +354,22 @@ export default function FinalExamPage() {
     const answered = questions.filter((_, i) => hasAnswer(answers[i])).length;
     const low = left <= 900; // 15 dəqiqədən az qalanda qırmızı
     return (
-      <div className="fx-page is-exam">
+      <div
+        className="fx-page is-exam"
+        onCopy={(e) => e.preventDefault()}
+        onCut={(e) => e.preventDefault()}
+        onContextMenu={(e) => e.preventDefault()}
+        style={{ userSelect: "none", WebkitUserSelect: "none" }}
+      >
         <header className="fx-top">
           <div className="fx-top-l">
             <b>{t("finalexam.final_exam")}</b>
             <span className="fx-muted">{t("common.answered_of", { a: answered, total: questions.length })}</span>
+            {leaves > 0 && (
+              <span className="fx-muted" role="status">
+                {t("Tab switches: {n}/10", { n: leaves })}
+              </span>
+            )}
           </div>
           <div className={"fx-timer" + (low ? " is-low" : "")} role="timer" aria-label={t("finalexam.time_left")}>
             {fmt(left)}

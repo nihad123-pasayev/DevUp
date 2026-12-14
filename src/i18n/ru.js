@@ -1632,7 +1632,6 @@ const ru = {
   "What do you already know?": "Что вы уже знаете?",
   "Tick only the topics you know well. They become optional, not locked.": "Отметьте только темы, которые хорошо знаете. Они станут необязательными, а не закрытыми.",
   "I'm starting from zero": "Я начинаю с нуля",
-  "You can change these choices in Settings. The certificate still needs the final exam and project.": "Выбор можно изменить в настройках. Для сертификата всё равно нужны финальный экзамен и проект.",
   "Optional": "Необязательно",
   "Topics": "Темы",
   "Topics you already know": "Темы, которые вы уже знаете",
@@ -1642,6 +1641,13 @@ const ru = {
   "Change": "Изменить",
   "Finish the certification project first.": "Сначала завершите сертификационный проект.",
   "Go to the project": "Перейти к проекту",
+  "You can change these choices in Settings. For the certificate you still pass every unit quiz, the project and the final exam.": "Выбор можно изменить в настройках. Для сертификата всё равно нужно пройти тесты всех разделов, проект и финальный экзамен.",
+  "Pass these unit quizzes first:": "Сначала пройдите эти тесты разделов:",
+  "Copying is turned off during the exam.": "Во время экзамена копирование отключено.",
+  "Leaving this tab more than 10 times cancels the attempt.": "Если уйти с этой вкладки больше 10 раз, попытка отменяется.",
+  "Copying was detected. Please try again.": "Обнаружено списывание. Попробуйте ещё раз.",
+  "Don't switch to other tabs. This is so that you really learn the material.": "Не переходите на другие вкладки. Это нужно, чтобы вы действительно усвоили материал.",
+  "Tab switches: {n}/10": "Переключения вкладок: {n}/10",
 };
 
 export default ru;

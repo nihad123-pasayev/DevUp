@@ -1635,7 +1635,6 @@ const az = {
   "What do you already know?": "Artıq nələri bilirsən?",
   "Tick only the topics you know well. They become optional, not locked.": "Yalnız yaxşı bildiyin mövzuları işarələ. Onlar istəyə bağlı olur, kilidlənmir.",
   "I'm starting from zero": "Sıfırdan başlayıram",
-  "You can change these choices in Settings. The certificate still needs the final exam and project.": "Bu seçimi Ayarlardan dəyişə bilərsən. Sertifikat üçün yenə final imtahanı və layihə lazımdır.",
   "Optional": "İstəyə bağlı",
   "Topics": "Mövzular",
   "Topics you already know": "Artıq bildiyin mövzular",
@@ -1645,6 +1644,13 @@ const az = {
   "Change": "Dəyiş",
   "Finish the certification project first.": "Əvvəlcə sertifikat layihəsini bitir.",
   "Go to the project": "Layihəyə keç",
+  "You can change these choices in Settings. For the certificate you still pass every unit quiz, the project and the final exam.": "Bu seçimi Ayarlardan dəyişə bilərsən. Sertifikat üçün yenə hər bölmənin quizini, layihəni və final imtahanını keçməlisən.",
+  "Pass these unit quizzes first:": "Əvvəlcə bu bölmə quizlərini keç:",
+  "Copying is turned off during the exam.": "İmtahan zamanı kopyalama bağlıdır.",
+  "Leaving this tab more than 10 times cancels the attempt.": "Bu tab-dan 10 dəfədən çox çıxsan, cəhd ləğv olunur.",
+  "Copying was detected. Please try again.": "Köçürmə halı aşkarlandığı üçün yenidən cəhd edin.",
+  "Don't switch to other tabs. This is so that you really learn the material.": "Digər tab-a keçid etməyin. Bu, sizin tam öyrənməyiniz üçündür.",
+  "Tab switches: {n}/10": "Tab keçidi: {n}/10",
 };
 
 export default az;
