@@ -237,7 +237,7 @@ export const FAQ = [
   },
   {
     q: "Is DevUp free?",
-    a: "Creating an account and learning on DevUp is free.",
+    a: "Right now, creating an account and learning on DevUp is free.",
     k: "free price pay payment money cost much premium subscription",
   },
   {
