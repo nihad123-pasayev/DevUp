@@ -10,6 +10,7 @@ export default function GiftModal({ to, name, onClose }) {
   const [data, setData] = useState(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [amount, setAmount] = useState("50");
 
   const load = useCallback(async () => {
     const res = await supabase.rpc("gift_options", { p_to: to });
@@ -37,6 +38,18 @@ export default function GiftModal({ to, name, onClose }) {
     setBusy(false);
   }
 
+  async function sendCoins(e) {
+    e.preventDefault();
+    const n = Math.floor(Number(amount));
+    if (!window.confirm(t(`Send ${n} coins to ${name}?`))) return;
+    setBusy(true);
+    setMessage("");
+    const { error } = await supabase.rpc("send_coins", { p_to: to, p_amount: n });
+    setMessage(error ? shopError(error) : "Coins sent.");
+    await load();
+    setBusy(false);
+  }
+
   return (
     <div className="gift-bg" onClick={onClose}>
       <div className="gift-box" role="dialog" aria-modal="true" aria-label={t("Send a gift")} onClick={(e) => e.stopPropagation()}>
@@ -55,6 +68,17 @@ export default function GiftModal({ to, name, onClose }) {
         </div>
         {message && <p className="gift-message" role="status">{t(message)}</p>}
         {!data && !message && <p>{t("Loading...")}</p>}
+        {data && (
+          <form className="gift-coins" onSubmit={sendCoins}>
+            <label htmlFor="gift-amount">{t("Send coins")}</label>
+            <input id="gift-amount" type="number" min="10" max="500" step="10" required value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <button type="submit" className="shop-btn is-primary" disabled={busy}>
+              {t("Send")}
+            </button>
+            <small>{t("10 to 500 coins a day")}</small>
+          </form>
+        )}
+        {data && <h3>{t("Or send an item")}</h3>}
         <div className="shop-grid">
           {data?.items
             .filter((i) => ITEMS[i.id])

@@ -198,7 +198,7 @@ export const FAQ = [
   },
   {
     q: "What can I buy with coins?",
-    a: "Open the Shop in the sidebar: streak badges, code editor themes, DevBot accessories, profile banners, avatar frames and streak restore. You can also boost your own Community question for 24 hours, or send an item as a gift from another learner's profile. Coins never buy lessons, exams or certificates.",
+    a: "Open the Shop in the sidebar: streak badges, code editor themes, DevBot accessories, profile banners, avatar frames and streak restore. You can also boost your own Community question for 24 hours, or send coins or an item as a gift from another learner's profile. Coins never buy lessons, exams or certificates.",
     k: "shop store buy spend coins badge theme restore streak boost accessory banner frame",
   },
   {

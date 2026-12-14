@@ -8,6 +8,7 @@ import { useT } from "../../i18n/useT";
 
 const EmojiPicker = lazy(() => import("emoji-picker-react"));
 import "./Messages.css";
+import { cosmeticsFor, useCosmetics } from "../../shop/cosmetics.js";
 
 const PAGE = 40;
 const MSG_COLS =
@@ -809,6 +810,14 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
   const iBlocked = !isGroup && blocked.has(partnerId);
   const name = convName(conv);
 
+  // bubble colour is the sender's choice, the background is yours
+  const ownWorn = useCosmetics();
+  const [worn, setWorn] = useState({});
+  const senders = [...new Set((msgs || []).map((m) => m.sender_id))].filter((id) => id !== me.id).sort().join();
+  useEffect(() => {
+    if (senders) cosmeticsFor(senders.split(",")).then(setWorn);
+  }, [senders]);
+
   const memberMap = useMemo(() => Object.fromEntries(members.map((m) => [m.user_id, m])), [members]);
   const msgIndex = useMemo(() => Object.fromEntries((msgs ?? []).map((x) => [x.id, x])), [msgs]);
   const reactionsByMsg = useMemo(() => {
@@ -1492,7 +1501,7 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
         </div>
       )}
 
-      <div className="mg-scroll" ref={listRef} onScroll={onScroll}>
+      <div className={"mg-scroll " + (ownWorn.chatbg || "")} ref={listRef} onScroll={onScroll}>
         {msgs === null ? (
           <p className="mg-muted mg-center">{t("Loading messages...")}</p>
         ) : (
@@ -1520,7 +1529,7 @@ function Thread({ me, conv, convs, blocked, setBlocked, onBack, onChanged, onOpe
                     <div className={`mg-row${mine ? " mine" : ""}`}>
                       <div className="mg-col">
                         {showName && <span className="mg-sender">{actorName(m.sender_id)}</span>}
-                        <div className="mg-bubble">
+                        <div className={"mg-bubble " + ((mine ? ownWorn : worn[m.sender_id])?.bubble || "")}>
                           {m.forwarded && <span className="mg-fwd">{t("Forwarded")}</span>}
                           {m.reply_to && (
                             <button type="button" className="mg-quote" onClick={() => msgIndex[m.reply_to] && jumpTo(m.reply_to, m.created_at)}>

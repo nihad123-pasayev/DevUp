@@ -67,3 +67,14 @@ html[data-editor-theme] :is(.ll-editor, .lc-play-editor, .ide-code) :is(.token.p
 .cz-name.name_sunset { background-image: linear-gradient(90deg, #e0466f, #f08a24); }
 .cz-name.name_gold { background-image: linear-gradient(90deg, #a9760a, #f2b705, #a9760a); animation: cz-slide 2.5s linear infinite alternate; }
 .cz-name.name_rainbow { background-image: linear-gradient(90deg, #e5484d, #f08a24, #2fa84f, #0b72f5, #8e4ec6, #e5484d); animation: cz-slide 3s linear infinite alternate; }
+
+/* message bubbles (the sender's choice) and chat backgrounds (your own view) */
+:is(.mg-scroll .mg-row .mg-bubble, .shop-bubble).bubble_purple { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+:is(.mg-scroll .mg-row .mg-bubble, .shop-bubble).bubble_green { background: #15803d; border-color: #15803d; color: #fff; }
+:is(.mg-scroll .mg-row .mg-bubble, .shop-bubble).bubble_sunset { background: linear-gradient(120deg, #c2356b, #e2721b); border-color: #c2356b; color: #fff; }
+:is(.mg-scroll .mg-row .mg-bubble, .shop-bubble).bubble_gold { background: linear-gradient(120deg, #ffe27a, #f2b705); border-color: #e59a00; color: #2b1d00; }
+.shop-bubble { padding: 10px 18px; border-radius: 16px 16px 4px 16px; font-weight: 600; }
+:is(.mg-scroll, .shop-chatbg).chat_dots { background: radial-gradient(light-dark(#0b72f540, #6cb2ff40) 1.5px, transparent 2px) 0 0 / 18px 18px, light-dark(#f4f7fd, #111826); }
+:is(.mg-scroll, .shop-chatbg).chat_night { background: radial-gradient(#ffffffaa 1px, transparent 1.5px) 0 0 / 70px 60px, radial-gradient(#cdd6ff88 1px, transparent 1.5px) 33px 27px / 47px 53px, linear-gradient(#0e1330, #271b4d); }
+:is(.mg-scroll, .shop-chatbg).chat_waves { background: repeating-radial-gradient(circle at 50% 130%, light-dark(#e6efff, #132038) 0 22px, light-dark(#f4f8ff, #17284a) 22px 44px); }
+.mg-scroll.chat_night :is(.mg-day, .mg-system, .mg-sender, .mg-seen, .mg-msg-actions > button) { color: #cdd6ff; }

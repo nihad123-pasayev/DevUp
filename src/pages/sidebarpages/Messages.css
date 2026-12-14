@@ -1293,3 +1293,7 @@
 .mg-pinned-main small { color: #0b72f5; font-weight: 700; font-size: 0.72rem; }
 .mg-pinned-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.86rem; }
 .mg-pinned-x { background: none; border: 0; cursor: pointer; color: light-dark(#5b6b84, hsl(216.6 10.1% 64%)); font-size: 1.3rem; padding: 0 14px; }
+
+/* index.css pads every <section>. Keep only the bottom space, which holds DevBot. */
+section.mg-thread { padding: 0 0 72px; border-top: 0; }
+.mg-head-actions { display: flex; margin-left: auto; }

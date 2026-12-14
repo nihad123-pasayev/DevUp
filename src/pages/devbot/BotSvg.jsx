@@ -114,10 +114,77 @@ const HOODIES = {
   hoodie_black: ["#2A2F3A", "#1D212A", "#12151C"],
 };
 
+// whole looks: they replace the hoodie colours (and the hat, where they cover the head)
+const SKINS = {
+  skin_astronaut: { colors: ["#E9EEF7", "#C9D3E6", "#B4C0D8"], coversHead: true },
+  skin_ninja: { colors: ["#20232D", "#171922", "#101219"], coversHead: true },
+  skin_wizard: { colors: ["#4B2E9E", "#3A2280", "#2D1966"], coversHead: true },
+};
+
+function SkinBody({ id }) {
+  if (id === "skin_astronaut")
+    return (
+      <g>
+        <rect x="-24" y="176" width="48" height="34" rx="8" fill="#24324A" />
+        <circle cx="-11" cy="188" r="4" fill="#E5484D" />
+        <circle cx="3" cy="188" r="4" fill="#FFD25A" />
+        <rect x="-15" y="198" width="30" height="5" rx="2" fill={EYE} />
+      </g>
+    );
+  if (id === "skin_ninja")
+    return (
+      <g>
+        <path d="M-50 206 Q0 216 50 206 L51 218 Q0 228 -51 218 Z" fill="#E5484D" />
+        <path d="M8 214 L18 240 L28 236 L20 212 Z" fill="#C13338" />
+      </g>
+    );
+  if (id === "skin_wizard")
+    return (
+      <g fill="#FFD25A">
+        <path d="M-24 180 l3 7 7 1 -5 5 1 8 -6 -4 -6 4 1 -8 -5 -5 7 -1z" />
+        <path d="M22 200 l2 5 5 1 -4 3 1 6 -4 -3 -5 3 1 -6 -3 -3 5 -1z" />
+        <rect x="70" y="160" width="6" height="96" rx="3" fill="#8A5A2B" />
+        <circle cx="73" cy="156" r="10" fill={EYE} />
+      </g>
+    );
+  return null;
+}
+
+function SkinHead({ id }) {
+  if (id === "skin_astronaut")
+    return (
+      <g>
+        <circle cx="0" cy="98" r="76" fill="#8fd3ff22" stroke="#C9D3E6" strokeWidth="7" />
+        <path d="M-52 62 Q-36 36 -10 30" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity="0.8" />
+      </g>
+    );
+  if (id === "skin_ninja")
+    return (
+      <g>
+        <path d="M-66 108 Q0 120 66 108 Q62 156 0 156 Q-62 156 -66 108 Z" fill="#20232D" />
+        <path d="M-64 62 Q0 40 64 62 L66 78 Q0 58 -66 78 Z" fill="#E5484D" />
+        <path d="M62 66 L82 52 L78 68 L84 84 L64 76 Z" fill="#C13338" />
+      </g>
+    );
+  if (id === "skin_wizard")
+    return (
+      <g>
+        <path d="M-44 126 Q0 118 44 126 Q30 190 0 204 Q-30 190 -44 126 Z" fill="#F4F6FB" />
+        <path d="M-10 134 Q0 144 10 134" fill="none" stroke="#24324A" strokeWidth="4" strokeLinecap="round" />
+        <path d="M-58 58 Q0 40 58 58 L8 16 Q4 20 -2 26 Z" fill="#4B2E9E" />
+        <path d="M-70 62 Q0 40 70 62 Q0 76 -70 62 Z" fill="#3A2280" />
+        <path d="M-4 30 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z" fill="#FFD25A" />
+      </g>
+    );
+  return null;
+}
+
 export default function BotSvg({ mood = "normal", level = 1, wave = false, size = 72, head = false, wear }) {
   const own = useCosmetics();
-  const { hat, glasses, phones, hoodie } = wear || own;
-  const [body, sleeve, hood] = HOODIES[hoodie] || ["#0B72F5", "#0958C4", "#0A4FB0"];
+  const { hat: ownHat, glasses, phones, hoodie, skin } = wear || own;
+  const look = SKINS[skin];
+  const hat = look?.coversHead ? null : ownHat;
+  const [body, sleeve, hood] = look?.colors || HOODIES[hoodie] || ["#0B72F5", "#0958C4", "#0A4FB0"];
   const mouth = mood === "sad" ? "M-11 123 Q0 113 11 123" : mood === "happy" || mood === "stars" ? "M-12 111 Q0 128 12 111" : "M-9 115 Q0 123 9 115";
   return (
     <svg
@@ -149,7 +216,8 @@ export default function BotSvg({ mood = "normal", level = 1, wave = false, size 
           <path d="M28 170 l2 4 4 .5 -3 3 1 4.5 -4 -2.5 -4 2.5 1 -4.5 -3 -3 4 -.5z" fill="#8A5A00" />
         </g>
       )}
-      {hat ? null : level >= 4 ? (
+      <SkinBody id={skin} />
+      {hat || look ? null : level >= 4 ? (
         <path d="M-28 50 L-32 22 L-14 36 L0 18 L14 36 L32 22 L28 50 Z" fill="#FFD25A" />
       ) : (
         <g>
@@ -167,6 +235,7 @@ export default function BotSvg({ mood = "normal", level = 1, wave = false, size 
       <Glasses id={glasses} />
       <Phones id={phones} />
       <Hat id={hat} />
+      <SkinHead id={skin} />
     </svg>
   );
 }

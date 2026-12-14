@@ -10,6 +10,9 @@ export function Coin() {
 
 export default function Preview({ item }) {
   if (item.kind === "badge") return <Badge id={item.id} size={56} />;
+  if (item.kind === "skin") return <BotSvg size={62} wear={{ skin: item.id }} />;
+  if (item.kind === "bubble") return <span className={"shop-bubble " + item.id}>Salam! 👋</span>;
+  if (item.kind === "chatbg") return <div className={"shop-banner shop-chatbg " + item.id} />;
   if (item.kind === "namecolor") return <b className={"cz-name shop-name " + item.id}>DevUp</b>;
   if (item.kind === "hoodie") return <BotSvg size={62} wear={{ hoodie: item.id }} />;
   if (item.kind === "editor") {

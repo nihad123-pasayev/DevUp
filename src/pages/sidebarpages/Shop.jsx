@@ -12,6 +12,9 @@ const SECTIONS = [
   { title: "Name colours", note: "Seen on your profile, the leaderboard and Community.", kinds: ["namecolor"] },
   { title: "Code editor themes", kinds: ["editor"] },
   { title: "DevBot accessories", kinds: ["hat", "glasses", "phones", "hoodie"] },
+  { title: "DevBot skins", note: "A skin replaces the hoodie and hat while you wear it.", kinds: ["skin"] },
+  { title: "Message bubbles", kinds: ["bubble"] },
+  { title: "Chat backgrounds", kinds: ["chatbg"] },
   { title: "Profile banners", kinds: ["banner"] },
   { title: "Avatar frames", kinds: ["frame"] },
 ];

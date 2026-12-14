@@ -30,6 +30,16 @@ export const ITEMS = {
   hoodie_black: { name: "Black hoodie", about: "A hoodie for DevBot" },
   banner_city: { name: "City night", about: "Profile banner" },
   banner_lava: { name: "Lava", about: "Profile banner" },
+  skin_astronaut: { name: "Astronaut", about: "A whole new look for DevBot" },
+  skin_ninja: { name: "Ninja", about: "A whole new look for DevBot" },
+  skin_wizard: { name: "Wizard", about: "A whole new look for DevBot" },
+  bubble_purple: { name: "Purple bubble", about: "Your messages, seen by both sides" },
+  bubble_green: { name: "Green bubble", about: "Your messages, seen by both sides" },
+  bubble_sunset: { name: "Sunset bubble", about: "Your messages, seen by both sides" },
+  bubble_gold: { name: "Gold bubble", about: "Your messages, seen by both sides" },
+  chat_dots: { name: "Dots", about: "Your chat background" },
+  chat_night: { name: "Night sky", about: "Your chat background" },
+  chat_waves: { name: "Soft waves", about: "Your chat background" },
   hat_cap: { name: "Cap", about: "A cap for DevBot" },
   glasses_dark: { name: "Glasses", about: "Glasses for DevBot" },
   phones_studio: { name: "Headphones", about: "Headphones for DevBot" },
@@ -58,6 +68,8 @@ export const SHOP_ERRORS = {
   OWNED: "You already own this.",
   THEY_OWN: "They already have this.",
   CANNOT_GIFT: "You cannot send a gift to this learner.",
+  BAD_AMOUNT: "Send between 10 and 500 coins.",
+  DAILY_LIMIT: "You can send at most 500 coins in 24 hours.",
 };
 
 export const shopError = (e) => SHOP_ERRORS[e?.message] || "Something went wrong. Please try again.";

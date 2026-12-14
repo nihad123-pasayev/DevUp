@@ -37,3 +37,7 @@
 .gift-head h2 { margin: 0; font-size: 20px; }
 .gift-head p { margin: 4px 0 0; }
 .gift-message { font-weight: 600; }
+.gift-coins { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
+.gift-coins label { font-weight: 700; }
+.gift-coins input { width: 100px; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid light-dark(#cbd3df, hsl(216 13.1% 30%)); background: light-dark(#fff, hsl(222 28% 13%)); color: inherit; font: inherit; }
+.shop-chatbg { border-radius: 10px; }
