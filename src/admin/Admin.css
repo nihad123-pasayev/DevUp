@@ -52,3 +52,29 @@
   .ad-page { padding: 20px 14px; }
   .ad-head h1 { font-size: 30px; }
 }
+
+/* login: the site-wide h1 is a hero size, so it is set again here */
+.ad-login {
+  width: 100%;
+  max-width: 360px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px 28px;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  border: 1px solid light-dark(#e3e9f3, hsl(217.5 22% 25.4%));
+  border-radius: 18px;
+}
+.ad-login-brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; }
+.ad-login-brand img { width: 34px; height: 34px; object-fit: contain; }
+.ad-login-brand b { color: #0b72f5; }
+.ad-login h1 { margin: 10px 0 0; font-size: 24px; line-height: 1.2; letter-spacing: -0.3px; }
+.ad-login p { margin: 0; }
+.ad-login .ad-mute { margin-top: -8px; }
+.ad-login label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; }
+.ad-login input { width: 100%; box-sizing: border-box; }
+.ad-code-field { display: flex; gap: 8px; }
+.ad-code-field input { flex: 1; min-width: 0; }
+.ad-login button[type="submit"] { margin-top: 6px; }
+.ad-gate .ad-card h1 { font-size: 24px; }

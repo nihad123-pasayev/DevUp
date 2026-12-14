@@ -7,6 +7,7 @@ export default function AdminLogin() {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
@@ -16,8 +17,11 @@ export default function AdminLogin() {
       body: { username, code },
     });
     if (err) {
-      const body = await err.context?.json?.().catch(() => null);
-      setError(body?.error ?? err.message);
+      setError(
+        err.context?.status === 401
+          ? "Wrong username or code. After 5 wrong tries, wait 15 minutes."
+          : "Could not log in. Please try again.",
+      );
       setBusy(false);
       return;
     }
@@ -28,19 +32,36 @@ export default function AdminLogin() {
 
   return (
     <div className="ad-gate">
-      <form className="ad-card ad-form" onSubmit={submit}>
-        <img src={logo} alt="" width="48" height="48" />
-        <h1>DevUp Admin</h1>
-        <input placeholder="Username" aria-label="Username" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} />
-        <input type="password" placeholder="Code" aria-label="Code" autoComplete="current-password" required value={code} onChange={(e) => setCode(e.target.value)} />
-        <button type="submit" className="ad-primary" disabled={busy}>
-          {busy ? "Checking..." : "Log in"}
-        </button>
+      <form className="ad-login" onSubmit={submit}>
+        <div className="ad-login-brand">
+          <img src={logo} alt="" />
+          <span>
+            Dev<b>Up</b>
+          </span>
+        </div>
+        <h1>Admin panel</h1>
+        <p className="ad-mute">Log in with your username and code.</p>
+        <label>
+          Username
+          <input autoComplete="username" autoCapitalize="none" spellCheck={false} required value={username} onChange={(e) => setUsername(e.target.value)} />
+        </label>
+        <label>
+          Code
+          <span className="ad-code-field">
+            <input type={show ? "text" : "password"} autoComplete="current-password" autoCapitalize="none" spellCheck={false} required value={code} onChange={(e) => setCode(e.target.value)} />
+            <button type="button" aria-pressed={show} onClick={() => setShow(!show)}>
+              {show ? "Hide" : "Show"}
+            </button>
+          </span>
+        </label>
         {error && (
           <p className="ad-error" role="alert">
             {error}
           </p>
         )}
+        <button type="submit" className="ad-primary" disabled={busy}>
+          {busy ? "Checking..." : "Log in"}
+        </button>
       </form>
     </div>
   );
