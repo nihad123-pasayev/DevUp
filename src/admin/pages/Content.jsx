@@ -1,6 +1,5 @@
 import { useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import LessonPreview from "../LessonPreview";
 import { callAdmin } from "../actions";
 import { fitsText, formatQuiz, parseQuiz, wordDifference } from "../lessonText";
 import Page from "../Page";
@@ -71,15 +70,15 @@ function Form({ id, lesson }) {
         <input value={video} onChange={(e) => setVideo(e.target.value)} />
       </label>
       <label>
-        Theory (## for a heading, three backticks around code)
+        Theory (## heading; [CODE_PLAYGROUND] line above a javascript, html or python block adds Run)
         <textarea rows={16} value={theory} onChange={(e) => setTheory(e.target.value)} />
       </label>
       <div className="ad-tools">
         <button type="button" disabled={!!busy || !theory.trim()} onClick={() => ai("format")}>
           {busy === "format" ? "Formatting..." : "Format with AI"}
         </button>
-        <button type="button" disabled={!theory.trim()} onClick={() => setPreview(!preview)}>
-          {preview ? "Hide preview" : "Preview"}
+        <button type="button" disabled={!theory.trim()} onClick={() => setPreview(true)}>
+          Preview as on site
         </button>
         {typed !== null && (
           <button type="button" onClick={() => { setTheory(typed); setTyped(null); }}>
@@ -92,11 +91,7 @@ function Form({ id, lesson }) {
           Words differ from your text. {changed}
         </p>
       )}
-      {preview && (
-        <div className="ad-preview">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{theory}</ReactMarkdown>
-        </div>
-      )}
+      {preview && <LessonPreview title={lesson.title} text={theory} onClose={() => setPreview(false)} />}
       {exam ? (
         <p className="ad-mute">Exam questions are stored separately and are not edited here.</p>
       ) : (

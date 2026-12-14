@@ -71,7 +71,7 @@ export function fitsText(quiz) {
 const words = (text) =>
   text
     .split("\n")
-    .filter((l) => !l.trim().startsWith("```"))
+    .filter((l) => !l.trim().startsWith("```") && l.trim() !== "[CODE_PLAYGROUND]")
     .map((l) => l.replace(/^\s*(#{1,6}|[-*•>]|\d+[.)])\s+/, ""))
     .join(" ")
     .replace(/`|\*\*/g, "")

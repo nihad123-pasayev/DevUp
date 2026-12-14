@@ -11,10 +11,13 @@ const json = (body: unknown, status = 200) =>
 
 const FORMAT = `You format a programming lesson as Markdown. Keep EVERY word, number and code character exactly as written, in the same order. Do not add, remove, translate, fix or summarise anything, and do not invent headings.
 You may only add Markdown:
-- "## " before lines of the text that are clearly section titles
+- "## " before lines of the text that are clearly section titles, "### " before clear sub-titles (never "# "); the introduction before the first title stays without a heading
 - "- " or "1. " for lists that are already lists
-- triple backtick fences with a language (html, css, js, python, sql, bash, text) around code, keeping its indentation and line breaks
+- triple backtick fences around code, keeping its indentation and line breaks, with one of these language names: html, css, javascript (not js), python, typescript, tsx, sql, bash, json, dart, yaml, text
+- a line containing only [CODE_PLAYGROUND] directly above every javascript, html or python block that can run on its own in a browser (no imports, packages, files or server); it gives the block a Run button. Never put it above other blocks or above shown output
 - inline backticks around code words
+- "**" around words that the text already marks as important
+- Markdown tables where the text is already a table
 Return only the formatted lesson, with no introduction and no outer fence.`;
 
 const quizPrompt = (n: number) => `Write ${n} multiple choice questions in English that check the lesson below. Use only what the lesson teaches. Each question has exactly 4 different options and one correct answer. If the lesson has code, make some questions about what code does, with the code in a fenced block inside the question.
