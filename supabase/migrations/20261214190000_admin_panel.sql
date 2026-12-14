@@ -400,7 +400,7 @@ do $$
 declare f record;
 begin
   for f in select p.oid::regprocedure as sig from pg_proc p
-    where p.pronamespace = 'public'::regnamespace and p.proname like 'admin\_%' and p.proname <> 'admin_log'
+    where p.pronamespace = 'public'::regnamespace and p.proname like 'admin\_%' and p.proname not in ('admin_log', 'admin_setup', 'admin_check_login')
   loop
     execute format('revoke all on function %s from public, anon', f.sig);
     execute format('grant execute on function %s to authenticated', f.sig);
