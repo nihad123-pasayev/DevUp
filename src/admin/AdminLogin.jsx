@@ -3,34 +3,38 @@ import logo from "/photos/logo.png";
 import { supabase } from "../supabaseclient";
 
 export default function AdminLogin() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("");
+  const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
-    const { error: err } = await supabase.auth.signInWithPassword({ email, password });
-    if (err) setError(err.message);
+    setBusy(true);
+    setError("");
+    const { data, error: err } = await supabase.functions.invoke("admin-login", {
+      body: { username, code },
+    });
+    if (err) {
+      const body = await err.context?.json?.().catch(() => null);
+      setError(body?.error ?? err.message);
+      setBusy(false);
+      return;
+    }
+    const res = await supabase.auth.verifyOtp({ type: "email", token_hash: data.token_hash });
+    if (res.error) setError(res.error.message);
+    setBusy(false);
   }
-
-  const oauth = (provider) =>
-    supabase.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin } });
 
   return (
     <div className="ad-gate">
       <form className="ad-card ad-form" onSubmit={submit}>
         <img src={logo} alt="" width="48" height="48" />
         <h1>DevUp Admin</h1>
-        <input type="email" placeholder="Email" aria-label="Email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input type="password" placeholder="Password" aria-label="Password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button type="submit" className="ad-primary">
-          Log in
-        </button>
-        <button type="button" onClick={() => oauth("google")}>
-          Continue with Google
-        </button>
-        <button type="button" onClick={() => oauth("github")}>
-          Continue with GitHub
+        <input placeholder="Username" aria-label="Username" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} />
+        <input type="password" placeholder="Code" aria-label="Code" autoComplete="current-password" required value={code} onChange={(e) => setCode(e.target.value)} />
+        <button type="submit" className="ad-primary" disabled={busy}>
+          {busy ? "Checking..." : "Log in"}
         </button>
         {error && (
           <p className="ad-error" role="alert">
