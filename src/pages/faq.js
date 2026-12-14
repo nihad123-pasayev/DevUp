@@ -3,7 +3,7 @@ export const FAQ = [
   {
     q: "What is DevUp?",
     a: "DevUp teaches IT fields from zero: Web, Backend, Mobile, Cybersecurity, Data, AI and DevOps & Cloud. Each field has a roadmap of units and lessons, and ends with a certification project and a final exam.",
-    k: "about platform website information info tell explain describe overview learn here fields",
+    k: "about platform website information info tell explain describe overview",
   },
   {
     q: "What is a roadmap and how do I add one?",
@@ -327,7 +327,7 @@ function weight(w) {
 }
 
 function findAnswers(text) {
-  text = text.replace(/\b(this|the|your) (web ?)?(site|website|platform|app)\b/gi, "devup");
+  text = text.replace(/\b(this|the|your) (web ?)?(site|website|platform|app)\b|\blearn here\b/gi, "devup");
   const words = [...new Set(rawWords(text).map(repair).map((w) => stem(SYNONYM[w] || w)))];
   if (words.length === 0) return [];
   // "what is devup" has only common words: let them count then
