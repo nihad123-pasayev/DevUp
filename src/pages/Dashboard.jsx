@@ -130,7 +130,11 @@ const NS = "http://www.w3.org/2000/svg";
 const easeInOut = (k) =>
   k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 
+// Brauzer tərcümə edəndə <html>-ə translated-ltr/rtl sinfi əlavə olunur
+const isTranslated = () => /translated-(ltr|rtl)/.test(document.documentElement.className);
+
 function HelloTitle({ text }) {
+  const [translated, setTranslated] = useState(isTranslated);
   const h1Ref = useRef(null);
   const svgRef = useRef(null);
 
@@ -237,10 +241,19 @@ function HelloTitle({ text }) {
       cancelAnimationFrame(raf);
       clearTimeout(timer);
     };
-  }, [text]);
+  }, [text, translated]);
+
+  useEffect(() => {
+    const watch = new MutationObserver(() => setTranslated(isTranslated()));
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => watch.disconnect();
+  }, []);
+
+  // Hərf-hərf çəkilən SVG tərcümə olunmur, ona görə adi mətn göstərilir
+  if (translated) return <h1 className="hello" key="plain">{text}</h1>;
 
   return (
-    <h1 className="hello" ref={h1Ref}>
+    <h1 className="hello" key="drawn" ref={h1Ref}>
       <span className="sr-only">{text}</span>
       <svg ref={svgRef} aria-hidden="true" />
     </h1>
@@ -701,7 +714,8 @@ export default function DashboardPage() {
           <div className="stat" onMouseMove={spot}>
             <span>{t("dashboard.day_streak")}</span>
             <b>
-              {stats.streak} {stats.streak === 1 ? "day" : "days"}
+              <span translate="no">{stats.streak}</span>{" "}
+              <span key={stats.streak === 1 ? "day" : "days"}>{stats.streak === 1 ? "day" : "days"}</span>
             </b>
             {(streak.rest_today || streak.rest_used) && (
               <small className="stat-note">{t(streak.rest_today ? "Rest day today" : "Rest day used")}</small>

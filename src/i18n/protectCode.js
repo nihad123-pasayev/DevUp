@@ -10,7 +10,7 @@ export const SELECTOR = [
   ".lessons-stage-title", ".lessons-tab", ".lessons-card-field", "[class*='logo']", "[class*='brand']",
   ".cf-paper", ".cf-program", ".cf-name", ".brand", ".vf-brand", ".vf-logo",
   ".chip", ".settings-chip", ".notes-chip", ".resources-tags", ".community-tags",
-  ".term", ".tech-pill", ".hero h1", ".rm-top", ".rm-tabs",
+  ".term", ".tech-pill", ".rm-top", ".rm-tabs",
 ].join(",");
 
 // Hansı elementdə olmasından asılı olmayaraq ingiliscə qalan adlar (ixtisas, texnologiya, xidmət)
@@ -19,6 +19,7 @@ const NAMES = new Set([
   "HTML", "CSS", "JavaScript", "TypeScript", "React", "Next.js", "Git", "Node.js", "Redis", "Supabase",
   "React Native", "Flutter", "AWS", "Docker", "SQL", "Python", "DevUp", "Google", "GitHub",
 ]);
+const NUMBER = /^[\d\s.,:/%+-]*\d[\d\s.,:/%+-]*$/;
 const EMAIL = /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/;
 
 function markNames(root) {
@@ -26,7 +27,10 @@ function markNames(root) {
   for (let node = walker.currentNode; node; node = walker.nextNode()) {
     if (node.nodeType !== 3) continue;
     const text = node.textContent.trim();
-    if (NAMES.has(text) || EMAIL.test(text)) node.parentElement?.setAttribute("translate", "no");
+    const el = node.parentElement;
+    // Rəqəm dəyişəndə (sayğac, faiz) tərcüməçi onu dondurmasın
+    const number = el && el.children.length === 0 && NUMBER.test(el.textContent.trim());
+    if (NAMES.has(text) || EMAIL.test(text) || number) el?.setAttribute("translate", "no");
   }
 }
 
