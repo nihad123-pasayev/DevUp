@@ -540,11 +540,15 @@ export default function DashboardPage() {
   const [studySeconds, setStudySeconds] = useState(0);
   useEffect(() => {
     let off = false;
-    supabase.rpc("my_study_seconds").then(({ data }) => {
-      if (!off) setStudySeconds(Number(data) || 0);
-    });
+    const load = () =>
+      supabase.rpc("my_study_seconds").then(({ data }) => {
+        if (!off) setStudySeconds(Number(data) || 0);
+      });
+    load();
+    window.addEventListener("devup:study", load);
     return () => {
       off = true;
+      window.removeEventListener("devup:study", load);
     };
   }, []);
   const [mobilePick, setMobilePick] = useState(false);

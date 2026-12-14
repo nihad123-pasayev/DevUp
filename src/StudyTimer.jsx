@@ -21,7 +21,10 @@ export default function StudyTimer() {
       if (seconds < 5) return;
       pending = 0;
       // imtina olunsa (daxil olunmayıb) sadəcə sayılmır
-      supabase.rpc("add_study_time", { p_seconds: seconds }).then(() => {});
+      supabase.rpc("add_study_time", { p_seconds: seconds }).then(({ error }) => {
+        // Dashboard rəqəmi yazıldıqdan sonra yenidən oxusun
+        if (!error) window.dispatchEvent(new Event("devup:study"));
+      });
     };
     const tick = () => {
       const now = Date.now();

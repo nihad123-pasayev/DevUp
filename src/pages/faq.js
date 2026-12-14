@@ -178,7 +178,7 @@ export const FAQ = [
   },
   {
     q: "How do I set a study goal?",
-    a: "Use the Set a target date card on your Dashboard: pick a roadmap and a date, and it shows how many lessons a week you need.",
+    a: "Use the Set a target date card on your Dashboard: pick a roadmap and a date, and it shows how many lessons a week you need. You can set up to 3 goals, one per roadmap, and swipe between them.",
     k: "goal daily target date plan schedule pace deadline",
   },
   {
