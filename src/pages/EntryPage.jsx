@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "../supabaseclient.js";
 import logo from "/photos/logo.png";
+import { DOWNLOAD_URL, canDownload } from "../desktop.js";
 import EntryFooter from "./EntryFooter";
 import { useT } from "../i18n/useT";
 
@@ -621,6 +622,14 @@ function EntryPage() {
             </div>
 
             <div className="hero-side">
+              {canDownload && (
+                <a className="hero-download" href={DOWNLOAD_URL}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v12M7 11l5 5 5-5M5 21h14" />
+                  </svg>
+                  {t("Download for Windows")}
+                </a>
+              )}
               <HeroTerminal key={heroWord.cmd} cmd={heroWord.cmd} />
               <div
                 className="tiles"

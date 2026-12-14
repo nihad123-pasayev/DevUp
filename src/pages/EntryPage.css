@@ -1208,3 +1208,22 @@ h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.02em; margin: 0 0 12px
     height: 20px;
   }
 }
+/* desktop app download, above the code window */
+.hero-download {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid #0b72f5;
+  border-radius: 99px;
+  color: light-dark(#0b5bd3, #7db8ff);
+  background: light-dark(#ffffffcc, #0b72f51f);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.hero-download:hover { background: #0b72f5; color: #fff; transform: translateY(-2px); }
+.hero-download svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-zone.dark .hero-download:not(:hover) { color: #7db8ff; background: #0c1a33; }
