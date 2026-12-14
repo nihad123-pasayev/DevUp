@@ -64,6 +64,8 @@
 .cp-result.is-good{background:light-dark(#effaf3, hsl(141.8 34% 11.4%));border:1px solid light-dark(#b9e3c8, hsl(141.4 23.6% 23.2%));color:light-dark(#14693a, hsl(146.8 37.4% 75.5%))}
 .cp-nav{margin-top:auto;display:flex;flex-direction:column;gap:10px}
 .cp-nav-row{display:flex;gap:10px}
+/* in the column layout flex:1 squashes the main button to its text height */
+.cp-nav>.cp-btn.is-block{flex:none;height:48px;font-size:15px}
 
 @media (max-width:1000px){.cp-right{max-width:none}.cp-files{display:none}.cp-editor{height:480px}}
 

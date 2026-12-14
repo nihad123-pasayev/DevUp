@@ -769,7 +769,9 @@ function Workspace({ lessonId, title, data, store, setStore, onReset }) {
                 {part.tasks.map((task, i) => {
                   const r = results ? results[task.id] : null;
                   const ok = results ? r?.ok : partDone;
-                  const bad = !!r && !r.ok;
+                  // a ticked box clears its own red state without waiting for another check
+                  const bad =
+                    !!r && !r.ok && !(task.manual && store.manual?.[task.id]);
                   return (
                     <Fragment key={task.id}>
                       {task.group &&
