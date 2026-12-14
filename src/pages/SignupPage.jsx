@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { FiEye, FiEyeOff } from "react-icons/fi";
@@ -8,6 +8,7 @@ import "./SignupPage.css";
 import { supabase } from "../supabaseclient";
 import LegalModal from "./LegalModal";
 import { LEGAL_DOCS } from "./legalDocuments";
+import { OAUTH_INTENT } from "./OnboardingGate";
 import { useT } from "../i18n/useT";
 
 const strengthLabels = ["", "Weak", "Fair", "Good", "Strong"];
@@ -58,7 +59,8 @@ export default function Signup() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [agree, setAgree] = useState(false);
-  const [error, setError] = useState("");
+  const [params] = useSearchParams();
+  const [error, setError] = useState(() => (params.get("new") ? t("signup.no_account_yet") : ""));
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [legalDoc, setLegalDoc] = useState(null);
@@ -81,8 +83,8 @@ export default function Signup() {
       email,
       password,
       options: {
-        data: { full_name: fullName },
-        emailRedirectTo: `${window.location.origin}/login`,
+        data: { full_name: fullName, terms_accepted: true },
+        emailRedirectTo: `${window.location.origin}/secondsignup`,
       },
     });
 
@@ -97,6 +99,11 @@ export default function Signup() {
   };
 
   const handleOAuth = async (provider) => {
+    if (!agree) {
+      setError(t("Please accept the Terms and Privacy Policy."));
+      return;
+    }
+    localStorage.setItem(OAUTH_INTENT, "signup");
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo: `${window.location.origin}/` },

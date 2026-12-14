@@ -29,10 +29,12 @@ import Simulator from "./pages/sidebarpages/Simulator.jsx";
 import DictionaryModal from "./pages/Dictionary.jsx";
 import DailyChallengesModal from "./pages/DailyChallenges.jsx";
 import DevBot from "./pages/devbot/DevBot.jsx";
+import OnboardingGate from "./pages/OnboardingGate.jsx";
 import BreakReminder from "./pages/breaks/BreakReminder.jsx";
 export default function App() {
   return (
     <BrowserRouter>
+      <OnboardingGate>
       <Routes>
         <Route path="/" element={<EntryPage />} />
         <Route path="/login" element={<Login />} />
@@ -65,6 +67,7 @@ export default function App() {
         <Route path="/feed" element={<Feed />} />
         <Route path="/simulator" element={<Simulator />} />
       </Routes>
+      </OnboardingGate>
       <DictionaryModal />
       <DailyChallengesModal />
       <DevBot />

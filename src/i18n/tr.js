@@ -73,6 +73,7 @@ const tr = {
   "login.or_continue_with": "veya şununla devam et",
   "login.google": "Google",
   "login.github": "GitHub",
+  "signup.no_account_yet": "Henüz hesabınız yok. Kutuyu işaretleyip önce kayıt olun.",
   "signup.create_a_free_account_and": "Ücretsiz hesap oluştur ve birkaç dakikada ilk yol haritanı seç.",
   "signup.free_to_get_started": "Başlamak ücretsiz",
   "signup.roadmaps_for_every_it_field": "Her BT alanı için yol haritaları",

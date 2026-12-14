@@ -73,6 +73,7 @@ const en = {
   "login.or_continue_with": "or continue with",
   "login.google": "Google",
   "login.github": "GitHub",
+  "signup.no_account_yet": "You don't have an account yet. Tick the box and sign up first.",
   "signup.create_a_free_account_and": "Create a free account and pick your first roadmap in minutes.",
   "signup.free_to_get_started": "Free to get started",
   "signup.roadmaps_for_every_it_field": "Roadmaps for every IT field",

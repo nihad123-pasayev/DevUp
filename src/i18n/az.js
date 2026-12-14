@@ -73,6 +73,7 @@ const az = {
   "login.or_continue_with": "və ya bununla davam et",
   "login.google": "Google",
   "login.github": "GitHub",
+  "signup.no_account_yet": "Hələ hesabınız yoxdur. Qutunu işarələyib əvvəlcə qeydiyyatdan keçin.",
   "signup.create_a_free_account_and": "Pulsuz hesab yarat və bir neçə dəqiqəyə ilk yol xəritəni seç.",
   "signup.free_to_get_started": "Başlamaq pulsuzdur",
   "signup.roadmaps_for_every_it_field": "Hər İT sahəsi üçün yol xəritələri",

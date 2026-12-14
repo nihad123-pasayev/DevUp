@@ -73,6 +73,7 @@ const ru = {
   "login.or_continue_with": "или продолжи через",
   "login.google": "Google",
   "login.github": "GitHub",
+  "signup.no_account_yet": "У вас ещё нет аккаунта. Поставьте галочку и сначала зарегистрируйтесь.",
   "signup.create_a_free_account_and": "Создай бесплатный аккаунт и выбери первую карту за пару минут.",
   "signup.free_to_get_started": "Начать бесплатно",
   "signup.roadmaps_for_every_it_field": "Дорожные карты для каждого IT-направления",
