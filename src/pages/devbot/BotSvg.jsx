@@ -106,9 +106,18 @@ function Hat({ id }) {
   return null;
 }
 
+// [body, sleeves, hood]
+const HOODIES = {
+  hoodie_red: ["#E5484D", "#C13338", "#A8272C"],
+  hoodie_green: ["#2FA84F", "#23863E", "#1B6B31"],
+  hoodie_purple: ["#8E4EC6", "#713AA3", "#5C2E86"],
+  hoodie_black: ["#2A2F3A", "#1D212A", "#12151C"],
+};
+
 export default function BotSvg({ mood = "normal", level = 1, wave = false, size = 72, head = false, wear }) {
   const own = useCosmetics();
-  const { hat, glasses, phones } = wear || own;
+  const { hat, glasses, phones, hoodie } = wear || own;
+  const [body, sleeve, hood] = HOODIES[hoodie] || ["#0B72F5", "#0958C4", "#0A4FB0"];
   const mouth = mood === "sad" ? "M-11 123 Q0 113 11 123" : mood === "happy" || mood === "stars" ? "M-12 111 Q0 128 12 111" : "M-9 115 Q0 123 9 115";
   return (
     <svg
@@ -119,19 +128,19 @@ export default function BotSvg({ mood = "normal", level = 1, wave = false, size 
       aria-hidden="true"
     >
       {/* hood behind the head */}
-      <path d="M-56 150 Q0 120 56 150 Q34 176 0 176 Q-34 176 -56 150 Z" fill="#0A4FB0" />
+      <path d="M-56 150 Q0 120 56 150 Q34 176 0 176 Q-34 176 -56 150 Z" fill={hood} />
       <rect x="-30" y="230" width="22" height="20" fill="#24324A" />
       <rect x="8" y="230" width="22" height="20" fill="#24324A" />
       <rect x="-40" y="246" width="34" height="13" rx="6" fill="#EF9F27" />
       <rect x="6" y="246" width="34" height="13" rx="6" fill="#EF9F27" />
-      <path d="M-46 152 Q0 140 46 152 L54 228 Q0 238 -54 228 Z" fill="#0B72F5" />
-      <path d="M-42 156 Q-70 176 -72 212 L-52 218 Q-48 194 -34 182 Z" fill="#0958C4" />
+      <path d="M-46 152 Q0 140 46 152 L54 228 Q0 238 -54 228 Z" fill={body} />
+      <path d="M-42 156 Q-70 176 -72 212 L-52 218 Q-48 194 -34 182 Z" fill={sleeve} />
       <circle cx="-62" cy="222" r="11" fill="#CFE2FF" />
       <g className={wave ? "db-wave" : undefined}>
-        <path d="M42 156 Q70 176 72 212 L52 218 Q48 194 34 182 Z" fill="#0958C4" />
+        <path d="M42 156 Q70 176 72 212 L52 218 Q48 194 34 182 Z" fill={sleeve} />
         <circle cx="62" cy="222" r="11" fill="#CFE2FF" />
       </g>
-      <path d="M-32 222 L-22 196 L22 196 L32 222 Z" fill="#0A4FB0" />
+      <path d="M-32 222 L-22 196 L22 196 L32 222 Z" fill={hood} />
       <line x1="-10" y1="160" x2="-12" y2="186" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
       <line x1="10" y1="160" x2="12" y2="186" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
       {level >= 2 && (

@@ -10,8 +10,9 @@ import { useT } from "../../i18n/useT";
 
 const SECTIONS = [
   { title: "Streak badges", note: "Shown next to your name. Reach the streak first, then buy it.", kinds: ["badge"] },
+  { title: "Name colours", note: "Seen on your profile, the leaderboard and Community.", kinds: ["namecolor"] },
   { title: "Code editor themes", kinds: ["editor"] },
-  { title: "DevBot accessories", kinds: ["hat", "glasses", "phones"] },
+  { title: "DevBot accessories", kinds: ["hat", "glasses", "phones", "hoodie"] },
   { title: "Profile banners", kinds: ["banner"] },
   { title: "Avatar frames", kinds: ["frame"] },
 ];
@@ -22,6 +23,8 @@ function Coin() {
 
 function Preview({ item }) {
   if (item.kind === "badge") return <Badge id={item.id} size={56} />;
+  if (item.kind === "namecolor") return <b className={"cz-name shop-name " + item.id}>DevUp</b>;
+  if (item.kind === "hoodie") return <BotSvg size={62} wear={{ hoodie: item.id }} />;
   if (item.kind === "editor") {
     const c = THEMES[item.id];
     return (

@@ -10,6 +10,7 @@ import TeamPanel from "./community/TeamPanel";
 import { EMPTY_TEAM } from "./community/teamData";
 import FilterSelect from "../FilterSelect";
 import Badge from "../../shop/Badge.jsx";
+import Name from "../../shop/Name.jsx";
 import { cosmeticsFor, useCosmetics } from "../../shop/cosmetics.js";
 import { shopError } from "../../shop/catalog.js";
 
@@ -1189,7 +1190,13 @@ export default function Community() {
     setBoosted((set) => new Set([...set, post.id]));
   }
 
-  const badgeOf = (id) => <Badge id={(id === userId ? ownWorn : worn[id])?.badge} size={16} />;
+  const wornBy = (id) => (id === userId ? ownWorn : worn[id]) || {};
+  const author = (id, name) => (
+    <>
+      <Name color={wornBy(id).namecolor}>{t(name)}</Name>
+      <Badge id={wornBy(id).badge} size={16} />
+    </>
+  );
 
   if (selected) {
     const isOwner = user && selected.user_id === user.id;
@@ -1253,7 +1260,7 @@ export default function Community() {
                 <div className="community-meta">
                   <span className="community-avatar">{initials(selected.author_name)}</span>
                   <span>
-                    {t(selected.author_name)}{badgeOf(selected.user_id)} · {timeAgo(selected.created_at)}
+                    {author(selected.user_id, selected.author_name)} · {timeAgo(selected.created_at)}
                     {selected.edited_at ? " · " + t("community.edited") : ""} · {t("community.views_n", { n: selected.views })}
                   </span>
                 </div>
@@ -1318,7 +1325,7 @@ export default function Community() {
                   <div className="community-meta">
                     <span className="community-avatar">{initials(a.author_name)}</span>
                     <span>
-                      {t(a.author_name)}{badgeOf(a.user_id)} · {timeAgo(a.created_at)}
+                      {author(a.user_id, a.author_name)} · {timeAgo(a.created_at)}
                       {a.edited_at ? " · edited" : ""}
                     </span>
                     {a.is_accepted && <span className="community-solved">{t("community.best_answer")}</span>}
@@ -1827,7 +1834,7 @@ export default function Community() {
                       <div className="community-meta">
                         <span className="community-avatar">{initials(p.author_name)}</span>
                         <span>
-                          {t(p.author_name)}{badgeOf(p.user_id)} · {timeAgo(p.created_at)}
+                          {author(p.user_id, p.author_name)} · {timeAgo(p.created_at)}
                         </span>
                       </div>
                       <div className="community-stats">

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Badge from "../../shop/Badge.jsx";
+import Name from "../../shop/Name.jsx";
 import { cosmeticsFor, useCosmetics } from "../../shop/cosmetics.js";
 import Sidebar from "../Sidebar";
 import { supabase } from "../../supabaseclient.js";
@@ -1105,9 +1106,9 @@ export default function Profile() {
   } else if (profile) {
     body = (
       <>
-        {worn.banner && <div className={"cz-banner pf-banner " + worn.banner} />}
-        <section className="pf-card pf-head">
-          <span className={worn.frame ? "cz-frame " + worn.frame : "pf-noframe"}>
+        <section className={"pf-card pf-head" + (worn.banner ? " has-cover" : "")}>
+          {worn.banner && <div className={"cz-banner pf-banner " + worn.banner} />}
+          <span className={"pf-avatar-wrap" + (worn.frame ? " cz-frame " + worn.frame : "")}>
           {profile.avatar_url ? (
             <button type="button" className="pf-avatar-btn" onClick={() => setAvatarOpen(true)} aria-label={t("View profile photo")}>
               <Avatar url={profile.avatar_url} name={name} />
@@ -1119,7 +1120,7 @@ export default function Profile() {
           <div className="pf-info">
             <div className="pf-namerow">
               <div className="pf-names">
-                <h2>{name}<Badge id={worn.badge} size={22} /></h2>
+                <h2><Name color={worn.namecolor}>{name}</Name><Badge id={worn.badge} size={22} /></h2>
                 <span className="pf-handle">@{profile.username}</span>
                 {profile.follows_me && !profile.is_me && <span className="pf-badge">{t("Follows you")}</span>}
               </div>

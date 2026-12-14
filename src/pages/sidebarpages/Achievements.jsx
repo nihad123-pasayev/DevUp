@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from "react"
 import Badge from "../../shop/Badge.jsx";
+import Name from "../../shop/Name.jsx";
 import Sidebar from "../Sidebar"
 import { supabase } from "../../supabaseclient"
 import "./Achievements.css"
@@ -331,7 +332,7 @@ function Achievements() {
                         {p.display_name.charAt(0)}
                       </div>
                       <div className="ach-name-wrap">
-                        <span className="ach-name">{t(p.display_name)}</span>
+                        <span className="ach-name"><Name color={p.name_color}>{t(p.display_name)}</Name></span>
                         <Badge id={p.badge} />
                         {p.is_you && <span className="ach-you">{t("achievements.you")}</span>}
                       </div>

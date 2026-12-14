@@ -28,3 +28,4 @@
 /* some other pages style every <section> globally */
 .shop-page section.shop-section { margin: 30px 0 0; padding: 0; border: 0; min-height: 0; }
 .shop-page section.shop-restore { margin: 24px 0 0; padding: 16px; min-height: 0; border: 1px solid light-dark(#e3e8f0, hsl(216.9 16.6% 25.3%)); }
+.shop-name { font-size: 26px; }
