@@ -152,6 +152,7 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.onboarding .done .sub { max-width: none; }
 .onboarding .done .btn.primary { margin: 0; }
 
 @media (max-width: 560px) {

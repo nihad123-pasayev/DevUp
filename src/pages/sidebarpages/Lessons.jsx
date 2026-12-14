@@ -958,7 +958,7 @@ function LessonsPage() {
                     <span>{t("lessons.n_lessons", { done: st.done, total: st.total })}</span>
                     <span>{t("lessons.n_stages", { n: r.stages.length })}</span>
                     <span>
-                      {infos.filter((s) => s.isDone).length}/{r.stages.length} {t("stages done")}
+                      {infos.filter((s) => !s.known && s.isDone).length}/{infos.filter((s) => !s.known).length} {t("stages done")}
                     </span>
                   </div>
                   {r.field === "Mobile" && (

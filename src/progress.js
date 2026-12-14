@@ -122,8 +122,9 @@ export function lessonsOf(roadmap) {
   return roadmap.stages.flatMap((s) => s.lessons);
 }
 
+// Units marked as already known are optional, so they are left out of the percentage
 export function roadmapStats(roadmap, progress) {
-  const all = lessonsOf(roadmap);
+  const all = roadmap.stages.filter((s) => !s.known).flatMap((s) => s.lessons);
   const done = all.filter((l) => progress[l.id] === "completed").length;
   const total = all.length;
   return { done, total, percent: total ? Math.round((done / total) * 100) : 0 };
