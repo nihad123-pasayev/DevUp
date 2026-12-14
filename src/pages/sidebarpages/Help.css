@@ -925,3 +925,5 @@ a.help-primary {
     font-size: 24px;
   }
 }
+
+.help-faq-item .help-tour-link { margin: 0 16px 14px; }

@@ -6,9 +6,65 @@ export const FAQ = [
     k: "about platform website information info tell explain describe overview",
   },
   {
+    q: "How does the site work?",
+    a: "Take the guided tour: it walks you through every part of the site. Press Start guided tour below, or use How it works on your Dashboard.",
+    k: "guidedtour tour guide walkthrough tutorial instruction instructions manual around navigate",
+    tour: true,
+  },
+  {
+    q: "Is DevUp free?",
+    a: "Right now, creating an account and learning on DevUp is free.",
+    k: "free price pay payment money cost much premium subscription",
+  },
+  {
+    q: "Which fields are there?",
+    a: "Web, Backend, Mobile, Cybersecurity, Data, AI and DevOps & Cloud.",
+    k: "list courses directions available offer",
+  },
+  {
+    q: "Can I use DevUp in another language?",
+    a: "DevUp is in English. You can use your browser's translate option; code and technology names stay in English.",
+    k: "language translate translation azerbaijani turkish russian english",
+  },
+  {
+    q: "How do I sign up?",
+    a: "Create an account with your email or with Google or GitHub, then finish the second step: choose your field, mark the topics you already know and set your daily study time. The site opens after both steps.",
+    k: "register registration signup create account new onboarding step",
+  },
+  {
+    q: "I did not receive the confirmation email. What should I do?",
+    a: "Check your spam folder first. If nothing arrives, you may already have an account with that email: log in with Google or GitHub, or use Forgot password.",
+    k: "confirmation confirm verification email mail not arrive receive came link spam",
+  },
+  {
+    q: "Can I sign in with Google or GitHub?",
+    a: "Yes, after you have signed up. You can sign up with Google or GitHub on the sign-up page. If you press Google or GitHub on the login page without an account, you are sent to sign up first.",
+    k: "google github login sign up signup account",
+  },
+  {
+    q: "I forgot my password. How do I get back in?",
+    a: "On the login page choose Forgot password, enter your email and follow the link we send you to set a new password.",
+    k: "forgot password reset login sign in",
+  },
+  {
+    q: "How do I turn on two-factor authentication?",
+    a: "Open Settings, go to Account and turn on Two-factor authentication. Install an authenticator app, scan the QR code and type the code. You will be asked for a code when you sign in.",
+    k: "two factor 2fa authentication authenticator security code qr protect",
+  },
+  {
+    q: "Does logging out sign me out everywhere?",
+    a: "No. Log out signs you out only on the device you are using. Your other devices stay signed in.",
+    k: "logout log out sign out device phone computer session",
+  },
+  {
     q: "What is a roadmap and how do I add one?",
     a: "A roadmap is a step-by-step path through one field, such as Web or Backend. Open Lessons, pick a roadmap and choose Add roadmap. It then appears on your Dashboard.",
     k: "field start begin web backend mobile cybersecurity data devops second another new add",
+  },
+  {
+    q: "How do I remove a roadmap?",
+    a: "Open your Dashboard, choose the remove button on the roadmap card and confirm. Your lesson progress is kept.",
+    k: "remove delete roadmap field drop leave stop",
   },
   {
     q: "Which Mobile track should I choose?",
@@ -16,19 +72,29 @@ export const FAQ = [
     k: "react native flutter dart expo",
   },
   {
+    q: "Can I skip topics I already know?",
+    a: "Yes. Mark them when you sign up, or later in Settings > Topics. Marked units are optional: they are left out of your progress percentage and never block the next unit. You can still open and study them.",
+    k: "skip know known already topics optional mark unit",
+  },
+  {
+    q: "How long does it take to finish a roadmap?",
+    a: "It depends on your pace. Set a target date on your Dashboard to see how many lessons a week you need.",
+    k: "long time duration months weeks hours take finish course roadmap",
+  },
+  {
     q: "How does a lesson work?",
     a: "Every lesson has three parts: theory (text and a video), a quiz and a lab. A lesson counts as completed only when all three parts are done.",
     k: "theory video lab quiz parts",
   },
   {
-    q: "Why is the next unit locked?",
-    a: "Lessons inside a unit are open, but the next unit stays locked until you finish the current one, including its Unit Quiz and Unit Project. Units you marked as already known are optional: they are always open and never block the next one.",
-    k: "lock locked unlock",
+    q: "How can the AI assistant in a lesson help me?",
+    a: "On the theory page you can ask the AI assistant about parts you did not understand, or ask it to make a short summary of the lesson.",
+    k: "ai gemini summary explain",
   },
   {
-    q: "How do I pass a Unit Quiz?",
-    a: "A Unit Quiz has 25 questions split into parts. You need at least 70% (18 of 25) to unlock the next unit. If you fail, you can try again.",
-    k: "unit quiz pass score 70 retry",
+    q: "How do I take notes on a lesson?",
+    a: "On a lesson's theory page press Take a note. All your notes are collected under Notes in the sidebar.",
+    k: "note notes write lesson",
   },
   {
     q: "What is a lab and how is it checked?",
@@ -36,9 +102,9 @@ export const FAQ = [
     k: "lab code check step terminal",
   },
   {
-    q: "What is a Unit Project?",
-    a: "Each unit ends with a small project built in milestones. You write the code in the editor, each milestone is checked, and you can see the result in the preview.",
-    k: "unit project milestone",
+    q: "Can I see the solution?",
+    a: "In labs, press Show solution to put the answer in the editor, read it and check it. In projects, the solution can be opened only after you finish, and it is read-only.",
+    k: "solution answer show stuck hint lab project",
   },
   {
     q: "Where does the mobile phone preview come from?",
@@ -46,9 +112,24 @@ export const FAQ = [
     k: "phone preview run",
   },
   {
-    q: "How can the AI assistant in a lesson help me?",
-    a: "On the theory page you can ask the AI assistant about parts you did not understand, or ask it to make a short summary of the lesson.",
-    k: "ai gemini summary explain",
+    q: "What is a Unit Project?",
+    a: "Each unit ends with a small project built in milestones. You write the code in the editor, each milestone is checked, and you can see the result in the preview.",
+    k: "unit project milestone",
+  },
+  {
+    q: "How do I pass a Unit Quiz?",
+    a: "A Unit Quiz has 25 questions split into parts. You need at least 70% (18 of 25) to unlock the next unit. If you fail, you can try again.",
+    k: "unit quiz pass score 70 retry",
+  },
+  {
+    q: "Why is the next unit locked?",
+    a: "Lessons inside a unit are open, but the next unit stays locked until you finish the current one, including its Unit Quiz and Unit Project. Units you marked as already known are optional: they are always open and never block the next one.",
+    k: "lock locked unlock",
+  },
+  {
+    q: "What happens when I finish a unit?",
+    a: "The next unit unlocks and you can continue with its lessons. Your progress percentage goes up on your Dashboard.",
+    k: "finish complete done unit next after happens",
   },
   {
     q: "What is the Certification Project?",
@@ -61,24 +142,44 @@ export const FAQ = [
     k: "final exam test time limit rules",
   },
   {
+    q: "Why can't I start the Final Exam?",
+    a: "The exam opens only after you pass every Unit Quiz of the roadmap and finish the Certification Project. The exam page lists what is still missing.",
+    k: "cannot start open exam button disabled locked missing requirement",
+  },
+  {
+    q: "How many times can I take the Final Exam?",
+    a: "You have 5 attempts in 24 hours. If you use them all, wait and try again later.",
+    k: "exam attempts tries retry again fail failed limit",
+  },
+  {
+    q: "Can I copy or switch tabs during the Final Exam?",
+    a: "No. Copy, cut and right-click are turned off. You may leave the tab or window 10 times; on the next one the attempt is cancelled and you have to try again.",
+    k: "cheat cheating copy paste tab window switch leave cancelled canceled exam ai",
+  },
+  {
     q: "How do I earn a certificate?",
     a: "Pass all Unit Quizzes of the roadmap, finish its Certification Project and then pass the Final Exam. Your certificate appears under Certificates, where you can view it and download it as a PDF.",
     k: "certificate pdf download",
   },
   {
-    q: "How do I change my username or profile details?",
-    a: "Open Settings and go to Profile. There you can change your username (3 to 20 characters: letters, numbers and _), full name, bio, country, links and photo, then save.",
-    k: "username user name nickname profile edit rename bio photo avatar picture country link github linkedin portfolio",
-  },
-  {
-    q: "How do I change my email?",
-    a: "Open Settings, go to Account and choose to change your email. We send a confirmation link to the new address; your current email stays active until you confirm.",
-    k: "email mail address change",
-  },
-  {
     q: "The name on my certificate is wrong. What should I do?",
     a: "The name is taken from your account when the certificate is issued and can't be edited by users. Write to devup.support.az@gmail.com and we will fix it.",
     k: "certificate name wrong change",
+  },
+  {
+    q: "Where can I see my progress?",
+    a: "Your Dashboard shows lessons completed, learning time, your day streak and the percentage of each roadmap. Lessons shows progress inside every unit.",
+    k: "progress percent percentage stats statistics completed far track see",
+  },
+  {
+    q: "Is my progress saved on every device?",
+    a: "Yes. Your progress is stored in your account, so you can continue on any device after you sign in.",
+    k: "progress save sync device phone study computer",
+  },
+  {
+    q: "How do I set a study goal?",
+    a: "Use the Set a target date card on your Dashboard: pick a roadmap and a date, and it shows how many lessons a week you need.",
+    k: "goal daily target date plan schedule pace deadline",
   },
   {
     q: "What are XP, streaks and the leaderboard?",
@@ -89,6 +190,21 @@ export const FAQ = [
     q: "Can I hide my name on the leaderboard?",
     a: "Yes. Open Settings and turn on the leaderboard privacy option. Other learners will see you as Anonymous learner.",
     k: "anonymous hide privacy leaderboard",
+  },
+  {
+    q: "What are Daily challenges?",
+    a: "Three small coding tasks every day. Solving them earns XP and coins, and finishing all three gives a bonus.",
+    k: "daily challenge challenges coin coins earn task",
+  },
+  {
+    q: "What is My Mistakes?",
+    a: "Questions you answer wrong in a quiz are saved under My Mistakes in the sidebar. You can try them again there; a question leaves the list once you get it right.",
+    k: "mistake mistakes wrong answers review errors",
+  },
+  {
+    q: "What is the Simulator?",
+    a: "The Simulator is a company workspace where you practise real job tasks: they arrive by mail with a deadline and you solve them on a virtual computer. Open it from the sidebar.",
+    k: "simulator company job work computer manager tasks",
   },
   {
     q: "What can I find in Projects?",
@@ -121,9 +237,19 @@ export const FAQ = [
     k: "community forum post answer",
   },
   {
-    q: "How do I switch between light and dark theme?",
-    a: "Open Settings, go to Appearance and pick Light, Dark or System. Your choice is remembered.",
-    k: "dark mode theme light white appearance color colour look",
+    q: "How do I change my username or profile details?",
+    a: "Open Settings and go to Profile. There you can change your username (3 to 20 characters: letters, numbers and _), full name, bio, country, links and photo, then save.",
+    k: "username user name nickname profile edit rename bio photo avatar picture country link github linkedin portfolio",
+  },
+  {
+    q: "How do I add a profile photo?",
+    a: "Open Settings, go to Profile and choose Upload photo. To take it away, use Remove next to it.",
+    k: "photo picture avatar upload profile",
+  },
+  {
+    q: "How do I change my email?",
+    a: "Open Settings, go to Account and choose to change your email. We send a confirmation link to the new address; your current email stays active until you confirm.",
+    k: "email mail address change",
   },
   {
     q: "How do I change my password?",
@@ -131,14 +257,14 @@ export const FAQ = [
     k: "password change",
   },
   {
-    q: "I forgot my password. How do I get back in?",
-    a: "On the login page choose Forgot password, enter your email and follow the link we send you to set a new password.",
-    k: "forgot password reset login sign in",
+    q: "How do I switch between light and dark theme?",
+    a: "Open Settings, go to Appearance and pick Light, Dark or System. Your choice is remembered.",
+    k: "dark mode theme light white appearance color colour look",
   },
   {
-    q: "Can I sign in with Google or GitHub?",
-    a: "Yes, after you have signed up. You can sign up with Google or GitHub on the sign-up page. If you press Google or GitHub on the login page without an account, you are sent to sign up first.",
-    k: "google github login sign up signup account",
+    q: "How do I hide, rename or move the robot?",
+    a: "Open Settings, go to Appearance to turn DevBot off or give it a name. To move it, drag it anywhere on the screen.",
+    k: "robot devbot bot hide off disable rename name move drag remove",
   },
   {
     q: "How do I reset my progress?",
@@ -149,132 +275,6 @@ export const FAQ = [
     q: "How do I delete my account or my data?",
     a: "Open Settings and use Delete account in the Danger zone. For other data deletion requests, write to devup.support.az@gmail.com.",
     k: "delete account data remove",
-  },
-  {
-    q: "Is my progress saved on every device?",
-    a: "Yes. Your progress is stored in your account, so you can continue on any device after you sign in.",
-    k: "progress save sync device phone study computer",
-  },
-  {
-    q: "How do I add a profile photo?",
-    a: "Open Settings, go to Profile and choose Upload photo. To take it away, use Remove next to it.",
-    k: "photo picture avatar upload profile",
-  },
-  {
-    q: "How many times can I take the Final Exam?",
-    a: "You have 5 attempts in 24 hours. If you use them all, wait and try again later.",
-    k: "exam attempts tries retry again fail failed limit",
-  },
-  {
-    q: "What is My Mistakes?",
-    a: "Questions you answer wrong in a quiz are saved under My Mistakes in the sidebar. You can try them again there; a question leaves the list once you get it right.",
-    k: "mistake mistakes wrong answers review errors",
-  },
-  {
-    q: "What are Daily challenges?",
-    a: "Three small coding tasks every day. Solving them earns XP and coins, and finishing all three gives a bonus.",
-    k: "daily challenge challenges coin coins earn task",
-  },
-  {
-    q: "What is the Simulator?",
-    a: "The Simulator is a company workspace where you practise real job tasks: they arrive by mail with a deadline and you solve them on a virtual computer. Open it from the sidebar.",
-    k: "simulator company job work computer manager tasks",
-  },
-  {
-    q: "How do I hide, rename or move the robot?",
-    a: "Open Settings, go to Appearance to turn DevBot off or give it a name. To move it, drag it anywhere on the screen.",
-    k: "robot devbot bot hide off disable rename name move drag remove",
-  },
-  {
-    q: "How do I take notes on a lesson?",
-    a: "On a lesson's theory page press Take a note. All your notes are collected under Notes in the sidebar.",
-    k: "note notes write lesson",
-  },
-  {
-    q: "How do I sign up?",
-    a: "Create an account with your email or with Google or GitHub, then finish the second step: choose your field, mark the topics you already know and set your daily study time. The site opens after both steps.",
-    k: "register registration signup create account new onboarding step",
-  },
-  {
-    q: "I did not receive the confirmation email. What should I do?",
-    a: "Check your spam folder first. If nothing arrives, you may already have an account with that email: log in with Google or GitHub, or use Forgot password.",
-    k: "confirmation confirm verification email mail not arrive receive came link spam",
-  },
-  {
-    q: "Can I skip topics I already know?",
-    a: "Yes. Mark them when you sign up, or later in Settings > Topics. Marked units are optional: they are left out of your progress percentage and never block the next unit. You can still open and study them.",
-    k: "skip know known already topics optional mark unit",
-  },
-  {
-    q: "Why can't I start the Final Exam?",
-    a: "The exam opens only after you pass every Unit Quiz of the roadmap and finish the Certification Project. The exam page lists what is still missing.",
-    k: "cannot start open exam button disabled locked missing requirement",
-  },
-  {
-    q: "Can I copy or switch tabs during the Final Exam?",
-    a: "No. Copy, cut and right-click are turned off. You may leave the tab or window 10 times; on the next one the attempt is cancelled and you have to try again.",
-    k: "cheat cheating copy paste tab window switch leave cancelled canceled exam ai",
-  },
-  {
-    q: "Can I see the solution?",
-    a: "In labs, press Show solution to put the answer in the editor, read it and check it. In projects, the solution can be opened only after you finish, and it is read-only.",
-    k: "solution answer show stuck hint lab project",
-  },
-  {
-    q: "How do I turn on two-factor authentication?",
-    a: "Open Settings, go to Account and turn on Two-factor authentication. Install an authenticator app, scan the QR code and type the code. You will be asked for a code when you sign in.",
-    k: "two factor 2fa authentication authenticator security code qr protect",
-  },
-  {
-    q: "Can I use DevUp in another language?",
-    a: "DevUp is in English. You can use your browser's translate option; code and technology names stay in English.",
-    k: "language translate translation azerbaijani turkish russian english",
-  },
-  {
-    q: "Does logging out sign me out everywhere?",
-    a: "No. Log out signs you out only on the device you are using. Your other devices stay signed in.",
-    k: "logout log out sign out device phone computer session",
-  },
-  {
-    q: "Is DevUp free?",
-    a: "Right now, creating an account and learning on DevUp is free.",
-    k: "free price pay payment money cost much premium subscription",
-  },
-  {
-    q: "How does the site work?",
-    a: "Take the guided tour: it walks you through every part of the site. Press Start guided tour below, or use How it works on your Dashboard.",
-    k: "guidedtour tour guide walkthrough tutorial instruction instructions manual around navigate",
-    tour: true,
-  },
-  {
-    q: "Where can I see my progress?",
-    a: "Your Dashboard shows lessons completed, learning time, your day streak and the percentage of each roadmap. Lessons shows progress inside every unit.",
-    k: "progress percent percentage stats statistics completed far track see",
-  },
-  {
-    q: "How do I set a study goal?",
-    a: "Use the Set a target date card on your Dashboard: pick a roadmap and a date, and it shows how many lessons a week you need.",
-    k: "goal daily target date plan schedule pace deadline",
-  },
-  {
-    q: "How do I remove a roadmap?",
-    a: "Open your Dashboard, choose the remove button on the roadmap card and confirm. Your lesson progress is kept.",
-    k: "remove delete roadmap field drop leave stop",
-  },
-  {
-    q: "How long does it take to finish a roadmap?",
-    a: "It depends on your pace. Set a target date on your Dashboard to see how many lessons a week you need.",
-    k: "long time duration months weeks hours take finish course roadmap",
-  },
-  {
-    q: "What happens when I finish a unit?",
-    a: "The next unit unlocks and you can continue with its lessons. Your progress percentage goes up on your Dashboard.",
-    k: "finish complete done unit next after happens",
-  },
-  {
-    q: "Which fields are there?",
-    a: "Web, Backend, Mobile, Cybersecurity, Data, AI and DevOps & Cloud.",
-    k: "list courses directions available offer",
   },
   {
     q: "How do I contact the DevUp team?",

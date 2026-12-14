@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import Sidebar from "../Sidebar";
 import "./Help.css";
 import { FAQ, botReply } from "../faq.js";
+import { requestTour } from "../tour.js";
+import { useNavigate } from "react-router-dom";
 import { useT } from "../../i18n/useT";
 import { getState, subscribe } from "../devbot/bus.js";
 import BotSvg from "../devbot/BotSvg.jsx";
@@ -103,6 +105,12 @@ function highlight(text, query) {
 
 export default function Help() {
   const { t } = useT();
+  const navigate = useNavigate();
+  // the tour runs on the Dashboard
+  const openTour = () => {
+    requestTour();
+    navigate("/dashboard");
+  };
   const botName = useSyncExternalStore(subscribe, getState).name || "DevBot";
 
   // FAQ search
@@ -334,6 +342,11 @@ export default function Help() {
                         <span className="help-faq-q">{highlight(t(f.q), query)}</span>
                       </summary>
                       <p>{highlight(t(f.a), query)}</p>
+                      {f.tour && (
+                        <button type="button" className="help-contact-link help-tour-link" onClick={openTour}>
+                          {t("Start guided tour")}
+                        </button>
+                      )}
                     </details>
                   ))}
                   {shownFaq.length === 0 && (
@@ -380,6 +393,11 @@ export default function Help() {
                                 </button>
                               ))}
                             </div>
+                          )}
+                          {m.tour && (
+                            <button type="button" className="help-contact-link" onClick={openTour}>
+                              {t("Start guided tour")}
+                            </button>
                           )}
                           {m.contact && (
                             <button type="button" className="help-contact-link" onClick={() => openTab("contact")}>
