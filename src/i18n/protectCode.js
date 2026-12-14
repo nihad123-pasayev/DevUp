@@ -10,12 +10,12 @@ export const SELECTOR = [
   ".lessons-stage-title", ".lessons-tab", ".lessons-card-field", "[class*='logo']", "[class*='brand']",
   ".cf-paper", ".cf-program", ".cf-name", ".brand", ".vf-brand", ".vf-logo",
   ".chip", ".settings-chip", ".notes-chip", ".resources-tags", ".community-tags",
-  ".term", ".tech-pill",
+  ".term", ".tech-pill", ".hero h1", ".rm-top", ".rm-tabs",
 ].join(",");
 
 // Hansı elementdə olmasından asılı olmayaraq ingiliscə qalan adlar (ixtisas, texnologiya, xidmət)
 const NAMES = new Set([
-  "Web", "Backend", "Mobile", "Cybersecurity", "Data", "Artificial Intelligence", "DevOps", "DevOps & Cloud",
+  "Web", "Backend", "Mobile", "Cybersecurity", "Data", "Artificial Intelligence", "DevOps", "DevOps & Cloud", "Security", "AI",
   "HTML", "CSS", "JavaScript", "TypeScript", "React", "Next.js", "Git", "Node.js", "Redis", "Supabase",
   "React Native", "Flutter", "AWS", "Docker", "SQL", "Python", "DevUp", "Google", "GitHub",
 ]);
