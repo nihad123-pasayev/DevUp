@@ -1,0 +1,101 @@
+import { useState } from "react";
+import Page from "../Page";
+import { runRpc, useRpc } from "../useRpc";
+
+const pretty = (v) => (v == null ? "" : JSON.stringify(v, null, 2));
+
+function Editor({ id }) {
+  const state = useRpc("admin_lesson", { p_id: id });
+  if (!state.data) return <p className="ad-mute">{state.error || "Loading..."}</p>;
+  if (!state.data.has_content) return <p className="ad-mute">This lesson has no content yet.</p>;
+  return <Form id={id} lesson={state.data} />;
+}
+
+function Form({ id, lesson }) {
+  const [theory, setTheory] = useState(lesson.theory ?? "");
+  const [video, setVideo] = useState(lesson.video_url ?? "");
+  const [quiz, setQuiz] = useState(pretty(lesson.quiz));
+  const [lab, setLab] = useState(pretty(lesson.lab_data));
+  const [note, setNote] = useState("");
+  const exam = lesson.kind === "exam";
+
+  async function save(e) {
+    e.preventDefault();
+    let q;
+    let l;
+    try {
+      q = quiz.trim() ? JSON.parse(quiz) : null;
+      l = lab.trim() ? JSON.parse(lab) : null;
+    } catch (err) {
+      setNote("JSON error: " + err.message);
+      return;
+    }
+    if (!window.confirm("Save? Learners will see the change at once.")) return;
+    const r = await runRpc("admin_save_lesson", { p_id: id, p_theory: theory, p_video: video, p_quiz: q, p_lab: l });
+    setNote(r.ok ? "Saved." : "Not saved.");
+  }
+
+  return (
+    <form className="ad-card ad-form" onSubmit={save}>
+      <h2>{lesson.title}</h2>
+      <label>
+        Video link
+        <input value={video} onChange={(e) => setVideo(e.target.value)} />
+      </label>
+      <label>
+        Theory
+        <textarea rows={16} value={theory} onChange={(e) => setTheory(e.target.value)} />
+      </label>
+      {exam ? (
+        <p className="ad-mute">Exam questions are stored separately and are not edited here.</p>
+      ) : (
+        <>
+          <label>
+            Quiz (JSON)
+            <textarea className="ad-code" rows={12} spellCheck={false} value={quiz} onChange={(e) => setQuiz(e.target.value)} />
+          </label>
+          <label>
+            Lab or project (JSON)
+            <textarea className="ad-code" rows={12} spellCheck={false} value={lab} onChange={(e) => setLab(e.target.value)} />
+          </label>
+        </>
+      )}
+      <button type="submit" className="ad-primary">
+        Save lesson
+      </button>
+      {note && <p role="status">{note}</p>}
+    </form>
+  );
+}
+
+export default function Content() {
+  const state = useRpc("admin_tree");
+  const [road, setRoad] = useState("");
+  const [stage, setStage] = useState("");
+  const [lesson, setLesson] = useState("");
+  const roads = state.data ?? [];
+  const stages = roads.find((r) => r.id === road)?.stages ?? [];
+  const lessons = stages.find((s) => s.id === stage)?.lessons ?? [];
+
+  const pick = (label, value, set, items) => (
+    <select aria-label={label} value={value} onChange={(e) => set(e.target.value)}>
+      <option value="">{label}</option>
+      {items.map((x) => (
+        <option value={x.id} key={x.id}>
+          {x.title}
+        </option>
+      ))}
+    </select>
+  );
+
+  return (
+    <Page title="Content" text="Fix lesson text, video, quiz and lab." state={state}>
+      <div className="ad-tools">
+        {pick("Roadmap", road, (v) => { setRoad(v); setStage(""); setLesson(""); }, roads)}
+        {pick("Unit", stage, (v) => { setStage(v); setLesson(""); }, stages)}
+        {pick("Lesson", lesson, setLesson, lessons)}
+      </div>
+      {lesson && <Editor id={lesson} key={lesson} />}
+    </Page>
+  );
+}
