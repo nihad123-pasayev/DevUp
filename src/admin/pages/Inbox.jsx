@@ -112,6 +112,7 @@ export default function Inbox() {
             {r.user_id ? <Link to={`/users/${r.user_id}`}>{r.who || "User"}</Link> : "Deleted user"} ·{" "}
             {when(r.created_at)}
           </p>
+          {r.kind === "resource" && r.status !== "done" && <Link to="/resources">Add it on the Resources page</Link>}
           {r.user_id && <Reply row={r} />}
           <div className="ad-tools">
             {STATUS.filter(([v]) => v !== r.status).map(([v, l]) => (

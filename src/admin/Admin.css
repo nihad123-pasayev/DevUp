@@ -163,3 +163,4 @@ a.ad-card:hover .ad-go { color: var(--blue); }
 .ad-mail summary { display: flex; justify-content: space-between; gap: 12px; cursor: pointer; }
 .ad-mail summary > small { flex-shrink: 0; }
 .ad-mail summary > span { min-width: 0; overflow-wrap: anywhere; }
+.ad-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
