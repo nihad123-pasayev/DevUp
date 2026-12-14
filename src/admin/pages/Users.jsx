@@ -21,6 +21,21 @@ export default function Users() {
   );
   const shown = rows.slice(page * 50, page * 50 + 50);
 
+  function download() {
+    // a leading = + - @ would run as a formula in Excel
+    const cell = (v) => `"${String(v ?? "").replace(/^[=+\-@]/, "'$&").replaceAll('"', '""')}"`;
+    const lines = [
+      ["Name", "Username", "Email", "Fields", "Joined", "Last active"],
+      ...rows.map((u) => [u.full_name, u.username, u.email, u.fields?.join(" "), u.created_at, u.last_active]),
+    ];
+    const url = URL.createObjectURL(new Blob(["\ufeff" + lines.map((l) => l.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `devup-users-${filter}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <Page
       title={filter === "all" ? "Users" : title}
@@ -53,6 +68,9 @@ export default function Users() {
             </option>
           ))}
         </select>
+        <button type="button" disabled={!rows.length} onClick={download}>
+          Download CSV
+        </button>
       </div>
       <div className="ad-card ad-scroll ad-flush">
         <table>

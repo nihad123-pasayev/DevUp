@@ -1,0 +1,20 @@
+.site-banner {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(560px, calc(100vw - 24px));
+  padding: 12px 12px 12px 18px;
+  border-radius: 14px;
+  background: #162136;
+  border: 1px solid #2b3a57;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+}
+.site-banner p { flex: 1; margin: 0; overflow-wrap: anywhere; }
+.site-banner button { width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: #fff; font-size: 22px; cursor: pointer; }

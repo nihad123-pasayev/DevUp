@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Page from "../Page";
 import { runRpc, useRpc, when } from "../useRpc";
 import { Chips } from "../ui";
+import { callAdmin } from "../actions";
 
 const KINDS = [
   ["all", "Everything"],
@@ -19,6 +20,54 @@ const STATUS = [
   ["reviewing", "In review"],
   ["done", "Done"],
 ];
+
+function Reply({ row, onSent }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function send(e) {
+    e.preventDefault();
+    setBusy(true);
+    setNote("");
+    const { data, error } = await callAdmin(
+      { userId: row.user_id, subject: `DevUp: ${row.title}`.slice(0, 150), message: text },
+      "admin-send-mail",
+    );
+    setBusy(false);
+    if (error || !data.sent) return setNote(error ?? "The email could not be sent.");
+    setText("");
+    setOpen(false);
+    setNote("Reply sent by email.");
+    onSent?.();
+  }
+
+  return (
+    <>
+      {open ? (
+        <form className="ad-form" onSubmit={send}>
+          <textarea rows={4} required minLength={3} maxLength={5000} aria-label="Reply" placeholder="Your reply (sent to the user by email)" value={text} onChange={(e) => setText(e.target.value)} />
+          <div className="ad-tools">
+            <button type="submit" className="ad-primary" disabled={busy}>
+              {busy ? "Sending..." : "Send reply"}
+            </button>
+            <button type="button" onClick={() => setOpen(false)}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className="ad-tools">
+          <button type="button" onClick={() => setOpen(true)}>
+            Reply
+          </button>
+        </div>
+      )}
+      {note && <p role="status">{note}</p>}
+    </>
+  );
+}
 
 export default function Inbox() {
   const state = useRpc("admin_inbox");
@@ -63,6 +112,7 @@ export default function Inbox() {
             {r.user_id ? <Link to={`/users/${r.user_id}`}>{r.who || "User"}</Link> : "Deleted user"} ·{" "}
             {when(r.created_at)}
           </p>
+          {r.user_id && <Reply row={r} />}
           <div className="ad-tools">
             {STATUS.filter(([v]) => v !== r.status).map(([v, l]) => (
               <button type="button" key={v} onClick={() => mark(r, v)}>
