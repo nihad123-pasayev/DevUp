@@ -110,6 +110,7 @@ export default function FinalExamPage() {
   const [confirm, setConfirm] = useState(false);
   const [confetti, setConfetti] = useState(false);
   const [sendError, setSendError] = useState("");
+  const [projectId, setProjectId] = useState(null); // certification project that is still open
   const finishing = useRef(false);
   const failed = useRef(false); // stops the timer from resending every second
 
@@ -126,6 +127,36 @@ export default function FinalExamPage() {
       off = true;
     };
   }, [id]);
+
+  // the exam opens only after the certification project (the server checks this too)
+  const stageId = res.lesson?.stage_id;
+  useEffect(() => {
+    if (!stageId) return;
+    let off = false;
+    (async () => {
+      const stage = await supabase.from("stages").select("roadmap_id").eq("id", stageId).maybeSingle();
+      if (!stage.data) return;
+      const project = await supabase
+        .from("lessons")
+        .select("id, stages!inner(roadmap_id, kind)")
+        .eq("kind", "project")
+        .eq("stages.kind", "project")
+        .eq("stages.roadmap_id", stage.data.roadmap_id);
+      const ids = (project.data || []).map((l) => l.id);
+      if (!ids.length) return;
+      const done = await supabase
+        .from("user_progress")
+        .select("lesson_id")
+        .eq("status", "completed")
+        .in("lesson_id", ids);
+      if (off || done.error) return;
+      const finished = new Set(done.data.map((r) => r.lesson_id));
+      setProjectId(ids.find((x) => !finished.has(x)) ?? null);
+    })();
+    return () => {
+      off = true;
+    };
+  }, [stageId]);
 
   const questions = useMemo(
     () => (Array.isArray(res.content?.quiz) ? res.content.quiz : []),
@@ -155,7 +186,9 @@ export default function FinalExamPage() {
         setSendError(
           error?.message?.includes("EXAM_LIMIT")
             ? "You've used all 5 attempts for today. Try again tomorrow."
-            : "Couldn't submit the exam. Check your connection and try again.",
+            : error?.message?.includes("PROJECT_REQUIRED")
+              ? "Finish the certification project first."
+              : "Couldn't submit the exam. Check your connection and try again.",
         );
         return;
       }
@@ -253,9 +286,14 @@ export default function FinalExamPage() {
             <li>{t("finalexam.when_time_runs_out_the")}</li>
             <li>{t("finalexam.passing_completes_the_whole_field")}</li>
           </ul>
+          {projectId && <p className="fx-muted" role="alert">{t("Finish the certification project first.")}</p>}
           <div className="fx-actions">
             <button className="fx-btn" onClick={() => navigate(LESSONS_PATH)}>{t("finalexam.back")}</button>
-            <button className="fx-btn is-primary" onClick={begin}>{t("finalexam.start_exam")}</button>
+            {projectId ? (
+              <button className="fx-btn is-primary" onClick={() => navigate(`/capstone/${projectId}`)}>{t("Go to the project")}</button>
+            ) : (
+              <button className="fx-btn is-primary" onClick={begin}>{t("finalexam.start_exam")}</button>
+            )}
           </div>
         </div>
       </div>

@@ -1617,6 +1617,8 @@ const tr = {
   "Your topics": "Konuların",
   "Tick or untick the units you know well.": "İyi bildiğin üniteleri işaretle veya işareti kaldır.",
   "Change": "Değiştir",
+  "Finish the certification project first.": "Önce sertifika projesini bitir.",
+  "Go to the project": "Projeye git",
 };
 
 export default tr;

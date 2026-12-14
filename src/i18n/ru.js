@@ -1640,6 +1640,8 @@ const ru = {
   "Your topics": "Ваши темы",
   "Tick or untick the units you know well.": "Отметьте или снимите разделы, которые хорошо знаете.",
   "Change": "Изменить",
+  "Finish the certification project first.": "Сначала завершите сертификационный проект.",
+  "Go to the project": "Перейти к проекту",
 };
 
 export default ru;

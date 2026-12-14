@@ -1643,6 +1643,8 @@ const az = {
   "Your topics": "Sənin mövzuların",
   "Tick or untick the units you know well.": "Yaxşı bildiyin bölmələri işarələ və ya işarəni götür.",
   "Change": "Dəyiş",
+  "Finish the certification project first.": "Əvvəlcə sertifikat layihəsini bitir.",
+  "Go to the project": "Layihəyə keç",
 };
 
 export default az;
