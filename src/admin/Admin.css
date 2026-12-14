@@ -73,7 +73,7 @@ a.ad-card:hover .ad-go { color: var(--blue); }
 .ad-page .ad-chips button { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border-radius: 999px; font-size: 13px; }
 .ad-chips button span { color: var(--mute); }
 .ad-page .ad-chips button.on span { color: #fff; }
-.ad-search { width: 100%; max-width: 420px; box-sizing: border-box; }
+.ad-search { flex: 1 1 240px; max-width: 420px; box-sizing: border-box; }
 .ad-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--page); color: var(--mute); font-size: 12px; font-weight: 800; white-space: nowrap; }
 .ad-badge.good { background: light-dark(#e4f5ea, hsl(143 40% 16%)); color: light-dark(#17703d, hsl(143 50% 65%)); }
 .ad-badge.bad { background: light-dark(#fbe9e7, hsl(6 40% 18%)); color: light-dark(#a93226, hsl(6 70% 70%)); }

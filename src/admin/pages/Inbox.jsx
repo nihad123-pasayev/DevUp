@@ -41,12 +41,15 @@ export default function Inbox() {
         onChange={setStatus}
         items={STATUS.map(([v, l]) => [v, l, (state.data ?? []).filter((r) => r.status === v).length])}
       />
-      <Chips
-        label="Type"
-        value={kind}
-        onChange={setKind}
-        items={KINDS.map(([v, l]) => [v, l, (state.data ?? []).filter((r) => r.status === status && (v === "all" || r.kind === v)).length])}
-      />
+      <div className="ad-tools">
+        <select aria-label="Type" value={kind} onChange={(e) => setKind(e.target.value)}>
+          {KINDS.map(([v, l]) => (
+            <option value={v} key={v}>
+              {l} ({(state.data ?? []).filter((r) => r.status === status && (v === "all" || r.kind === v)).length})
+            </option>
+          ))}
+        </select>
+      </div>
       {rows.map((r) => (
         <article className="ad-card" key={r.kind + r.ref}>
           <h2>{r.title}</h2>

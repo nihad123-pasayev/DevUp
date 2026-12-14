@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import Page from "../Page";
 import { when } from "../useRpc";
 import { FILTERS, nameOf, useAllUsers, useOnline } from "../useAllUsers";
-import { Avatar, Chips } from "../ui";
+import { Avatar } from "../ui";
 
 export default function Users() {
   const [params, setParams] = useSearchParams();
@@ -27,26 +27,33 @@ export default function Users() {
       text={users.loading ? "" : `${rows.length} ${rows.length === 1 ? "person" : "people"}`}
       state={users}
     >
-      <Chips
-        label="Filter"
-        value={filter}
-        items={FILTERS.map(([v, text, t]) => [v, text, users.data.filter((u) => t(u, online)).length])}
-        onChange={(v) => {
-          setParams(v === "all" ? {} : { filter: v });
-          setPage(0);
-        }}
-      />
-      <input
-        className="ad-search"
-        type="search"
-        placeholder="Search by name, username or email"
-        aria-label="Search users"
-        value={search}
-        onChange={(e) => {
-          setSearch(e.target.value);
-          setPage(0);
-        }}
-      />
+      <div className="ad-tools">
+        <input
+          className="ad-search"
+          type="search"
+          placeholder="Search by name, username or email"
+          aria-label="Search users"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(0);
+          }}
+        />
+        <select
+          aria-label="Filter"
+          value={filter}
+          onChange={(e) => {
+            setParams(e.target.value === "all" ? {} : { filter: e.target.value });
+            setPage(0);
+          }}
+        >
+          {FILTERS.map(([v, text, t]) => (
+            <option value={v} key={v}>
+              {text} ({users.data.filter((u) => t(u, online)).length})
+            </option>
+          ))}
+        </select>
+      </div>
       <div className="ad-card ad-scroll ad-flush">
         <table>
           <thead>
