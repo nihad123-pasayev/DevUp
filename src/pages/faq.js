@@ -34,7 +34,7 @@ export const FAQ = [
   {
     q: "I did not receive the confirmation email. What should I do?",
     a: "Check your spam folder first. If nothing arrives, you may already have an account with that email: log in with Google or GitHub, or use Forgot password.",
-    k: "confirmation confirm verification email mail not arrive receive came link spam",
+    k: "confirmation confirm verification email mail not arrive receive came link spam inbox message",
   },
   {
     q: "Can I sign in with Google or GitHub?",
@@ -194,12 +194,72 @@ export const FAQ = [
   {
     q: "What are Daily challenges?",
     a: "Three small coding tasks every day. Solving them earns XP and coins, and finishing all three gives a bonus.",
-    k: "daily challenge challenges coin coins earn task",
+    k: "daily challenge challenges task tasks skip",
+  },
+  {
+    q: "How do I earn coins?",
+    a: "Solve Daily challenges (up to 40 coins a day with the bonus for all three) and finish Simulator tasks on time. A missed Simulator deadline costs coins. Another learner can also send you coins.",
+    k: "come coin coins earn earning get collect gain make receive points balance money",
   },
   {
     q: "What can I buy with coins?",
-    a: "Open the Shop in the sidebar: streak badges, code editor themes, DevBot accessories, profile banners, avatar frames and streak restore. You can also boost your own Community question for 24 hours, or send coins or an item as a gift from another learner's profile. Coins never buy lessons, exams or certificates.",
-    k: "shop store buy spend coins badge theme restore streak boost accessory banner frame",
+    a: "Open Shop in the sidebar. You can buy streak badges, name colours, code editor themes, DevBot accessories, hoodies and skins, message bubbles, chat backgrounds, profile banners and avatar frames, or restore your streak. Coins never buy lessons, exams or certificates.",
+    k: "shop store market coin coins buy purchase spend items item use",
+  },
+  {
+    q: "What are the prices of the items?",
+    a: "Themes 500, DevBot accessories and hoodies 400 to 800, skins 1500 to 1800, bubbles 500 to 1000, chat backgrounds 400 to 600, banners 700 to 900, frames 1000, name colours 600 to 2000 and streak badges 500, 1500 and 4000 coins.",
+    k: "price prices cost costs expensive cheap coin coins much item items crown",
+  },
+  {
+    q: "Can I buy coins with real money?",
+    a: "No. Coins are only earned on DevUp or received from another learner. They can't be bought or turned into money.",
+    k: "real money buy purchase coins pay card dollars manat sell cash",
+  },
+  {
+    q: "I lost my streak. Can I restore it?",
+    a: "Yes, in the Shop, within 3 days of the missed day. Each missed day counts as one restore, you have 3 a week, and the price goes 150, 300, 600 coins. Your Dashboard shows a notice when a restore is possible.",
+    k: "streak restore recover repair lost lose broke broken miss missed gap back return reset fire flame",
+  },
+  {
+    q: "What are the flame badges next to names?",
+    a: "They are streak badges. Reach a best streak of 30, 90 or 180 days, then buy the bronze, silver or gold badge in the Shop. It shows next to your name on your profile, the leaderboard and in Community.",
+    k: "badge badges flame fire shield icon next name streak bronze silver gold 30 90 180",
+  },
+  {
+    q: "How do I get a new code editor colour theme?",
+    a: "Buy a theme in the Shop (Neon, Matrix, Retro, Ocean, Sakura or Midnight). It applies to the code editors in lessons, projects and the Simulator. Press Take off to return to the normal look.",
+    k: "code editor theme themes colour color neon matrix retro ocean sakura midnight syntax ide",
+  },
+  {
+    q: "How can I dress up DevBot?",
+    a: "In the Shop you can buy hats, glasses and headphones, hoodie colours, or a whole skin: Astronaut, Ninja or Wizard. A skin replaces the hoodie and hat while you wear it.",
+    k: "devbot robot bot dress clothes outfit wear accessory accessories hat cap crown glasses headphones hoodie skin skins costume astronaut ninja wizard customize",
+  },
+  {
+    q: "How do I decorate my profile?",
+    a: "Buy a profile banner, an animated avatar frame or a name colour in the Shop. Other learners see them on your profile; your frame and name colour also show in your sidebar card.",
+    k: "decorate customize customise style profile banner cover frame border circle avatar name colour color nickname look pretty",
+  },
+  {
+    q: "How do I change my message colour or chat background?",
+    a: "Buy a message bubble or a chat background in the Shop. Both sides see your bubble colour; the background is only on your own screen.",
+    k: "message messages chat bubble bubbles background wallpaper colour color conversation dm",
+  },
+  {
+    q: "How do I send a gift or coins to someone?",
+    a: "Open the learner's profile (search by name or @username on your Profile page) and press Send a gift. You can buy them an item, or send 10 to 500 coins a day. Streak badges can't be gifted.",
+    k: "gift gifts present send give transfer share coins item friend someone another user learner person",
+  },
+  {
+    q: "How do I move my question to the top?",
+    a: "Open your own question in Community and press Boost for 24h. It stays at the top for 24 hours and costs 250 coins.",
+    k: "boost question top promote pin highlight community first up",
+  },
+  {
+    q: "How is my learning time counted?",
+    a: "Time is counted while you are on a lesson, project, certification project or exam page. It stops after 30 minutes without any activity.",
+    k: "learning study time timer hours minutes counted count tracking spent zero not changing",
   },
   {
     q: "What is My Mistakes?",
@@ -264,7 +324,7 @@ export const FAQ = [
   {
     q: "How do I switch between light and dark theme?",
     a: "Open Settings, go to Appearance and pick Light, Dark or System. Your choice is remembered.",
-    k: "dark mode theme light white appearance color colour look",
+    k: "dark mode theme light white appearance color colour look change",
   },
   {
     q: "How do I hide, rename or move the robot?",
@@ -362,6 +422,8 @@ const GENERIC = new Set(
 );
 
 function weight(w) {
+  // once a question is read as "show me how the site works", that wins
+  if (w === "guidedtour") return 6;
   if (GENERIC.has(w)) return 0.5;
   const n = FAQ_INDEX.filter((e) => e.strong.includes(w)).length;
   return n ? Math.log(1 + FAQ_INDEX.length / n) : 1;
@@ -374,6 +436,13 @@ function findAnswers(text) {
     /\bhow\b[\w\s]{0,25}?\b(devup|it|this|everything)\b[\w\s]{0,12}?\b(work\w*|wok\w*|function\w*|used?)\b|\bhow\b[\w\s]{0,25}?\b(work\w*|wok\w*|function\w*|use|using)\b[\s]{1,3}(of )?(devup|it|this)\b|\bwor?k(ing)? principles?( of devup)?\b|\bprinciples? of (work|devup)\w*|\bshow me around\b|\bexplain (me )?how devup\w*/gi,
     "guidedtour",
   );
+  // phrasings whose common words would point at the wrong answer
+  text = text
+    .toLowerCase()
+    .replace(/\bhow much (does|is) (it|devup|this)( cost)?\b/, "devup free")
+    .replace(/\b(do|spend)( \w+)? with (my |the )?coins\b/, "shop buy")
+    .replace(/\bbuy (more |some )?coins\b(?! in)/, "buy coins real money")
+    .replace(/\brename\b(?=.*\b(dev ?bot|robot|bot)\b)/, "name hide");
   const words = [...new Set(rawWords(text).map(repair).map((w) => stem(SYNONYM[w] || w)))];
   if (words.length === 0) return [];
   // "what is devup" has only common words: let them count then

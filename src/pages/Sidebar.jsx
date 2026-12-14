@@ -367,6 +367,7 @@ export default function DashboardLayout({ children }) {
                 it.action ? (
                   <button
                     className="mi mi-btn"
+                    data-tour={"nav-" + it.action}
                     key={it.label}
                     type="button"
                     onClick={() => {

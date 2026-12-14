@@ -40,7 +40,12 @@ const STEPS = [
   {
     target: '[data-tour="dash-stats"], .dpage .stats',
     title: "Your stats",
-    text: "Completed lessons, learning time and your day streak. Learn a little every day to keep the streak going.",
+    text: "Completed lessons, learning time and your day streak. Time counts while you study on lesson, project and exam pages. If you miss a day, you can restore the streak in the Shop.",
+  },
+  {
+    target: '[data-tour="dash-goal"], .dpage .sg-carousel',
+    title: "Study goals",
+    text: "Set a target date for a roadmap and see how many lessons a week you need. Add a goal for each roadmap and swipe between them.",
   },
   {
     target: '[data-tour="dash-roadmaps"], .dpage .grid, .dpage .empty',
@@ -51,6 +56,16 @@ const STEPS = [
     target: '[data-tour="dash-explore"], .dpage .list',
     title: "Explore other fields",
     text: "Web, Backend, Mobile, Cybersecurity, Data, AI and more. Press Add roadmap to start a new field anytime.",
+  },
+  {
+    target: '[data-tour="nav-daily"]',
+    title: "Daily challenges",
+    text: "Three short coding tasks every day. They give you XP and coins, with a bonus for finishing all three.",
+  },
+  {
+    target: nav("simulator", "/simulator"),
+    title: "Simulator",
+    text: "Work like in a real company: tasks arrive by mail with deadlines. Finishing on time earns coins.",
   },
   {
     target: nav("lessons", "/lessons"),
@@ -70,12 +85,27 @@ const STEPS = [
   {
     target: nav("community", "/community"),
     title: "Community",
-    text: "Ask questions, share your progress and help other learners.",
+    text: "Ask questions and help other learners. You can spend coins to keep your own question at the top for 24 hours.",
+  },
+  {
+    target: nav("messages", "/messages"),
+    title: "Messages",
+    text: "Chat with other learners. In the Shop you can get your own bubble colour and chat background.",
+  },
+  {
+    target: nav("profile", "/profile"),
+    title: "Profile",
+    text: "Your public page. Open another learner's profile to follow them or send them a gift or coins.",
   },
   {
     target: nav("notes", "/notes"),
     title: "Notes",
     text: "Write your own notes while you learn and find them all here later.",
+  },
+  {
+    target: nav("mistakes", "/mistakes"),
+    title: "My Mistakes",
+    text: "Quiz questions you answered wrong are collected here so you can practise them again.",
   },
   {
     target: nav("saved", "/saved"),
@@ -88,6 +118,11 @@ const STEPS = [
     text: "Earn badges for finished stages, streaks and milestones.",
   },
   {
+    target: nav("shop", "/shop"),
+    title: "Coin shop",
+    text: "Spend coins on streak badges, name colours, editor themes, DevBot clothes and skins, banners, frames and more. Coins never buy lessons or certificates.",
+  },
+  {
     target: nav("certificates", "/certificates"),
     title: "Certificates",
     text: "Complete a roadmap and its final exam to get a certificate you can share.",
@@ -96,6 +131,11 @@ const STEPS = [
     target: nav("settings", "/settings"),
     title: "Settings",
     text: "Change your profile, theme, language and learning goals.",
+  },
+  {
+    target: ".db",
+    title: "DevBot",
+    text: "Your robot buddy. Ask it how anything on DevUp works, drag it wherever you like, and dress it up from the Shop.",
   },
   {
     target: nav("help", "/help"),
@@ -133,7 +173,8 @@ export default function GuidedTour({ auto = true }) {
   const [steps, setSteps] = useState(STEPS);
 
   const begin = useCallback(() => {
-    setSteps(STEPS.filter((s) => !s.target || findTarget(s.target)));
+    // menu steps stay even when the menu is hidden (phones): the card sits in the middle
+    setSteps(STEPS.filter((s) => !s.target || s.target.includes('"nav-') || findTarget(s.target)));
     setIndex(0);
     setOpen(true);
   }, []);
