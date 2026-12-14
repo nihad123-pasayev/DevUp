@@ -22,7 +22,7 @@ export const FAQ = [
   },
   {
     q: "Why is the next unit locked?",
-    a: "Lessons inside a unit are open, but the next unit stays locked until you finish the current one, including its Unit Quiz and Unit Project.",
+    a: "Lessons inside a unit are open, but the next unit stays locked until you finish the current one, including its Unit Quiz and Unit Project. Units you marked as already known are optional: they are always open and never block the next one.",
     k: "lock locked unlock",
   },
   {
@@ -57,12 +57,12 @@ export const FAQ = [
   },
   {
     q: "How does the Final Exam work?",
-    a: "The Final Exam has 50 questions with a 90-minute time limit. Some questions have more than one correct answer. Passing it completes the field.",
-    k: "final exam test time limit",
+    a: "The Final Exam has 50 questions with a 90-minute time limit. Some questions have more than one correct answer. It opens after you pass every Unit Quiz and finish the Certification Project. Copying is turned off, and leaving the tab more than 10 times cancels the attempt.",
+    k: "final exam test time limit rules",
   },
   {
     q: "How do I earn a certificate?",
-    a: "Complete the roadmap and pass its Final Exam. Your certificate then appears under Certificates, where you can view it and download it as a PDF.",
+    a: "Pass all Unit Quizzes of the roadmap, finish its Certification Project and then pass the Final Exam. Your certificate appears under Certificates, where you can view it and download it as a PDF.",
     k: "certificate pdf download",
   },
   {
@@ -137,7 +137,7 @@ export const FAQ = [
   },
   {
     q: "Can I sign in with Google or GitHub?",
-    a: "Yes. On the login and sign-up pages you can continue with Google or GitHub instead of an email and password.",
+    a: "Yes, after you have signed up. You can sign up with Google or GitHub on the sign-up page. If you press Google or GitHub on the login page without an account, you are sent to sign up first.",
     k: "google github login sign up signup account",
   },
   {
@@ -173,7 +173,7 @@ export const FAQ = [
   {
     q: "What are Daily challenges?",
     a: "Three small coding tasks every day. Solving them earns XP and coins, and finishing all three gives a bonus.",
-    k: "daily challenge challenges coin coins task",
+    k: "daily challenge challenges coin coins earn task",
   },
   {
     q: "What is the Simulator?",
@@ -189,6 +189,56 @@ export const FAQ = [
     q: "How do I take notes on a lesson?",
     a: "On a lesson's theory page press Take a note. All your notes are collected under Notes in the sidebar.",
     k: "note notes write lesson",
+  },
+  {
+    q: "How do I sign up?",
+    a: "Create an account with your email or with Google or GitHub, then finish the second step: choose your field, mark the topics you already know and set your daily study time. The site opens after both steps.",
+    k: "register registration signup create account new onboarding step",
+  },
+  {
+    q: "I did not receive the confirmation email. What should I do?",
+    a: "Check your spam folder first. If nothing arrives, you may already have an account with that email: log in with Google or GitHub, or use Forgot password.",
+    k: "confirmation confirm verification email mail not arrive receive came link spam",
+  },
+  {
+    q: "Can I skip topics I already know?",
+    a: "Yes. Mark them when you sign up, or later in Settings > Topics. Marked units are optional: they are left out of your progress percentage and never block the next unit. You can still open and study them.",
+    k: "skip know known already topics optional mark unit",
+  },
+  {
+    q: "Why can't I start the Final Exam?",
+    a: "The exam opens only after you pass every Unit Quiz of the roadmap and finish the Certification Project. The exam page lists what is still missing.",
+    k: "cannot start open exam button disabled locked missing requirement",
+  },
+  {
+    q: "Can I copy or switch tabs during the Final Exam?",
+    a: "No. Copy, cut and right-click are turned off. You may leave the tab or window 10 times; on the next one the attempt is cancelled and you have to try again.",
+    k: "cheat cheating copy paste tab window switch leave cancelled canceled exam ai",
+  },
+  {
+    q: "Can I see the solution?",
+    a: "In labs, press Show solution to put the answer in the editor, read it and check it. In projects, the solution can be opened only after you finish, and it is read-only.",
+    k: "solution answer show stuck hint lab project",
+  },
+  {
+    q: "How do I turn on two-factor authentication?",
+    a: "Open Settings, go to Account and turn on Two-factor authentication. Install an authenticator app, scan the QR code and type the code. You will be asked for a code when you sign in.",
+    k: "two factor 2fa authentication authenticator security code qr protect",
+  },
+  {
+    q: "Can I use DevUp in another language?",
+    a: "DevUp is in English. You can use your browser's translate option; code and technology names stay in English.",
+    k: "language translate translation azerbaijani turkish russian english",
+  },
+  {
+    q: "Does logging out sign me out everywhere?",
+    a: "No. Log out signs you out only on the device you are using. Your other devices stay signed in.",
+    k: "logout log out sign out device phone computer session",
+  },
+  {
+    q: "Is DevUp free?",
+    a: "Creating an account and learning on DevUp is free.",
+    k: "free price pay payment money cost much premium subscription",
   },
   {
     q: "How do I contact the DevUp team?",
