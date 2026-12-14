@@ -5,7 +5,9 @@ import MfaGate from "./pages/MfaGate";
 import LanguageProvider from "./i18n/LanguageProvider";
 import ThemeProvider from "./theme/ThemeProvider";
 import { protectCode } from "./i18n/protectCode";
+import { warnConsole } from "./consoleWarning.js";
 protectCode();
+warnConsole();
 createRoot(document.getElementById('root')).render(
   <ThemeProvider>
     <LanguageProvider>
