@@ -18,7 +18,6 @@ function studyDays(from, to, rest) {
   return n;
 }
 const nameOf = (r) => (r.track ? `${r.field} (${r.track})` : r.field);
-const MAX_GOALS = 3; // bazadakı trigger də bunu yoxlayır
 
 const Flag = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -234,7 +233,7 @@ export default function StudyGoal({ userId, roadmaps, progress }) {
 
   const mine = goals.filter((g) => roadmaps.some((r) => r.id === g.roadmap_id));
   const free = roadmaps.filter((r) => !goals.some((g) => g.roadmap_id === r.id));
-  const canAdd = free.length > 0 && goals.length < MAX_GOALS;
+  const canAdd = free.length > 0; // say limiti yoxdur, hər roadmap üçün bir hədəf
   const slides = [...mine, ...(canAdd ? [null] : [])];
   const count = slides.length;
   const idx = Math.max(0, Math.min(index, count - 1));
