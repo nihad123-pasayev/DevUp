@@ -10,6 +10,7 @@ SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.   Optional: GEMINI_MODEL, GROQ_MODEL, C
   python3 pipeline.py --fields Web,Data --dry
   python3 pipeline.py --mock --dry    # test the flow without any API
 """
+import time
 import argparse, json, os, re, subprocess, sys, tempfile, urllib.request, urllib.error, urllib.parse, random
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,6 +34,8 @@ def http(url, data=None, headers=None, method=None, timeout=240):
             return json.loads(body) if body else None
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"HTTP {e.code} {url.split('?')[0]}: {e.read().decode()[:300]}")
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        raise RuntimeError(f"HTTP 599 {url.split('?')[0]}: {e}")
 
 # ---------------------------------------------------------------- providers
 def have(p): return bool(os.environ.get({"gemini": "GEMINI_API_KEY", "groq": "GROQ_API_KEY", "cerebras": "CEREBRAS_API_KEY"}[p]))
@@ -41,33 +44,51 @@ def call_llm(provider, system, user):
     if provider == "gemini":
         pref = [m for m in [os.environ.get("GEMINI_MODEL", "").strip()] if m] or GEMINI_MODELS
         last = None
-        for model in pref:
-            try:
-                r = http(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                         {"systemInstruction": {"parts": [{"text": system}]},
-                          "contents": [{"role": "user", "parts": [{"text": user}]}],
-                          "generationConfig": {"responseMimeType": "application/json"}},
-                         {"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
-                call_llm.last_model = model
-                return r["candidates"][0]["content"]["parts"][0]["text"]
-            except RuntimeError as e:
-                last = e
-                if not re.search(r"HTTP (404|403|429|400)", str(e)): raise
+        # an overloaded model (5xx) moves on to the next one; if all fail, one more round after a pause
+        for pause in (0, 20):
+            if pause:
+                time.sleep(pause)
+            busy = False
+            for model in pref:
+                try:
+                    r = http(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                             {"systemInstruction": {"parts": [{"text": system}]},
+                              "contents": [{"role": "user", "parts": [{"text": user}]}],
+                              "generationConfig": {"responseMimeType": "application/json"}},
+                             {"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+                    call_llm.last_model = model
+                    return r["candidates"][0]["content"]["parts"][0]["text"]
+                except RuntimeError as e:
+                    last = e
+                    if re.search(r"HTTP 5\d\d", str(e)): busy = True
+                    elif not re.search(r"HTTP (404|403|429|400)", str(e)): raise
+            if not busy: break
         raise last
     base, key, model = {
         "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY", os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")),
         "cerebras": ("https://api.cerebras.ai/v1", "CEREBRAS_API_KEY", os.environ.get("CEREBRAS_MODEL", "gpt-oss-120b")),
     }[provider]
-    r = http(base + "/chat/completions",
-             {"model": model, "temperature": 0.7, "response_format": {"type": "json_object"},
-              "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
-             {"Authorization": "Bearer " + os.environ[key]})
+    body = {"model": model, "temperature": 0.7, "response_format": {"type": "json_object"},
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    auth = {"Authorization": "Bearer " + os.environ[key]}
+    try:
+        r = http(base + "/chat/completions", body, auth)
+    except RuntimeError as e:
+        if not re.search(r"Failed to (generate|validate) JSON", str(e)): raise
+        # the strict JSON mode rejected the answer: ask in plain text, parse_json takes the object out
+        del body["response_format"]
+        r = http(base + "/chat/completions", body, auth)
     return r["choices"][0]["message"]["content"]
 
 def parse_json(text):
     text = text.strip()
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
-    return json.loads(text)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        start, end = text.find("{"), text.rfind("}")
+        if start < 0 or end < start: raise
+        return json.loads(text[start:end + 1])
 
 # ---------------------------------------------------------------- prompts
 def load_samples():
