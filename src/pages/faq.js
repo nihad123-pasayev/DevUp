@@ -279,7 +279,7 @@ export const FAQ = [
   {
     q: "How do I contact the DevUp team?",
     a: "Open the Contact us tab. Send ideas and suggestions to devup.team.az@gmail.com, and problems or bugs to devup.support.az@gmail.com.",
-    k: "contact email support team bug problem",
+    k: "contact email support team bug problem slow broken error crash loading",
   },
 ];
 
@@ -364,9 +364,9 @@ function weight(w) {
 
 function findAnswers(text) {
   text = text.replace(/\b(this|the|your) (web ?)?(site|website|platform|app)\b|\blearn here\b/gi, "devup");
-  // "how does the site work", "how to use devup", "working principle" mean the guided tour
+  // "how is this site working", "how to use devup", "working principle" mean the guided tour
   text = text.replace(
-    /\bhow (does |do )?(devup|it|everything|all this) works?\b|\bhow (to|do i|can i|should i) use (devup|it)\b|\bwor?k(ing)? principles?\b|\bprinciples? of (work|devup)\w*|\bshow me around\b/gi,
+    /\bhow\b[\w\s]{0,25}?\b(devup|it|this|everything)\b[\w\s]{0,12}?\b(work\w*|wok\w*|function\w*|used?)\b|\bhow\b[\w\s]{0,25}?\b(work\w*|wok\w*|function\w*|use|using)\b[\s]{1,3}(of )?(devup|it|this)\b|\bwor?k(ing)? principles?( of devup)?\b|\bprinciples? of (work|devup)\w*|\bshow me around\b|\bexplain (me )?how devup\w*/gi,
     "guidedtour",
   );
   const words = [...new Set(rawWords(text).map(repair).map((w) => stem(SYNONYM[w] || w)))];
@@ -445,8 +445,12 @@ export function botReply(text, name) {
   if (talk) return talk;
   const found = findAnswers(text);
   if (found.length === 0) {
+    // a question about the site we don't know: explain DevUp and offer the tour
+    if (/\bdevup\b|\b(this|the) (web ?)?(site|website|platform|app)\b/i.test(text))
+      return { text: FAQ[0].a, tour: true };
     return {
-      text: "Sorry, I couldn't find an answer to that. Try other words, or contact our support team.",
+      text: "Sorry, I couldn't find an answer to that. Try other words, take the guided tour, or contact our support team.",
+      tour: true,
       contact: true,
     };
   }
