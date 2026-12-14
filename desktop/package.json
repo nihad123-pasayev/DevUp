@@ -1,7 +1,7 @@
 {
   "name": "devup-desktop",
   "productName": "DevUp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "DevUp desktop app for Windows",
   "author": "DevUp",
   "private": true,

@@ -1,6 +1,7 @@
 // DevUp desktop: the live site in its own window, so every site update reaches the app too.
 import { app, BrowserWindow, Menu, ipcMain, shell, session } from "electron";
 import path from "node:path";
+import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -41,6 +42,25 @@ function sendCode() {
   pendingCode = null;
 }
 
+// zoom (Ctrl + / Ctrl − / Ctrl 0 / Ctrl + wheel), remembered for next time
+const zoomFile = () => path.join(app.getPath("userData"), "zoom.json");
+const readZoom = () => {
+  try {
+    return Number(JSON.parse(fs.readFileSync(zoomFile(), "utf8")).level) || 0;
+  } catch {
+    return 0;
+  }
+};
+let zoom = 0;
+function setZoom(level) {
+  zoom = Math.min(4, Math.max(-3, level));
+  win?.webContents.setZoomLevel(zoom);
+  fs.writeFile(zoomFile(), JSON.stringify({ level: zoom }), () => {});
+}
+
+const goBack = () => win?.webContents.navigationHistory.goBack();
+const goForward = () => win?.webContents.navigationHistory.goForward();
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1280,
@@ -74,13 +94,32 @@ function createWindow() {
     // -3 is a cancelled load, not a network problem
     if (isMainFrame && code !== -3 && isSite(url)) win.loadFile(path.join(here, "offline.html"), { query: { site: SITE } });
   });
-  page.on("did-finish-load", sendCode);
+  zoom = readZoom();
+  page.on("did-finish-load", () => {
+    page.setZoomLevel(zoom);
+    sendCode();
+  });
+  page.on("zoom-changed", (_e, direction) => setZoom(zoom + (direction === "in" ? 0.5 : -0.5)));
+  // side buttons of the mouse
+  win.on("app-command", (_e, command) => {
+    if (command === "browser-backward") goBack();
+    if (command === "browser-forward") goForward();
+  });
   page.on("before-input-event", (event, input) => {
-    const reload = input.key === "F5" || (input.control && input.key.toLowerCase() === "r");
-    if (input.type === "keyDown" && reload) {
+    if (input.type !== "keyDown") return;
+    const ctrl = input.control || input.meta;
+    let action = null;
+    if (input.key === "F5" || (ctrl && input.key.toLowerCase() === "r")) {
+      action = () => (isSite(page.getURL()) ? page.reload() : win.loadURL(SITE + "/dashboard"));
+    } else if (input.alt && input.key === "ArrowLeft") action = goBack;
+    else if (input.alt && input.key === "ArrowRight") action = goForward;
+    // AltGr arrives as Ctrl+Alt and types characters, so it is left alone
+    else if (ctrl && !input.alt && (input.key === "+" || input.key === "=")) action = () => setZoom(zoom + 0.5);
+    else if (ctrl && !input.alt && input.key === "-") action = () => setZoom(zoom - 0.5);
+    else if (ctrl && !input.alt && input.key === "0") action = () => setZoom(0);
+    if (action) {
       event.preventDefault();
-      if (isSite(page.getURL())) page.reload();
-      else win.loadURL(SITE + "/dashboard");
+      action();
     }
   });
   win.on("closed", () => (win = null));

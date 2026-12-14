@@ -1,0 +1,23 @@
+.desk-back {
+  position: fixed;
+  z-index: 900;
+  left: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid light-dark(#d5deec, hsl(216.5 20.7% 30%));
+  border-radius: 50%;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#162136, #fff);
+  box-shadow: 0 4px 14px #0000002e;
+  cursor: pointer;
+}
+.desk-back:hover { border-color: #0b72f5; color: #0b72f5; }
+.desk-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* pages with the side menu: top corner of the content, next to the menu */
+@media (min-width: 901px) {
+  body:has(.dash) .desk-back { top: 10px; bottom: auto; left: 268px; }
+}
