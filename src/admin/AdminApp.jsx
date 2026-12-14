@@ -4,12 +4,13 @@ import logo from "/photos/logo.png";
 import { supabase } from "../supabaseclient";
 import { startPresence, stopPresence } from "../presence";
 import {
-  LuActivity, LuAward, LuBookOpen, LuChartColumn, LuInbox, LuLayoutDashboard, LuLogOut, LuMail,
+  LuActivity, LuAward, LuLifeBuoy, LuBookOpen, LuChartColumn, LuInbox, LuLayoutDashboard, LuLogOut, LuMail,
   LuMegaphone, LuMenu, LuShieldCheck, LuSlidersHorizontal, LuUserX, LuUsers,
 } from "react-icons/lu";
 import "./Admin.css";
 import AdminLogin from "./AdminLogin";
 import Certificates from "./pages/Certificates";
+import Support from "./pages/Support";
 import Overview from "./pages/Overview";
 import Users from "./pages/Users";
 import UserPage from "./pages/UserPage";
@@ -25,7 +26,7 @@ import System from "./pages/System";
 
 const PAGES = [
   ["People", [["/", "Overview", Overview, LuLayoutDashboard], ["/users", "Users", Users, LuUsers], ["/certificates", "Certificates", Certificates, LuAward], ["/left", "Deleted accounts", Left, LuUserX]]],
-  ["Messages", [["/inbox", "Inbox", Inbox, LuInbox], ["/mails", "Mails", Mails, LuMail], ["/announce", "Announcements", Announce, LuMegaphone]]],
+  ["Messages", [["/inbox", "Inbox", Inbox, LuInbox], ["/mails", "Mails", Mails, LuMail], ["/support", "Support mail", Support, LuLifeBuoy], ["/announce", "Announcements", Announce, LuMegaphone]]],
   ["Site", [["/content", "Content", Content, LuBookOpen], ["/moderation", "Moderation", Moderation, LuShieldCheck], ["/manage", "Manage", Manage, LuSlidersHorizontal]]],
   ["Insights", [["/stats", "Statistics", Stats, LuChartColumn], ["/system", "System", System, LuActivity]]],
 ];

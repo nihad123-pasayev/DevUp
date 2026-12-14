@@ -156,3 +156,10 @@ a.ad-card:hover .ad-go { color: var(--blue); }
 .ad-code-field input { flex: 1; min-width: 0; }
 .ad-login button[type="submit"] { margin-top: 6px; }
 .ad-gate .ad-card h1 { font-size: 24px; }
+
+/* support mail */
+.ad-mail { border-bottom: 1px solid var(--line); padding: 8px 0; }
+.ad-mail:last-child { border-bottom: 0; }
+.ad-mail summary { display: flex; justify-content: space-between; gap: 12px; cursor: pointer; }
+.ad-mail summary > small { flex-shrink: 0; }
+.ad-mail summary > span { min-width: 0; overflow-wrap: anywhere; }
