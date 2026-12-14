@@ -13,7 +13,7 @@ create or replace function public.admin_setup(p_email text, p_username text, p_c
 returns text language plpgsql security definer set search_path to 'public', 'extensions' as $$
 declare v_id uuid;
 begin
-  if char_length(coalesce(p_code, '')) < 8 then raise exception 'The code needs at least 8 characters'; end if;
+  if char_length(coalesce(p_code, '')) < 5 then raise exception 'The code needs at least 5 characters'; end if;
   if char_length(btrim(coalesce(p_username, ''))) < 3 then raise exception 'The username needs at least 3 characters'; end if;
   select id into v_id from auth.users where lower(email) = lower(btrim(p_email));
   if v_id is null then raise exception 'No account with this email'; end if;
