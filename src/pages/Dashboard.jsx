@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import Skeleton, { SkeletonList } from "../motion/Skeleton.jsx";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { DailyCard } from "./DailyChallenges.jsx";
@@ -538,6 +539,7 @@ export default function DashboardPage() {
   const [progress, setProgress] = useState({});
   const [streak, setStreak] = useState({ current: 0 });
   const [studySeconds, setStudySeconds] = useState(0);
+  const [loaded, setLoaded] = useState(false);
   const [restore, setRestore] = useState(null);
   useEffect(() => {
     supabase.rpc("shop_state").then(({ data }) => setRestore(data?.restore ?? null));
@@ -595,11 +597,22 @@ export default function DashboardPage() {
         setRoadmaps(r);
         setProgress(p);
         setStreak(s);
+        setLoaded(true);
       },
     );
   }, [user, profile]);
 
-  if (!user) return null;
+  if (!user)
+    return (
+      <Sidebar>
+        <div className="dpage sk-stack">
+          <Skeleton h={38} w="45%" />
+          <Skeleton h={250} r={28} />
+          <SkeletonList count={3} h={96} className="sk-row" />
+          <Skeleton h={180} r={16} />
+        </div>
+      </Sidebar>
+    );
 
   const fullName =
     profile?.full_name ??
@@ -728,12 +741,12 @@ export default function DashboardPage() {
           <div className="stat" onMouseMove={spot}>
             <span>{t("dashboard.lessons_completed")}</span>
             <b>
-              <CountUp value={stats.lessons} />
+              {loaded ? <CountUp value={stats.lessons} /> : <Skeleton h={24} w={48} className="sk-inline" />}
             </b>
           </div>
           <div className="stat" onMouseMove={spot}>
             <span>{t("dashboard.learning_time")}</span>
-            <b translate="no" key={stats.time}>{stats.time}</b>
+            <b translate="no" key={stats.time}>{loaded ? stats.time : <Skeleton h={24} w={80} className="sk-inline" />}</b>
           </div>
           <div className="stat" onMouseMove={spot}>
             <span>{t("dashboard.day_streak")}</span>
@@ -741,7 +754,7 @@ export default function DashboardPage() {
               <svg className={"stat-flame" + (stats.streak > 0 ? " is-lit" : "")} viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
               </svg>
-              <span translate="no">{stats.streak}</span>{" "}
+              <span translate="no">{loaded ? stats.streak : "…"}</span>{" "}
               <span key={stats.streak === 1 ? "day" : "days"}>{stats.streak === 1 ? "day" : "days"}</span>
             </b>
             {(streak.rest_today || streak.rest_used) && (

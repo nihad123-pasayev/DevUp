@@ -34,6 +34,7 @@ import BreakReminder from "./pages/breaks/BreakReminder.jsx";
 import StudyTimer from "./StudyTimer.jsx";
 import Shop from "./pages/sidebarpages/Shop.jsx";
 import "./shop/cosmetics.js";
+import StreakPop from "./motion/StreakPop.jsx";
 export default function App() {
   return (
     <BrowserRouter>
@@ -77,6 +78,7 @@ export default function App() {
       <DevBot />
       <BreakReminder />
       <StudyTimer />
+      <StreakPop />
     </BrowserRouter>
   );
 }

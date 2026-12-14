@@ -5,6 +5,7 @@ import Sidebar from "../Sidebar"
 import { supabase } from "../../supabaseclient"
 import "./Achievements.css"
 import Wrapped from "../Wrapped"
+import { SkeletonList } from "../../motion/Skeleton.jsx"
 import { useT } from "../../i18n/useT";
 
 const FLAME =
@@ -128,7 +129,7 @@ function Achievements() {
         supabase.rpc("get_my_activity", { p_days: 366 }),
       ])
       if (cancelled) return
-      setStats(s.data)
+      setStats(s.data || EMPTY_STATS) // on an error show zeros, not an endless placeholder
       setActivity(a.data || [])
     }
     loadStats()
@@ -203,12 +204,16 @@ function Achievements() {
     }
   }
 
+  const podium = (rows || []).filter((p) => p.rank <= 3).slice(0, 3)
+  const others = (rows || []).filter((p) => !podium.includes(p))
+
   return (
     <Sidebar>
       <div className="ach-page">
         <h1 className="ach-title">{t("achievements.achievements")}</h1>
 
-        <div className="ach-summary">
+        {!stats && <SkeletonList count={3} h={160} className="ach-summary ach-loading" />}
+        <div className="ach-summary" hidden={!stats}>
           <div className="ach-card">
             <span className="ach-label">{t("achievements.level")}</span>
             <div className="ach-big-row">
@@ -313,14 +318,42 @@ function Achievements() {
               </div>
             )}
 
-            {!rows && <p className="ach-empty">{t("achievements.loading")}</p>}
+            {!rows && <SkeletonList count={4} h={56} />}
             {rows && rows.length === 0 && <p className="ach-empty">{t("achievements.no_learners_yet")}</p>}
 
-            {rows && rows.length > 0 && (
+            {podium.length > 0 && (
+              <div className="ach-podium" key={period}>
+                {[2, 1, 3].map((place) => {
+                  const p = podium[place - 1]
+                  return (
+                    <div key={place} className={"ach-spot p" + place + (p?.is_you ? " you" : "") + (p ? "" : " free")}>
+                      <div className="ach-spot-avatar">{p ? p.display_name.charAt(0) : "?"}</div>
+                      <span className="ach-spot-name">
+                        {p ? <Name color={p.name_color}>{p.display_name}</Name> : t("Free spot")}
+                        {p && <Badge id={p.badge} />}
+                      </span>
+                      {p?.is_you && <span className="ach-you">{t("achievements.you")}</span>}
+                      {p && (
+                        <span className="ach-spot-stats">
+                          <b>{fmt(p.xp)}</b> {t("achievements.xp")}
+                          <span className="ach-streak" aria-label={`Streak ${p.streak} days`}>
+                            <Icon d={FLAME} size={15} className="ach-flame" />
+                            {p.streak}
+                          </span>
+                        </span>
+                      )}
+                      <div className="ach-step">{place}</div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+
+            {others.length > 0 && (
               <div className="ach-rows">
-                {rows.map((p, i) => (
+                {others.map((p, i) => (
                   <Fragment key={p.rank}>
-                    {i > 0 && p.rank - rows[i - 1].rank > 1 && (
+                    {p.rank - rows[rows.indexOf(p) - 1]?.rank > 1 && (
                       <div className="ach-gap" aria-hidden="true">···</div>
                     )}
                     <div className={"ach-row" + (p.is_you ? " you" : "")}>

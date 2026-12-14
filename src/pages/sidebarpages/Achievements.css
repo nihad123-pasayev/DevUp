@@ -261,3 +261,25 @@
 .ach-day.lv4 { color: #fff; }
 .ach-day.future { background: transparent; color: light-dark(#6b7691, hsl(222.6 8.3% 64%)); }
 .ach-day.today { box-shadow: 0 0 0 2px #162136; }
+/* top three */
+.ach-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; max-width: 620px; margin: 8px auto 18px; }
+.ach-spot { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; animation: ach-rise .55s cubic-bezier(.25, 1.3, .5, 1) both; }
+.ach-spot.p1 { animation-delay: .25s; }
+.ach-spot.p2 { animation-delay: .1s; }
+.ach-spot-avatar { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #9aa8bc; background: #DCE8FB; color: #162136; font-size: 20px; font-weight: 800; }
+.ach-spot.p1 .ach-spot-avatar { width: 68px; height: 68px; font-size: 26px; border-color: #f5b301; background: #FDEBD3; box-shadow: 0 0 22px #f5b30166; }
+.ach-spot.p3 .ach-spot-avatar { border-color: #c98a55; background: #FBE1E1; }
+.ach-spot.free { opacity: .5; }
+.ach-spot.free .ach-spot-avatar { border-style: dashed; background: none; color: inherit; }
+.ach-spot-name { display: flex; align-items: center; justify-content: center; gap: 4px; max-width: 100%; font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+.ach-spot-stats { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; font-size: 13px; color: light-dark(#5b6781, hsl(221.1 9.5% 64%)); }
+.ach-spot-stats b { color: light-dark(#162136, #fff); }
+.ach-spot-stats .ach-streak { display: inline-flex; flex: none; align-items: center; gap: 2px; margin-left: 4px; width: auto; }
+.ach-step { display: grid; place-items: center; width: 100%; height: 58px; border-radius: 12px 12px 0 0; background: light-dark(#dbe3f0, hsl(216.5 20.7% 24.6%)); font-size: 24px; font-weight: 800; }
+.ach-spot.p1 .ach-step { height: 88px; background: linear-gradient(#f7ce55, #e9a80c); color: #5a3b00; }
+.ach-spot.p3 .ach-step { height: 40px; background: light-dark(#eccdb0, #6b4a30); }
+.ach-spot.you .ach-step { box-shadow: inset 0 0 0 3px #0b72f5; }
+@keyframes ach-rise { from { opacity: 0; transform: translateY(24px); } }
+@media (prefers-reduced-motion: reduce) { .ach-spot { animation: none; } }
+.ach-summary[hidden] { display: none; }
+.ach-loading > span { flex: 1 1 260px; }

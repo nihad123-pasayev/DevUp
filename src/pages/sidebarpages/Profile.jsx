@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Skeleton, { SkeletonList } from "../../motion/Skeleton.jsx";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Badge from "../../shop/Badge.jsx";
 import Name from "../../shop/Name.jsx";
@@ -1077,7 +1078,14 @@ export default function Profile() {
       <UsernameSetup userId={me.id} onSaved={(username) => setMe({ ...me, username })} />
     );
   } else if (loading) {
-    body = <p className="pf-state">{t("Loading profile...")}</p>;
+    body = (
+      <div className="sk-stack" role="status" aria-label={t("Loading profile...")}>
+        <Skeleton h={200} r={16} />
+        <Skeleton h={28} w="40%" />
+        <Skeleton h={16} w="65%" />
+        <SkeletonList count={3} h={150} className="sk-row" />
+      </div>
+    );
   } else if (status === "notfound") {
     body = (
       <div className="pf-state pf-card">

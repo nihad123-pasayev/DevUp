@@ -1,0 +1,88 @@
+/* Loading placeholders, coin flights, streak pop-up and the shop unlock. */
+.sk {
+  display: block;
+  border-radius: 10px;
+  background: linear-gradient(90deg,
+    light-dark(#e8edf5, hsl(222 22% 17%)) 25%,
+    light-dark(#f5f8fc, hsl(222 22% 23%)) 37%,
+    light-dark(#e8edf5, hsl(222 22% 17%)) 63%);
+  background-size: 400% 100%;
+  animation: sk-shine 1.3s ease infinite;
+}
+@keyframes sk-shine { from { background-position: 100% 50%; } to { background-position: 0 50%; } }
+.sk-stack { display: grid; gap: 14px; }
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.sk-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sk-inline { display: inline-block; vertical-align: middle; }
+
+.fly-coin {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 10000;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #f5b301 60%, #c98500);
+  box-shadow: 0 0 8px #f5b30188;
+  pointer-events: none;
+}
+
+.streak-pop {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  z-index: 10000;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 24px 14px 18px;
+  border: 1px solid #ff9f43;
+  border-radius: 18px;
+  background: light-dark(#fff, hsl(222 28% 13%));
+  color: light-dark(#162136, #fff);
+  box-shadow: 0 14px 40px #f9731640;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: streak-in 3.6s ease forwards;
+}
+.streak-pop svg {
+  width: 46px;
+  height: 46px;
+  fill: #f97316;
+  stroke: #c2410c;
+  stroke-width: 1.5;
+  transform-origin: 50% 90%;
+  animation: streak-flame 0.9s ease 0.3s 2;
+}
+.streak-pop b { display: block; height: 34px; overflow: hidden; font-size: 28px; line-height: 34px; }
+.streak-pop b span { display: block; animation: streak-roll 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) 0.7s forwards; }
+.streak-pop small { font-size: 13px; font-weight: 700; opacity: 0.7; }
+@keyframes streak-in {
+  0% { opacity: 0; transform: translateY(-20px) scale(0.9); }
+  10%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-12px); }
+}
+@keyframes streak-flame { 50% { transform: scale(1.3) rotate(-4deg); filter: drop-shadow(0 0 10px #fb923c); } }
+@keyframes streak-roll { to { transform: translateY(-34px); } }
+
+.shop-item.just-bought { position: relative; overflow: hidden; animation: unlock-glow 1.6s ease; }
+.shop-item.just-bought::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, #ffffffb0 50%, transparent 65%);
+  translate: -100% 0;
+  pointer-events: none;
+  animation: unlock-shine 1s ease 0.15s;
+}
+.shop-item.just-bought .shop-preview { animation: unlock-pop 0.8s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes unlock-glow { 25% { box-shadow: 0 0 0 3px #f5b301, 0 0 28px #f5b30199; } }
+@keyframes unlock-shine { to { translate: 100% 0; } }
+@keyframes unlock-pop { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk, .streak-pop svg, .shop-item.just-bought, .shop-item.just-bought::after, .shop-item.just-bought .shop-preview { animation: none; }
+  .streak-pop b span { animation-duration: 0.01s; }
+}

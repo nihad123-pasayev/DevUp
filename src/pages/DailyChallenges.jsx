@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import LessonLab from "./LessonLab.jsx";
 import { useT } from "../i18n/useT";
 import { OPEN_DAILY, DAILY_CHANGED, loadDaily, finishChallenge, dailyChanged, openDaily, skipChallenge, loadHistory, loadPractice, loadStats } from "./dailyApi.js";
 import "./DailyChallenges.css";
+import AnimatedNumber from "../motion/AnimatedNumber.jsx";
+import { flyCoins } from "../motion/flyCoins.js";
 
 const LEVEL = { 1: "Easy", 2: "Medium", 3: "Hard" };
 
@@ -70,6 +72,12 @@ export default function DailyChallengesModal() {
   const [practice, setPractice] = useState(null);
   const [practiceDone, setPracticeDone] = useState(false);
   const [note, setNote] = useState("");
+  const winRef = useRef(null);
+  const walletRef = useRef(null);
+
+  useEffect(() => {
+    if (reward && reward.coins + (reward.bonus_coins || 0) > 0) flyCoins(winRef.current, walletRef.current);
+  }, [reward]);
 
   useEffect(() => {
     const onOpen = () => {
@@ -160,8 +168,8 @@ export default function DailyChallengesModal() {
           ) : (
             <h2>{t("Daily challenges")}</h2>
           )}
-          <span className="dc-meta">
-            <b>{done}/{items.length}</b> {t("done")} · <Coin /> {data?.coins_total ?? 0}
+          <span className="dc-meta" ref={walletRef}>
+            <b>{done}/{items.length}</b> {t("done")} · <Coin /> {data ? <AnimatedNumber key="wallet" value={data.coins_total} delay={900} /> : 0}
           </span>
           <button type="button" className="dc-x" onClick={() => setOpen(false)} aria-label={t("Close")}>×</button>
         </header>
@@ -292,7 +300,7 @@ export default function DailyChallengesModal() {
           {item && (
             <>
               {(reward || item.done) && (
-                <div className="dc-win" role="status">
+                <div className="dc-win" role="status" ref={winRef}>
                   <b>{t("Challenge complete!")}</b>
                   {reward && (
                     <span>

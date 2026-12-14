@@ -4,6 +4,8 @@ import Sidebar from "../Sidebar";
 import Preview, { Coin } from "../../shop/Preview.jsx";
 import { ITEMS, shopError } from "../../shop/catalog.js";
 import { loadCosmetics } from "../../shop/cosmetics.js";
+import { react } from "../devbot/bus.js";
+import { SkeletonList } from "../../motion/Skeleton.jsx";
 import { supabase } from "../../supabaseclient.js";
 import { useT } from "../../i18n/useT";
 
@@ -25,6 +27,13 @@ export default function Shop() {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
+  const [fresh, setFresh] = useState(""); // the item bought just now
+
+  useEffect(() => {
+    if (!fresh) return undefined;
+    const timer = setTimeout(() => setFresh(""), 1800);
+    return () => clearTimeout(timer);
+  }, [fresh]);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.rpc("shop_state");
@@ -44,11 +53,16 @@ export default function Shop() {
     await load();
     loadCosmetics();
     setBusy("");
+    return !error;
   }
 
   function buy(item) {
     if (!window.confirm(t(`Spend ${item.price} coins on "${ITEMS[item.id].name}"?`))) return;
-    act(item.id, () => supabase.rpc("shop_buy", { p_item: item.id }));
+    act(item.id, () => supabase.rpc("shop_buy", { p_item: item.id })).then((ok) => {
+      if (!ok) return;
+      setFresh(item.id);
+      if (["hat", "glasses", "phones", "hoodie", "skin"].includes(item.kind)) react("bought");
+    });
   }
 
   function restore() {
@@ -76,7 +90,7 @@ export default function Shop() {
         </header>
 
         {failed && <p className="shop-note" role="alert">{t("Could not load the shop. Please try again.")}</p>}
-        {!state && !failed && <p className="shop-note">{t("Loading...")}</p>}
+        {!state && !failed && <SkeletonList count={8} h={190} className="sk-grid" />}
         {message && <p className="shop-note is-error" role="alert">{t(message)}</p>}
 
         {state && (
@@ -110,7 +124,7 @@ export default function Shop() {
                     .map((item) => {
                       const locked = !item.owned && item.min_streak > state.longest_streak;
                       return (
-                        <article key={item.id} className={"shop-card shop-item" + (item.equipped ? " is-on" : "")}>
+                        <article key={item.id} className={"shop-card shop-item" + (item.equipped ? " is-on" : "") + (fresh === item.id ? " just-bought" : "")}>
                           <div className="shop-preview">
                             <Preview item={item} />
                           </div>

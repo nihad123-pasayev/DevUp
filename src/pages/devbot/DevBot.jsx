@@ -21,6 +21,7 @@ const REACTIONS = {
   perfect: { text: "Perfect score!", mood: "stars", move: "jump" },
   unit: { text: "Unit complete! Amazing!", mood: "stars", move: "dance" },
   cert: { text: "A certificate! Let's dance!", mood: "stars", move: "dance" },
+  bought: { text: "Ooh, new stuff! I love it!", mood: "stars", move: "dance" },
 };
 
 const MOOD_TEXT = {
