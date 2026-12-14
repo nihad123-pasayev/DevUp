@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import MfaGate from "./pages/MfaGate";
+import SiteBanner from "./SiteBanner.jsx";
 import LanguageProvider from "./i18n/LanguageProvider";
 import ThemeProvider from "./theme/ThemeProvider";
 import { protectCode } from "./i18n/protectCode";
@@ -21,7 +22,10 @@ createRoot(document.getElementById('root')).render(
             <AdminApp />
           </Suspense>
         ) : (
-          <App />
+          <>
+            <App />
+            <SiteBanner />
+          </>
         )}
       </MfaGate>
     </LanguageProvider>
