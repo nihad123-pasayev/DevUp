@@ -14,6 +14,8 @@ import "prismjs/components/prism-yaml";
 import Sidebar from "../Sidebar";
 import SaveButton from "../SaveButton";
 import Logo from "../../Logo";
+import LegalModal from "../LegalModal";
+import { ARTICLE_RULES } from "../legalDocuments";
 import { supabase } from "../../supabaseclient.js";
 import { articleCoverUrl, removeArticleCover, uploadArticleCover } from "../../uploads.js";
 import "./Articles.css";
@@ -58,6 +60,7 @@ What went wrong, and how did you fix it?
 ## What is next
 `;
 
+const RULES_SEEN = "dp-article-rules-seen";
 const REPORT_REASONS = ["Spam or advertising", "Inappropriate content", "Copied from someone else", "Other"];
 
 const fieldColor = (f) => FIELD_COLORS[f] || "#475569";
@@ -665,6 +668,21 @@ function Editor() {
   const original = useRef({ cover: null });
   const uploaded = useRef([]);
   const preset = useRef(params.get("project") || "");
+  const [rulesOpen, setRulesOpen] = useState(() => {
+    try {
+      return !localStorage.getItem(RULES_SEEN);
+    } catch {
+      return false;
+    }
+  });
+  function closeRules() {
+    try {
+      localStorage.setItem(RULES_SEEN, "1");
+    } catch {
+      /* private mode */
+    }
+    setRulesOpen(false);
+  }
 
   // load an existing article, or restore the local backup of a new one
   useEffect(() => {
@@ -966,9 +984,12 @@ function Editor() {
           <button type="button" className="ar-btn primary" disabled={busy || !title.trim()} onClick={() => save(true)}>
             {published ? "Send changes for review" : "Send for review"}
           </button>
-          <span className="ar-muted">You can send 2 articles a day. Authors with 3 approved articles are published right away.</span>
+          <button type="button" className="ar-link" onClick={() => setRulesOpen(true)}>
+            Read the article rules
+          </button>
         </div>
       </div>
+      {rulesOpen && <LegalModal doc={ARTICLE_RULES} onClose={closeRules} />}
     </Sidebar>
   );
 }
@@ -1095,6 +1116,7 @@ function Feed() {
   const [page, setPage] = useState({ key: null, rows: [], more: false });
   const [featured, setFeatured] = useState([]);
   const [error, setError] = useState("");
+  const [rulesOpen, setRulesOpen] = useState(false);
   const qkey = [tab, field, tag, debQ, sort].join("|");
   const rows = page.key === qkey ? page.rows : null;
   const more = page.key === qkey && page.more;
@@ -1160,9 +1182,14 @@ function Feed() {
             <h1 className="ar-h1">Articles</h1>
             <p className="ar-muted">Stories about real projects, written by DevUp learners.</p>
           </div>
-          <Link className="ar-btn primary" to="/articles/new">
-            Write an article
-          </Link>
+          <div className="ar-top-actions">
+            <button type="button" className="ar-btn" onClick={() => setRulesOpen(true)}>
+              Article rules
+            </button>
+            <Link className="ar-btn primary" to="/articles/new">
+              Write an article
+            </Link>
+          </div>
         </div>
 
         <div className="ar-tabs">
@@ -1241,6 +1268,7 @@ function Feed() {
           </>
         )}
       </div>
+      {rulesOpen && <LegalModal doc={ARTICLE_RULES} onClose={() => setRulesOpen(false)} />}
     </Sidebar>
   );
 }

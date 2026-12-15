@@ -329,3 +329,107 @@ export const LEGAL_DOCS = [
     ],
   },
 ];
+// Shown in Articles (a first-time window and a "Rules" button). Kept out of LEGAL_DOCS on purpose,
+// so it does not appear in the landing footer. Plain English (A2-B1).
+export const ARTICLE_RULES = {
+  id: "article-rules",
+  name: "Article rules",
+  version: "1.0",
+  updated: "December 15, 2026",
+  intro:
+    "Articles are a place to tell the story of a project you finished on DevUp. Please read these simple rules before you write. They help keep Articles useful and safe for everyone.",
+  sections: [
+    {
+      h: "1. What to write about",
+      ul: [
+        "A project you built: what it does, how you built it, and what you learned.",
+        "A problem you solved and how you solved it.",
+        "A small guide that helps other learners.",
+        "Write in your own words. Your own story is the most useful thing for readers.",
+      ],
+    },
+    {
+      h: "2. What is not allowed",
+      ul: [
+        "Text copied from another website, book or person. If you use an idea or a short quote, say where it came from.",
+        "Advertising, spam, or links that have nothing to do with your project.",
+        "Insults, hate, threats or content that hurts other people.",
+        "Adult, violent or illegal content.",
+        "Text that only says nothing new, for example a long text made by AI without your own project details.",
+      ],
+    },
+    {
+      h: "3. Keep private things private",
+      ul: [
+        "Never put passwords, API keys, tokens or secret links in your text or code.",
+        "Do not share phone numbers, home addresses or private messages (yours or other people's).",
+        "Check your screenshots and code before you send the article.",
+      ],
+    },
+    {
+      h: "4. Links",
+      ul: [
+        "You can add a live link (your deployed site) and a GitHub link.",
+        "The links must open and must be safe. Links that do not work, or that look dangerous, will be refused.",
+        "You can only attach a project that you really finished on DevUp.",
+      ],
+    },
+    {
+      h: "5. How the review works",
+      ul: [
+        "When you press Send for review, the DevUp team reads your article. Until then, only you can see it.",
+        "If it is approved, it appears in Articles and you get a notification.",
+        "If it needs changes, you will see the reason. Fix it and send it again.",
+        "After 3 approved articles, your next articles are published at once. We can still remove an article later if it breaks these rules.",
+      ],
+    },
+    {
+      h: "6. Limits",
+      ul: [
+        "You can send 2 articles for review each day.",
+        "An article needs at least 400 characters. A short title and a few lines are not enough to share a story.",
+        "A title can have up to 120 characters. A comment can have up to 500 characters.",
+        "A cover image must be PNG, JPG or WebP and small enough to load fast.",
+      ],
+    },
+    {
+      h: "7. Reports and removal",
+      ul: [
+        "Any reader can report an article that breaks the rules.",
+        "If 3 different readers report an article, it is hidden until the DevUp team checks it.",
+        "We can remove an article or a comment that breaks these rules. Serious or repeated problems can lead to a limit on your account.",
+      ],
+    },
+    {
+      h: "8. Comments",
+      ul: [
+        "Be kind and helpful. Say what you liked or ask a clear question.",
+        "You can delete your own comments. The author of an article can delete comments under it.",
+        "Please do not post spam or the same comment many times.",
+      ],
+    },
+    {
+      h: "9. Coins",
+      ul: [
+        "When your article is published for the first time, you can get 30 coins.",
+        "You can get coins for up to 2 articles in 7 days.",
+        "Coins are only for real, useful articles. We can take back rewards from spam or copied work.",
+      ],
+    },
+    {
+      h: "10. Your article, your control",
+      ul: [
+        "The article belongs to you. By publishing it, you allow DevUp to show it to other learners and to make a public link that people can share.",
+        "You can edit or delete your article at any time.",
+        "If you edit a published article, it goes back to review before readers see the new version.",
+        "If you hide your profile from the leaderboard, your articles show \"Anonymous learner\" as the author.",
+      ],
+    },
+    {
+      h: "11. Questions",
+      p: [
+        "If something is not clear, or you think we made a mistake, write to devup.support.az@gmail.com.",
+      ],
+    },
+  ],
+};
