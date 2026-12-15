@@ -2,6 +2,12 @@
 // vercel.json sends only bots here; people get the normal app.
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY;
+// New publishable keys (sb_publishable_...) are not JWTs, so they go only in the apikey header.
+const rpcHeaders = () => ({
+  apikey: SUPABASE_KEY,
+  ...(String(SUPABASE_KEY).startsWith("eyJ") ? { Authorization: `Bearer ${SUPABASE_KEY}` } : {}),
+  "Content-Type": "application/json",
+});
 
 const esc = (s) =>
   String(s ?? "")
@@ -17,7 +23,7 @@ export default async function handler(req, res) {
     try {
       const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/public_articles`, {
         method: "POST",
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+        headers: rpcHeaders(),
         body: JSON.stringify({ p_field: null, p_offset: 0 }),
       });
       rows = r.ok ? await r.json() : [];

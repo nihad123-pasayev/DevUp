@@ -3,6 +3,12 @@
 // The data comes from the public RPC, so only published articles can appear.
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY;
+// New publishable keys (sb_publishable_...) are not JWTs, so they go only in the apikey header.
+const rpcHeaders = () => ({
+  apikey: SUPABASE_KEY,
+  ...(String(SUPABASE_KEY).startsWith("eyJ") ? { Authorization: `Bearer ${SUPABASE_KEY}` } : {}),
+  "Content-Type": "application/json",
+});
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const esc = (s) =>
@@ -56,7 +62,7 @@ export default async function handler(req, res) {
     try {
       const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_article`, {
         method: "POST",
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+        headers: rpcHeaders(),
         body: JSON.stringify({ p_id: id }),
       });
       const a = r.ok ? await r.json() : null;

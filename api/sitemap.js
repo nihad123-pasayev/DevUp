@@ -1,6 +1,12 @@
 // /sitemap.xml: the home page, the public article list and every published article.
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY;
+// New publishable keys (sb_publishable_...) are not JWTs, so they go only in the apikey header.
+const rpcHeaders = () => ({
+  apikey: SUPABASE_KEY,
+  ...(String(SUPABASE_KEY).startsWith("eyJ") ? { Authorization: `Bearer ${SUPABASE_KEY}` } : {}),
+  "Content-Type": "application/json",
+});
 
 export default async function handler(req, res) {
   const origin = `https://${req.headers["x-forwarded-host"] || req.headers.host}`;
@@ -9,7 +15,7 @@ export default async function handler(req, res) {
     try {
       const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/public_article_index`, {
         method: "POST",
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+        headers: rpcHeaders(),
         body: "{}",
       });
       rows = r.ok ? await r.json() : [];
