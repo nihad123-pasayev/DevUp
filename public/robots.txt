@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /articles
+Disallow: /admin
+
+Sitemap: https://devup-site.vercel.app/sitemap.xml

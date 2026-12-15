@@ -6,10 +6,25 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(facebookexternalhit|Twitterbot|LinkedInBot|WhatsApp|TelegramBot|Slackbot|Discordbot|Pinterest).*"
+          "value": ".*(facebookexternalhit|Twitterbot|LinkedInBot|WhatsApp|TelegramBot|Slackbot|Discordbot|Pinterest|Googlebot|Google-InspectionTool|bingbot|DuckDuckBot|YandexBot|Applebot|Baiduspider).*"
         }
       ],
       "destination": "/api/article?id=:id"
+    },
+    {
+      "source": "/explore",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Twitterbot|LinkedInBot|WhatsApp|TelegramBot|Slackbot|Discordbot|Pinterest|Googlebot|Google-InspectionTool|bingbot|DuckDuckBot|YandexBot|Applebot|Baiduspider).*"
+        }
+      ],
+      "destination": "/api/explore"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
     },
     {
       "source": "/(.*)",

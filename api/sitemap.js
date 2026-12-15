@@ -1,0 +1,26 @@
+// /sitemap.xml: the home page, the public article list and every published article.
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
+const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY;
+
+export default async function handler(req, res) {
+  const origin = `https://${req.headers["x-forwarded-host"] || req.headers.host}`;
+  let rows = [];
+  if (SUPABASE_URL && SUPABASE_KEY) {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/public_article_index`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+        body: "{}",
+      });
+      rows = r.ok ? await r.json() : [];
+    } catch {
+      rows = [];
+    }
+  }
+  const urls = [`<url><loc>${origin}/</loc></url>`, `<url><loc>${origin}/explore</loc></url>`].concat(
+    rows.map((a) => `<url><loc>${origin}/a/${a.id}</loc><lastmod>${new Date(a.updated_at).toISOString()}</lastmod></url>`),
+  );
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+  res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`);
+}

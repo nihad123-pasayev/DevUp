@@ -379,6 +379,7 @@ export const ARTICLE_RULES = {
       ul: [
         "When you press Send for review, the DevUp team reads your article. Until then, only you can see it.",
         "If it is approved, it appears in Articles and you get a notification.",
+        "A published article is public. Anyone on the internet, including search engines such as Google, can read it, even without a DevUp account. Your name is shown unless you hide yourself from the leaderboard; then it shows as \"Anonymous learner\".",
         "If it needs changes, you will see the reason. Fix it and send it again.",
         "After 1 approved article, your next articles are published at once. We can still remove an article later if it breaks these rules.",
       ],

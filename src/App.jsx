@@ -55,6 +55,7 @@ export default function App() {
         <Route path="/resources" element={<Resources />} />
         <Route path="/community" element={<Community />} />
         <Route path="/articles" element={<Articles />} />
+        <Route path="/explore" element={<Articles />} />
         <Route path="/articles/new" element={<Articles />} />
         <Route path="/articles/:id" element={<Articles />} />
         <Route path="/articles/:id/edit" element={<Articles />} />

@@ -1117,9 +1117,9 @@ function Editor() {
 }
 
 /* ------------------------------------------------------------------ lists */
-function Card({ a, onTag }) {
+function Card({ a, onTag, pub }) {
   const navigate = useNavigate();
-  const open = () => navigate(`/articles/${a.id}`);
+  const open = () => navigate(pub ? `/a/${a.id}` : `/articles/${a.id}`);
   return (
     <article
       className="ar-card"
@@ -1166,7 +1166,7 @@ function Card({ a, onTag }) {
         <footer>
           <Author a={a} size={24} />
           <span className="ar-muted">
-            {when(a.published_at)}{a.source ? "" : ` · ${a.read_min} min`} · ♥ {a.likes} · 💬 {a.comments}
+            {when(a.published_at)}{a.source || a.read_min == null ? "" : ` · ${a.read_min} min`} · ♥ {a.likes}{a.comments != null ? ` · 💬 ${a.comments}` : ""}
           </span>
         </footer>
       </div>
@@ -1401,8 +1401,86 @@ function Feed() {
 }
 
 /* ------------------------------------------------------------------ entry */
+/* Public list for signed-out visitors and search engines (/explore). */
+function Explore() {
+  const [params, setParams] = useSearchParams();
+  const field = params.get("field") || "";
+  const [page, setPage] = useState({ key: null, rows: [], more: false });
+  const rows = page.key === field ? page.rows : null;
+
+  useEffect(() => {
+    document.title = "Project stories by DevUp learners · DevUp";
+    return () => {
+      document.title = "DevUp";
+    };
+  }, []);
+  useEffect(() => {
+    let off = false;
+    supabase.rpc("public_articles", { p_field: field || null, p_offset: 0 }).then(({ data }) => {
+      if (!off) setPage({ key: field, rows: data ?? [], more: (data ?? []).length === 24 });
+    });
+    return () => {
+      off = true;
+    };
+  }, [field]);
+  async function loadMore() {
+    const { data } = await supabase.rpc("public_articles", { p_field: field || null, p_offset: rows.length });
+    setPage((p) => ({ ...p, rows: [...p.rows, ...(data ?? [])], more: (data ?? []).length === 24 }));
+  }
+
+  return (
+    <div className="ar-public">
+      <header className="ar-public-bar">
+        <Link to="/" className="ar-public-logo">
+          <Logo />
+        </Link>
+        <Link className="ar-btn primary" to="/signup">
+          Join DevUp
+        </Link>
+      </header>
+      <div className="ar-page">
+        <h1 className="ar-h1">Project stories</h1>
+        <p className="ar-muted">Real projects, written by people learning IT on DevUp.</p>
+        <div className="ar-filters">
+          <select value={field} onChange={(e) => setParams(e.target.value ? { field: e.target.value } : {}, { replace: true })}>
+            <option value="">All fields</option>
+            {FIELDS.map((f) => (
+              <option key={f}>{f}</option>
+            ))}
+          </select>
+        </div>
+        {rows === null ? (
+          <p className="ar-muted">Loading…</p>
+        ) : rows.length === 0 ? (
+          <div className="ar-empty">
+            <h2>No articles yet</h2>
+            <p>Be the first: finish a project and tell its story.</p>
+            <Link className="ar-btn primary" to="/signup">
+              Join DevUp
+            </Link>
+          </div>
+        ) : (
+          <>
+            <div className="ar-grid">
+              {rows.map((a) => (
+                <Card key={a.id} a={a} pub onTag={() => {}} />
+              ))}
+            </div>
+            {page.more && (
+              <button type="button" className="ar-btn ghost center" onClick={loadMore}>
+                Load more
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function Articles() {
   const { pathname } = useLocation();
+  if (pathname === "/explore") return <Explore />;
   if (pathname.startsWith("/a/")) return <Reader pub />;
   if (pathname === "/articles/new" || pathname.endsWith("/edit")) return <Editor key={pathname} />;
   if (/^\/articles\/[^/]+$/.test(pathname)) return <Reader key={pathname} />;
