@@ -168,3 +168,42 @@ export async function removeMyChatFiles(userId) {
     /* best effort */
   }
 }
+
+
+// ---- Article cover images (bucket "article-covers") ----
+export const COVER_BUCKET = "article-covers";
+
+export async function uploadArticleCover(userId, file) {
+  if (!ALLOWED.test(file.type)) {
+    throw new Error("Only PNG, JPG and WebP images are allowed.");
+  }
+  if (typeof createImageBitmap !== "function") {
+    throw new Error("Your browser cannot prepare images for upload.");
+  }
+  const bitmap = await createImageBitmap(file);
+  let blob;
+  try {
+    blob = await shrink(bitmap, 1280, 700 * 1024);
+  } finally {
+    if (bitmap.close) bitmap.close();
+  }
+  const path = `${userId}/${crypto.randomUUID()}.${extension(blob)}`;
+  const { error } = await supabase.storage
+    .from(COVER_BUCKET)
+    .upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
+  if (error) throw new Error("Could not upload the image. Please try again.");
+  return path;
+}
+
+export function articleCoverUrl(path) {
+  return path ? supabase.storage.from(COVER_BUCKET).getPublicUrl(path).data.publicUrl : null;
+}
+
+export async function removeArticleCover(path) {
+  if (!path) return;
+  try {
+    await supabase.storage.from(COVER_BUCKET).remove([path]);
+  } catch {
+    /* a leftover file is harmless */
+  }
+}

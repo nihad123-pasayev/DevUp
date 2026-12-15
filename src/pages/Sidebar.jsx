@@ -96,6 +96,17 @@ const MENU = [
         ),
       },
       {
+        label: "Articles",
+        to: "/articles",
+        match: ["/articles"],
+        icon: (
+          <>
+            <path d="M5 3h14v18H5z" />
+            <path d="M8 8h8M8 12h8M8 16h5" />
+          </>
+        ),
+      },
+      {
         label: "Feed",
         to: "/feed",
         icon: (

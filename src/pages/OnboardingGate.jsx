@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseclient";
 
 // Pages that work without finishing registration
-const OPEN = ["/secondsignup", "/login", "/signup", "/forgot-password", "/verify"];
+const OPEN = ["/secondsignup", "/login", "/signup", "/forgot-password", "/verify", "/a"];
 export const OAUTH_INTENT = "devup-oauth-intent";
 
 // A signed-in user who has not finished both registration steps is sent to step two.

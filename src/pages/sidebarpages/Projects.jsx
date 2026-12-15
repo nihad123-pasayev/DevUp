@@ -418,7 +418,7 @@ export default function Projects() {
         return;
       }
       const ids = done.map((d) => d.lesson_id);
-      const [contentRes, subRes] = await Promise.all([
+      const [contentRes, subRes, linkRes] = await Promise.all([
         supabase
           .from("lesson_content")
           .select(
@@ -430,12 +430,20 @@ export default function Projects() {
           .select("lesson_id, repo_url")
           .eq("user_id", user.id)
           .in("lesson_id", ids),
+        supabase
+          .from("project_links")
+          .select("lesson_id, live_url")
+          .eq("user_id", user.id)
+          .in("lesson_id", ids),
       ]);
       const content = new Map(
         (contentRes.data || []).map((c) => [c.lesson_id, c]),
       );
       const repos = new Map(
         (subRes.data || []).map((s) => [s.lesson_id, s.repo_url]),
+      );
+      const lives = new Map(
+        (linkRes.data || []).map((s) => [s.lesson_id, s.live_url]),
       );
       setMyProjects(
         done.map((d) => {
@@ -454,6 +462,7 @@ export default function Projects() {
                 ? []
                 : [LANG_LABELS[c?.lang || "html"] || c?.lang].filter(Boolean),
             repo: repos.get(d.lesson_id),
+            live: lives.get(d.lesson_id) || "",
           };
         }),
       );
@@ -547,6 +556,30 @@ export default function Projects() {
     const okQuery = item[titleKey].toLowerCase().includes(q);
     const okField = field === "All fields" || item.field === field;
     return okQuery && okField;
+  }
+
+  // live (deployed) link of a finished project
+  const [liveEdit, setLiveEdit] = useState(null); // { id, value, error }
+  async function saveLive(p) {
+    const value = liveEdit.value.trim();
+    if (value && !/^https?:\/\/\S{3,290}$/i.test(value)) {
+      setLiveEdit({ ...liveEdit, error: "Enter a full link that starts with https://" });
+      return;
+    }
+    const { data: auth } = await supabase.auth.getUser();
+    const uid = auth?.user?.id;
+    if (!uid) return;
+    const { error } = value
+      ? await supabase
+          .from("project_links")
+          .upsert({ user_id: uid, lesson_id: p.id, live_url: value, updated_at: new Date().toISOString() })
+      : await supabase.from("project_links").delete().eq("user_id", uid).eq("lesson_id", p.id);
+    if (error) {
+      setLiveEdit({ ...liveEdit, error: "Could not save the link. Please try again." });
+      return;
+    }
+    setMyProjects((list) => list.map((x) => (x.id === p.id ? { ...x, live: value } : x)));
+    setLiveEdit(null);
   }
 
   function shareRepo(e, p) {
@@ -756,6 +789,106 @@ export default function Projects() {
                         </button>
                       )}
                     </div>
+                    <div
+                      className="projects-tech"
+                      style={{ alignItems: "center", marginTop: 8 }}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {p.live && (
+                        <a
+                          href={p.live}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{
+                            ...tint,
+                            padding: "4px 10px",
+                            borderRadius: 999,
+                            fontSize: 13,
+                            fontWeight: 600,
+                            textDecoration: "none",
+                          }}
+                        >
+                          Live demo
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLiveEdit(
+                            liveEdit?.id === p.id ? null : { id: p.id, value: p.live || "", error: "" },
+                          )
+                        }
+                        style={{
+                          border: "1px solid " + color,
+                          background: "transparent",
+                          color,
+                          padding: "3px 10px",
+                          borderRadius: 999,
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {p.live ? "Edit live link" : "Add live link"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate("/articles/new?project=" + p.id)}
+                        style={{
+                          border: "1px solid " + color,
+                          background: color,
+                          color: "#fff",
+                          padding: "3px 10px",
+                          borderRadius: 999,
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        Write article
+                      </button>
+                    </div>
+                    {liveEdit?.id === p.id && (
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}
+                      >
+                        <input
+                          type="url"
+                          value={liveEdit.value}
+                          placeholder="https://my-project.vercel.app"
+                          onChange={(e) => setLiveEdit({ ...liveEdit, value: e.target.value, error: "" })}
+                          onKeyDown={(e) => e.key === "Enter" && saveLive(p)}
+                          style={{
+                            flex: "1 1 220px",
+                            padding: "7px 10px",
+                            borderRadius: 8,
+                            border: "1px solid #c9d3e6",
+                            font: "inherit",
+                            fontSize: 13,
+                          }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => saveLive(p)}
+                          style={{
+                            border: 0,
+                            background: color,
+                            color: "#fff",
+                            padding: "7px 14px",
+                            borderRadius: 8,
+                            fontSize: 13,
+                            fontWeight: 700,
+                            cursor: "pointer",
+                          }}
+                        >
+                          Save
+                        </button>
+                        {liveEdit.error && (
+                          <span style={{ width: "100%", color: "#d93025", fontSize: 12 }}>{liveEdit.error}</span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}

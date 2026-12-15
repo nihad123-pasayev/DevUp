@@ -1,6 +1,17 @@
 {
   "rewrites": [
     {
+      "source": "/a/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Twitterbot|LinkedInBot|WhatsApp|TelegramBot|Slackbot|Discordbot|Pinterest).*"
+        }
+      ],
+      "destination": "/api/article?id=:id"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

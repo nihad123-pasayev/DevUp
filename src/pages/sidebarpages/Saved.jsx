@@ -14,6 +14,7 @@ const TYPES = [
   { id: "link", label: "Link" },
   { id: "mistake", label: "Mistake" },
     { id: "job", label: "Job" },
+  { id: "article", label: "Article" },
 ];
 const TYPE_LABELS = Object.fromEntries(TYPES.map((t) => [t.id, t.label]));
 
@@ -65,6 +66,7 @@ const ICON_PATHS = {
     "M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
   ],
   mistake: ["M12 4 3 20h18L12 4Z", "M12 10v4", "M12 17.5v.5"],
+  article: ["M5 4h14v16H5z", "M8 9h8", "M8 13h8", "M8 17h5"],
   plus: ["M12 5v14", "M5 12h14"],
   check: ["m5 12 5 5 9-10"],
   x: ["M6 6l12 12", "M18 6 6 18"],

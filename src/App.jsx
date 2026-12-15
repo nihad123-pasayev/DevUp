@@ -12,6 +12,7 @@ import Projects from "./pages/sidebarpages/Projects.jsx";
 import Notes from "./pages/sidebarpages/Notes.jsx";
 import Resources from "./pages/sidebarpages/Resources.jsx";
 import Community from "./pages/sidebarpages/Community.jsx";
+import Articles from "./pages/sidebarpages/Articles.jsx";
 import Achievements from "./pages/sidebarpages/Achievements.jsx";
 import Certificates from "./pages/sidebarpages/Certificates.jsx";
 import Settings from "./pages/sidebarpages/Settings.jsx";
@@ -53,6 +54,11 @@ export default function App() {
         <Route path="/projects" element={<Projects />} />
         <Route path="/resources" element={<Resources />} />
         <Route path="/community" element={<Community />} />
+        <Route path="/articles" element={<Articles />} />
+        <Route path="/articles/new" element={<Articles />} />
+        <Route path="/articles/:id" element={<Articles />} />
+        <Route path="/articles/:id/edit" element={<Articles />} />
+        <Route path="/a/:id" element={<Articles />} />
         <Route path="/notes" element={<Notes />} />
         <Route path="/achievements" element={<Achievements />} />
         <Route path="/certificates" element={<Certificates />} />

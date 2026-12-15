@@ -956,6 +956,44 @@ function Achievements({ profile }) {
 }
 
 /* ---------- Page ---------- */
+function ProfileArticles({ username, isMe }) {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    let off = false;
+    supabase.rpc("user_articles", { p_username: username }).then(({ data }) => {
+      if (!off) setRows(data ?? []);
+    });
+    return () => {
+      off = true;
+    };
+  }, [username]);
+  if (rows === null) return <p className="pf-muted">Loading...</p>;
+  if (!rows.length)
+    return (
+      <div className="pf-empty pf-card">
+        <p>{isMe ? "You have not published an article yet." : "No articles yet."}</p>
+        {isMe && (
+          <Link className="pf-btn primary" to="/articles/new">
+            Write an article
+          </Link>
+        )}
+      </div>
+    );
+  return (
+    <div className="pf-articles">
+      {rows.map((a) => (
+        <Link key={a.id} className="pf-article pf-card" to={`/articles/${a.id}`}>
+          <strong>{a.title}</strong>
+          <span>{a.summary}</span>
+          <small>
+            {a.field} · {a.read_min} min · ♥ {a.likes} · 💬 {a.comments}
+          </small>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export default function Profile() {
   const { t } = useT();
   const navigate = useNavigate();
@@ -1247,6 +1285,9 @@ export default function Profile() {
           <button type="button" role="tab" aria-selected={tab === "posts"} onClick={() => setTab("posts")}>
             {t("Posts")}
           </button>
+          <button type="button" role="tab" aria-selected={tab === "articles"} onClick={() => setTab("articles")}>
+            {t("Articles")}
+          </button>
           <button type="button" role="tab" aria-selected={tab === "achievements"} onClick={() => setTab("achievements")}>
             {t("Achievements")}
           </button>
@@ -1271,6 +1312,8 @@ export default function Profile() {
               ))}
             </div>
           )
+        ) : tab === "articles" ? (
+          <ProfileArticles username={profile.username} isMe={profile.is_me} />
         ) : (
           <Achievements profile={profile} />
         )}
