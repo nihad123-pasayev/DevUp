@@ -1,8 +1,11 @@
 // Crawler version of a public article: link previews (Facebook, X, LinkedIn, WhatsApp, Telegram...)
 // and search engines (Google, Bing...). vercel.json sends only bots here; people get the normal app.
 // The data comes from the public RPC, so only published articles can appear.
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY;
+// Both values are public (they are also inside the browser bundle). If Vercel does not hand the
+// env vars to this function, the defaults below keep the public pages working.
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "https://jyibpdyxpdzanknzqmwa.supabase.co";
+const SUPABASE_KEY =
+  process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || "sb_publishable_ya_R7Zc63Co5Zr9LXf-MEg_o6xBr_vp";
 // New publishable keys (sb_publishable_...) are not JWTs, so they go only in the apikey header.
 const rpcHeaders = () => ({
   apikey: SUPABASE_KEY,
