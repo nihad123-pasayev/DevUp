@@ -469,12 +469,23 @@ function Reader({ pub }) {
         <div className="ar-meta">
           <Author a={a} size={34} />
           <span className="ar-muted">
-            {when(a.published_at || a.updated_at)} · {a.read_min} min read
+            {when(a.published_at || a.updated_at)}
+            {a.external_url ? "" : ` · ${a.read_min} min read`}
             {a.views != null ? ` · ${a.views} views` : ""}
           </span>
         </div>
         <LinksCard a={a} />
-        <Markdown text={a.body} />
+        {a.external_url ? (
+          <div className="ar-external">
+            <p>{a.summary}</p>
+            <a className="ar-btn primary" href={a.external_url} target="_blank" rel="noopener noreferrer nofollow ugc">
+              Read the full article on {a.source || "the author's site"} ↗
+            </a>
+            <small className="ar-muted">This article is on another website. DevUp is not responsible for its content.</small>
+          </div>
+        ) : (
+          <Markdown text={a.body} />
+        )}
         {a.tags?.length > 0 && (
           <div className="ar-tags">
             {a.tags.map((tg) =>
@@ -640,6 +651,66 @@ const TOOLS = [
   ["🔗", "Link", "[", "](https://)", "link text"],
 ];
 
+const PLATFORMS = [
+  {
+    name: "dev.to",
+    url: "https://dev.to/new",
+    text: "A friendly community for developers. Writing is free, it uses Markdown, and your post can be found on Google. A good first place to publish.",
+  },
+  {
+    name: "Hashnode",
+    url: "https://hashnode.com",
+    text: "A free blog for developers. You can get your own blog address, such as yourname.hashnode.dev, and it also uses Markdown.",
+  },
+  {
+    name: "Medium",
+    url: "https://medium.com/new-story",
+    text: "A large site with readers from every field. It is easy to start, but some stories are hidden behind a paywall, so make sure your link opens for everyone.",
+  },
+  {
+    name: "LinkedIn",
+    url: "https://www.linkedin.com/article/new/",
+    text: "Good for showing your project to recruiters and teachers. Write an Article there, then share the public link of the post.",
+  },
+  {
+    name: "GitHub",
+    url: "https://github.com/new",
+    text: "Put a clear README in your project repository, or publish a page with GitHub Pages (yourname.github.io). Great for code-heavy write-ups.",
+  },
+  {
+    name: "Substack",
+    url: "https://substack.com/",
+    text: "A simple place to write longer posts that people can follow by email. Better when you want to build your own small audience.",
+  },
+];
+
+function PlatformGuide() {
+  return (
+    <section className="ar-platforms">
+      <h3>Where can I publish my article?</h3>
+      <p className="ar-muted">
+        Write it on one of these sites, then paste the link here. Check that the link opens without a login.
+      </p>
+      <ul>
+        {PLATFORMS.map((p) => (
+          <li key={p.name}>
+            <div>
+              <strong>{p.name}</strong>
+              <p>{p.text}</p>
+            </div>
+            <a className="ar-link" href={p.url} target="_blank" rel="noopener noreferrer">
+              Open ↗
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="ar-muted small">
+        Links from these sites are checked faster. Links from other sites are also welcome, but a person will always read them first.
+      </p>
+    </section>
+  );
+}
+
 function Editor() {
   const { id } = useParams();
   const [params] = useSearchParams();
@@ -660,6 +731,8 @@ function Editor() {
   const [project, setProject] = useState("");
   const [live, setLive] = useState("");
   const [repo, setRepo] = useState("");
+  const [mode, setMode] = useState(params.get("mode") === "link" ? "link" : "write");
+  const [url, setUrl] = useState("");
   const [tab, setTab] = useState("write");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -702,6 +775,10 @@ function Editor() {
         setProject(data.project_lesson_id || "");
         setLive(data.live_url || "");
         setRepo(data.repo_url || "");
+        if (data.external_url) {
+          setMode("link");
+          setUrl(data.external_url);
+        }
         original.current.cover = data.cover_path;
         setLoaded(true);
       } else {
@@ -715,6 +792,8 @@ function Editor() {
             setTags(saved.tags || "");
             setLive(saved.live || "");
             setRepo(saved.repo || "");
+            setUrl(saved.url || "");
+            if (saved.mode === "link") setMode("link");
           }
         } catch {
           /* ignore a broken backup */
@@ -740,13 +819,13 @@ function Editor() {
     if (!loaded || id) return undefined;
     const timer = setTimeout(() => {
       try {
-        localStorage.setItem(key, JSON.stringify({ title, summary, body, field, tags, live, repo }));
+        localStorage.setItem(key, JSON.stringify({ title, summary, body, field, tags, live, repo, url, mode }));
       } catch {
         /* storage full */
       }
     }, 800);
     return () => clearTimeout(timer);
-  }, [title, summary, body, field, tags, live, repo, loaded, id, key]);
+  }, [title, summary, body, field, tags, live, repo, url, mode, loaded, id, key]);
 
   useEffect(() => {
     if (!dirty) return undefined;
@@ -772,7 +851,7 @@ function Editor() {
     if (p.repo) setRepo(p.repo);
     if (p.field && FIELDS.includes(p.field)) setField((f) => f || p.field);
     setTitle((t) => t || `How I built ${p.title}`);
-    setBody((b) => b || TEMPLATE);
+    setBody((b) => b || (mode === "link" ? "" : TEMPLATE));
   }
 
   function wrap([, , before, after, placeholder]) {
@@ -810,7 +889,21 @@ function Editor() {
   async function save(submit) {
     setBusy(true);
     setErr("");
-    const { data, error } = await supabase.rpc("save_article", {
+    const isLink = mode === "link";
+    const { data, error } = isLink
+      ? await supabase.rpc("save_external_article", {
+          p_id: id || null,
+          p_title: title,
+          p_summary: summary,
+          p_url: url,
+          p_field: field || null,
+          p_tags: tags.split(",").map((x) => x.trim()).filter(Boolean),
+          p_cover: cover,
+          p_project: project || null,
+          p_live: live || null,
+          p_repo: repo || null,
+        })
+      : await supabase.rpc("save_article", {
       p_id: id || null,
       p_title: title,
       p_summary: summary,
@@ -852,7 +945,17 @@ function Editor() {
         <Link className="ar-back" to="/articles">
           ← Articles
         </Link>
-        <h1 className="ar-h1">{id ? "Edit article" : "Write an article"}</h1>
+        <h1 className="ar-h1">{id ? "Edit article" : mode === "link" ? "Share an article" : "Write an article"}</h1>
+        {!id && (
+          <div className="ar-tabs small ar-mode">
+            <button type="button" className={mode === "write" ? "on" : ""} onClick={() => setMode("write")}>
+              Write here
+            </button>
+            <button type="button" className={mode === "link" ? "on" : ""} onClick={() => setMode("link")}>
+              I wrote it somewhere else
+            </button>
+          </div>
+        )}
         {published && (
           <div className="ar-banner pending">
             <strong>This article is published.</strong>
@@ -870,6 +973,22 @@ function Editor() {
               placeholder="Title, for example: How I built my portfolio with React"
               onChange={touch(setTitle)}
             />
+            {mode === "link" && (
+              <>
+                <label className="ar-url">
+                  Link to your article
+                  <input value={url} onChange={touch(setUrl)} placeholder="https://dev.to/yourname/my-project" inputMode="url" />
+                  <small>It must open for everyone, without a login.</small>
+                </label>
+                <label className="ar-url">
+                  What is it about? (30 to 280 characters)
+                  <textarea rows={4} maxLength={280} value={summary} onChange={touch(setSummary)} placeholder="One or two sentences that tell readers why they should open your article." />
+                  <small>{summary.trim().length} / 280</small>
+                </label>
+                <PlatformGuide />
+              </>
+            )}
+            {mode === "write" && (<>
             <div className="ar-tabs small">
               <button type="button" className={tab === "write" ? "on" : ""} onClick={() => setTab("write")}>
                 Write
@@ -906,6 +1025,7 @@ function Editor() {
             <p className={"ar-muted ar-count" + (chars < 400 ? " warn" : "")}>
               {chars} characters · at least 400 are needed to send for review · about {Math.max(1, Math.ceil(chars / 1100))} min read
             </p>
+            </>)}
           </div>
 
           <aside className="ar-editor-side">
@@ -946,10 +1066,12 @@ function Editor() {
               <input value={tags} onChange={touch(setTags)} placeholder="react, portfolio, vercel" />
             </label>
 
+            {mode === "write" && (
             <label>
               Short summary (optional)
               <textarea rows={3} maxLength={280} value={summary} onChange={touch(setSummary)} placeholder="Shown on the article card. Left empty, it is taken from the text." />
             </label>
+            )}
 
             <div className="ar-cover-box">
               <span>Cover image</span>
@@ -976,13 +1098,13 @@ function Editor() {
           </p>
         )}
         <div className="ar-editor-actions">
-          {!published && (
+          {!published && mode === "write" && (
             <button type="button" className="ar-btn" disabled={busy || !title.trim()} onClick={() => save(false)}>
               Save draft
             </button>
           )}
           <button type="button" className="ar-btn primary" disabled={busy || !title.trim()} onClick={() => save(true)}>
-            {published ? "Send changes for review" : "Send for review"}
+            {mode === "link" ? (published ? "Send changes for review" : "Share the link") : published ? "Send changes for review" : "Send for review"}
           </button>
           <button type="button" className="ar-link" onClick={() => setRulesOpen(true)}>
             Read the article rules
@@ -1026,6 +1148,7 @@ function Card({ a, onTag }) {
             </span>
           )}
           {a.featured && <span className="ar-chip gold">Featured</span>}
+          {a.source && <span className="ar-chip">on {a.source}</span>}
           {a.live_url && <span className="ar-chip live">Live demo</span>}
           {a.has_project && !a.live_url && <span className="ar-chip live">Project</span>}
         </div>
@@ -1043,7 +1166,7 @@ function Card({ a, onTag }) {
         <footer>
           <Author a={a} size={24} />
           <span className="ar-muted">
-            {when(a.published_at)} · {a.read_min} min · ♥ {a.likes} · 💬 {a.comments}
+            {when(a.published_at)}{a.source ? "" : ` · ${a.read_min} min`} · ♥ {a.likes} · 💬 {a.comments}
           </span>
         </footer>
       </div>
@@ -1074,6 +1197,9 @@ function Mine() {
         <p>Finished a project? Tell the story of how you built it.</p>
         <Link className="ar-btn primary" to="/articles/new">
           Write an article
+        </Link>{" "}
+        <Link className="ar-btn" to="/articles/new?mode=link">
+          Share a link
         </Link>
       </div>
     );
@@ -1086,7 +1212,8 @@ function Mine() {
               <strong>{a.title}</strong>
             </Link>
             <div className="ar-muted">
-              <span className={"ar-status " + a.status}>{STATUS_TEXT[a.status]}</span> · {when(a.updated_at)}
+              <span className={"ar-status " + a.status}>{STATUS_TEXT[a.status]}</span>
+              {a.source ? ` · on ${a.source}` : ""} · {when(a.updated_at)}
               {a.status === "published" && ` · ${a.views} views · ♥ ${a.likes} · 💬 ${a.comments}`}
             </div>
             {a.status === "rejected" && a.reject_reason && <div className="ar-error small">Reason: {a.reject_reason}</div>}

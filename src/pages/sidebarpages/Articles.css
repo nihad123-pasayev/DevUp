@@ -879,3 +879,24 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+
+/* link articles + platform guide */
+.ar-mode { margin-bottom: 14px; }
+.ar-url { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; font-weight: 600; }
+.ar-url input, .ar-url textarea {
+  font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid light-dark(#d5d9e0, #2e3440); background: light-dark(#fff, #151a23); color: inherit;
+}
+.ar-url small { font-weight: 400; opacity: 0.7; }
+.ar-platforms {
+  margin-top: 18px; padding: 16px; border-radius: 14px;
+  border: 1px solid light-dark(#e3e6ec, #2a303b); background: light-dark(#f8f9fb, #131822);
+}
+.ar-platforms h3 { margin: 0 0 4px; }
+.ar-platforms ul { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 12px; }
+.ar-platforms li { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.ar-platforms li p { margin: 2px 0 0; line-height: 1.5; }
+.ar-platforms li a { white-space: nowrap; }
+.ar-platforms .small { font-size: 0.85em; margin: 0; }
+.ar-external { display: grid; gap: 12px; justify-items: start; margin: 18px 0; }
+.ar-external p { margin: 0; font-size: 1.05em; line-height: 1.6; }

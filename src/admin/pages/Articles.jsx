@@ -55,6 +55,14 @@ export default function Articles() {
             {a.submitted_at ? ` · sent ${when(a.submitted_at)}` : ""} · {a.views} views · {a.likes} likes · {a.comments} comments
           </p>
           {a.tags?.length > 0 && <p className="ad-mute">#{a.tags.join(" #")}</p>}
+          {a.external_url && (
+            <p className="ad-mute">
+              Written on {a.source}:{" "}
+              <a href={a.external_url} target="_blank" rel="noreferrer noopener">
+                {a.external_url}
+              </a>
+            </p>
+          )}
           <p className="ad-mute">
             {a.live_url && (
               <a href={a.live_url} target="_blank" rel="noreferrer noopener">
@@ -77,9 +85,11 @@ export default function Articles() {
           {a.reject_reason && <p className="ad-mute">Reject reason: {a.reject_reason}</p>}
           <p className="ad-mute">{a.summary}</p>
           <div className="ad-tools">
-            <button type="button" onClick={() => setOpen(open === a.id ? null : a.id)}>
-              {open === a.id ? "Hide text" : "Read text"}
-            </button>
+            {!a.external_url && (
+              <button type="button" onClick={() => setOpen(open === a.id ? null : a.id)}>
+                {open === a.id ? "Hide text" : "Read text"}
+              </button>
+            )}
             {a.status !== "published" && (
               <button type="button" onClick={() => act(a, "approve")}>
                 Approve

@@ -384,7 +384,17 @@ export const ARTICLE_RULES = {
       ],
     },
     {
-      h: "6. Limits",
+      h: "6. Articles on other websites",
+      ul: [
+        "You can write your article on another site and share the link here, with a short summary.",
+        "The link must open for everyone, without a login or a payment.",
+        "Links from well-known sites (dev.to, Hashnode, Medium, LinkedIn, GitHub, Substack, freeCodeCamp, HackerNoon, Notion) are published at once after 3 approved articles.",
+        "Links from other sites are always read by the team first.",
+        "Do not share the same link twice. If the page changes into something that breaks these rules, we remove the article.",
+      ],
+    },
+    {
+      h: "7. Limits",
       ul: [
         "You can send 2 articles for review each day.",
         "An article needs at least 400 characters. A short title and a few lines are not enough to share a story.",
@@ -393,7 +403,7 @@ export const ARTICLE_RULES = {
       ],
     },
     {
-      h: "7. Reports and removal",
+      h: "8. Reports and removal",
       ul: [
         "Any reader can report an article that breaks the rules.",
         "If 3 different readers report an article, it is hidden until the DevUp team checks it.",
@@ -401,7 +411,7 @@ export const ARTICLE_RULES = {
       ],
     },
     {
-      h: "8. Comments",
+      h: "9. Comments",
       ul: [
         "Be kind and helpful. Say what you liked or ask a clear question.",
         "You can delete your own comments. The author of an article can delete comments under it.",
@@ -409,7 +419,7 @@ export const ARTICLE_RULES = {
       ],
     },
     {
-      h: "9. Coins",
+      h: "10. Coins",
       ul: [
         "When your article is published for the first time, you can get 30 coins.",
         "You can get coins for up to 2 articles in 7 days.",
@@ -417,7 +427,7 @@ export const ARTICLE_RULES = {
       ],
     },
     {
-      h: "10. Your article, your control",
+      h: "11. Your article, your control",
       ul: [
         "The article belongs to you. By publishing it, you allow DevUp to show it to other learners and to make a public link that people can share.",
         "You can edit or delete your article at any time.",
@@ -426,7 +436,7 @@ export const ARTICLE_RULES = {
       ],
     },
     {
-      h: "11. Questions",
+      h: "12. Questions",
       p: [
         "If something is not clear, or you think we made a mistake, write to devup.support.az@gmail.com.",
       ],
