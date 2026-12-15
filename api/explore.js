@@ -19,6 +19,7 @@ const esc = (s) =>
 export default async function handler(req, res) {
   const origin = `https://${req.headers["x-forwarded-host"] || req.headers.host}`;
   let rows = [];
+  if (!SUPABASE_URL || !SUPABASE_KEY) console.error("missing env", !!SUPABASE_URL, !!SUPABASE_KEY);
   if (SUPABASE_URL && SUPABASE_KEY) {
     try {
       const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/public_articles`, {
@@ -26,8 +27,10 @@ export default async function handler(req, res) {
         headers: rpcHeaders(),
         body: JSON.stringify({ p_field: null, p_offset: 0 }),
       });
+      if (!r.ok) console.error("rpc failed", r.status, await r.text());
       rows = r.ok ? await r.json() : [];
-    } catch {
+    } catch (e) {
+      console.error("rpc error", e);
       rows = [];
     }
   }

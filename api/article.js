@@ -65,6 +65,7 @@ export default async function handler(req, res) {
         headers: rpcHeaders(),
         body: JSON.stringify({ p_id: id }),
       });
+      if (!r.ok) console.error("article rpc failed", r.status, await r.text());
       const a = r.ok ? await r.json() : null;
       if (a) {
         article = a;
