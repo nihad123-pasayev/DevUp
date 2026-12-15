@@ -380,7 +380,7 @@ export const ARTICLE_RULES = {
         "When you press Send for review, the DevUp team reads your article. Until then, only you can see it.",
         "If it is approved, it appears in Articles and you get a notification.",
         "If it needs changes, you will see the reason. Fix it and send it again.",
-        "After 3 approved articles, your next articles are published at once. We can still remove an article later if it breaks these rules.",
+        "After 1 approved article, your next articles are published at once. We can still remove an article later if it breaks these rules.",
       ],
     },
     {
@@ -388,7 +388,7 @@ export const ARTICLE_RULES = {
       ul: [
         "You can write your article on another site and share the link here, with a short summary.",
         "The link must open for everyone, without a login or a payment.",
-        "Links from well-known sites (dev.to, Hashnode, Medium, LinkedIn, GitHub, Substack, freeCodeCamp, HackerNoon, Notion) are published at once after 3 approved articles.",
+        "Links from well-known sites (dev.to, Hashnode, Medium, LinkedIn, GitHub, Substack, freeCodeCamp, HackerNoon, Notion) are published at once after 1 approved article.",
         "Links from other sites are always read by the team first.",
         "Do not share the same link twice. If the page changes into something that breaks these rules, we remove the article.",
       ],
