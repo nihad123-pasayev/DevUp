@@ -1,20 +1,24 @@
-.site-banner {
+.maintenance {
   position: fixed;
-  left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
-  z-index: 3000;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: min(560px, calc(100vw - 24px));
-  padding: 12px 12px 12px 18px;
-  border-radius: 14px;
-  background: #162136;
-  border: 1px solid #2b3a57;
-  color: #fff;
-  font-weight: 700;
-  font-size: 14px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  background: #fff;
+  color: #162136;
+  outline: none;
 }
-.site-banner p { flex: 1; margin: 0; overflow-wrap: anywhere; }
-.site-banner button { width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: #fff; font-size: 22px; cursor: pointer; }
+.maintenance[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+}
+.maintenance svg { width: 88px; height: 88px; fill: none; stroke: #0b72f5; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.maintenance p { margin: 0; max-width: 520px; font-size: 22px; font-weight: 800; overflow-wrap: anywhere; }
