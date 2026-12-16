@@ -42,7 +42,7 @@ export default function Shop() {
   }, []);
 
   useEffect(() => {
-    load();
+    Promise.resolve().then(load);
   }, [load]);
 
   async function act(key, call) {

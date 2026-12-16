@@ -19,7 +19,7 @@ export default function GiftModal({ to, name, onClose }) {
   }, [to]);
 
   useEffect(() => {
-    load();
+    Promise.resolve().then(load);
   }, [load]);
 
   useEffect(() => {
