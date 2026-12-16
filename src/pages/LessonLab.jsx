@@ -610,7 +610,7 @@ export default function LessonLab({ data, done, onComplete, saveKey: saveKeyProp
       <div className="ll-left">
         {isSim ? (
           <SimView
-            step={step}
+            step={noSolution ? { ...step, solution: undefined } : step}
             simKey={"sim-" + index}
             value={sims[index]}
             onChange={(v) => setSims((p) => ({ ...p, [index]: v }))}
