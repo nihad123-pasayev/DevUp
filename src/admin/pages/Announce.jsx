@@ -23,7 +23,7 @@ function Banner() {
       .select("message, active")
       .maybeSingle()
       .then(({ data, error }) => {
-        if (error) setNote("The banner table is missing. Run the SQL first.");
+        if (error) setNote("The maintenance table is missing. Run the SQL first.");
         setMessage(data?.message ?? "");
         setActive(!!data?.active);
       });
@@ -32,7 +32,7 @@ function Banner() {
   async function save(next) {
     const { error } = await callAdmin({ action: "banner", message, active: next });
     if (!error) setActive(next);
-    setNote(error ?? (next ? "The banner is on." : "The banner is off."));
+    setNote(error ?? (next ? "Maintenance mode is on. The whole site is closed." : "Maintenance mode is off."));
   }
 
   return (
@@ -44,12 +44,12 @@ function Banner() {
       }}
     >
       <h2>
-        Site banner <span className={"ad-badge" + (active ? " good" : "")}>{active ? "On" : "Off"}</span>
+        Maintenance mode <span className={"ad-badge" + (active ? " good" : "")}>{active ? "On" : "Off"}</span>
       </h2>
-      <input required maxLength={200} aria-label="Banner text" placeholder="For example: Maintenance tonight at 23:00" value={message} onChange={(e) => setMessage(e.target.value)} />
+      <input required maxLength={200} aria-label="Maintenance message" placeholder="For example: The site is under maintenance" value={message} onChange={(e) => setMessage(e.target.value)} />
       <div className="ad-tools">
         <button type="submit" className="ad-primary">
-          Show on the site
+          Close the site
         </button>
         <button type="button" disabled={!active} onClick={() => save(false)}>
           Turn off
@@ -92,7 +92,7 @@ export default function Announce() {
   }
 
   return (
-    <Page title="Announcements" text="Notifications and the site banner.">
+    <Page title="Announcements" text="Notifications and maintenance mode.">
       <form className="ad-card ad-form" onSubmit={send}>
         <h2>New notification</h2>
         <label>
