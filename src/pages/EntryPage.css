@@ -1187,8 +1187,18 @@ h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.02em; margin: 0 0 12px
   }
 
   .animated-button {
-    padding: 6px 20px;
+    padding: 6px 12px;
     font-size: 14px;
+  }
+
+  /* No room for the sliding arrows on phones */
+  .animated-button svg {
+    display: none;
+  }
+
+  .animated-button .text,
+  .animated-button:hover .text {
+    transform: none;
   }
 
   .tile {
