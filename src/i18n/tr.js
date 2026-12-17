@@ -837,6 +837,7 @@ const tr = {
   "Saving...": "Kaydediliyor...",
   "Reset password": "Parolayı sıfırla",
   "Sending...": "Gönderiliyor...",
+  "Not in your inbox? Check your Spam folder too.": "Gelen kutunda yok mu? Spam klasörüne de bak.",
   "Send reset link": "Sıfırlama bağlantısı gönder",
   "Make a summary of this lesson": "Bu dersin özetini hazırla",
   "Something went wrong. Try again.": "Bir şeyler ters gitti. Tekrar dene.",

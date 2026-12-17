@@ -163,6 +163,9 @@ export default function Signup() {
               <p className="sub">
                 {t("We sent a confirmation link to")} <b>{t(email)}</b>{t(". Click it to activate your account.")}
               </p>
+              <p className="sub">
+                <b>{t("Not in your inbox? Check your Spam folder too.")}</b>
+              </p>
               <Link className="btn primary" to="/login">{t("signup.back_to_log_in")}</Link>
             </div>
           ) : (

@@ -59,7 +59,7 @@ export default function Login() {
 
     const messages = {
       "Invalid login credentials": "Incorrect email or password.",
-      "Email not confirmed": "Please confirm your email first.",
+      "Email not confirmed": "Please confirm your email first. Check your Spam folder too.",
     };
 
     if (signInError) {

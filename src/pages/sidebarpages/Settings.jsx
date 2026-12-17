@@ -570,7 +570,7 @@ export default function Settings() {
     say(
       "email",
       "ok",
-      t("Check your inbox to confirm the new address. Your current email stays active until you do."),
+      t("Check your inbox to confirm the new address. Your current email stays active until you do.") + " " + t("Not in your inbox? Check your Spam folder too."),
     );
   }
 
@@ -615,7 +615,7 @@ export default function Settings() {
       setBusy("");
       if (sent.error) return say("password", "error", sent.error.message);
       setPwNeedsCode(true);
-      say("password", "ok", t("We emailed you a code. Enter it below and press the button again."));
+      say("password", "ok", t("We emailed you a code. Enter it below and press the button again.") + " " + t("Not in your inbox? Check your Spam folder too."));
       return;
     }
     setBusy("");

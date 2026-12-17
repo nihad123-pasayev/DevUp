@@ -840,6 +840,7 @@ const az = {
   "Saving...": "Saxlanılır...",
   "Reset password": "Parolu sıfırla",
   "Sending...": "Göndərilir...",
+  "Not in your inbox? Check your Spam folder too.": "Gələnlər qutusunda yoxdur? Spam qovluğuna da bax.",
   "Send reset link": "Sıfırlama keçidi göndər",
   "Make a summary of this lesson": "Bu dərsin xülasəsini hazırla",
   "Something went wrong. Try again.": "Nəsə səhv getdi. Yenidən cəhd et.",

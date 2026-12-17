@@ -837,6 +837,7 @@ const ru = {
   "Saving...": "Сохранение...",
   "Reset password": "Сбросить пароль",
   "Sending...": "Отправка...",
+  "Not in your inbox? Check your Spam folder too.": "Нет во входящих? Проверьте также папку «Спам».",
   "Send reset link": "Отправить ссылку для сброса",
   "Make a summary of this lesson": "Сделать конспект этого урока",
   "Something went wrong. Try again.": "Что-то пошло не так. Попробуй снова.",

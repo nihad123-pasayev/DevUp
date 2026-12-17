@@ -139,6 +139,9 @@ export default function ForgotPassword() {
               <p className="sub">
                 {t("We sent a password reset link to")} <b>{t(email)}</b>{t(". Open it to choose a new password.")}
               </p>
+              <p className="sub">
+                <b>{t("Not in your inbox? Check your Spam folder too.")}</b>
+              </p>
               <Link className="btn" to="/login">{t("forgotpassword.back_to_log_in")}</Link>
             </div>
           )}
