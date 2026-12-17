@@ -333,7 +333,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
             <button type="button" onClick={() => change(start[file] ?? "")} disabled={!(file in start)} title="Restore this file">Reset</button>
             <button type="button" onClick={() => run(false)} disabled={!!busy} title="Ctrl+Enter">{busy === "run" ? "Running..." : "▶ Run"}</button>
             {withGit ? (
-              <button type="button" className="is-primary" onClick={() => { setPr((p) => ({ ...p, title: p.title || git.commits.at(-1)?.msg || "" })); setPanel("pr"); }} disabled={!!busy || !!blocker} title={blocker || "Open a pull request"}>Pull request</button>
+              <button type="button" className="is-primary" onClick={() => { setPr((p) => ({ ...p, title: p.title || git.commits.at(-1)?.msg || "" })); setPanel("pr"); if (blocker) setSide("git"); }} disabled={!!busy} title={blocker || "Open a pull request"}>Pull request</button>
             ) : (
               <button type="button" className="is-primary" onClick={() => run(true)} disabled={!!busy} title="Ctrl+Shift+Enter">{busy === "submit" ? "Checking..." : "Submit"}</button>
             )}
