@@ -21,7 +21,8 @@ import { Tasks, Terminal } from "./SimApps";
 import { DEFAULT_PREFS, osProps, chime } from "./prefs";
 import { APP_ICONS, SYS_ICONS } from "./appIcons";
 import { useMailbox } from "./mailData";
-import { leaveFullscreen } from "./simFields";
+import { enterFullscreen, leaveFullscreen } from "./simFields";
+import { readScreen, saveScreen, clearScreen } from "./simSession";
 
 const APPS = [
   { id: "mail", title: "Mail", w: 960, h: 580 },
@@ -90,17 +91,18 @@ function Window({ app, win, active, onFocus, onClose, onMin, onMax, onMove, chil
   );
 }
 
-function Desktop({ profile, prefs, setPref, name, locked, onLock, onPower, onChanged }) {
-  const [wins, setWins] = useState({});
+function Desktop({ uid, profile, prefs, setPref, name, locked, onLock, onPower, onChanged }) {
+  const [saved] = useState(() => readScreen(uid));
+  const [wins, setWins] = useState(saved.wins || {});
   const [menu, setMenu] = useState(false);
   const [powerMenu, setPowerMenu] = useState(false);
   const [search, setSearch] = useState("");
   const [shell, setShell] = useState(null);
-  const [selected, setSelected] = useState(null);
-  const [taskId, setTaskId] = useState(null);
-  const [chatId, setChatId] = useState(null);
+  const [selected, setSelected] = useState(saved.selected ?? null);
+  const [taskId, setTaskId] = useState(saved.taskId ?? null);
+  const [chatId, setChatId] = useState(saved.chatId ?? null);
   const [toast, setToast] = useState(null);
-  const top = useRef(1);
+  const top = useRef(Math.max(1, ...Object.values(saved.wins || {}).map((w) => w.z)));
   const newMail = useCallback(
     (m) => {
       setToast(m);
@@ -110,6 +112,8 @@ function Desktop({ profile, prefs, setPref, name, locked, onLock, onPower, onCha
   );
   const box = useMailbox(newMail);
   const standing = useStanding(box);
+
+  useEffect(() => saveScreen(uid, { wins, selected, taskId, chatId }), [uid, wins, selected, taskId, chatId]);
 
   useEffect(() => {
     if (!toast || toast.urgent || locked) return undefined;
@@ -312,10 +316,11 @@ function Desktop({ profile, prefs, setPref, name, locked, onLock, onPower, onCha
   );
 }
 
-export default function SimDesktop({ profile, onChanged }) {
+export default function SimDesktop({ uid, profile, onChanged }) {
   const navigate = useNavigate();
-  const [locked, setLocked] = useState(true);
-  const [signedIn, setSignedIn] = useState(false);
+  const [saved] = useState(() => readScreen(uid));
+  const [locked, setLocked] = useState(saved.locked ?? true);
+  const [signedIn, setSignedIn] = useState(!!saved.signedIn);
   const [power, setPower] = useState(null);
   const [name, setName] = useState("");
   const [prefs, setPrefs] = useState(() => ({ ...DEFAULT_PREFS, ...profile.prefs }));
@@ -336,6 +341,19 @@ export default function SimDesktop({ profile, onChanged }) {
     };
   }, []);
 
+  // Restart closes every app, so its windows are forgotten too
+  useEffect(() => saveScreen(uid, { signedIn, locked: locked || !!power, ...(signedIn ? {} : { wins: {} }) }), [uid, signedIn, locked, power]);
+
+  // Leaving the simulator locks it again. A refresh does not run this.
+  useEffect(() => clearScreen, []);
+
+  // A refresh ends full screen and the browser allows it back only after a click
+  useEffect(() => {
+    if (!saved.signedIn || saved.locked) return undefined;
+    window.addEventListener("pointerdown", enterFullscreen, { once: true });
+    return () => window.removeEventListener("pointerdown", enterFullscreen);
+  }, [saved]);
+
   const exit = useCallback(() => {
     leaveFullscreen();
     navigate("/dashboard");
@@ -352,7 +370,7 @@ export default function SimDesktop({ profile, onChanged }) {
   return (
     <>
       {signedIn && (
-        <Desktop profile={profile} prefs={prefs} setPref={setPref} name={name} locked={locked || !!power} onLock={() => setLocked(true)} onPower={setPower} onChanged={onChanged} />
+        <Desktop uid={uid} profile={profile} prefs={prefs} setPref={setPref} name={name} locked={locked || !!power} onLock={() => setLocked(true)} onPower={setPower} onChanged={onChanged} />
       )}
       {locked && !power && (
         <LockScreen

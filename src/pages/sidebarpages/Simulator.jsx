@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import SimDesktop from "../simulator/SimDesktop";
+import { hasScreen } from "../simulator/simSession";
 import { SIM_FIELDS, unitLabel, enterFullscreen, leaveFullscreen } from "../simulator/simFields";
 import { supabase } from "../../supabaseclient";
 
@@ -24,6 +25,7 @@ export default function Simulator() {
   const navigate = useNavigate();
   const small = useSyncExternalStore(subscribe, isSmall);
   const [status, setStatus] = useState(null);
+  const [uid, setUid] = useState("");
   const [error, setError] = useState("");
   const [step, setStep] = useState(1);
   const [pin, setPin] = useState("");
@@ -44,14 +46,18 @@ export default function Simulator() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (!data.session) navigate("/login");
-      else load();
+      else {
+        setUid(data.session.user.id);
+        load();
+      }
     });
   }, [navigate, load]);
 
   // Leaving the page (for example with the Back button) also leaves full screen
   useEffect(() => leaveFullscreen, []);
 
-  if (status?.exists && !small) return <SimDesktop profile={status} onChanged={load} />;
+  if (status?.exists && !small) return <SimDesktop uid={uid} profile={status} onChanged={load} />;
+  if (!status && !error && !small && hasScreen()) return <div className="os" aria-busy="true" />;
 
   const required = status?.required ?? 10;
   const units = (f) => status?.units?.[f] ?? 0;
