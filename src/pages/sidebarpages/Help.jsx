@@ -70,7 +70,13 @@ const STATUS_LABELS = {
   done: "Done",
 };
 
-// feature ideas come from the "Suggest a feature" field in Feedback (added by a database trigger)
+// feature ideas come only from the "Suggest a feature" box next to the vote list
+const IDEA_ANSWERS = {
+  ok: "Thank you! Your idea appears for everyone after our team reviews it.",
+  invalid: "Write your idea in a few clear words.",
+  limit: "You can suggest up to 3 ideas a day. Come back tomorrow.",
+  error: "Something went wrong. Please try again.",
+};
 function fetchFeatures() {
   return supabase.rpc("get_feature_requests").then(({ data }) => data || []);
 }
@@ -214,6 +220,27 @@ export default function Help() {
     setVotingId(null);
   }
 
+  // Suggest a feature
+  const [ideaOpen, setIdeaOpen] = useState(false);
+  const [idea, setIdea] = useState("");
+  const [ideaStatus, setIdeaStatus] = useState(""); // "" | sending | a key of IDEA_ANSWERS
+
+  async function sendIdea(e) {
+    e.preventDefault();
+    if (idea.trim().length < 3) {
+      setIdeaStatus("invalid");
+      return;
+    }
+    setIdeaStatus("sending");
+    const { data, error } = await supabase.rpc("suggest_feature", { p_text: idea });
+    const answer = error ? "error" : data;
+    setIdeaStatus(answer);
+    if (answer === "ok") {
+      setIdea("");
+      fetchFeatures().then(setFeatures); // show the user's own idea (waiting for review)
+    }
+  }
+
   // Contact
   const [copied, setCopied] = useState("");
   function copyEmail(email) {
@@ -228,10 +255,8 @@ export default function Help() {
   const [rating, setRating] = useState(0);
   const [liked, setLiked] = useState("");
   const [improve, setImprove] = useState("");
-  const [feature, setFeature] = useState("");
   const [fbStatus, setFbStatus] = useState("idle"); // idle | sending | sent | error
   const [fbError, setFbError] = useState("");
-  const [sentIdea, setSentIdea] = useState(false); // the last feedback had a feature idea
   const [nextAllowed, setNextAllowed] = useState(null); // date when the user can send again
 
   useEffect(() => {
@@ -264,7 +289,6 @@ export default function Help() {
       rating,
       liked: liked.trim() || null,
       improve: improve.trim() || null,
-      feature: feature.trim() || null,
     });
     if (error) {
       if (error.code === "42501") {
@@ -280,13 +304,9 @@ export default function Help() {
     }
     setNextAllowed(new Date(Date.now() + DAY_MS).toISOString());
     setFbStatus("sent");
-    const hasIdea = feature.trim().length > 0;
-    setSentIdea(hasIdea);
-    if (hasIdea) fetchFeatures().then(setFeatures); // show the user's own idea (waiting for review)
     setRating(0);
     setLiked("");
     setImprove("");
-    setFeature("");
   }
 
   return (
@@ -497,9 +517,6 @@ export default function Help() {
                     <div className="help-success" role="status">
                       <strong>{t("Thank you for your feedback!")}</strong>
                       <span>{t("It helps us make DevUp better.")}</span>
-                      {sentIdea && (
-                        <span>{t("Your feature idea will appear in the vote list after our team reviews it.")}</span>
-                      )}
                     </div>
                   ) : nextAllowed ? (
                     <div className="help-notice" role="status">
@@ -553,17 +570,6 @@ export default function Help() {
                           value={improve}
                           onChange={(e) => setImprove(e.target.value)}
                           placeholder={t("help.tell_us_what_to_fix")}
-                        />
-                      </div>
-                      <div className="help-field">
-                        <label htmlFor="feedback-feature">{t("help.suggest_a_feature_optional")}</label>
-                        <textarea
-                          id="feedback-feature"
-                          rows={3}
-                          maxLength={2000}
-                          value={feature}
-                          onChange={(e) => setFeature(e.target.value)}
-                          placeholder={t("help.what_would_you_like_to")}
                         />
                       </div>
 
@@ -624,9 +630,30 @@ export default function Help() {
                 </ul>
               )}
 
-              <button type="button" className="help-link-btn" onClick={() => openTab("feedback")}>
+              <button type="button" className="help-link-btn" aria-expanded={ideaOpen} onClick={() => setIdeaOpen((v) => !v)}>
                 {t("Suggest a feature")} →
               </button>
+
+              {ideaOpen && (
+                <form className="help-field" onSubmit={sendIdea}>
+                  <textarea
+                    rows={3}
+                    maxLength={120}
+                    autoFocus
+                    aria-label={t("Suggest a feature")}
+                    placeholder={t("help.what_would_you_like_to")}
+                    value={idea}
+                    onChange={(e) => {
+                      setIdea(e.target.value);
+                      setIdeaStatus("");
+                    }}
+                  />
+                  <button type="submit" className="help-primary" disabled={ideaStatus === "sending" || !idea.trim()}>
+                    {ideaStatus === "sending" ? t("Sending...") : t("help.send")}
+                  </button>
+                  {IDEA_ANSWERS[ideaStatus] && <p role="status">{t(IDEA_ANSWERS[ideaStatus])}</p>}
+                </form>
+              )}
             </div>
           </aside>
         </div>
