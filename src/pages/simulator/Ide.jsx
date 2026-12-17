@@ -5,20 +5,24 @@ import "prismjs/components/prism-python";
 import { supabase } from "../../supabaseclient";
 import Countdown from "./Countdown";
 import { askManager } from "./ai";
+import { installedPackages, installPackage } from "./npmPackages";
 import { gitInit, gitCommand, nextStep, prBlocker } from "./git";
 import { runCode, JS_BUILTINS, JS_MODULES, PY_MODULES } from "./runner";
 
-// Nothing is downloaded here: the listed libraries are ready to use
-function installMessage(command) {
+const JS_READY = () => [...JS_BUILTINS, ...Object.keys(JS_MODULES)];
+
+// Python has a fixed set, JavaScript can install any package from npm
+async function installMessage(command) {
   const [tool, , ...names] = command.split(/\s+/);
-  const known = tool === "pip" ? PY_MODULES : [...JS_BUILTINS, ...Object.keys(JS_MODULES)];
   const wanted = names.filter((n) => !n.startsWith("-"));
   if (!wanted.length) return "All libraries are already installed.";
-  return wanted
-    .map((n) => (known.includes(n)
-      ? `${n} is already installed. ${tool === "pip" ? `Use: import ${n}` : `Use: const x = require("${n}")`}`
-      : `${n} is not available here. Available: ${known.join(", ")}`))
-    .join("\n");
+  const out = [];
+  for (const n of wanted) {
+    if (tool === "pip") out.push(PY_MODULES.includes(n) ? `${n} is already installed. Use: import ${n}` : `${n} is not available here. Available: ${PY_MODULES.join(", ")}`);
+    else if (JS_READY().includes(n)) out.push(`${n} is already installed. Use: const x = require("${n}")`);
+    else out.push(await installPackage(n));
+  }
+  return out.join("\n");
 }
 import { CATEGORIES, LEVELS } from "./mailData";
 import { mainName, starterFiles, projectKey, readProject, readWork, readmeOf, same, stamp } from "./project";
@@ -64,7 +68,7 @@ function useWork(task) {
 
 // Asks the server to check the solution; only the server can close a task
 async function verify(id, files) {
-  const { data, error } = await supabase.functions.invoke("sim-verify", { body: { id, files } });
+  const { data, error } = await supabase.functions.invoke("sim-verify", { body: { id, files, packages: installedPackages() } });
   return error ? { error: "The server did not answer. Try again." } : data;
 }
 
@@ -207,7 +211,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
     if (c === "clear") return setTerm([]);
     let out;
     if (c === "help") out = `run / ${py ? "python" : "node"} ${main}, test, ls, cat <file>, npm ls, pip list, clear\ngit status, branch, checkout -b <name>, add, commit -m "message", push, log, diff`;
-    else if (/^(npm (install|i|add)|pip install)( |$)/.test(c)) out = installMessage(c);
+    else if (/^(npm (install|i|add)|pip install)( |$)/.test(c)) out = await installMessage(c);
     else if (c === "git" || c.startsWith("git ")) {
       const r = gitCommand(git, c, files);
       setGit(r.state);
@@ -216,7 +220,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
     }
     else if (c === "ls") out = [...Object.keys(files), "README.md"].join("  ");
     else if (c.startsWith("cat ")) out = c === "cat README.md" ? step.text : files[c.slice(4)] ?? `cat: ${c.slice(4)}: No such file`;
-    else if (c === "npm ls" || c === "npm list") out = [...JS_BUILTINS, ...Object.keys(JS_MODULES)].join("\n");
+    else if (c === "npm ls" || c === "npm list") out = [...JS_READY(), ...Object.keys(installedPackages())].join("\n");
     else if (c === "pip list") out = PY_MODULES.join("\n");
     else if (["run", `node ${main}`, `python ${main}`, "test"].includes(c)) {
       const r = await runCode(step, files, main);
@@ -229,7 +233,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
   const addModule = (name) => {
     const line = py
       ? `import ${name === "scikit-learn" ? "sklearn" : name === "beautifulsoup4" ? "bs4" : name === "pyyaml" ? "yaml" : name}`
-      : `const ${JS_MODULES[name][1]} = require("${name}");`;
+      : `const ${JS_MODULES[name]?.[1] || name.replace(/^@/, "").replace(/\W+(\w?)/g, (_, c) => c.toUpperCase())} = require("${name}");`;
     if (!readme && !code.includes(line)) change(`${line}\n${code}`);
   };
 
@@ -304,7 +308,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
         ) : (
           <>
             <div className="ide-label">Installed ({py ? "pip" : "npm"})</div>
-            {(py ? PY_MODULES : Object.keys(JS_MODULES)).map((n) => (
+            {(py ? PY_MODULES : [...Object.keys(JS_MODULES), ...Object.keys(installedPackages())]).map((n) => (
               <button type="button" key={n} onClick={() => addModule(n)} title="Add import to the file">
                 {n}
                 <span>+ import</span>

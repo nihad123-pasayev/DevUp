@@ -1,5 +1,6 @@
 import { runPy } from "../sims/pyClient";
 import { runWeb } from "./web";
+import { installedPackages, packageUrl, splitName } from "./npmPackages";
 
 // Libraries installed for JavaScript tasks: require("lodash") or import _ from "lodash"
 export const JS_MODULES = {
@@ -40,9 +41,27 @@ for (const k of ["log", "info", "warn", "error", "table"]) console[k] = (...a) =
 
 const importToRequire = (code) =>
   code
-    .replace(/^\s*import\s+\*\s+as\s+(\w+)\s+from\s+["']([\w./:-]+)["'];?/gm, 'const $1 = require("$2");')
-    .replace(/^\s*import\s+(\{[^}]*\})\s+from\s+["']([\w./:-]+)["'];?/gm, 'const $1 = require("$2");')
-    .replace(/^\s*import\s+(\w+)\s+from\s+["']([\w./:-]+)["'];?/gm, 'const $1 = require("$2");');
+    .replace(/^\s*import\s+\*\s+as\s+(\w+)\s+from\s+["']([@\w./:-]+)["'];?/gm, 'const $1 = require("$2");')
+    .replace(/^\s*import\s+(\{[^}]*\})\s+from\s+["']([@\w./:-]+)["'];?/gm, 'const $1 = require("$2");')
+    .replace(/^\s*import\s+(\w+)\s+from\s+["']([@\w./:-]+)["'];?/gm, 'const $1 = require("$2");');
+
+// An ES module from esm.sh, shaped like what require() gives in Node
+const PICK = `
+const __pick = (ns) => {
+  const d = ns.default;
+  if (typeof d === "function") { for (const k in ns) { if (!(k in d)) try { d[k] = ns[k]; } catch {} } return d; }
+  return d === undefined ? ns : typeof d === "object" && d ? Object.assign({}, ns, d) : d;
+};
+`;
+
+// Installed packages that the code asks for
+function neededPackages(sources) {
+  const installed = installedPackages();
+  const names = sources.flatMap((s) => [...s.matchAll(/(?:require\(\s*|\bfrom\s+|\bimport\s+)["']([^."'\s][^"'\s]*)["']/g)].map((m) => m[1]));
+  return [...new Set(names)]
+    .filter((n) => !JS_MODULES[n] && !JS_BUILTINS.includes(n) && installed[splitName(n)[0]] !== undefined)
+    .map((n) => [n, packageUrl(n, installed[splitName(n)[0]])]);
+}
 
 // The project's other files become modules for require("./name")
 function localModules(files) {
@@ -55,7 +74,7 @@ function localModules(files) {
   return `const __defs = {}; const __cache = {};
 ${defs.join("\n")}
 function __load(from, n) {
-  if (n[0] !== ".") { if (n in __mods) return __mods[n]; throw new Error(n + " is not available in the simulator. Available: ${[...JS_BUILTINS, ...Object.keys(JS_MODULES)].join(", ")}"); }
+  if (n[0] !== ".") { if (n in __mods) return __mods[n]; const p = n.split("/").slice(0, n[0] === "@" ? 2 : 1).join("/"); throw new Error(n + " is not installed. In the terminal type: npm install " + p); }
   const parts = from.split("/").slice(0, -1);
   for (const p of n.split("/")) { if (p === "..") parts.pop(); else if (p !== ".") parts.push(p); }
   const base = parts.join("/");
@@ -77,7 +96,13 @@ function runJs(source, others, checks) {
   const probes = checks
     .map((c) => `try { __r.push(!!(${c.test})); } catch { __r.push(false); }`)
     .join("\n");
-  const src = `${BOOT}\nself.window = self;\n${load}\n${req}\n${code}\n;const __r = [];\n${probes}\npostMessage({ results: __r });`;
+  const extra = neededPackages(sources);
+  const run = `${code}\n;const __r = [];\n${probes}\npostMessage({ results: __r });`;
+  // Packages have to be downloaded first, then the code starts
+  const body = extra.length
+    ? `${PICK}\n(async () => {\ntry {\n${extra.map(([n, u]) => `__mods[${JSON.stringify(n)}] = __pick(await import(${JSON.stringify(u)}));`).join("\n")}\n${run}\n} catch (e) { postMessage({ crash: String(e && e.stack ? e.name + ": " + e.message : e) }); }\n})();`
+    : run;
+  const src = `${BOOT}\nself.window = self;\n${load}\n${req}\n${body}`;
 
   return new Promise((resolve) => {
     const out = [];
@@ -89,8 +114,12 @@ function runJs(source, others, checks) {
       URL.revokeObjectURL(url);
       resolve({ output: out.join("\n"), error, failed: error ? [] : checks.filter((c, i) => !results[i]).map((c) => c.fail), images: [] });
     };
-    const timer = setTimeout(() => end("Your code ran for too long (maybe an endless loop)."), used.length ? 20000 : 6000);
-    worker.onmessage = (e) => (e.data.results ? end("", e.data.results) : out.push(e.data.line));
+    const timer = setTimeout(() => end("Your code ran for too long (maybe an endless loop)."), used.length || extra.length ? 20000 : 6000);
+    worker.onmessage = (e) => {
+      if (e.data.results) end("", e.data.results);
+      else if (e.data.crash) end(e.data.crash);
+      else out.push(e.data.line);
+    };
     worker.onerror = (e) => {
       e.preventDefault();
       end(e.message || "Something went wrong.");
