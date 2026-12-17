@@ -208,6 +208,15 @@ const MENU = [
   },
 ];
 
+// Every page draws its own sidebar, so the menu's scroll position is kept here
+let menuScroll = 0;
+const restoreMenuScroll = (el) => {
+  if (el) el.scrollTop = menuScroll;
+};
+const saveMenuScroll = (e) => {
+  menuScroll = e.currentTarget.scrollTop;
+};
+
 function Icon({ children }) {
   return (
     <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
@@ -370,7 +379,13 @@ export default function DashboardLayout({ children }) {
           <BrandText />
         </Link>
 
-        <div className="menu" role="navigation" aria-label={t("sidebar.main")}>
+        <div
+          className="menu"
+          role="navigation"
+          aria-label={t("sidebar.main")}
+          ref={restoreMenuScroll}
+          onScroll={saveMenuScroll}
+        >
           {MENU.map((group, gi) => (
             <div className="group" key={gi}>
               {group.title && <p className="gt">{t(group.title)}</p>}
