@@ -333,7 +333,15 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
             <button type="button" onClick={() => change(start[file] ?? "")} disabled={!(file in start)} title="Restore this file">Reset</button>
             <button type="button" onClick={() => run(false)} disabled={!!busy} title="Ctrl+Enter">{busy === "run" ? "Running..." : "▶ Run"}</button>
             {withGit ? (
-              <button type="button" className="is-primary" onClick={() => { setPr((p) => ({ ...p, title: p.title || git.commits.at(-1)?.msg || "" })); setPanel("pr"); if (blocker) setSide("git"); }} disabled={!!busy} title={blocker || "Open a pull request"}>Pull request</button>
+              <span className="ide-prwrap">
+                <button type="button" className="is-primary" onClick={() => { setPr((p) => ({ ...p, title: p.title || git.commits.at(-1)?.msg || "" })); setPanel("pr"); if (blocker) setSide("git"); }} disabled={!!busy} aria-disabled={!!blocker} aria-describedby={blocker ? "ide-prtip" : undefined}>Pull request</button>
+                {blocker && (
+                  <span className="ide-prtip" id="ide-prtip" role="tooltip">
+                    <b>First send your code with Git.</b> {blocker}
+                    {next && <>Type in the Terminal: <code>{next}</code></>}
+                  </span>
+                )}
+              </span>
             ) : (
               <button type="button" className="is-primary" onClick={() => run(true)} disabled={!!busy} title="Ctrl+Shift+Enter">{busy === "submit" ? "Checking..." : "Submit"}</button>
             )}
@@ -359,7 +367,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
                 <input value={pr.title} onChange={(e) => setPr({ ...pr, title: e.target.value })} placeholder="Pull request title" aria-label="Pull request title" />
                 <textarea rows={3} value={pr.body} onChange={(e) => setPr({ ...pr, body: e.target.value })} placeholder="What did you change and why?" aria-label="Description" />
                 <button type="submit" disabled={!!blocker || pr.title.trim().length < 5 || pr.body.trim().length < 10}>Open pull request and run checks</button>
-                {blocker && <p>{blocker}</p>}
+                {blocker && <p>{blocker}{next && <> Type in the Terminal: <code>{next}</code></>}</p>}
               </form>
             )}
             {busy && <p className="ide-dim">{busy === "team" ? "Your teammates are reviewing the pull request..." : `Running... ${py ? "The first Python run can take a minute while modules load." : ""}`}</p>}
