@@ -9,6 +9,8 @@ import {
 } from "react-icons/lu";
 import "./Admin.css";
 import AdminLogin from "./AdminLogin";
+import AdminLock from "./AdminLock";
+import { isUnlocked, setUnlocked } from "./tabLock";
 import Certificates from "./pages/Certificates";
 import Support from "./pages/Support";
 import Overview from "./pages/Overview";
@@ -104,12 +106,18 @@ function Shell({ user }) {
 export default function AdminApp() {
   const [session, setSession] = useState(undefined);
   const [allowed, setAllowed] = useState(null);
+  const [unlocked, setOpenState] = useState(isUnlocked);
   const userId = session?.user.id;
 
   useEffect(() => {
     document.title = "DevUp Admin";
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === "SIGNED_OUT") setUnlocked(false);
+      // the login form marks the tab as open just before the session arrives
+      setOpenState(isUnlocked());
+      setSession(s);
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -138,6 +146,15 @@ export default function AdminApp() {
           </button>
         </div>
       </div>
+    );
+  if (!unlocked)
+    return (
+      <AdminLock
+        onOpen={() => {
+          setUnlocked(true);
+          setOpenState(true);
+        }}
+      />
     );
   return (
     <BrowserRouter>

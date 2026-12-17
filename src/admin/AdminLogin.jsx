@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Logo from "../Logo";
 import { supabase } from "../supabaseclient";
+import { setUnlocked } from "./tabLock";
 
 export default function AdminLogin() {
   const [username, setUsername] = useState("");
@@ -23,8 +24,12 @@ export default function AdminLogin() {
       setBusy(false);
       return;
     }
+    setUnlocked(true); // the code was just checked, do not ask it twice
     const res = await supabase.auth.verifyOtp({ type: "email", token_hash: data.token_hash });
-    if (res.error) setError(res.error.message);
+    if (res.error) {
+      setUnlocked(false);
+      setError(res.error.message);
+    }
     setBusy(false);
   }
 
