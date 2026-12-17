@@ -346,8 +346,8 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
                 <button type="button" className="is-primary" onClick={() => { setPr((p) => ({ ...p, title: p.title || git.commits.at(-1)?.msg || "" })); setPanel("pr"); }} disabled={!!busy || !!blocker} aria-disabled={!!blocker} aria-describedby={blocker ? "ide-prtip" : undefined}>Pull request</button>
                 {blocker && (
                   <span className="ide-prtip" id="ide-prtip" role="tooltip">
-                    <b>First send your code with Git.</b> {blocker}
-                    {next && <>Type in the Terminal: <code>{next}</code></>}
+                    <b>First upload your code to Git, then open the pull request.</b>
+                    {upload ? <>Paste this line in the Terminal: <code>{upload}</code></> : "Change the code first, there is nothing to upload yet."}
                   </span>
                 )}
               </span>
@@ -356,8 +356,6 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
             )}
           </div>
         </div>
-        {upload && <p className="ide-upload">First upload your work to Git. Paste in the terminal: <code>{upload}</code></p>}
-        {withGit && blocker && !upload && <p className="ide-upload">Change the code first, then upload it to Git.</p>}
         <div className="ide-split">
         <div className="ide-scroll">
           <pre className="ide-lines" aria-hidden="true">{code.split("\n").map((_, i) => i + 1).join("\n")}</pre>
