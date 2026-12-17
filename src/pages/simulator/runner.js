@@ -55,7 +55,7 @@ function localModules(files) {
   return `const __defs = {}; const __cache = {};
 ${defs.join("\n")}
 function __load(from, n) {
-  if (n[0] !== ".") { if (n in __mods) return __mods[n]; throw new Error("Module not installed: " + n); }
+  if (n[0] !== ".") { if (n in __mods) return __mods[n]; throw new Error(n + " is not available in the simulator. Available: ${[...JS_BUILTINS, ...Object.keys(JS_MODULES)].join(", ")}"); }
   const parts = from.split("/").slice(0, -1);
   for (const p of n.split("/")) { if (p === "..") parts.pop(); else if (p !== ".") parts.push(p); }
   const base = parts.join("/");
