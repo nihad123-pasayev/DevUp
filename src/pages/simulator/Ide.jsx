@@ -6,7 +6,7 @@ import { supabase } from "../../supabaseclient";
 import Countdown from "./Countdown";
 import { askManager } from "./ai";
 import { installedPackages, installPackage } from "./npmPackages";
-import { gitInit, gitCommand, nextStep, prBlocker } from "./git";
+import { gitInit, gitCommand, nextStep, prBlocker, uploadLine } from "./git";
 import { runCode, JS_BUILTINS, JS_MODULES, PY_MODULES } from "./runner";
 
 const JS_READY = () => [...JS_BUILTINS, ...Object.keys(JS_MODULES)];
@@ -110,7 +110,9 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
   const asked = team && !team.approved && same(team.files, files) ? "Fix the review comments, then commit and push." : "";
   const blocker = withGit ? prBlocker(git, files) || asked : "";
   const slug = task.task.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24);
-  const next = nextStep(git, files, `${task.task.category === "feature" ? "feature" : "fix"}/${slug}`);
+  const branch = `${task.task.category === "feature" ? "feature" : "fix"}/${slug}`;
+  const next = nextStep(git, files, branch);
+  const upload = blocker ? uploadLine(git, files, branch) : "";
 
   const save = (all) => {
     setFiles(all);
@@ -213,10 +215,17 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
     if (c === "help") out = `run / ${py ? "python" : "node"} ${main}, test, ls, cat <file>, npm ls, pip list, clear\ngit status, branch, checkout -b <name>, add, commit -m "message", push, log, diff`;
     else if (/^(npm (install|i|add)|pip install)( |$)/.test(c)) out = await installMessage(c);
     else if (c === "git" || c.startsWith("git ")) {
-      const r = gitCommand(git, c, files);
-      setGit(r.state);
-      if (r.state !== git) work.update({ git: r.state, files });
-      out = r.out;
+      // "git add . && git commit ..." runs one after another (&& inside quotes is text)
+      let state = git;
+      const lines = [];
+      for (const part of c.split(/&&(?=(?:[^"]*"[^"]*")*[^"]*$)/)) {
+        const r = gitCommand(state, part.trim(), files);
+        state = r.state;
+        if (r.out) lines.push(r.out);
+      }
+      setGit(state);
+      if (state !== git) work.update({ git: state, files });
+      out = lines.join("\n");
     }
     else if (c === "ls") out = [...Object.keys(files), "README.md"].join("  ");
     else if (c.startsWith("cat ")) out = c === "cat README.md" ? step.text : files[c.slice(4)] ?? `cat: ${c.slice(4)}: No such file`;
@@ -334,7 +343,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
             <button type="button" onClick={() => run(false)} disabled={!!busy} title="Ctrl+Enter">{busy === "run" ? "Running..." : "▶ Run"}</button>
             {withGit ? (
               <span className="ide-prwrap">
-                <button type="button" className="is-primary" onClick={() => { setPr((p) => ({ ...p, title: p.title || git.commits.at(-1)?.msg || "" })); setPanel("pr"); if (blocker) setSide("git"); }} disabled={!!busy} aria-disabled={!!blocker} aria-describedby={blocker ? "ide-prtip" : undefined}>Pull request</button>
+                <button type="button" className="is-primary" onClick={() => { setPr((p) => ({ ...p, title: p.title || git.commits.at(-1)?.msg || "" })); setPanel("pr"); }} disabled={!!busy || !!blocker} aria-disabled={!!blocker} aria-describedby={blocker ? "ide-prtip" : undefined}>Pull request</button>
                 {blocker && (
                   <span className="ide-prtip" id="ide-prtip" role="tooltip">
                     <b>First send your code with Git.</b> {blocker}
@@ -347,6 +356,8 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
             )}
           </div>
         </div>
+        {upload && <p className="ide-upload">First upload your work to Git. Paste in the terminal: <code>{upload}</code></p>}
+        {withGit && blocker && !upload && <p className="ide-upload">Change the code first, then upload it to Git.</p>}
         <div className="ide-split">
         <div className="ide-scroll">
           <pre className="ide-lines" aria-hidden="true">{code.split("\n").map((_, i) => i + 1).join("\n")}</pre>

@@ -27,6 +27,16 @@ export function nextStep(s, code, suggested) {
   return "";
 }
 
+// Everything still needed before a pull request, as one line to paste in the terminal
+export function uploadLine(s, code, suggested) {
+  const steps = s.branch === "main" ? [`git checkout -b ${suggested}`] : [];
+  const changed = !same(code, headCode(s));
+  if (changed) steps.push("git add .", 'git commit -m "Describe your change"');
+  const last = onBranch(s).at(-1);
+  if (changed || (last && s.pushed[s.branch] !== last.hash)) steps.push(`git push -u origin ${s.branch === "main" ? suggested : s.branch}`);
+  return steps.join(" && ");
+}
+
 const hashOf = (text) => [...text].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381).toString(16).padStart(7, "0").slice(0, 7);
 
 function diff(a, b) {
