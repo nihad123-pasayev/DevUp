@@ -6,6 +6,7 @@ function Thread({ task }) {
   const [list, setList] = useState(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState("");
   const [error, setError] = useState("");
   const end = useRef(null);
 
@@ -19,7 +20,7 @@ function Thread({ task }) {
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
-  }, [list, busy]);
+  }, [list, busy, pending]);
 
   const send = async (e) => {
     e.preventDefault();
@@ -27,10 +28,14 @@ function Thread({ task }) {
     if (!body || busy) return;
     setBusy(true);
     setError("");
+    setPending(body);
+    setText("");
     const r = await askManager({ mode: "chat", id: task.id, text: body });
-    if (r.error) setError(r.error);
-    else {
-      setText("");
+    setPending("");
+    if (r.error) {
+      setError(r.error);
+      setText((now) => now || body); // give the message back so it can be sent again
+    } else {
       setList((l) => [...(l || []), { id: `m${l?.length}`, mine: true, body }, { id: `r${l?.length}`, mine: false, body: r.reply }]);
     }
     setBusy(false);
@@ -43,10 +48,11 @@ function Thread({ task }) {
         <small>{task.task.title}</small>
       </div>
       <div className="ch-list">
-        {list?.length === 0 && <p className="os-empty">Ask your manager anything about this task.</p>}
+        {list?.length === 0 && !pending && <p className="os-empty">Ask your manager anything about this task.</p>}
         {list?.map((m) => (
           <p key={m.id} className={m.mine ? "is-mine" : ""}>{m.body}</p>
         ))}
+        {pending && <p className="is-mine">{pending}</p>}
         {busy && <p className="ch-typing">{task.from_name} is typing...</p>}
         <div ref={end} />
       </div>

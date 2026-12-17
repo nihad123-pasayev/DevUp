@@ -3,7 +3,8 @@ import { supabase } from "../../supabaseclient";
 import { certificatePdf } from "./certificate";
 import useStanding from "./useStanding";
 
-const RANKS = [["Intern", 0, 0], ["Junior", 5, 0], ["Middle", 20, 60], ["Senior", 50, 70], ["Lead", 100, 80]];
+// must match public.sim_rank in the database
+const RANKS = [["Intern", 0, 0], ["Junior", 25, 0], ["Middle", 75, 60], ["Senior", 150, 70], ["Lead", 300, 80]];
 const CERT_AT = 50;
 
 export default function CareerApp({ box, company }) {

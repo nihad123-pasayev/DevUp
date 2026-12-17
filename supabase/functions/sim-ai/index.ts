@@ -14,10 +14,15 @@ const CHAT_PER_DAY = 60;
 async function gemini(system: string, contents: unknown[], asJson: boolean) {
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) throw new Error("AI is not configured yet.");
-  const models = [...new Set([Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"])];
+  const models = [...new Set([Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-2.5-flash"])];
+  // a hanging model must not hold the request until the platform kills it
+  const stopAt = Date.now() + 60_000;
   for (const model of models) {
+    const left = stopAt - Date.now();
+    if (left < 3000) break;
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
+      signal: AbortSignal.timeout(Math.min(left, 20_000)),
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
@@ -25,7 +30,8 @@ async function gemini(system: string, contents: unknown[], asJson: boolean) {
         generationConfig: {
           temperature: 0.5,
           maxOutputTokens: 2048,
-          thinkingConfig: { thinkingLevel: "low" },
+          // the 2.5 models do not know thinkingLevel
+          ...(model.startsWith("gemini-2") ? {} : { thinkingConfig: { thinkingLevel: "low" } }),
           ...(asJson ? { responseMimeType: "application/json" } : {}),
         },
       }),
@@ -34,7 +40,7 @@ async function gemini(system: string, contents: unknown[], asJson: boolean) {
       console.error("Gemini error", model, res?.status);
       continue;
     }
-    const data = await res.json();
+    const data = await res.json().catch(() => null);
     const text = (data?.candidates?.[0]?.content?.parts ?? [])
       .filter((p: { thought?: boolean }) => !p.thought)
       .map((p: { text?: string }) => p.text ?? "")
