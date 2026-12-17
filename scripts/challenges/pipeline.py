@@ -10,7 +10,7 @@ SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.   Optional: GEMINI_MODEL, GROQ_MODEL, C
   python3 pipeline.py --fields Web,Data --dry
   python3 pipeline.py --mock --dry    # test the flow without any API
 """
-import time
+import time, datetime
 import argparse, json, os, re, subprocess, sys, tempfile, urllib.request, urllib.error, urllib.parse, random
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -128,7 +128,9 @@ REVIEW_SYSTEM = (
     "the text is ambiguous or does not describe behaviour that a test checks; a test checks behaviour the text never mentions; "
     "the starter reveals the solution; the exercise does not fit the field or the difficulty; "
     "the topic is trivial or a near-duplicate of the listed titles; the English is wrong or confusing; the data is offensive. "
-    "Code already ran correctly, so do not re-run it, judge clarity and fairness for a learner.")
+    "Code already ran correctly, so do not re-run it, judge clarity and fairness for a learner. "
+    "The `solution` and `tests` fields are HIDDEN from the learner and are expected to be complete: never fail the exercise "
+    "because they are present. The learner only sees `title`, `text`, `starter` and `hint`.")
 
 # ---------------------------------------------------------------- mechanical check
 def nz(s): return sum(1 for l in s.splitlines() if l.strip())
@@ -143,6 +145,11 @@ def run(cmd, code, suffix, timeout=10):
             return None
         return o
 
+def error_line(stderr):
+    """the line that names the error (Node prints its version last, which says nothing)"""
+    lines = stderr.strip().splitlines() or ["unknown error"]
+    return next((l for l in reversed(lines) if re.search(r"Error\b", l)), lines[-1])[:200]
+
 def verify(task, lang, level, bug=False):
     """returns list of problems (empty = OK)"""
     pr = []
@@ -150,6 +157,11 @@ def verify(task, lang, level, bug=False):
     if any(not task.get(k) for k in need): return ["missing fields: " + ", ".join(k for k in need if not task.get(k))]
     sol, st, tests = task["solution"], task["starter"], task["tests"]
     if not isinstance(tests, list) or not 3 <= len(tests) <= 8: return ["need 3-8 tests"]
+    keys = ["test", "fail"] if lang == "js" else ["expr", "expect", "fail"]
+    if any(not isinstance(t, dict) or any(not isinstance(t.get(k), str) or not t[k] for k in keys) for t in tests):
+        return ["every test must be an object with the text fields: " + ", ".join(keys)]
+    if any(not isinstance(task[k], str) for k in ("title", "text", "starter", "solution", "hint")):
+        return ["title, text, starter, solution and hint must be text"]
     if nz(sol) < MIN_LINES[level]: pr.append(f"solution has {nz(sol)} non-empty lines, needs at least {MIN_LINES[level]}")
     if not bug and "TODO" not in st: pr.append("starter has no TODO")
     if st.strip() == sol.strip(): pr.append("starter equals solution")
@@ -162,7 +174,7 @@ def verify(task, lang, level, bug=False):
         o = run(["node"], sol + "\n" + probe(sol), ".js")
         if o is None: return ["solution timed out"]
         shown = [l for l in o.stdout.splitlines() if not l.startswith("@@")]
-        if o.returncode: return ["solution crashes: " + o.stderr.strip().splitlines()[-1][:200]]
+        if o.returncode: return ["solution crashes: " + error_line(o.stderr)]
         if len(shown) < 3: pr.append("solution prints fewer than 3 lines to the console")
         for t, l in zip(tests, [l for l in o.stdout.splitlines() if l.startswith("@@")]):
             if not l.endswith("true"): pr.append(f"test fails on the solution: {t['test'][:120]}")
@@ -173,7 +185,7 @@ def verify(task, lang, level, bug=False):
             f"try:\n    __R.append(repr({t['expr']}) == {t['expect']!r})\nexcept Exception:\n    __R.append(False)" for t in tests) + "\nprint('@@' + json.dumps(__R))\n"
         o = run([sys.executable, "-I"], "import json\n" + sol + harness, ".py")
         if o is None: return ["solution timed out"]
-        if o.returncode: return ["solution crashes: " + o.stderr.strip().splitlines()[-1][:200]]
+        if o.returncode: return ["solution crashes: " + error_line(o.stderr)]
         lines = o.stdout.splitlines()
         res = json.loads([l for l in lines if l.startswith("@@")][-1][2:])
         if len([l for l in lines if not l.startswith("@@")]) < 3: pr.append("solution prints fewer than 3 lines to the console")
@@ -234,6 +246,20 @@ def stages_of(field):
 def titles_of(field):
     return [r["title"] for r in sb("challenge_bank?select=title&field=eq." + urllib.parse.quote(field))]
 
+def recent_counts(days):
+    """(field, level) -> tasks added in the last `days` UTC days, today included"""
+    since = datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=days - 1)
+    rows = sb(f"challenge_bank?select=field,difficulty&created_at=gte.{since.isoformat()}T00:00:00Z&limit=1000")
+    counts = {}
+    for r in rows: counts[(r["field"], r["difficulty"])] = counts.get((r["field"], r["difficulty"]), 0) + 1
+    return counts
+
+def missing(have_now, per_level, days):
+    """how many to make now: what is short over the window, at most 2 per field and level in one run"""
+    return max(0, min(days * per_level - have_now, 2 * per_level))
+
+CATCH_UP_DAYS = 3
+
 # ---------------------------------------------------------------- flow
 def one(field, level, stages, avoid, mock, log):
     lang = LANG[field]
@@ -279,25 +305,35 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fields", default=",".join(LANG)); ap.add_argument("--per-level", type=int, default=1)
     ap.add_argument("--dry", action="store_true"); ap.add_argument("--mock", action="store_true")
+    ap.add_argument("--catch-up", action="store_true", help="only make what is missing from the last few days")
     a = ap.parse_args()
     log = lambda m: print(m, flush=True)
     added = failed = 0
     canon = {k.lower(): k for k in LANG}
+    counts = recent_counts(CATCH_UP_DAYS) if a.catch_up else {}
     for raw in [f.strip() for f in a.fields.split(",") if f.strip()]:
         field = canon.get(raw.lower().replace("devops", "devops & cloud") if raw.lower() == "devops" else raw.lower())
         if not field: log(f"unknown field '{raw}'. Allowed: {', '.join(LANG)}"); failed += 1; continue
-        if a.mock and not os.environ.get("SUPABASE_SERVICE_ROLE_KEY"): stages, avoid = {"Mock stage": None}, []
-        else: stages, avoid = stages_of(field), titles_of(field)
+        try:
+            if a.mock and not os.environ.get("SUPABASE_SERVICE_ROLE_KEY"): stages, avoid = {"Mock stage": None}, []
+            else: stages, avoid = stages_of(field), titles_of(field)
+        except Exception as e:
+            log(f"{field}: could not read the database: {str(e)[:200]}"); failed += 1; continue
         for level in (1, 2, 3):
-            for _ in range(a.per_level):
+            want = missing(counts.get((field, level), 0), a.per_level, CATCH_UP_DAYS) if a.catch_up else a.per_level
+            for _ in range(want):
                 log(f"{field} / {LEVEL[level]}")
-                got = one(field, level, stages, avoid, a.mock, log)
-                if not got: failed += 1; log("  -> no task this time"); continue
-                task, used = got
-                stage = next((s for s in stages if s.lower() == str(task["stage"]).lower()), None)
-                row = {"field": field, "stage_id": stages.get(stage) if stage else None, "difficulty": level,
-                       "title": task["title"], "step": to_step(task, LANG[field])}
-                if not a.dry: sb("challenge_bank", row, "POST", "return=minimal")
+                # one bad answer or a network error must not stop the other fields
+                try:
+                    got = one(field, level, stages, avoid, a.mock, log)
+                    if not got: failed += 1; log("  -> no task this time"); continue
+                    task, used = got
+                    stage = next((s for s in stages if s.lower() == str(task["stage"]).lower()), None)
+                    row = {"field": field, "stage_id": stages.get(stage) if stage else None, "difficulty": level,
+                           "title": task["title"], "step": to_step(task, LANG[field])}
+                    if not a.dry: sb("challenge_bank", row, "POST", "return=minimal")
+                except Exception as e:
+                    failed += 1; log(f"  -> error: {type(e).__name__}: {str(e)[:200]}"); continue
                 avoid.append(task["title"]); added += 1
                 log(f"  -> {'(dry) ' if a.dry else ''}added '{task['title']}' by {used}")
     log(f"done: added {added}, failed {failed}")

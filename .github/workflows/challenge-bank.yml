@@ -1,7 +1,8 @@
 name: Daily challenge generator
 on:
   schedule:
-    - cron: "40 0 * * *"   # 04:40 Baku
+    # 04:40, 10:40 and 16:40 Baku: the later runs only fill what the earlier ones missed
+    - cron: "40 0,6,12 * * *"
   workflow_dispatch:
     inputs:
       per_level:
@@ -10,6 +11,9 @@ on:
       fields:
         description: "Comma separated fields (empty = all)"
         default: ""
+concurrency:
+  group: challenge-bank
+  cancel-in-progress: false
 jobs:
   generate:
     runs-on: ubuntu-latest
@@ -30,4 +34,5 @@ jobs:
         run: |
           ARGS="--per-level ${{ github.event.inputs.per_level || '1' }}"
           if [ -n "${{ github.event.inputs.fields }}" ]; then ARGS="$ARGS --fields \"${{ github.event.inputs.fields }}\""; fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then ARGS="$ARGS --catch-up"; fi
           eval python3 scripts/challenges/pipeline.py $ARGS
