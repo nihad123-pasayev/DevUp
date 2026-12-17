@@ -325,6 +325,19 @@ export default function Settings() {
   const [mfaSetup, setMfaSetup] = useState(null);
   const [mfaCode, setMfaCode] = useState("");
   const [pwCurrent, setPwCurrent] = useState("");
+  const [pwSaved, setPwSaved] = useState(false); // the account has a password
+  const [pwCode, setPwCode] = useState(""); // emailed code, asked for when the sign-in is old
+  const [pwNeedsCode, setPwNeedsCode] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    supabase.rpc("has_my_password").then(({ data }) => {
+      if (alive && data) setPwSaved(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [legalDoc, setLegalDoc] = useState(null);
   const [showOnBoard, setShowOnBoard] = useState(true);
   const [dmPrivacy, setDmPrivacy] = useState("mutual");
@@ -563,7 +576,7 @@ export default function Settings() {
 
   async function changePassword(e) {
     e.preventDefault();
-    if (!pwCurrent) {
+    if (hasPassword && !pwCurrent) {
       say("password", "error", t("Enter your current password."));
       return;
     }
@@ -575,7 +588,7 @@ export default function Settings() {
       say("password", "error", t("The two passwords do not match."));
       return;
     }
-    if (pwNew === pwCurrent) {
+    if (hasPassword && pwNew === pwCurrent) {
       say(
         "password",
         "error",
@@ -584,25 +597,35 @@ export default function Settings() {
       return;
     }
     setBusy("password");
-    const check = await supabase.rpc("verify_my_password", {
-      p_password: pwCurrent,
-    });
-    if (check.error) {
+    if (hasPassword) {
+      const check = await supabase.rpc("verify_my_password", {
+        p_password: pwCurrent,
+      });
+      if (check.error || !check.data) {
+        setBusy("");
+        say("password", "error", check.error ? check.error.message : t("settings.pw_incorrect"));
+        return;
+      }
+    }
+    const { error } = await supabase.auth.updateUser(
+      pwNeedsCode ? { password: pwNew, nonce: pwCode.trim() } : { password: pwNew },
+    );
+    if (error?.code === "reauthentication_needed") {
+      const sent = await supabase.auth.reauthenticate();
       setBusy("");
-      say("password", "error", check.error.message);
+      if (sent.error) return say("password", "error", sent.error.message);
+      setPwNeedsCode(true);
+      say("password", "ok", t("We emailed you a code. Enter it below and press the button again."));
       return;
     }
-    if (!check.data) {
-      setBusy("");
-      say("password", "error", t("settings.pw_incorrect"));
-      return;
-    }
-    const { error } = await supabase.auth.updateUser({ password: pwNew });
     setBusy("");
     if (error) {
       say("password", "error", error.message);
       return;
     }
+    setPwSaved(true);
+    setPwNeedsCode(false);
+    setPwCode("");
     setPwCurrent("");
     setPwNew("");
     setPwRepeat("");
@@ -856,7 +879,7 @@ export default function Settings() {
 
   /* ---------- Derived ---------- */
   const identities = (user && user.identities) || [];
-  const hasPassword = identities.some((i) => i.provider === "email");
+  const hasPassword = pwSaved || identities.some((i) => i.provider === "email");
   const initial = (form.full_name || (user && user.email) || "?")
     .trim()
     .charAt(0)
@@ -1208,11 +1231,13 @@ export default function Settings() {
                     className="settings-btn"
                     onClick={() => togglePanel("password")}
                   >
-                    {panel === "password" ? t("Cancel") : t("Change password")}
+                    {panel === "password" ? t("Cancel") : hasPassword ? t("Change password") : t("Create password")}
                   </button>
                 </div>
-                {panel === "password" && hasPassword && (
+                {panel === "password" && (
                   <form className="settings-inline" onSubmit={changePassword}>
+                    {hasPassword ? (
+                      <>
                     <div className="settings-field">
                       <label htmlFor="current-password">{t("settings.current_password")}</label>
                       <input
@@ -1224,6 +1249,10 @@ export default function Settings() {
                       />
                     </div>
                     <a className="settings-link-small" href="/forgot-password">{t("settings.forgot_your_current_password")}</a>
+                      </>
+                    ) : (
+                      <p className="settings-hint">{t("You sign in with Google or GitHub. Create a password to also log in with your email.")}</p>
+                    )}
                     <div className="settings-grid settings-grid-tight">
                       <div className="settings-field">
                         <label htmlFor="new-password">{t("settings.new_password")}</label>
@@ -1246,23 +1275,21 @@ export default function Settings() {
                         />
                       </div>
                     </div>
+                    {pwNeedsCode && (
+                      <div className="settings-field">
+                        <label htmlFor="password-code">{t("Code from the email")}</label>
+                        <input id="password-code" inputMode="numeric" autoComplete="one-time-code" value={pwCode} onChange={(e) => setPwCode(e.target.value)} />
+                      </div>
+                    )}
                     <Notice notice={notice} area="password" />
                     <button
                       type="submit"
                       className="settings-primary"
                       disabled={busy === "password"}
                     >
-                      {busy === "password" ? t("Saving...") : t("Update password")}
+                      {busy === "password" ? t("Saving...") : hasPassword ? t("Update password") : t("Create password")}
                     </button>
                   </form>
-                )}
-                {panel === "password" && !hasPassword && (
-                  <div className="settings-inline">
-                    <p className="settings-hint">
-                      {t("You sign in with Google or GitHub, so this account has no password yet. To create one, use")}{" "}
-                      <a href="/forgot-password">{t("Forgot password")}</a>.
-                    </p>
-                  </div>
                 )}
 
                 {CONNECTED.map((c) => {
