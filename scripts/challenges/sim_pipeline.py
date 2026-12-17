@@ -93,6 +93,7 @@ def check(task, lang, level, category):
         code = f["starter"] + "\n" + f["solution"]
         if lang == "js" and re.search(r"require\(\s*[\"'](?!\.)|process\.|fetch\s*\(|XMLHttpRequest", code): return ["forbidden API used"]
         if lang == "py" and BAD_PY.search(code): return ["forbidden API used"]
+        if f["name"].endswith(".js") and re.search(r"(?m)^\s*pass\s*;?\s*$", code): return [f"{f['name']}: `pass` is Python, a JavaScript stub holds only the TODO comment"]
     error, shown, passed = run_project(lang, files, "solution", tests)
     if error: return ["solution crashes: " + error]
     problems = [] if len(shown) >= 3 else ["solution prints fewer than 3 lines"]

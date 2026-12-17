@@ -6,7 +6,20 @@ import { supabase } from "../../supabaseclient";
 import Countdown from "./Countdown";
 import { askManager } from "./ai";
 import { gitInit, gitCommand, nextStep, prBlocker } from "./git";
-import { runCode, JS_MODULES, PY_MODULES } from "./runner";
+import { runCode, JS_BUILTINS, JS_MODULES, PY_MODULES } from "./runner";
+
+// Nothing is downloaded here: the listed libraries are ready to use
+function installMessage(command) {
+  const [tool, , ...names] = command.split(/\s+/);
+  const known = tool === "pip" ? PY_MODULES : [...JS_BUILTINS, ...Object.keys(JS_MODULES)];
+  const wanted = names.filter((n) => !n.startsWith("-"));
+  if (!wanted.length) return "All libraries are already installed.";
+  return wanted
+    .map((n) => (known.includes(n)
+      ? `${n} is already installed. ${tool === "pip" ? `Use: import ${n}` : `Use: const x = require("${n}")`}`
+      : `${n} is not available here. Available: ${known.join(", ")}`))
+    .join("\n");
+}
 import { CATEGORIES, LEVELS } from "./mailData";
 import { mainName, starterFiles, projectKey, readProject, readWork, readmeOf, same, stamp } from "./project";
 import { buildPage } from "./web";
@@ -194,6 +207,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
     if (c === "clear") return setTerm([]);
     let out;
     if (c === "help") out = `run / ${py ? "python" : "node"} ${main}, test, ls, cat <file>, npm ls, pip list, clear\ngit status, branch, checkout -b <name>, add, commit -m "message", push, log, diff`;
+    else if (/^(npm (install|i|add)|pip install)( |$)/.test(c)) out = installMessage(c);
     else if (c === "git" || c.startsWith("git ")) {
       const r = gitCommand(git, c, files);
       setGit(r.state);
@@ -202,7 +216,7 @@ function Workspace({ box, task, side, setSide, tasks, onPick, useGit, onChat }) 
     }
     else if (c === "ls") out = [...Object.keys(files), "README.md"].join("  ");
     else if (c.startsWith("cat ")) out = c === "cat README.md" ? step.text : files[c.slice(4)] ?? `cat: ${c.slice(4)}: No such file`;
-    else if (c === "npm ls" || c === "npm list") out = Object.keys(JS_MODULES).join("\n");
+    else if (c === "npm ls" || c === "npm list") out = [...JS_BUILTINS, ...Object.keys(JS_MODULES)].join("\n");
     else if (c === "pip list") out = PY_MODULES.join("\n");
     else if (["run", `node ${main}`, `python ${main}`, "test"].includes(c)) {
       const r = await runCode(step, files, main);

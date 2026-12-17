@@ -8,6 +8,29 @@ export const JS_MODULES = {
   "date-fns": ["https://cdn.jsdelivr.net/npm/date-fns@4.1.0/cdn.min.js", "dateFns"],
   mathjs: ["https://cdn.jsdelivr.net/npm/mathjs@13.2.3/lib/browser/math.js", "math"],
 };
+// Built in like in Node: nothing to install
+export const JS_BUILTINS = ["assert"];
+
+const ASSERT = `
+const __same = (a, b) => a === b || (!!a && !!b && typeof a === "object" && typeof b === "object" &&
+  Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => k in b && __same(a[k], b[k])));
+const __check = (ok, msg, text) => { if (!ok) throw msg instanceof Error ? msg : new Error("AssertionError: " + (msg || text)); };
+const __assert = (v, msg) => __check(!!v, msg, "the value is not true");
+Object.assign(__assert, {
+  ok: __assert,
+  equal: (a, b, m) => __check(a == b, m, a + " == " + b),
+  notEqual: (a, b, m) => __check(a != b, m, a + " != " + b),
+  strictEqual: (a, b, m) => __check(Object.is(a, b), m, a + " === " + b),
+  notStrictEqual: (a, b, m) => __check(!Object.is(a, b), m, a + " !== " + b),
+  deepEqual: (a, b, m) => __check(__same(a, b), m, "the values are not deeply equal"),
+  deepStrictEqual: (a, b, m) => __check(__same(a, b), m, "the values are not deeply equal"),
+  throws: (fn, m) => { let threw = false; try { fn(); } catch { threw = true; } __check(threw, typeof m === "string" ? m : "", "the function did not throw"); },
+  fail: (m) => __check(false, m, "failed"),
+});
+__assert.strict = __assert;
+console.assert = (ok, ...a) => { if (!ok) console.error("Assertion failed: " + a.map(__fmt).join(" ")); };
+`;
+
 export const PY_MODULES = ["numpy", "pandas", "matplotlib", "scikit-learn", "scipy", "sympy", "networkx", "beautifulsoup4", "pyyaml"];
 
 const BOOT = `
@@ -17,9 +40,9 @@ for (const k of ["log", "info", "warn", "error", "table"]) console[k] = (...a) =
 
 const importToRequire = (code) =>
   code
-    .replace(/^\s*import\s+\*\s+as\s+(\w+)\s+from\s+["']([\w./-]+)["'];?/gm, 'const $1 = require("$2");')
-    .replace(/^\s*import\s+(\{[^}]*\})\s+from\s+["']([\w./-]+)["'];?/gm, 'const $1 = require("$2");')
-    .replace(/^\s*import\s+(\w+)\s+from\s+["']([\w./-]+)["'];?/gm, 'const $1 = require("$2");');
+    .replace(/^\s*import\s+\*\s+as\s+(\w+)\s+from\s+["']([\w./:-]+)["'];?/gm, 'const $1 = require("$2");')
+    .replace(/^\s*import\s+(\{[^}]*\})\s+from\s+["']([\w./:-]+)["'];?/gm, 'const $1 = require("$2");')
+    .replace(/^\s*import\s+(\w+)\s+from\s+["']([\w./:-]+)["'];?/gm, 'const $1 = require("$2");');
 
 // The project's other files become modules for require("./name")
 function localModules(files) {
@@ -50,7 +73,7 @@ function runJs(source, others, checks) {
   const used = Object.keys(JS_MODULES).filter((m) => sources.some((s) => new RegExp(`(require\\(|from)\\s*["']${m}["']`).test(s)));
   const load = used.map((m) => `importScripts("${JS_MODULES[m][0]}");`).join("");
   const table = used.map((m) => `${JSON.stringify(m)}: self.${JS_MODULES[m][1]}`).join(",");
-  const req = `const __mods = {${table}};\n${localModules(others)}`;
+  const req = `${ASSERT}\nconst __mods = {${table}};\n__mods.assert = __mods["node:assert"] = __assert;\n${localModules(others)}`;
   const probes = checks
     .map((c) => `try { __r.push(!!(${c.test})); } catch { __r.push(false); }`)
     .join("\n");
