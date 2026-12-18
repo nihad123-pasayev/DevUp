@@ -59,7 +59,7 @@ export default function Simulator() {
   if (status?.exists && !small) return <SimDesktop uid={uid} profile={status} onChanged={load} />;
   if (!status && !error && !small && hasScreen()) return <div className="os" aria-busy="true" />;
 
-  const required = status?.required ?? 10;
+  const required = status?.required ?? 3;
   const units = (f) => status?.units?.[f] ?? 0;
   const anyOpen = SIM_FIELDS.some((f) => units(f) >= required);
 
@@ -146,8 +146,9 @@ export default function Simulator() {
             <fieldset className="simu-fields">
               <legend>Choose a field</legend>
               <p className="simu-warn">
-                A field opens only after you finish at least {required} units in it. Simulator tasks are real work
-                tasks, and without that base you may not be able to solve them.
+                A field opens after you finish at least {required} units in it. You start as an Intern with easy
+                tasks. Every extra finished unit in your field unlocks more: urgent incidents at 5 units, hard tasks
+                and big bug jobs at 8, and the Senior and Lead levels at 10.
               </p>
               {SIM_FIELDS.map((f) => {
                 const locked = units(f) < required;

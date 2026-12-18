@@ -51,6 +51,17 @@ export default function CareerApp({ box, company }) {
       )}
       {standing?.plan != null && <p className="cr-plan" role="status">Performance plan: {standing.plan}/5 tasks on time. Missing a deadline lowers your level.</p>}
       {standing?.demotion > 0 && <p className="ch-error">Your level is {standing.demotion} below what your tasks earned. Pass a performance plan to get it back.</p>}
+      {c.units != null && (
+        <p>
+          Finished units in your field: <b>{c.units}</b>.{" "}
+          {c.units < 5 && "5 units: Junior level and urgent incidents. "}
+          {c.units < 8 && "8 units: Middle level, hard tasks and big bug jobs. "}
+          {c.units < 10 && "10 units: Senior and Lead levels."}
+        </p>
+      )}
+      {c.raw_rank && c.raw_rank !== c.rank && (
+        <p className="cr-plan" role="status">Your tasks already earned {c.raw_rank}. Finish more units in your field to get that level.</p>
+      )}
       {next && (
         <p>
           Next level: <b>{next[0]}</b>. Solve {next[1]} tasks ({c.solved}/{next[1]})
