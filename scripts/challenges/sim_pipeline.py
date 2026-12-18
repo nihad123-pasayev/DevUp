@@ -242,7 +242,7 @@ def main():
     if a.topup:
         rows = sb("rpc/sim_bank_need", {}, "POST") or []
         plan = [(r["field"], [1 + i % 3 for i in range(min(a.topup - r["unseen"], a.max_per_field))]) for r in rows]
-        if not rows: log("no simulator users yet: create your company on the site first")
+        if not rows: log("no fields returned by sim_bank_need")
     else:
         plan = [(f.strip(), [lv for lv in (1, 2, 3) for _ in range(a.per_level)]) for f in a.fields.split(",") if f.strip()]
     for field, levels in plan:
