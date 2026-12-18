@@ -43,7 +43,7 @@ begin
     'order by (b.difficulty > v_cap), abs(b.difficulty - least(v_cap, 1 + v_done / 5))');
   n := replace(n, 'if not exists (select 1 from public.sim_mails where user_id = p.user_id and big and created_at',
     'if v_units >= 8 and not exists (select 1 from public.sim_mails where user_id = p.user_id and big and created_at');
-  n := replace(n, 'if p.incident_at <= now() and coalesce(', 'if v_units >= 5 and p.incident_at <= now() and coalesce(');
+  n := replace(n, 'if p.incident_at <= now() and ', 'if v_units >= 5 and p.incident_at <= now() and ');
   if position('v_cap' in n) = 0 or position('v_units >= 8' in n) = 0 or position('v_units >= 5' in n) = 0
      or position('(b.difficulty > v_cap)' in n) = 0 or position('v_units := ' in n) = 0 then
     raise exception 'sim_deliver: a pattern was not found';
