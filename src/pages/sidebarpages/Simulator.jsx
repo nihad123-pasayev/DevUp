@@ -21,6 +21,38 @@ const RULES = [
   ["Your work", "Managers will send you tasks with deadlines. You solve them and hand them in. (Coming next.)"],
 ];
 
+// Shown while no field has enough finished units: a blurred desktop and a progress bar
+function LockedPreview({ required, units }) {
+  const best = SIM_FIELDS.reduce((a, f) => (units(f) > units(a) ? f : a), SIM_FIELDS[0]);
+  const have = Math.min(units(best), required);
+  return (
+    <div className="simu-card simu-locked">
+      <div className="simu-mock" aria-hidden="true">
+        <div className="simu-mock-win">
+          <i /><i /><i />
+          <span>Inbox: 3 new tasks</span>
+          <span>Code Editor</span>
+          <span>Calendar</span>
+        </div>
+        <div className="simu-mock-bar">
+          <b /><b /><b /><b />
+        </div>
+        <div className="simu-lock">&#128274;</div>
+      </div>
+      <h2>Your company is waiting</h2>
+      <p className="simu-intro">
+        The Simulator opens after you finish {required} units in one field. Your managers will send you real tasks,
+        deadlines and urgent incidents.
+      </p>
+      <div className="simu-meter">
+        <progress value={have} max={required} />
+        <span>{have}/{required} units{units(best) ? ` in ${best}` : ""}</span>
+      </div>
+      <Link className="simu-btn" to="/lessons">Continue learning</Link>
+    </div>
+  );
+}
+
 export default function Simulator() {
   const navigate = useNavigate();
   const small = useSyncExternalStore(subscribe, isSmall);
@@ -105,6 +137,8 @@ export default function Simulator() {
           </div>
         ) : !status ? (
           <p>{error || "Loading..."}</p>
+        ) : !status.exists && !anyOpen ? (
+          <LockedPreview required={required} units={units} />
         ) : step === 1 ? (
           <form className="simu-card" onSubmit={next}>
             <span className="simu-step">Step 1 of 2</span>

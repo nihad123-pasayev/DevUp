@@ -26,4 +26,14 @@
 .simu-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .simu-actions { display: flex; gap: 10px; }
 .simu-error { color: light-dark(#c62828, #ff7b7b); font-weight: 700; }
+a.simu-btn { text-decoration: none; align-self: center; }
+.simu-locked { align-items: stretch; }
+.simu-mock { position: relative; height: 190px; border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, #162136, #0b72f5); filter: blur(2.5px); }
+.simu-mock-win { position: absolute; inset: 18px 18px 46px; background: rgba(255, 255, 255, 0.92); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; color: #162136; font-size: 13px; font-weight: 700; }
+.simu-mock-win i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #cfd8e6; margin-right: 5px; }
+.simu-mock-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: rgba(0, 0, 0, 0.35); display: flex; gap: 8px; padding: 6px 12px; }
+.simu-mock-bar b { width: 18px; height: 18px; border-radius: 4px; background: rgba(255, 255, 255, 0.7); }
+.simu-locked .simu-mock .simu-lock { position: absolute; inset: 0; display: grid; place-items: center; font-size: 44px; }
+.simu-meter { display: flex; flex-direction: column; gap: 6px; align-items: center; font-weight: 700; font-size: 14px; }
+.simu-meter progress { width: 100%; height: 12px; accent-color: #0b72f5; }
 @media (max-width: 700px) { .simu-page { padding: 24px 16px; } .simu-row { grid-template-columns: 1fr; } }

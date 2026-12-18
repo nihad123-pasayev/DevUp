@@ -1,6 +1,6 @@
 -- Simulator: open after 3 finished units (was 10) and let the finished units of the chosen
 -- field decide what the learner gets: task difficulty, urgent incidents, big bug jobs, top ranks.
---   units 3-4  Intern  : easy tasks only
+--   units 3-4  Intern  : easy tasks first (harder ones only if no easy task is left, so nobody runs dry)
 --   units 5-7  Junior  : up to medium tasks + urgent incidents
 --   units 8-9  Middle  : hard tasks + big bug jobs
 --   units 10+  Senior and Lead ranks open (still earned by solved tasks)
@@ -40,12 +40,12 @@ begin
   n := replace(n, 'v_today := (now() at time zone v_tz)::date;',
     'v_today := (now() at time zone v_tz)::date;' || E'\n  v_units := public.sim_my_units();\n  v_cap := case when v_units < 5 then 1 when v_units < 8 then 2 else 3 end;');
   n := replace(n, 'order by abs(b.difficulty - least(3, 1 + v_done / 5))',
-    'and b.difficulty <= v_cap order by abs(b.difficulty - least(v_cap, 1 + v_done / 5))');
+    'order by (b.difficulty > v_cap), abs(b.difficulty - least(v_cap, 1 + v_done / 5))');
   n := replace(n, 'if not exists (select 1 from public.sim_mails where user_id = p.user_id and big and created_at',
     'if v_units >= 8 and not exists (select 1 from public.sim_mails where user_id = p.user_id and big and created_at');
   n := replace(n, 'if p.incident_at <= now() and coalesce(', 'if v_units >= 5 and p.incident_at <= now() and coalesce(');
   if position('v_cap' in n) = 0 or position('v_units >= 8' in n) = 0 or position('v_units >= 5' in n) = 0
-     or position('b.difficulty <= v_cap' in n) = 0 or position('v_units := ' in n) = 0 then
+     or position('(b.difficulty > v_cap)' in n) = 0 or position('v_units := ' in n) = 0 then
     raise exception 'sim_deliver: a pattern was not found';
   end if;
   execute n;
