@@ -137,7 +137,6 @@ function Workspace({ id, onBack, onChanged }) {
   const [res, setRes] = useState(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const [peek, setPeek] = useState(null);
   const [final, setFinal] = useState(null);
   const dirty = useRef(true);
 
@@ -302,6 +301,7 @@ export default function Freelance({ onChanged = () => {} }) {
   const [openId, setOpenId] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [peek, setPeek] = useState(null);
 
   const load = useCallback(async () => {
     const d = await call({ action: "state" });
