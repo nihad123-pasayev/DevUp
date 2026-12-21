@@ -18,6 +18,7 @@ import ApiClient from "./ApiClient";
 import SqlApp from "./SqlApp";
 import SettingsApp from "./SettingsApp";
 import SocCenter from "./SocCenter";
+import Freelance from "./Freelance";
 import { Tasks, Terminal } from "./SimApps";
 import { DEFAULT_PREFS, osProps, chime } from "./prefs";
 import { APP_ICONS, SYS_ICONS } from "./appIcons";
@@ -37,6 +38,7 @@ const APPS = [
   { id: "api", title: "API Client", w: 900, h: 560 },
   { id: "sql", title: "SQL Studio", w: 900, h: 560 },
   { id: "career", title: "Career", w: 660, h: 560 },
+  { id: "freelance", title: "Freelance", w: 1060, h: 660 },
   { id: "soc", title: "SOC Center", only: "Cybersecurity", w: 1000, h: 640 },
   { id: "linux", title: "Linux Terminal", only: "Cybersecurity", w: 700, h: 460 },
   { id: "settings", title: "Settings", w: 720, h: 500 },
@@ -188,6 +190,7 @@ function Desktop({ uid, profile, prefs, setPref, name, locked, onLock, onPower, 
     if (id === "report") return <ReportApp onSent={box.reload} />;
     if (id === "career") return <CareerApp box={box} company={profile.company} />;
     if (id === "soc") return <SocCenter />;
+    if (id === "freelance") return <Freelance onChanged={box.reload} />;
     if (id === "linux") return <Terminal shell={shell} setShell={setShell} />;
     return (
       <SettingsApp
