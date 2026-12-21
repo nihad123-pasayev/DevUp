@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Page from "../Page";
 import { runRpc, useRpc, when } from "../useRpc";
+import { postImageUrl } from "../../uploads";
 
 const KINDS = [
   ["question", "Questions"],
@@ -31,6 +32,11 @@ export default function Moderation() {
       </div>
       {(state.data ?? []).map((row) => (
         <article className="ad-card" key={row.id}>
+          {row.image_path && (
+            <a href={postImageUrl(row.image_path)} target="_blank" rel="noreferrer">
+              <img src={postImageUrl(row.thumb_path || row.image_path)} alt="" style={{ maxWidth: 240, borderRadius: 8 }} />
+            </a>
+          )}
           <p className="ad-pre">{row.body}</p>
           <p className="ad-mute">
             <Link to={`/users/${row.user_id}`}>{row.who || "User"}</Link> · {when(row.created_at)}

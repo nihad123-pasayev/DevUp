@@ -297,7 +297,17 @@ export default function LessonLab({ data, done, onComplete, saveKey: saveKeyProp
   }, [index, codes, answers, passed, sims, simAns]);
   const [savedSnap, setSavedSnap] = useState(() => (saved0 ? JSON.stringify(saved0) : null));
   const [baseSnap] = useState(snapshot);
-  const dirty = !!saveKey && snapshot !== (savedSnap ?? baseSnap);
+  // Switching steps only changes `index`; that alone is not unsaved work
+  const noIndex = (x) => {
+    try {
+      const o = JSON.parse(x);
+      delete o.index;
+      return JSON.stringify(o);
+    } catch {
+      return x;
+    }
+  };
+  const dirty = !!saveKey && noIndex(snapshot) !== noIndex(savedSnap ?? baseSnap);
   const [leave, setLeave] = useState(null); // {to: string|number}
   const dirtyRef = useRef(false);
   useEffect(() => {
