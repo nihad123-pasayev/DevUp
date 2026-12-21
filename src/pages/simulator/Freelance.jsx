@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../supabaseclient";
 import { runJob } from "./jobsRun";
+import { buildJob } from "./jobsGen";
 import { createDb } from "./sqlWorker";
+
+// One block of a brief: "## Title", a list ("- " lines) or a paragraph
+function Brief({ blocks }) {
+  return blocks.map((p, i) => {
+    if (p.startsWith("## ")) return <h5 key={i} className="fl-bh">{p.slice(3)}</h5>;
+    if (p.startsWith("- ")) return <ul key={i} className="fl-bl">{p.split("\n").map((l, k) => <li key={k}>{l.replace(/^- /, "")}</li>)}</ul>;
+    return <p key={i}>{p}</p>;
+  });
+}
 
 async function call(body) {
   const { data, error } = await supabase.functions.invoke("jobs", { body });
@@ -76,6 +86,7 @@ function Workspace({ id, onBack, onChanged }) {
   const [res, setRes] = useState(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [peek, setPeek] = useState(null);
   const [final, setFinal] = useState(null);
   const dirty = useRef(true);
 
@@ -151,7 +162,7 @@ function Workspace({ id, onBack, onChanged }) {
           <div><b>{job.client.name}</b><small>{job.client.role}{job.client.biz ? `, ${job.client.biz}` : ""}</small></div>
         </div>
         <h3>{job.title}</h3>
-        {job.brief.map((p, i) => <p key={i}>{p}</p>)}
+        <Brief blocks={job.brief} />
         <h4>The checklist {res && <span className="fl-count">{passedCount}/{job.reqs.length}</span>}</h4>
         <ul className="fl-reqs">
           {job.reqs.map((q) => {
@@ -222,6 +233,7 @@ export default function Freelance({ onChanged = () => {} }) {
     setBusy(false);
     if (d.error) return setError(d.error);
     setError("");
+    setPeek(null);
     setOpenId(d.id);
     load();
   };
@@ -261,11 +273,12 @@ export default function Freelance({ onChanged = () => {} }) {
               <div className="fl-offer-main">
                 <b>{offer.title}</b>
                 <small>{offer.client.name} · {offer.client.role} · {KIND[offer.kind]} · {offer.reqs} points</small>
-                <p>{offer.intro}</p>
+                <p>{(buildJob(s.field, offer.seed, offer.tpl)?.brief[0]) || offer.intro}</p>
               </div>
               <div className="fl-offer-side">
                 <span>{offer.reward.coins} coins</span>
                 <span>+{offer.reward.rep} rep</span>
+                <button type="button" className="fl-small" onClick={() => setPeek({ slot, offer, job: buildJob(s.field, offer.seed, offer.tpl) })}>View brief</button>
                 <button type="button" className="ap-btn" disabled={busy || left <= 0} onClick={() => accept(slot)}>Accept</button>
               </div>
             </div>
@@ -281,6 +294,27 @@ export default function Freelance({ onChanged = () => {} }) {
               <span className="fl-order-r">{j.status === "open" ? "" : `${j.passed}/${j.total} · ${j.coins > 0 ? `+${j.coins}` : "0"} coins`}</span>
             </button>
           ))}
+        </div>
+      )}
+      {peek && peek.job && (
+        <div className="fl-modal" onClick={() => setPeek(null)}>
+          <div className="fl-modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="fl-client">
+              <span className="fl-av">{ini(peek.job.client.name)}</span>
+              <div><b>{peek.job.client.name}</b><small>{peek.job.client.role}{peek.job.client.biz ? `, ${peek.job.client.biz}` : ""}</small></div>
+            </div>
+            <h3>{peek.job.title}</h3>
+            <div className="fl-modal-body">
+              <Brief blocks={peek.job.brief} />
+              <h4>The checklist</h4>
+              <ul className="fl-reqs">{peek.job.reqs.map((q) => <li key={q.id}>{q.text}</li>)}</ul>
+            </div>
+            <p className="fl-hint">Payment: {peek.job.reward.coins} coins and {peek.job.reward.rep} reputation. Read it carefully, you can take only {left} more job{left === 1 ? "" : "s"} this week.</p>
+            <div className="fl-modal-act">
+              <button type="button" className="fl-small" onClick={() => setPeek(null)}>Close</button>
+              <button type="button" className="ap-btn" disabled={busy || left <= 0} onClick={() => accept(peek.slot)}>Accept this job</button>
+            </div>
+          </div>
         </div>
       )}
     </div>
