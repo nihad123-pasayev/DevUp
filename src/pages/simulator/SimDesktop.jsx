@@ -38,7 +38,8 @@ const APPS = [
   { id: "api", title: "API Client", w: 900, h: 560 },
   { id: "sql", title: "SQL Studio", w: 900, h: 560 },
   { id: "career", title: "Career", w: 660, h: 560 },
-  { id: "freelance", title: "Freelance", w: 1060, h: 660 },
+  // Hidden for now (idea: move to its own page outside the company desktop)
+  // { id: "freelance", title: "Freelance", w: 1060, h: 660 },
   { id: "soc", title: "SOC Center", only: "Cybersecurity", w: 1000, h: 640 },
   { id: "linux", title: "Linux Terminal", only: "Cybersecurity", w: 700, h: 460 },
   { id: "settings", title: "Settings", w: 720, h: 500 },
