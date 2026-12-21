@@ -557,3 +557,10 @@ body.os-on { overflow: hidden; }
 .fl-modal-body p { line-height: 1.5; margin: 0 0 8px; }
 .fl-modal-act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 .fl-offer-side { gap: 6px; }
+.fl-files { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.fl-file { display: inline-flex; align-items: center; border: 1px solid #cfd5df; border-radius: 6px; background: #f3f5f9; overflow: hidden; }
+.fl-file.on { background: #fff; border-color: #005fb8; }
+.fl-file button { border: 0; background: none; padding: 4px 8px; font: 600 12px Consolas, monospace; cursor: pointer; }
+.fl-file button.x { padding: 4px 6px; color: #8a1f17; }
+.fl-file input { border: 0; padding: 4px 8px; font: 12px Consolas, monospace; width: 110px; outline: none; }
+.fl-newfile { border: 1px dashed #9aa5b5; border-radius: 6px; background: none; padding: 4px 8px; font: 600 12px sans-serif; cursor: pointer; color: #005fb8; }

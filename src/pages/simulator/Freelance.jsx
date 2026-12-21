@@ -31,6 +31,55 @@ const draftKey = (id) => `fl-draft-${id}`;
 const loadDraft = (id) => { try { return localStorage.getItem(draftKey(id)); } catch { return null; } };
 const saveDraft = (id, v) => { try { localStorage.setItem(draftKey(id), v); } catch { /* storage unavailable */ } };
 
+
+// ---- project files: the editor works with several files, the checks get them merged into one piece
+function startFiles(job) {
+  if (job.kind === "html") {
+    const html = job.starter
+      .replace(/<style>[\s\S]*?<\/style>/, '<link rel="stylesheet" href="style.css">')
+      .replace(/<script>[\s\S]*?<\/script>/, '<script src="script.js"></script>');
+    return { order: ["index.html", "style.css", "script.js"], files: { "index.html": html, "style.css": "/* write your styles here */\n", "script.js": "// optional JavaScript\n" } };
+  }
+  return { order: [job.file], files: { [job.file]: job.starter } };
+}
+function parseProject(job, raw) {
+  if (raw) {
+    try {
+      const p = JSON.parse(raw);
+      if (p && p.files && Array.isArray(p.order) && p.order.length) return p;
+    } catch { /* an older single-file draft */ }
+    const one = startFiles(job);
+    if (job.kind !== "html") return { order: [job.file], files: { [job.file]: raw } };
+    return { order: one.order, files: { ...one.files, "index.html": raw } };
+  }
+  return startFiles(job);
+}
+function bundle(job, proj) {
+  const { files, order } = proj;
+  const get = (n) => files[n] ?? "";
+  if (job.kind === "html") {
+    const main = order.find((n) => n === "index.html") || order.find((n) => /\.html?$/i.test(n)) || order[0];
+    return get(main)
+      .replace(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/gi, (m, h) => (files[h] !== undefined ? `<style>\n${files[h]}\n</style>` : m))
+      .replace(/<script\b([^>]*)\bsrc=["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (m, a, h) => (files[h] !== undefined ? `<script>\n${files[h].replace(/<\/script/gi, "<\\/script")}\n</script>` : m));
+  }
+  if (job.kind === "js") {
+    const js = order.filter((n) => /\.m?js$/i.test(n));
+    const sorted = [...js.filter((n) => n !== job.file), ...js.filter((n) => n === job.file)];
+    const clean = (t) => t
+      .replace(/^\s*import\s[^;\n]*from\s+['"]\.{1,2}\/[^'"]+['"];?\s*$/gm, "")
+      .replace(/^\s*(?:const|let|var)\s+[^=\n]+=\s*require\(['"]\.{1,2}\/[^'"]+['"]\);?\s*$/gm, "")
+      .replace(/^(\s*)export\s+default\s+/gm, "$1")
+      .replace(/^(\s*)export\s+(?=(?:async\s+)?(?:function|const|let|var|class)\b)/gm, "$1");
+    return "var module = { exports: {} }, exports = module.exports;\n" + sorted.map((n) => clean(get(n))).join("\n;\n");
+  }
+  if (job.kind === "sql") {
+    const q = order.includes(job.file) ? job.file : order.find((n) => /\.sql$/i.test(n)) || order[0];
+    return get(q);
+  }
+  return order.map(get).join("\n");
+}
+
 function feedback(passed, total, rejected) {
   const rate = total ? passed / total : 0;
   if (rate === 1) return "This is exactly what I asked for. Thank you, I will gladly send you more work!";
@@ -82,7 +131,9 @@ function Preview({ job, code }) {
 function Workspace({ id, onBack, onChanged }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
-  const [code, setCode] = useState("");
+  const [proj, setProj] = useState(null);
+  const [active, setActive] = useState("");
+  const [adding, setAdding] = useState(null);
   const [res, setRes] = useState(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -96,14 +147,34 @@ function Workspace({ id, onBack, onChanged }) {
       if (!live) return;
       if (d.error) return setError(d.error);
       setData(d);
-      setCode(d.status === "open" ? loadDraft(id) ?? d.job.starter : d.code ?? "");
+      const pr = d.status === "open" ? parseProject(d.job, loadDraft(id)) : { order: [d.job.file], files: { [d.job.file]: d.code ?? "" } };
+      setProj(pr);
+      setActive(pr.order[0]);
     });
     return () => { live = false; };
   }, [id]);
 
   const job = data?.job;
   const open = data?.status === "open";
-  const edit = (v) => { setCode(v); dirty.current = true; saveDraft(id, v); };
+  const code = useMemo(() => (job && proj ? bundle(job, proj) : ""), [job, proj]);
+  const put = (pr) => { setProj(pr); dirty.current = true; saveDraft(id, JSON.stringify(pr)); };
+  const edit = (v) => put({ ...proj, files: { ...proj.files, [active]: v } });
+  const addFile = () => {
+    const n = (adding || "").trim();
+    if (!/^[\w.-]{1,30}$/.test(n) || proj.files[n] !== undefined) { setNote("Use a new file name with letters, digits, dot, dash or underscore, for example about.css."); return; }
+    setNote("");
+    put({ order: [...proj.order, n], files: { ...proj.files, [n]: "" } });
+    setActive(n);
+    setAdding(null);
+  };
+  const delFile = (n) => {
+    if (proj.order.length < 2 || !window.confirm(`Delete ${n}?`)) return;
+    const files = { ...proj.files };
+    delete files[n];
+    const order = proj.order.filter((x) => x !== n);
+    put({ order, files });
+    if (active === n) setActive(order[0]);
+  };
   const byId = useMemo(() => Object.fromEntries((res?.results || []).map((r) => [r.id, r])), [res]);
 
   const check = useCallback(async () => {
@@ -130,7 +201,7 @@ function Workspace({ id, onBack, onChanged }) {
   };
 
   if (error && !data) return <div className="ap"><button type="button" className="fl-back" onClick={onBack}>&larr; Back</button><p className="ch-error">{error}</p></div>;
-  if (!data) return <p className="os-empty">Loading...</p>;
+  if (!data || !proj) return <p className="os-empty">Loading...</p>;
 
   if (final) {
     return (
@@ -179,7 +250,7 @@ function Workspace({ id, onBack, onChanged }) {
       </div>
       <div className="fl-edit">
         <div className="fl-bar">
-          <span>{job.file} · {KIND[job.kind]}</span>
+          <span>{KIND[job.kind]}</span>
           {open && (
             <span>
               <button type="button" className="fl-small" onClick={check} disabled={busy}>{busy ? "Working..." : "Run checks"}</button>
@@ -187,8 +258,19 @@ function Workspace({ id, onBack, onChanged }) {
             </span>
           )}
         </div>
+        <div className="fl-files">
+          {proj.order.map((n) => (
+            <span key={n} className={"fl-file" + (n === active ? " on" : "")}>
+              <button type="button" onClick={() => setActive(n)}>{n}</button>
+              {open && proj.order.length > 1 && <button type="button" className="x" title="Delete file" onClick={() => delFile(n)}>×</button>}
+            </span>
+          ))}
+          {open && (adding === null
+            ? <button type="button" className="fl-newfile" onClick={() => setAdding("")}>+ New file</button>
+            : <span className="fl-file on"><input autoFocus value={adding} placeholder="name.ext" onChange={(e) => setAdding(e.target.value)} onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") addFile(); if (e.key === "Escape") setAdding(null); }} onKeyUp={(e) => e.stopPropagation()} /><button type="button" onClick={addFile}>Add</button></span>)}
+        </div>
         <textarea
-          value={code}
+          value={proj.files[active] ?? ""}
           readOnly={!open}
           spellCheck={false}
           onChange={(e) => edit(e.target.value)}
@@ -197,7 +279,8 @@ function Workspace({ id, onBack, onChanged }) {
             if (e.key === "Tab") {
               e.preventDefault();
               const t = e.target, s = t.selectionStart;
-              edit(code.slice(0, s) + "  " + code.slice(t.selectionEnd));
+              const cur = proj.files[active] ?? "";
+              edit(cur.slice(0, s) + "  " + cur.slice(t.selectionEnd));
               requestAnimationFrame(() => { t.selectionStart = t.selectionEnd = s + 2; });
             }
           }}
