@@ -76,9 +76,9 @@ Deno.serve(async (req: Request) => {
     const { data: row } = await db.from("soc_cases").select("id, tier, view, created_at").eq("id", String(body.id)).eq("user_id", uid).eq("kind", "live").is("graded_at", null).maybeSingle();
     if (!row) return json({ error: "This incident is already closed." }, 400);
     const elapsed = Math.floor((Date.now() - new Date(row.created_at).getTime()) / 1000);
-    const types = ["block_ip", "disable_account", "isolate_host", "kill_process", "remove_persistence", "restart"];
-    const acts = (Array.isArray(body.actions) ? body.actions : []).slice(0, 60)
-      .map((a: { t: unknown; type: unknown; target: unknown }) => ({ t: Math.floor(Number(a.t)), type: String(a.type), target: String(a.target).slice(0, 60) }))
+    const types = ["block_ip", "disable_account", "isolate_host", "kill_process", "remove_persistence", "restart", "mistake", "kill_legit", "hint"];
+    const acts = (Array.isArray(body.actions) ? body.actions : []).slice(0, 150)
+      .map((a: { t: unknown; type: unknown; target: unknown; reason?: unknown }) => ({ t: Math.floor(Number(a.t)), type: String(a.type), target: String(a.target).slice(0, 60), reason: a.reason ? String(a.reason).slice(0, 80) : undefined }))
       .filter((a: { t: number; type: string }) => Number.isFinite(a.t) && a.t >= 0 && a.t <= DURATION && a.t <= elapsed + 5 && types.includes(a.type));
     const S = makeLive(row.view.seed, row.tier);
     const res = evaluate(S, acts);

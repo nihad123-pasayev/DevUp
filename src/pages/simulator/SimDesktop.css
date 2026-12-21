@@ -470,12 +470,13 @@ body.os-on { overflow: hidden; }
 .lv-meter { display: grid; grid-template-columns: 110px 1fr 44px; align-items: center; gap: 10px; font-size: 13px; }
 .lv-meter div { height: 12px; background: #1a2230; border-radius: 6px; overflow: hidden; }
 .lv-meter i { display: block; height: 100%; background: linear-gradient(90deg, #c07a12, #e5484d); transition: width 0.5s linear; }
-.lv-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 12px; }
-.lv-feed { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.lv-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 10px; }
+.lv-left { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+.lv-feed { display: flex; flex-direction: column; gap: 4px; min-height: 0; flex: 0 0 34%; }
 .lv-alerts { display: flex; flex-direction: column; gap: 3px; min-height: 22px; }
 .lv-al { padding: 3px 8px; border-left: 3px solid #c07a12; background: #161d2a; font-size: 12px; }
 .lv-al.critical { border-color: #e5484d; color: #ffb4b0; }
-.lv-logs { flex: 1; min-height: 160px; overflow: auto; background: #070a0f; border-radius: 8px; padding: 8px 10px; font: 12px/1.55 Consolas, monospace; }
+.lv-logs { flex: 1; min-height: 60px; white-space: pre; font-size: 11.5px; overflow: auto; background: #070a0f; border-radius: 8px; padding: 8px 10px; font: 12px/1.55 Consolas, monospace; }
 .lv-logs time { color: #7fb0ff; } .lv-logs em { color: #e0b24a; font-style: normal; }
 .lv-side { overflow: auto; }
 .lv-side h4 { margin: 8px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #7c8aa0; }
@@ -491,3 +492,21 @@ body.os-on { overflow: hidden; }
 .lv-stats b { font-size: 20px; } .lv-stats small { color: #9aa7bb; }
 .lv-story { line-height: 1.5; margin: 0; }
 .lv-tl { width: 100%; font-size: 13px; } .lv-tl div { padding: 3px 0; } .lv-tl .you b { color: #3fcf8e; } .lv-tl .atk b { color: #e5484d; } .lv-tl time { color: #7fb0ff; font-family: Consolas, monospace; }
+
+.lv-term { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #05080c; border: 1px solid #243044; border-radius: 8px; font: 12.5px/1.5 Consolas, monospace; cursor: text; }
+.lv-termout { flex: 1; overflow: auto; padding: 8px 10px; white-space: pre-wrap; word-break: break-all; }
+.lv-termout .sys { color: #7c8aa0; } .lv-termout .in span { color: #3fcf8e; } .lv-termout .out { color: #cfd8e6; }
+.lv-termin { display: flex; gap: 6px; padding: 6px 10px; border-top: 1px solid #1a2230; }
+.lv-termin span { color: #3fcf8e; white-space: nowrap; }
+.os .lv-termin input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #fff; font: inherit; }
+.lv-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+.os .lv-tabs button { flex: 1; padding: 5px; border: 1px solid #3a4658; border-radius: 5px; background: #1a2230; color: #9aa7bb; font-size: 12px; font-weight: 700; }
+.os .lv-tabs button.on { background: #26324a; color: #fff; }
+.lv-play > div { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1a2230; }
+.lv-play b { width: 22px; height: 22px; border-radius: 50%; background: #1a2230; display: grid; place-items: center; font-size: 12px; flex: none; }
+.lv-play .ok b { background: #1f9d6b; } .lv-play span { display: flex; flex-direction: column; font-size: 12px; } .lv-play small { color: #9aa7bb; }
+.lv-tip { color: #9aa7bb; font-size: 11.5px; line-height: 1.45; } .lv-tip code { color: #e0b24a; }
+.lv-cheat h4 { margin: 8px 0 3px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #7c8aa0; }
+.os .lv-cheat button { display: block; width: 100%; text-align: left; padding: 4px 8px; margin-bottom: 3px; border: 1px solid #243044; border-radius: 5px; background: #121926; color: #d7deea; font-size: 12px; }
+.os .lv-cheat button:hover { background: #1c2740; } .lv-cheat code { display: block; color: #7fb0ff; font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-lessons { margin: 0; padding-left: 18px; line-height: 1.5; font-size: 14px; } .lv-hintnote { color: #e0b24a; margin: 0; font-size: 13px; }
