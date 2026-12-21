@@ -130,3 +130,27 @@
 .fd-btn:disabled {
   opacity: 0.6;
 }
+
+.fd-tabs{display:flex;gap:6px;margin-bottom:12px}
+.fd-tabs button{border:1px solid var(--fd-border);background:var(--fd-bg);color:var(--fd-muted);padding:7px 16px;border-radius:999px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.fd-tabs button.on{background:#0b72f5;border-color:#0b72f5;color:#fff}
+.fd-compose{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-bottom:16px;padding:12px 14px;border:1px solid var(--fd-border);border-radius:16px;background:var(--fd-bg);color:var(--fd-muted);font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.fd-note{font-size:13px;color:var(--fd-muted);margin:0 0 12px}
+.fd-people{border:1px solid var(--fd-border);border-radius:16px;background:var(--fd-bg);padding:12px 14px;margin-bottom:16px}
+.fd-people h2{font-size:15px;margin:0 0 8px}
+.fd-person{display:flex;align-items:center;justify-content:space-between;padding:6px 0}
+.fd-card header{display:flex;align-items:center;justify-content:space-between}
+.fd-menu{position:relative}
+.fd-menu>button{border:0;background:none;font-size:20px;line-height:1;color:var(--fd-muted);cursor:pointer;padding:2px 8px}
+.fd-pop{position:absolute;right:0;top:100%;z-index:5;display:flex;flex-direction:column;min-width:130px;background:var(--fd-bg);border:1px solid var(--fd-border);border-radius:10px;overflow:hidden}
+.fd-pop button{border:0;background:none;padding:9px 12px;text-align:left;font:inherit;font-size:13px;color:var(--fd-text);cursor:pointer}
+.fd-pop button:hover{background:rgba(127,127,127,.12)}
+.fd-img{position:relative}
+.fd-heart{position:absolute;inset:0;display:grid;place-items:center;font-size:96px;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.45);animation:fd-pop .7s ease-out forwards;pointer-events:none}
+@keyframes fd-pop{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:0}}
+.fd-cmts{padding:0 14px 6px}
+.fd-cmts p{margin:2px 0;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.fd-cform{display:flex;gap:8px;padding:6px 14px 12px;border-top:1px solid var(--fd-border)}
+.fd-cform input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:13px;color:var(--fd-text);outline:none}
+.fd-cform button{border:0;background:none;color:#0b72f5;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.fd-cform button:disabled{opacity:.4;cursor:default}

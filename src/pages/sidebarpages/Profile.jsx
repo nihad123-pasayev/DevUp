@@ -142,7 +142,7 @@ function PeopleSearch() {
 }
 
 /* ---------- New post ---------- */
-function PostComposer({ userId, onClose, onCreated }) {
+export function PostComposer({ userId, onClose, onCreated }) {
   const { t } = useT();
   useEscape(onClose);
   const [file, setFile] = useState(null);
