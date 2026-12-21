@@ -164,7 +164,7 @@ function Workspace({ id, onBack, onChanged }) {
             );
           })}
         </ul>
-        <p className="fl-hint">Payment: {job.reward.coins} coins and {job.reward.rep} reputation. You need at least 60% of the points to be paid, and a perfect delivery earns a bonus.</p>
+        <p className="fl-hint">Payment: {job.reward.coins} coins and {job.reward.rep} reputation. You need at least 40% of the points to be paid, and a perfect delivery earns a bonus.</p>
       </div>
       <div className="fl-edit">
         <div className="fl-bar">

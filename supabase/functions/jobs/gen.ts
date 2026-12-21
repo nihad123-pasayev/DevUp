@@ -5,7 +5,7 @@
 
 export const WEEKLY_LIMIT = 3;
 export const OFFER_SLOTS = 5;
-export const PASS_RATE = 0.6;
+export const PASS_RATE = 0.4;
 
 const rng = (seed) => {
   let a = seed >>> 0;
