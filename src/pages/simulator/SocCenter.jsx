@@ -191,6 +191,7 @@ export default function SocCenter() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState(null);
+  const [inCase, setInCase] = useState(false);
 
   const load = useCallback(async () => {
     const r = await call({ action: "state" });
@@ -209,7 +210,10 @@ export default function SocCenter() {
     const r = await call({ action: "new" });
     setBusy(false);
     if (r.error) setError(r.error);
-    else setOpen(r.open);
+    else {
+      setOpen(r.open);
+      setInCase(true);
+    }
   };
 
   const startLive = async () => {
@@ -223,14 +227,14 @@ export default function SocCenter() {
   if (error) return <p className="os-empty">{error}</p>;
   if (!state) return <p className="os-empty">Loading...</p>;
   if (live) return <LiveIncident key={live.id} live={live} onBack={() => { setLive(null); load(); }} />;
-  if (open) return <Case key={open.id} open={open} onDone={() => { setOpen(null); load(); }} />;
+  if (open && inCase) return <Case key={open.id} open={open} onDone={() => { setOpen(null); setInCase(false); load(); }} />;
   return (
     <div className="ap soc">
       <h3>SOC Center</h3>
       <p>You are a security analyst. Rewarded incidents today: {state.rewarded_today}/{state.limit}.</p>
       <div className="soc-modes">
         <button type="button" className="ap-btn soc-live" disabled={busy} onClick={startLive}>{busy ? "Preparing..." : "Live incident"}</button>
-        <button type="button" className="ap-btn" disabled={busy} onClick={start}>Analysis case</button>
+        <button type="button" className="ap-btn" disabled={busy} onClick={start}>{open ? "Continue analysis case" : "Analysis case"}</button>
       </div>
       <p className="soc-hint">Live incident: a real-time attack. You have 5 minutes to find and stop it. Analysis case: a calm investigation with logs and a report.</p>
       {state.history.length > 0 && <h3>Recent cases</h3>}
