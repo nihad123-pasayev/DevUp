@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../supabaseclient";
+import LiveIncident from "./LiveIncident";
 
 const STEPS = ["Alerts", "Logs", "Respond", "Report"];
 
@@ -189,6 +190,7 @@ export default function SocCenter() {
   const [open, setOpen] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [live, setLive] = useState(null);
 
   const load = useCallback(async () => {
     const r = await call({ action: "state" });
@@ -210,19 +212,32 @@ export default function SocCenter() {
     else setOpen(r.open);
   };
 
+  const startLive = async () => {
+    setBusy(true);
+    const r = await call({ action: "live_new" });
+    setBusy(false);
+    if (r.error) setError(r.error);
+    else setLive(r.live);
+  };
+
   if (error) return <p className="os-empty">{error}</p>;
   if (!state) return <p className="os-empty">Loading...</p>;
+  if (live) return <LiveIncident key={live.id} live={live} onBack={() => { setLive(null); load(); }} />;
   if (open) return <Case key={open.id} open={open} onDone={() => { setOpen(null); load(); }} />;
   return (
     <div className="ap soc">
       <h3>SOC Center</h3>
-      <p>You are a security analyst. Each case has alerts to triage, logs to investigate, actions to choose and a report to write. Rewarded cases today: {state.rewarded_today}/{state.limit}.</p>
-      <button type="button" className="ap-btn" disabled={busy} onClick={start}>{busy ? "Preparing..." : "Start a new case"}</button>
+      <p>You are a security analyst. Rewarded incidents today: {state.rewarded_today}/{state.limit}.</p>
+      <div className="soc-modes">
+        <button type="button" className="ap-btn soc-live" disabled={busy} onClick={startLive}>{busy ? "Preparing..." : "Live incident"}</button>
+        <button type="button" className="ap-btn" disabled={busy} onClick={start}>Analysis case</button>
+      </div>
+      <p className="soc-hint">Live incident: a real-time attack. You have 5 minutes to find and stop it. Analysis case: a calm investigation with logs and a report.</p>
       {state.history.length > 0 && <h3>Recent cases</h3>}
       {state.history.map((h) => (
         <div className="ap-card" key={h.id}>
           <b>{h.title}</b>
-          <span>Tier {h.tier} · {h.score}/100 · rep {h.rep >= 0 ? "+" : ""}{h.rep} · +{h.coins} coins</span>
+          <span>{h.kind === "live" ? "Live · " : ""}Tier {h.tier} · {h.score}/100 · rep {h.rep >= 0 ? "+" : ""}{h.rep} · +{h.coins} coins</span>
         </div>
       ))}
     </div>

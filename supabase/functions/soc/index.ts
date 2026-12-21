@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { grade, makeCase } from "./gen.ts";
+import { DURATION, evaluate, makeLive } from "./live.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -29,10 +30,10 @@ Deno.serve(async (req: Request) => {
   const rewardedToday = async () =>
     (await db.from("sim_events").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("kind", "soc").gte("created_at", since.toISOString())).count ?? 0;
   const openCase = async () =>
-    (await db.from("soc_cases").select("id, tier, view").eq("user_id", uid).is("graded_at", null).order("created_at", { ascending: false }).limit(1).maybeSingle()).data;
+    (await db.from("soc_cases").select("id, tier, view").eq("user_id", uid).eq("kind", "case").is("graded_at", null).order("created_at", { ascending: false }).limit(1).maybeSingle()).data;
 
   if (body.action === "state") {
-    const { data: history } = await db.from("soc_cases").select("id, tier, score, rep, coins, graded_at, view->title").eq("user_id", uid)
+    const { data: history } = await db.from("soc_cases").select("id, tier, kind, score, rep, coins, graded_at, view->title").eq("user_id", uid)
       .not("graded_at", "is", null).order("graded_at", { ascending: false }).limit(8);
     return json({ open: await openCase(), history: history ?? [], rewarded_today: await rewardedToday(), limit: REWARDED_PER_DAY });
   }
@@ -50,8 +51,47 @@ Deno.serve(async (req: Request) => {
     return json({ open: row });
   }
 
+  const unitsTier = async () => {
+    const { data: units } = await userClient.rpc("sim_my_units");
+    const n = Number(units ?? 0);
+    return n >= 8 ? 3 : n >= 5 ? 2 : 1;
+  };
+  const reward = async (s: number, win: boolean) => {
+    const ok = (await rewardedToday()) < REWARDED_PER_DAY;
+    const rep = ok ? (win ? (s >= 85 ? 50 : s >= 70 ? 30 : s >= 50 ? 15 : 5) : -20) : 0;
+    const coins = ok ? Math.round(s / 4) : 0;
+    return { ok, rep, coins };
+  };
+
+  if (body.action === "live_new") {
+    await db.from("soc_cases").delete().eq("user_id", uid).eq("kind", "live").is("graded_at", null);
+    const tier = await unitsTier();
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    const { data: row, error } = await db.from("soc_cases").insert({ user_id: uid, tier, kind: "live", view: { seed, tier }, key: {} }).select("id, tier, view, created_at").single();
+    if (error) return json({ error: "Could not start the incident." }, 500);
+    return json({ live: row });
+  }
+
+  if (body.action === "live_grade") {
+    const { data: row } = await db.from("soc_cases").select("id, tier, view, created_at").eq("id", String(body.id)).eq("user_id", uid).eq("kind", "live").is("graded_at", null).maybeSingle();
+    if (!row) return json({ error: "This incident is already closed." }, 400);
+    const elapsed = Math.floor((Date.now() - new Date(row.created_at).getTime()) / 1000);
+    const types = ["block_ip", "disable_account", "isolate_host", "kill_process", "remove_persistence", "restart"];
+    const acts = (Array.isArray(body.actions) ? body.actions : []).slice(0, 60)
+      .map((a: { t: unknown; type: unknown; target: unknown }) => ({ t: Math.floor(Number(a.t)), type: String(a.type), target: String(a.target).slice(0, 60) }))
+      .filter((a: { t: number; type: string }) => Number.isFinite(a.t) && a.t >= 0 && a.t <= DURATION && a.t <= elapsed + 5 && types.includes(a.type));
+    const S = makeLive(row.view.seed, row.tier);
+    const res = evaluate(S, acts);
+    if (res.doneAt > elapsed + 5) return json({ error: "The incident was not played in real time." }, 400);
+    const rw = await reward(res.score, res.outcome === "stopped");
+    const { error } = await db.from("soc_cases").update({ graded_at: new Date().toISOString(), score: res.score, rep: rw.rep, coins: rw.coins }).eq("id", row.id).is("graded_at", null);
+    if (error) return json({ error: "Could not save the result." }, 500);
+    if (rw.ok && (rw.rep || rw.coins)) await db.from("sim_events").insert({ user_id: uid, kind: "soc", rep: rw.rep, coins: rw.coins });
+    return json({ result: res, rep: rw.rep, coins: rw.coins, rewarded: rw.ok });
+  }
+
   if (body.action === "grade") {
-    const { data: row } = await db.from("soc_cases").select("id, key, tier").eq("id", String(body.id)).eq("user_id", uid).is("graded_at", null).maybeSingle();
+    const { data: row } = await db.from("soc_cases").select("id, key, tier").eq("id", String(body.id)).eq("user_id", uid).eq("kind", "case").is("graded_at", null).maybeSingle();
     if (!row) return json({ error: "This case is already closed." }, 400);
     const res = grade(row.key, body.answers ?? {});
     const s = res.score;
