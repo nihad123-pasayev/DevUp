@@ -1,0 +1,67 @@
+::highlight(dh-yellow) {
+  background-color: rgba(250, 204, 21, 0.42);
+}
+::highlight(dh-green) {
+  background-color: rgba(52, 199, 89, 0.34);
+}
+::highlight(dh-blue) {
+  background-color: rgba(56, 148, 255, 0.34);
+}
+::highlight(dh-pink) {
+  background-color: rgba(244, 90, 160, 0.34);
+}
+
+.th-bar {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: light-dark(#162136, hsl(219 30% 22%));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.th-dot,
+.th-remove {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.th-dot.is-yellow {
+  background: #facc15;
+}
+.th-dot.is-green {
+  background: #34c759;
+}
+.th-dot.is-blue {
+  background: #3894ff;
+}
+.th-dot.is-pink {
+  background: #f45aa0;
+}
+
+.th-remove {
+  background: transparent;
+  color: #e6edf7;
+  font-size: 15px;
+}
+
+.th-dot:hover,
+.th-dot:focus-visible,
+.th-remove:hover,
+.th-remove:focus-visible {
+  border-color: #fff;
+  outline: none;
+}
+
+.th-error {
+  margin: 12px 0 0;
+  color: light-dark(#c0362c, hsl(5.9 100% 78%));
+  font-size: 14px;
+}

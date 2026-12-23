@@ -7,6 +7,7 @@ import Prism from "prismjs";
 import "prismjs/components/prism-python";
 import LessonAIChat from "./LessonAIChat";
 import LessonNotes from "./LessonNotes";
+import TheoryHighlighter from "./TheoryHighlighter.jsx";
 import { useT } from "../i18n/useT";
 import { runPy, warmupPy } from "./sims/pyClient.js";
 import { lookupTerm } from "./dictionaryApi.js";
@@ -419,7 +420,9 @@ export default function LessonContent({
           lessonId={lessonId}
           lessonTitle={lessonTitle}
         />
-        {t(body)}
+        <TheoryHighlighter key={lessonId} lessonId={lessonId}>
+          {t(body)}
+        </TheoryHighlighter>
       </div>
       <LessonAIChat
         key={lessonId}
