@@ -708,7 +708,7 @@ export default function LessonPage() {
                         <p>{t("lesson.lesson_text_will_be_added")}</p>
                       </>
                     )}
-                    {partText && <TheoryPdfButton key={id} fallbackTitle={title} />}
+                    {partText && <TheoryPdfButton key={id} fallbackTitle={title} unitNo={roadmap?.stages.indexOf(stage) + 1} lessonNo={idx + 1} />}
                   </article>
                 </>
               ))}

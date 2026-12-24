@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useT } from "../i18n/useT";
 import "./TheoryPdfButton.css";
 
-export default function TheoryPdfButton({ fallbackTitle }) {
+export default function TheoryPdfButton({ fallbackTitle, unitNo, lessonNo }) {
   const { t } = useT();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -18,7 +18,8 @@ export default function TheoryPdfButton({ fallbackTitle }) {
       // the heading on screen is already in the chosen language
       const title = card.parentElement.querySelector("h1")?.textContent || fallbackTitle || "";
       const section = card.parentElement.querySelector(".lp-stage")?.textContent || "";
-      await downloadTheoryPdf({ root, title, section, label: t("Theory") });
+      const numbered = (no, text) => (no > 0 && text ? `${no}. ${text}` : text);
+      await downloadTheoryPdf({ root, title: numbered(lessonNo, title), section: numbered(unitNo, section), label: t("Theory") });
     } catch (error) {
       console.error(error);
       setFailed(true);
