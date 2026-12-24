@@ -12,7 +12,7 @@ export function cssTools(doc) {
     const selectors = m[1]
       .split(",")
       .map((x) => x.trim().replace(/\s+/g, " "))
-      .filter((x) => x && !x.startsWith("@"));
+      .filter((x) => x && (!x.startsWith("@") || x === "@font-face"));
     if (selectors.length) rules.push({ selectors, body: m[2] });
   }
   const norm = (x) => String(x).trim().replace(/\s+/g, " ");
