@@ -196,9 +196,12 @@
 .lv-row span { overflow-wrap: anywhere; }
 .lv-head { position: sticky; top: 0; background: var(--sim-bar); font-weight: 700; color: var(--sim-dim); font-family: system-ui, sans-serif; }
 .lv-row.is-flag { background: rgba(239, 68, 68, 0.14); }
-.lv-flag { background: none; border: 1px solid transparent; color: var(--sim-line); cursor: pointer; font-size: 14px; border-radius: 5px; }
+.lv-flag { background: none; border: 1px solid transparent; color: var(--sim-dim); cursor: pointer; font-size: 14px; border-radius: 5px; }
 .lv-row.is-flag .lv-flag { color: #f87171; }
 .lv-flag:hover { border-color: var(--sim-line); }
+.lv-pick { cursor: pointer; }
+.lv-pick:hover:not(.is-flag) { background: rgba(255, 255, 255, 0.05); }
+.lv-tip { padding: 0 14px 8px; font-size: 12px; }
 
 /* Inbox */
 .ib-wrap { display: grid; grid-template-columns: 230px 1fr; min-height: 360px; }

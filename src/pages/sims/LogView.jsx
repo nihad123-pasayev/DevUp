@@ -65,6 +65,7 @@ export default function LogView({ step, value, onChange }) {
           {rows.length} / {(step.logs || []).length} events
         </span>
       </div>
+      <div className="sim-dim lv-tip">Click a line to flag it (⚑). Click again to remove the flag.</div>
       <div className="lv-table" role="table">
         <div className="lv-row lv-head" role="row" style={{ gridTemplateColumns: `34px ${cols.map((c) => c.w || "1fr").join(" ")}` }}>
           <span />
@@ -76,10 +77,11 @@ export default function LogView({ step, value, onChange }) {
           <div
             key={r.id}
             role="row"
-            className={"lv-row" + (flags.has(r.id) ? " is-flag" : "")}
+            onClick={() => toggle(r.id)}
+            className={"lv-row lv-pick" + (flags.has(r.id) ? " is-flag" : "")}
             style={{ gridTemplateColumns: `34px ${cols.map((c) => c.w || "1fr").join(" ")}` }}
           >
-            <button type="button" className="lv-flag" aria-label={flags.has(r.id) ? "Unflag event" : "Flag event"} onClick={() => toggle(r.id)}>
+            <button type="button" className="lv-flag" aria-label={flags.has(r.id) ? "Unflag event" : "Flag event"}>
               ⚑
             </button>
             {cols.map((c) => (
