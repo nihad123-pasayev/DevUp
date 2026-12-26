@@ -6,6 +6,8 @@ export const SELECTOR = [
   ".ll-terminal", ".ll-editor", ".ll-code", ".lc-play-editor", ".pp-editor", ".pp-console", ".cp-editor",
   ".lq-code", ".fx-code", ".community-codeblock", ".notes-codeblock", ".ai-code-block", ".ai-inline-code",
   ".vf-code", ".settings-theme-preview",
+  // AI cavabı hərf-hərf yazılır; tərcüməçi yarımçıq mətni dəyişəndə parçalar təkrarlanır
+  ".ai-msg-bot",
   // Brend, sertifikat və ixtisas/texnologiya adları ingiliscə qalır
   ".lessons-stage-title", ".lessons-tab", ".lessons-card-field", "[class*='logo']", "[class*='brand']",
   ".cf-paper", ".cf-program", ".cf-name", ".brand", ".vf-brand", ".vf-logo",
