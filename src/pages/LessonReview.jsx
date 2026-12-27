@@ -77,24 +77,27 @@ export default function LessonReview({ earlier }) {
             <p className="lr-count">
               {total - queue.length} of {total} done
             </p>
-            <h3>{card.q}</h3>
-            {shown ? (
-              <>
-                <p className="lr-answer">{card.a}</p>
-                <div className="lr-row">
-                  <button type="button" className="lr-btn" onClick={() => answer(false)}>
-                    Show again
-                  </button>
-                  <button type="button" className="lr-btn is-primary" onClick={() => answer(true)}>
-                    I knew it
+            <div className="lr-scene">
+              <div key={card.q} className={shown ? "lr-card is-flipped" : "lr-card"}>
+                <div className="lr-face" inert={shown}>
+                  <h3>{card.q}</h3>
+                  <button type="button" className="lr-btn is-primary" onClick={() => setShown(true)}>
+                    Show answer
                   </button>
                 </div>
-              </>
-            ) : (
-              <button type="button" className="lr-btn is-primary" onClick={() => setShown(true)}>
-                Show answer
-              </button>
-            )}
+                <div className="lr-face lr-face-back" inert={!shown}>
+                  <p className="lr-answer">{card.a}</p>
+                  <div className="lr-row">
+                    <button type="button" className="lr-btn" onClick={() => answer(false)}>
+                      Show again
+                    </button>
+                    <button type="button" className="lr-btn is-primary" onClick={() => answer(true)}>
+                      I knew it
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </>
         )}
         {queue && !card && (

@@ -52,6 +52,55 @@
   border-radius: 10px;
   background: light-dark(#f1f5fb, hsl(216 25% 18%));
   text-align: left;
+  align-self: stretch;
+}
+
+.lr-scene {
+  perspective: 1200px;
+}
+
+/* both faces share one grid cell, so the card is as tall as the longer side */
+.lr-card {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.55s ease;
+}
+
+.lr-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.lr-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 220px;
+  padding: 20px 16px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid light-dark(#cbd3df, hsl(216 13.1% 30%));
+  background: light-dark(#fff, hsl(222 26% 15%));
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.lr-face h3,
+.lr-face p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.lr-face-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lr-card {
+    transition: none;
+  }
 }
 
 .lr-row {
