@@ -19,6 +19,7 @@ import { playCelebration } from "./UnitCelebration.js";
 import SaveButton from "./SaveButton.jsx";
 import TheoryPdfButton from "./TheoryPdfButton.jsx";
 import LessonFeedback from "./LessonFeedback.jsx";
+import LessonReview from "./LessonReview.jsx";
 import { recordMistakes } from "./mistakes.js";
 import { react as botReact } from "./devbot/bus.js";
 import { useT } from "../i18n/useT";
@@ -898,6 +899,16 @@ export default function LessonPage() {
           </div>
         </main>
       </div>
+      {!loading && !missing && !direct && !isRes && current === "theory" && roadmap && (
+        <LessonReview
+          key={id}
+          earlier={(() => {
+            const all = roadmap.stages.flatMap((s) => s.lessons);
+            const at = all.findIndex((l) => String(l.id) === String(id));
+            return all.slice(0, Math.max(at, 0));
+          })()}
+        />
+      )}
       {celebrate === String(id) && (
         <div
           className="lp-done"
