@@ -17,22 +17,21 @@ export default function LessonReview({ earlier }) {
       if (!list.length) return;
       const { data: rows } = await supabase
         .from("lesson_cards")
-        .select("lesson_id, cards")
+        .select("lesson_id")
         .in("lesson_id", list);
-      const byId = new Map((rows || []).map((r) => [String(r.lesson_id), r.cards]));
-      const prev = [...list].reverse().find((x) => byId.has(x));
-      if (!prev) return;
+      const has = new Set((rows || []).map((r) => String(r.lesson_id)));
+      const prev = [...list].reverse().find((x) => has.has(x));
+      if (!prev || off) return;
       const { data: done, error } = await supabase
         .from("lesson_reviews")
         .select("lesson_id")
         .eq("lesson_id", prev);
       if (error || done.length || off) return;
-      const { data: lesson } = await supabase
-        .from("lessons")
-        .select("title")
-        .eq("id", prev)
-        .maybeSingle();
-      if (!off) setDeck({ id: prev, title: lesson?.title || "", cards: byId.get(prev) });
+      const [{ data: lesson }, { data: found }] = await Promise.all([
+        supabase.from("lessons").select("title").eq("id", prev).maybeSingle(),
+        supabase.from("lesson_cards").select("cards").eq("lesson_id", prev).maybeSingle(),
+      ]);
+      if (!off && found) setDeck({ id: prev, title: lesson?.title || "", cards: found.cards });
     }
     load();
     return () => {
