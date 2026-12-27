@@ -11,7 +11,7 @@
 
 .lr-box {
   position: relative;
-  width: min(480px, 100%);
+  width: min(600px, 100%);
   max-height: 90vh;
   overflow: auto;
   box-sizing: border-box;
@@ -87,10 +87,41 @@
   backface-visibility: hidden;
 }
 
-.lr-face h3,
 .lr-face p {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.lr-q {
+  align-self: stretch;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.lr-face pre {
+  margin: 10px 0;
+  padding: 12px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: light-dark(#f1f5fb, hsl(216 30% 11%));
+  text-align: left;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.lr-answer p {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.lr-face > * {
+  max-width: 100%;
+  min-width: 0;
 }
 
 .lr-face-back {

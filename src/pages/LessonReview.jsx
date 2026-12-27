@@ -2,6 +2,21 @@ import "./LessonReview.css";
 import { useEffect, useState } from "react";
 import { supabase } from "../supabaseclient.js";
 
+// Card text may hold fenced code blocks and `inline code`
+function rich(text) {
+  return String(text)
+    .split(/```[\w+#.-]*\n?/)
+    .map((part, i) =>
+      i % 2 ? (
+        <pre key={i}>
+          <code>{part.trimEnd()}</code>
+        </pre>
+      ) : (
+        part.split("`").map((bit, j) => (j % 2 ? <code key={`${i}-${j}`}>{bit}</code> : bit.trim() ? bit : null))
+      )
+    );
+}
+
 // Flashcards of the nearest earlier lesson, offered until the user has reviewed them
 export default function LessonReview({ earlier }) {
   const [deck, setDeck] = useState(null); // { id, title, cards }
@@ -80,13 +95,16 @@ export default function LessonReview({ earlier }) {
             <div className="lr-scene">
               <div key={card.q} className={shown ? "lr-card is-flipped" : "lr-card"}>
                 <div className="lr-face" inert={shown}>
-                  <h3>{card.q}</h3>
+                  <div className="lr-q">{rich(card.q)}</div>
                   <button type="button" className="lr-btn is-primary" onClick={() => setShown(true)}>
                     Show answer
                   </button>
                 </div>
                 <div className="lr-face lr-face-back" inert={!shown}>
-                  <p className="lr-answer">{card.a}</p>
+                  <div className="lr-answer">
+                    <strong>{rich(card.a)}</strong>
+                    {card.why && <p>{rich(card.why)}</p>}
+                  </div>
                   <div className="lr-row">
                     <button type="button" className="lr-btn" onClick={() => answer(false)}>
                       Show again
