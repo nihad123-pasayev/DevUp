@@ -12,7 +12,7 @@ function rich(text) {
           <code>{part.trimEnd()}</code>
         </pre>
       ) : (
-        part.split("`").map((bit, j) => (j % 2 ? <code key={`${i}-${j}`}>{bit}</code> : bit.trim() ? bit : null))
+        part.split("`").map((bit, j) => (j % 2 ? <code key={`${i}-${j}`}>{bit}</code> : bit))
       )
     );
 }
