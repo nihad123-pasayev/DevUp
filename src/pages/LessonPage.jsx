@@ -905,7 +905,8 @@ export default function LessonPage() {
           earlier={(() => {
             const all = roadmap.stages.flatMap((s) => s.lessons);
             const at = all.findIndex((l) => String(l.id) === String(id));
-            return all.slice(0, Math.max(at, 0));
+            // only finished lessons are worth reviewing
+            return all.slice(0, Math.max(at, 0)).filter((l) => course.progress[l.id] === "completed");
           })()}
         />
       )}
