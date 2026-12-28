@@ -80,7 +80,7 @@ function pump() {
       jobs.push(j);
       size += j.text.length;
     }
-    active++;
+    active++; const t0 = Date.now();
     stats.sent += jobs.length;
     const l = lang;
     fetchBatch(jobs.map((j) => j.text))
@@ -107,7 +107,7 @@ function pump() {
         queue.unshift(...jobs);
         if (++failures >= 3) { pausedUntil = Date.now() + 30000; failures = 0; setTimeout(pump, 31000); }
       })
-      .finally(() => { active--; setTimeout(pump, 1500); if (!queue.length && !active) saveCache(); });
+      .finally(() => { active--; setTimeout(pump, Date.now() - t0 < 1200 ? 50 : 1500); if (!queue.length && !active) saveCache(); });
   }
 }
 
