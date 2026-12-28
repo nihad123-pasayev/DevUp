@@ -3,7 +3,7 @@ import az from "./az";
 import ru from "./ru";
 import tr from "./tr";
 
-export const LANGS = ["en", "az", "ru", "tr"];
+export const LANGS = ['en', 'az'];
 
 export const dictionaries = { en, az, ru, tr };
 
