@@ -1499,6 +1499,8 @@ export default function Settings() {
                   <select id="language-select" value={lang} onChange={(e) => setLang(e.target.value)}>
                     <option value="en">{t("English")}</option>
                     <option value="az">{t("Azərbaycanca")}</option>
+                    <option value='ru'>Русский</option>
+                    <option value='tr'>Türkçe</option>
                   </select>
                 </div>
                 <p className="settings-hint">{t("language.hint")}</p>
