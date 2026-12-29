@@ -5,7 +5,7 @@ import { SELECTOR as PROTECTED } from "./protectCode";
 import { dictionaries } from "./translate";
 import { supabase } from "../supabaseclient.js";
 
-const ROOTS = ".lessons-page, .lp-shell, .lp-main, .pp, .cp-shell, .fx-page, .projects-page, .resources-page";
+const ROOTS = ".lessons-page, .lp-shell, .lp-main, .pp, .cp-shell, .fx-page, .projects-page, .resources-page, .dc-bg, .lr-back, .dict-bg, .rl";
 const CACHE_KEY = "devup-trc-";
 const MAX_CACHE_CHARS = 1500000;
 
