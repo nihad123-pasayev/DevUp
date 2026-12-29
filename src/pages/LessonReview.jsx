@@ -90,7 +90,7 @@ export default function LessonReview({ earlier }) {
         {card && (
           <>
             <p className="lr-count">
-              {total - queue.length} of {total} done
+              {`${total - queue.length} of ${total} done`}
             </p>
             <div className="lr-scene">
               <div key={card.q} className={shown ? "lr-card is-flipped" : "lr-card"}>

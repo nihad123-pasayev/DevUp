@@ -5,7 +5,11 @@ import { SELECTOR as PROTECTED } from "./protectCode";
 import { dictionaries } from "./translate";
 import { supabase } from "../supabaseclient.js";
 
-const ROOTS = ".lessons-page, .lp-shell, .lp-main, .pp, .cp-shell, .fx-page, .projects-page, .resources-page, .dc-bg, .lr-back, .dict-bg, .rl";
+const PRIVATE = [
+  ...['mg-','community','fd-','pf-','notes','lnotes','saved-','notif','ach-'].flatMap((p) => ['[class^=' + p + ']', '[class*=\u0022 ' + p + '\u0022]']),
+  '.user', '.hello', '.ai-msg-user', '.is-mine', '[contenteditable=true]', 'a[href^=\u0022/u/\u0022]',
+  'input', 'textarea', 'script', 'style', '[translate=no]',
+].join(',');
 const CACHE_KEY = "devup-trc-";
 const MAX_CACHE_CHARS = 1500000;
 
@@ -46,7 +50,8 @@ function wanted(text) {
   if (NON_EN.test(s)) return false; // Kiril, ə, ı, ş… artıq tərcümə olunub
   if (uiValues.has(s)) return false; // interfeys sətri
   if ((s.match(/[A-Za-z]{2,}/g) || []).length < 6 && /[{};=<>[\]\\]|=>|\/\/|\w\(\)|\w\([^)\s]*\)\s*[;{.]/.test(s)) return false; // kod parçası
-  if (!/\s/.test(s) && !/^[A-Z][a-z]{4,}$/.test(s)) return false; // tək söz: yalnız Böyük hərflə başlayan adi söz
+  if (/\d{1,2}:\d{2}/.test(s)) return false;
+  if (!/\s/.test(s) && !/^[A-Z][a-z]{3,}$/.test(s)) return false; // tək söz: yalnız Böyük hərflə başlayan adi söz
   if (/^[\w./:#@-]+$/.test(s) && !/\s/.test(s) && /[./:#@_]/.test(s)) return false; // url, yol, identifikator
   return true;
 }
@@ -117,7 +122,7 @@ function enqueue(node) {
   if (applied.get(node) === raw) return; // bizim yazdığımız tərcümədir
   if (!wanted(raw)) { stats.skipped++; return; }
   const el = node.parentElement;
-  if (!el || !el.closest(ROOTS) || el.closest(PROTECTED) || el.closest("[translate='no']")) { stats.skipped++; return; }
+  if (!el || el.closest(PROTECTED) || el.closest(PRIVATE)) { stats.skipped++; return; }
   const text = raw.trim().replace(/\s+/g, " ");
   originals.set(node, raw);
   if (cache[text] !== undefined) { stats.cached++; applyTo(node, raw, cache[text]); return; }

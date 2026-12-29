@@ -19,7 +19,7 @@ export const SELECTOR = [
 const NAMES = new Set([
   "Web", "Backend", "Mobile", "Cybersecurity", "Data", "Artificial Intelligence", "DevOps", "DevOps & Cloud", "Security", "AI",
   "HTML", "CSS", "JavaScript", "TypeScript", "React", "Next.js", "Git", "Node.js", "Redis", "Supabase",
-  "React Native", "Flutter", "AWS", "Docker", "SQL", "Python", "DevUp", "Google", "GitHub",
+  "React Native", "Flutter", "AWS", "Docker", "SQL", "Python", "DevUp", "Google", "GitHub", "English",
 ]);
 const NUMBER = /^[\d\s.,:/%+-]*\d[\d\s.,:/%+-]*$/;
 const EMAIL = /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/;
