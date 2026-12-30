@@ -30,6 +30,12 @@ const PARTS = [
   { id: "lab", label: "Practice your learnings", tag: "Lab" },
 ];
 
+// yalnız quiz-i / lab-ı olan dərslərin id-ləri (dərs səhifəsindəki hasQuiz / hasLab ilə eyni şərt)
+const idsWith = (path) =>
+  selectAll(() =>
+    supabase.from("lesson_content").select("lesson_id").not(path, "is", null).order("lesson_id"),
+  ).then(({ data }) => data && new Set(data.map((x) => x.lesson_id)));
+
 const TAB_ICONS = {
   Web: <path d="M8 7l-5 5 5 5M16 7l5 5-5 5" />,
   Backend: (
@@ -481,8 +487,8 @@ function StagePath({ stages, selectedId, onSelect, t }) {
                     {s.parts.theory[1] > 0 ? (
                       <>
                         {bar("Theory", s.parts.theory)}
-                        {bar("Quiz", s.parts.quiz)}
-                        {bar("Lab", s.parts.lab)}
+                        {s.parts.quiz[1] > 0 && bar("Quiz", s.parts.quiz)}
+                        {s.parts.lab[1] > 0 && bar("Lab", s.parts.lab)}
                       </>
                     ) : (
                       bar("Progress", [s.done, s.total])
@@ -512,6 +518,8 @@ function LessonsPage() {
   const [roadmaps, setRoadmaps] = useState([]);
   const [progress, setProgress] = useState({});
   const [quizPassed, setQuizPassed] = useState(() => new Set());
+  // null = hələ bilinmir (xəta olsa hamısı göstərilir)
+  const [content, setContent] = useState({ quiz: null, lab: null });
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
@@ -549,8 +557,16 @@ function LessonsPage() {
     const quizzes = selectAll(() =>
       supabase.from("quiz_attempts").select("lesson_id").eq("passed", true).order("id"),
     ).then(({ data }) => new Set((data ?? []).map((x) => x.lesson_id)));
-    Promise.all([getMyRoadmaps(), getFullProgress(), getMobileTrack(), quizzes]).then(
-      ([r, p, tr, qp]) => {
+    Promise.all([
+      getMyRoadmaps(),
+      getFullProgress(),
+      getMobileTrack(),
+      quizzes,
+      idsWith("quiz->0"),
+      idsWith("lab_data->steps->0"),
+    ]).then(
+      ([r, p, tr, qp, quizIds, labIds]) => {
+        setContent({ quiz: quizIds, lab: labIds });
         if (wanted.lessonId) {
           for (const rm of r) {
             const stage = rm.stages.find((s) => s.lessons.some((l) => l.id === wanted.lessonId));
@@ -595,6 +611,8 @@ function LessonsPage() {
     });
     return { lessons, stages };
   }, [roadmaps, progress]);
+
+  const hasPart = (part, id) => part === "theory" || (content[part]?.has(id) ?? true);
 
   const stateOf = (id) => lessonState(progress, current.lessons, id);
 
@@ -693,8 +711,11 @@ function LessonsPage() {
     const next = s.lessons.find((l) => progress[l.id] !== "completed");
     // Theory / Quiz / Lab: yalnız adi dərslər sayılır
     const plain = s.lessons.filter((l) => lessonKind(l) === "lesson" && l.kind !== "resource");
-    const finished = plain.filter((l) => progress[l.id] === "completed").length;
-    const quizDone = plain.filter((l) => progress[l.id] === "completed" || quizPassed.has(l.id)).length;
+    const completed = (l) => progress[l.id] === "completed";
+    const finished = plain.filter(completed).length;
+    const withQuiz = plain.filter((l) => hasPart("quiz", l.id));
+    const withLab = plain.filter((l) => hasPart("lab", l.id));
+    const quizDone = withQuiz.filter((l) => completed(l) || quizPassed.has(l.id)).length;
     return {
       id: s.id,
       no: no + 1,
@@ -709,8 +730,8 @@ function LessonsPage() {
       next: next ? next.title || next.name : null,
       parts: {
         theory: [finished, plain.length],
-        quiz: [quizDone, plain.length],
-        lab: [finished, plain.length],
+        quiz: [quizDone, withQuiz.length],
+        lab: [withLab.filter(completed).length, withLab.length],
       },
     };
   };
@@ -805,7 +826,7 @@ function LessonsPage() {
 
         <div className={"lessons-parts" + (isOpen ? " is-open" : "")}>
           <div>
-            {PARTS.map((p) => (
+            {PARTS.filter((p) => hasPart(p.id, l.id)).map((p) => (
               <Link
                 key={p.id}
                 to={`/lessons/lesson/${l.id}/${p.id}`}
