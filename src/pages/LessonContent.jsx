@@ -306,6 +306,12 @@ function Playground({ lang, initial }) {
 }
 
 const components = {
+  // Kənar linklər yeni tabda açılır ki, dərs səhifəsi bağlanmasın
+  a: ({ href, title, children }) => (
+    <a href={href} title={title} target={href?.startsWith("#") ? undefined : "_blank"} rel="noopener noreferrer">
+      {children}
+    </a>
+  ),
   pre: ({ children }) => <>{children}</>,
   code({ node, className, children }) {
     const text = String(children);
