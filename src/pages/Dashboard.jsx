@@ -733,7 +733,7 @@ export default function DashboardPage() {
 
         {restore?.days > 0 && restore.days <= restore.left && (
           <button type="button" className="restore-banner" onClick={() => navigate("/shop")}>
-            <b>{t("Your streak has a gap.")}</b> {t(`Restore it for ${restore.cost} coins in the Shop.`)}
+            <b>{t("Your streak has a gap.")}</b> {t(restore.cost === 0 ? "Restore it for free in the Shop." : `Restore it for ${restore.cost} coins in the Shop.`)}
           </button>
         )}
 

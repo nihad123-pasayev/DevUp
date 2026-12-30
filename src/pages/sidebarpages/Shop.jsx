@@ -67,7 +67,8 @@ export default function Shop() {
 
   function restore() {
     const { days, cost } = state.restore;
-    if (!window.confirm(t(`Spend ${cost} coins to restore ${days} missed day(s)?`))) return;
+    const ask = cost === 0 ? `Restore ${days} missed day(s) for free?` : `Spend ${cost} coins to restore ${days} missed day(s)?`;
+    if (!window.confirm(t(ask))) return;
     act("restore", () => supabase.rpc("restore_streak"));
   }
 
@@ -102,14 +103,14 @@ export default function Shop() {
                   {r.days === 0
                     ? t("Your streak has no gap to repair. If you miss a day, you have 3 days to restore it.")
                     : tooMany
-                      ? t(`You missed ${r.days} day(s), but only ${r.left} restore(s) are left this week.`)
+                      ? t(`You missed ${r.days} day(s), but only ${r.left} restore(s) are left.`)
                       : t(`You missed ${r.days} day(s). Restore them to get your streak back.`)}
                 </p>
-                <small>{t(`${r.left} of 3 restores left this week · price goes 150, 300, 600`)}</small>
+                <small>{t(`${r.free_left} of 3 free restores left this month · after that 150, 300, 600 coins (3 a week)`)}</small>
               </div>
               {r.days > 0 && !tooMany && (
                 <button type="button" className="shop-btn is-primary" onClick={restore} disabled={!!busy || state.coins < r.cost}>
-                  {t("Restore")} · <Coin /> {r.cost}
+                  {r.cost === 0 ? t("Restore for free") : <>{t("Restore")} · <Coin /> {r.cost}</>}
                 </button>
               )}
             </section>

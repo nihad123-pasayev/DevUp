@@ -218,7 +218,7 @@ export const FAQ = [
   },
   {
     q: "I lost my streak. Can I restore it?",
-    a: "Yes, in the Shop, within 3 days of the missed day. Each missed day counts as one restore, you have 3 a week, and the price goes 150, 300, 600 coins. Your Dashboard shows a notice when a restore is possible.",
+    a: "Yes, in the Shop, within 3 days of the missed day. Each missed day counts as one restore. You get 3 free restores every month. After that you can buy up to 3 a week for 150, 300, 600 coins. Your Dashboard shows a notice when a restore is possible.",
     k: "streak restore recover repair lost lose broke broken miss missed gap back return reset fire flame",
   },
   {
