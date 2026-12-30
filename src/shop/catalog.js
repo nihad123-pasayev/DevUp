@@ -62,7 +62,7 @@ export const THEMES = {
 export const SHOP_ERRORS = {
   NO_COINS: "Not enough coins.",
   STREAK_TOO_SHORT: "Your streak is not long enough for this badge yet.",
-  WEEK_LIMIT: "You can restore only 3 days a week.",
+  WEEK_LIMIT: "You have no restores left. Free ones reset every month, paid ones every week.",
   NOTHING_TO_RESTORE: "There is nothing to restore.",
   ALREADY: "This question is already boosted.",
   OWNED: "You already own this.",
