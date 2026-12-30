@@ -433,18 +433,6 @@ export default function LessonPage() {
     }
   }
 
-  let nextLink;
-  if (!direct && !isRes && partIdx < PARTS.length - 1) {
-    nextLink = {
-      to: `/lessons/lesson/${id}/${PARTS[partIdx + 1].id}`,
-      label: `Continue to ${PARTS[partIdx + 1].label}`,
-    };
-  } else if (next) {
-    nextLink = { to: lessonPath(next), label: t("Next lesson") };
-  } else {
-    nextLink = { to: "/lessons", label: t("Finish unit") };
-  }
-
   // Video: yalnız YouTube linki/ID-si yazılıbsa göstərilir
   const videoId = youtubeId(content?.video_url);
   const videoSrc = videoId
@@ -473,11 +461,27 @@ export default function LessonPage() {
   const labPassed = passedIds.includes("lab:" + id);
   const labBlocked = current === "lab" && hasLab && !labPassed;
 
+  // Lab və quiz-i olmayan dərs: yalnız mətn, "Mark as completed" ilə bitir
+  const theoryOnly =
+    !direct && !isRes && !hasQuiz && !hasLab && !!content?.theory;
+  const noParts = isRes || theoryOnly;
   const theoryDone = passedIds.includes("theory:" + id);
   const theoryBlocked =
-    current === "theory" && !direct && !theoryDone && !isRes;
-  const resBlocked = isRes && !resDone;
+    current === "theory" && !direct && !theoryDone && !noParts;
+  const resBlocked = noParts && !resDone;
   const blocked = labBlocked || theoryBlocked || resBlocked;
+
+  let nextLink;
+  if (!direct && !noParts && partIdx < PARTS.length - 1) {
+    nextLink = {
+      to: `/lessons/lesson/${id}/${PARTS[partIdx + 1].id}`,
+      label: `Continue to ${PARTS[partIdx + 1].label}`,
+    };
+  } else if (next) {
+    nextLink = { to: lessonPath(next), label: t("Next lesson") };
+  } else {
+    nextLink = { to: "/lessons", label: t("Finish unit") };
+  }
 
   // Unit quiz bu cihazda keçilib, amma bazaya yazılmayıbsa, bazaya yaz
   useEffect(() => {
@@ -606,7 +610,7 @@ export default function LessonPage() {
                     </div>
 
                     {/* Theory / Quiz / Lab alt siyahısı resurs dərsində çıxmır */}
-                    {isCurrent && itemKind === "lesson" && !itemRes && (
+                    {isCurrent && itemKind === "lesson" && !itemRes && !theoryOnly && (
                       <ul className="lpc-parts">
                         {PARTS.map((p) => (
                           <li key={p.id}>
@@ -800,7 +804,7 @@ export default function LessonPage() {
             {!loading && !missing && (
               <>
                 <div className="lp-foot">
-                  {isRes ? (
+                  {noParts ? (
                     <div className="lp-mark">
                       <button
                         type="button"
@@ -863,7 +867,7 @@ export default function LessonPage() {
                   ) : (
                     <span />
                   )}
-                  {!direct && !isRes && (
+                  {!direct && !noParts && (
                     <span className="lp-step">
                       {t("unitquiz.part_of", { n: partIdx + 1, total: PARTS.length })} ·{" "}
                       {t(PARTS[partIdx].label)}
