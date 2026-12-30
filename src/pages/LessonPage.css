@@ -576,3 +576,9 @@
   color: light-dark(#1f9d55, hsl(145.7 67% 64%));
   flex-shrink: 0;
 }
+.lp-video iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+}
