@@ -38,6 +38,9 @@ export default function VisitTracker() {
 
   useEffect(() => {
     if (window.location.hostname === "localhost") return;
+    // automated browsers (deploy screenshots, crawlers) are not visitors
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (navigator.webdriver || /bot|crawl|spider|headless|lighthouse|screenshot/i.test(navigator.userAgent) || /^(Etc\/)?UTC$/.test(zone)) return;
     // ids and codes are dropped, so pages can be counted together
     const path = pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ":id").replace(/^\/(u|verify)\/.+/, "/$1/:id");
     const id = visitorId();
@@ -49,7 +52,7 @@ export default function VisitTracker() {
         p_path: path,
         p_source: cameFrom,
         p_device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Phone" : "Computer",
-        p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        p_timezone: zone,
       })
       .then(() => {});
   }, [pathname]);
