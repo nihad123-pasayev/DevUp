@@ -4,7 +4,7 @@ import Logo from "../Logo";
 import { supabase } from "../supabaseclient";
 import { startPresence, stopPresence } from "../presence";
 import {
-  LuActivity, LuAward, LuLifeBuoy, LuBookOpen, LuChartColumn, LuInbox, LuLayoutDashboard, LuLibrary, LuLightbulb, LuLogOut, LuMail,
+  LuActivity, LuAward, LuLifeBuoy, LuBookOpen, LuChartColumn, LuEye, LuInbox, LuLayoutDashboard, LuLibrary, LuLightbulb, LuLogOut, LuMail,
   LuMegaphone, LuNewspaper, LuMenu, LuShieldCheck, LuSlidersHorizontal, LuUserX, LuUsers,
 } from "react-icons/lu";
 import "./Admin.css";
@@ -27,13 +27,14 @@ import Articles from "./pages/Articles";
 import Announce from "./pages/Announce";
 import Manage from "./pages/Manage";
 import Stats from "./pages/Stats";
+import Visitors from "./pages/Visitors";
 import System from "./pages/System";
 
 const PAGES = [
   ["People", [["/", "Overview", Overview, LuLayoutDashboard], ["/users", "Users", Users, LuUsers], ["/certificates", "Certificates", Certificates, LuAward], ["/left", "Deleted accounts", Left, LuUserX]]],
   ["Messages", [["/inbox", "Inbox", Inbox, LuInbox], ["/mails", "Mails", Mails, LuMail], ["/support", "Support mail", Support, LuLifeBuoy], ["/announce", "Announcements", Announce, LuMegaphone]]],
   ["Site", [["/content", "Content", Content, LuBookOpen], ["/resources", "Resources", Resources, LuLibrary], ["/ideas", "Project ideas", ProjectIdeas, LuLightbulb], ["/moderation", "Moderation", Moderation, LuShieldCheck], ["/articles", "Articles", Articles, LuNewspaper], ["/manage", "Manage", Manage, LuSlidersHorizontal]]],
-  ["Insights", [["/stats", "Statistics", Stats, LuChartColumn], ["/system", "System", System, LuActivity]]],
+  ["Insights", [["/visitors", "Visitors", Visitors, LuEye], ["/stats", "Statistics", Stats, LuChartColumn], ["/system", "System", System, LuActivity]]],
 ];
 
 function Shell({ user }) {

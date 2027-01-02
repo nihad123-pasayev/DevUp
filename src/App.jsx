@@ -37,6 +37,7 @@ import Shop from "./pages/sidebarpages/Shop.jsx";
 import "./shop/cosmetics.js";
 import StreakPop from "./motion/StreakPop.jsx";
 import DesktopBack from "./DesktopBack.jsx";
+import VisitTracker from "./VisitTracker.jsx";
 export default function App() {
   return (
     <BrowserRouter>
@@ -88,6 +89,7 @@ export default function App() {
       <StudyTimer />
       <StreakPop />
       <DesktopBack />
+      <VisitTracker />
     </BrowserRouter>
   );
 }

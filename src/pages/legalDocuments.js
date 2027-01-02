@@ -106,7 +106,7 @@ export const LEGAL_DOCS = [
     id: "privacy",
     name: "Privacy Policy",
     version: "1.0",
-    updated: "December 2, 2026",
+    updated: "January 2, 2027",
     intro:
       "This policy explains what personal data DevUp collects, why, who sees it, how long we keep it, and what control you have. We try to collect only what the service needs.",
     sections: [
@@ -125,6 +125,7 @@ export const LEGAL_DOCS = [
           "Learning activity: lessons completed, quiz attempts and results, projects, certificates, XP, streaks and badges (these are calculated from your activity), and the time you spend actively on lesson, project and exam pages.",
           "Your content: notes, saved items, collections, community posts, answers, likes and votes.",
           "Notifications and preferences: the in-app notifications we send you and your notification settings.",
+          "Visit statistics: which pages were opened, when, the site you came from, device type, time zone and a random ID kept in your browser (linked to your account if you are signed in). Deleted after 90 days.",
           "Technical data: basic logs such as IP address, browser type and time of requests, created by our hosting and security systems.",
         ],
       },
@@ -218,7 +219,7 @@ export const LEGAL_DOCS = [
     id: "cookies",
     name: "Cookie Policy",
     version: "1.0",
-    updated: "December 2, 2026",
+    updated: "January 2, 2027",
     intro:
       "This policy explains how DevUp uses cookies and similar browser storage. We keep it to what the website needs to work.",
     sections: [
@@ -234,6 +235,7 @@ export const LEGAL_DOCS = [
           "Sign-in session: keeps you signed in and lets the site know which account is yours. Without it, DevUp cannot work. Essential.",
           "Security and two-factor checks: help protect your account. Essential.",
           "Interface settings: remember small choices, such as the lesson or tab you were using. Functional.",
+          "Visit statistics: a random ID that lets us count our own visitors. It is not shared with third parties.",
         ],
       },
       {
